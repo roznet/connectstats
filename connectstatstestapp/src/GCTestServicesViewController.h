@@ -25,6 +25,8 @@
 
 @import RZUtilsTestInfra;
 
+extern NSString * kNotificationProfileChanged;
+
 @interface GCTestServicesViewController : RZTestViewController
 
 @end
