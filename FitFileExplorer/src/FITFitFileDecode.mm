@@ -45,16 +45,25 @@ class Listener : public fit::MesgListener
     
     
     void OnMesg(fit::Mesg&mesg){
-        NSString * messageName = [NSString stringWithUTF8String:mesg.GetName().c_str()];
+        NSString * messageType = [NSString stringWithUTF8String:mesg.GetName().c_str()];
         NSMutableDictionary * values = [NSMutableDictionary dictionaryWithCapacity:mesg.GetNumFields()];
         
         for (FIT_UINT16 i = 0; i < (FIT_UINT16)mesg.GetNumFields(); i++)
         {
             fit::Field* field = mesg.GetFieldByIndex(i);
-            FITFitFieldValue * val = [FITFitFieldValue fieldValueFrom:field];
+            FITFitFieldValue * val = [FITFitFieldValue fieldValueFrom:*field];
             NSString * fieldname = val.fieldKey;
             values[fieldname] = val;
         }
+        std::vector<fit::DeveloperField> dev = mesg.GetDeveloperFields();
+        if( dev.size() > 0){
+            for( auto one = dev.begin(); one != dev.end(); ++one ){
+                FITFitFieldValue * val = [FITFitFieldValue fieldValueFromDeveloper:*one];
+                NSString * fieldname = val.fieldKey;
+                values[fieldname] = val;
+            }
+        }
+        
         // Collapsed locations:
         NSMutableDictionary * toRemove = [NSMutableDictionary dictionary];
         NSMutableDictionary * locations = [NSMutableDictionary dictionary];
@@ -81,7 +90,7 @@ class Listener : public fit::MesgListener
             values[fieldKey] = locations[fieldKey];
         }
         
-        [this->delegate recordMessage:messageName values:values];
+        [this->delegate recordMessage:messageType values:values];
     }
     
 
