@@ -31,6 +31,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class GCWebConnect;
 @class FITGarminDownloadManager;
+@class GCActivityTypes;
 
 extern NSString * kFITSettingsKeyLoginName;
 extern NSString * kFITSettingsKeyPassword;
@@ -45,6 +46,7 @@ extern NSString * kFITSettingsKeyPassword;
 +(GCWebConnect*)web;
 +(dispatch_queue_t)worker;
 +(FITGarminDownloadManager*)downloadManager;
++(GCActivityTypes*)activityTypes;
 
 @end
 
