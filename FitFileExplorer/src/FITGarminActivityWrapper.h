@@ -26,19 +26,23 @@
 
 
 #import <Foundation/Foundation.h>
-#import "GCField.h"
-#import "GCActivitySummaryValue.h"
+@import RZUtils;
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface FITGarminActivityWrapper : NSObject
+
 @property (nonatomic,readonly) NSString * activityId;
+@property (nonatomic,readonly) NSString * activityType;
+@property (nonatomic,readonly) NSDate * time;
+@property (nonatomic,readonly) BOOL downloaded;
+@property (nonatomic,readonly) NSDictionary<NSString*,GCNumberWithUnit*> * summary;
 
 +(FITGarminActivityWrapper*)wrapperFor:(NSDictionary*)json;
 -(void)updateWith:(FITGarminActivityWrapper*)other;
--(NSArray<GCField*>*)allKeys;
--(nullable GCActivitySummaryValue*)valueForField:(GCField *)field;
--(nullable GCActivitySummaryValue *)valueForFieldKey:(NSString *)key;
+
+-(NSArray<NSString*>*)allKeys;
+-(nullable GCNumberWithUnit *)valueForFieldKey:(NSString *)key;
 
 
 @end
