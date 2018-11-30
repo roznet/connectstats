@@ -32,9 +32,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface FITGarminActivityListWrapper : NSObject<NSFastEnumeration>
 
+
+@property (nonatomic,readonly) NSArray<FITGarminActivityWrapper*>*list;
 @property (nonatomic,readonly) NSUInteger count;
 
--(FITGarminActivityWrapper*)objectAtIndex:(NSUInteger)index;
+-(FITGarminActivityWrapper*)objectAtIndexedSubscript:(NSUInteger)index;
 
 -(NSUInteger)addJson:(NSArray<NSDictionary*>*)jsonList;
 
