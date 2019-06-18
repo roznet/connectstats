@@ -34,6 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
 // Set a navigation Controller to present the login web from
 @property (nonatomic,weak) UINavigationController * navigationController;
 @property (nonatomic,readonly) NSString * oauthToken;
+@property (nonatomic,readonly) NSUInteger tokenId;
 
 -(instancetype)initNextWith:(GCConnectStatsRequest*)current;
 
