@@ -24,9 +24,10 @@
 //  
 
 #import "GCGarminRequest.h"
+@import AuthenticationServices;
 @class GTMOAuth2Authentication;
 
-@interface GCWithingsReqBase : GCGarminReqBase
+@interface GCWithingsReqBase : GCGarminReqBase<ASWebAuthenticationPresentationContextProviding>
 @property (nonatomic,retain) UINavigationController * navigationController;
 @property (nonatomic,retain) NSString * userId;
 @property (nonatomic,retain) GTMOAuth2Authentication * withingsAuth;
