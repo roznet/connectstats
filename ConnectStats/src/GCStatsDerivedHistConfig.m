@@ -29,40 +29,29 @@
 #import "GCAppGlobal.h"
 
 @implementation GCStatsDerivedHistConfig
+
 +(GCStatsDerivedHistConfig*)config{
     GCStatsDerivedHistConfig * rv = [[[GCStatsDerivedHistConfig alloc] init] autorelease];
     if( rv){
-        [rv setDateForLookbackBucket:@"-6m"];;
+        rv.lookbackPeriod = [GCLagPeriod periodFor:gcLagPeriodSixMonths];
         rv.mode = gcDerivedHistModeAbsolute;
         rv.smoothing = gcDerivedHistSmoothingMax;
         rv.pointsForGraphs = @[ @(0), @(60), @(1800) ];
-        ;
-        rv.numberOfDaysForLongTerm = 15;
-        rv.numberOfDaysForShortTerm = 0;
 
+        rv.longTermPeriod = [GCLagPeriod periodFor:gcLagPeriodTwoWeeks];
+        rv.shortTermPeriod = [GCLagPeriod periodFor:gcLagPeriodNone];
     }
     return rv;
 }
 -(void)dealloc{
-    [_fromDate release];
+    [_shortTermPeriod release];
+    [_longTermPeriod release];
+    [_lookbackPeriod release];
     [super dealloc];
 }
--(NSTimeInterval)timeIntervalForLongTerm{
-    return self.numberOfDaysForLongTerm * 24*60*60;
-}
 
--(NSTimeInterval)timeIntervalForShortTerm{
-    return self.numberOfDaysForShortTerm * 24*60*60;
-}
-
--(void)setDateForLookbackBucket:(NSString*)bucket{
-    NSString * useBucket = bucket;
-    if( ! [useBucket hasPrefix:@"-"] ){
-        useBucket = [NSString stringWithFormat:@"-%@", useBucket];
-    }
-    NSDate *from = [[[GCAppGlobal organizer] lastActivity].date dateByAddingGregorianComponents:[NSDateComponents dateComponentsFromString:useBucket]];
-    
-    self.fromDate = from;
+-(NSDate*)fromDate{
+    return [self.lookbackPeriod applyToDate:[[GCAppGlobal organizer] lastActivity].date];
 }
 
 @end
