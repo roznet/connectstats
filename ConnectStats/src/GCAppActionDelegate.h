@@ -25,6 +25,13 @@
 
 #import <Foundation/Foundation.h>
 
+@class GCActivityListViewController;
+@class GCActivityDetailViewController;
+@class KalViewController;
+@class GCStatsMultiFieldViewController;
+@class GCSettingsViewController;
+@class GCCalendarDataSource;
+
 @protocol GCAppActionDelegate <NSObject>
 
 -(void)focusOnActivityAtIndex:(NSUInteger)aIdx;
