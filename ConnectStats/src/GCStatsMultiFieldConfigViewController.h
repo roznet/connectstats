@@ -29,7 +29,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface GCStatsMultiFieldConfigViewController : UITableViewController
+@interface GCStatsMultiFieldConfigViewController2 : UITableViewController
 
 @end
 
