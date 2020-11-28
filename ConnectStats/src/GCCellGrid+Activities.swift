@@ -35,7 +35,7 @@ extension GCCellGrid {
         
         let nu = GCNumberWithUnit(unit: GCUnit.meter(), andValue: 2.0)
         
-        geometry.adjust(for: nu)
+        //geometry.adjust(for: nu)
     }
     
 }
