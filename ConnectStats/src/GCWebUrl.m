@@ -25,12 +25,6 @@
 
 #import "GCWebUrl.h"
 
-// Withings:
-// Your OAuth key is :REMOVED
-// Your OAuth secret is :REMOVED
-// https://oauth.withings.com/account/request_token
-// https://oauth.withings.com/account/authorize
-
 // Garmin
 //
 // Fit Files:
@@ -421,29 +415,5 @@ NSString * GCWebGoogleEarthURL( NSString*aId){
     //server = @"localhost/connectstats";
 #endif
     return [NSString stringWithFormat:@"%@/kml/%@.kmz",server,aId];
-}
-
-#pragma mark - Withings
-
-NSString * GCWebWithingsOnce(){
-    if (useSimulator) {
-        return [NSString stringWithFormat:@"%@/garminsimul/withings.php?which=once",simulatorURL];
-    }else{
-        return @"https://wbsapi.withings.net/once?action=get";
-    }
-}
-NSString * GCWebWithingsUserList(NSString*email,NSString*hash){
-    if (useSimulator) {
-        return [NSString stringWithFormat:@"%@/garminsimul/withings.php?which=userlist",simulatorURL];
-    }else{
-        return [NSString stringWithFormat:@"https://wbsapi.withings.net/account?action=getuserslist&email=%@&hash=%@",email,hash];
-    }
-}
-NSString * GCWebWithingsMeasure(NSString*uid,NSString*key){
-    if (useSimulator) {
-        return [NSString stringWithFormat:@"%@/garminsimul/withings.php?which=measure&uid=%@",simulatorURL,uid];
-    }else{
-        return [NSString stringWithFormat:@"https://wbsapi.withings.net/measure?action=getmeas&userid=%@&publickey=%@&category=1",uid,key];
-    }
 }
 
