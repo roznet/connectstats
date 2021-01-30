@@ -29,5 +29,8 @@
 @interface GCAppDelegate (Swift)
 
 -(void)handleFitFile;
+-(void)handleAppRating;
 -(void)stravaSignout;
+-(BOOL)startInit;
+-(void)startSuccessful;
 @end
