@@ -24,16 +24,17 @@
 //  
 
 #import <Foundation/Foundation.h>
+@class GCActivityType;
 
 NS_ASSUME_NONNULL_BEGIN
 
 @protocol GCViewActivityTypeButtonDelegate <NSObject>
 
 -(BOOL)useFilter;
--(NSString*)activityType;
--(void)setupForCurrentActivityType:(NSString*)aType andFilter:(BOOL)aFilter;
+-(GCActivityType*)activityTypeDetail;
+-(void)setupForCurrentActivityTypeDetail:(GCActivityType*)aType andFilter:(BOOL)aFilter;
 @optional
--(NSArray*)listActivityTypes;
+-(NSArray<GCActivityType*>*)listActivityTypes;
 -(BOOL)useColoredIcons;
 -(BOOL)ignoreFilter;
 @end
