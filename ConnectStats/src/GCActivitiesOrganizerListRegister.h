@@ -36,6 +36,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,readonly) NSUInteger reachedExisting;
 @property (nonatomic,readonly,nullable) NSArray<NSString*>*childIds;
 /**
+ * For background mode, will only update new activities
+ */
+@property (nonatomic,assign) BOOL updateNewOnly;
+
+/**
  Create object to register list of activities
  isFirst should be true if first list provided, when multiple list to update the behavior to
  delete existing is different:
