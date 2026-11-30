@@ -40,6 +40,10 @@
 7. Keep the depth of the statistics: every slicing dimension available today stays available
    (§5.3).
 
+Rule: the new UI has no Garmin-direct features (login, Garmin settings rows, Garmin error
+alerts). If a screen depends on a Garmin-only path, flag it and agree how to remove it or route it
+through ConnectStats (see "Service modernization" in `swift-modernization.md`).
+
 ### Non-goals
 
 - Migrating `GCActivity`, `GCActivitiesOrganizer`, `GCField`, the database or the service layer.
