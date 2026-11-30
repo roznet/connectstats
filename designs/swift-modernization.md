@@ -103,6 +103,13 @@ The UI rebuild has its own plan: see `ui-modernization.md`.
 **Goal:** keep only the services the app uses (ConnectStats server, Strava, HealthKit), delete
 the direct Garmin code, and leave a smaller service layer that is easier to move to Swift.
 
+### Rule
+
+**No direct Garmin access.** Everything Garmin reaches the app through the ConnectStats server.
+Any code found during the modernization (UI or services) that still talks to Garmin directly, or
+depends on a Garmin-only path, is not ported. It is flagged and discussed first, to agree how to
+remove it or route it through ConnectStats, since it may hide a dependency the lists below missed.
+
 ### Why Garmin direct is dead code
 
 - Every Garmin request is gated by `[GCGarminReqBase killSwitchTriggered]` (`GCGarminRequest.m:37`),
