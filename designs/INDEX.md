@@ -42,6 +42,11 @@ Plan to rebuild the UI layer in Swift (SwiftUI, Swift Charts) with a single mode
 Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
 → Full doc: ui-modernization.md
 
+### ui-modern-foundation
+What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the per-tab modern UI switch, the activity row builder and the modern list skeleton. Decisions and gotchas.
+Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`
+→ Full doc: ui-modern-foundation.md
+
 ## Key External Dependencies
 
 | Dependency | Purpose |

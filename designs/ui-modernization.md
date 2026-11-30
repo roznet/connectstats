@@ -4,8 +4,8 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** proposal, not started (2026-11).
-**Related:** `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
+**Status:** phase 1 foundation and the first slice of phase 2 (list skeleton behind the switch) implemented in issue #120; see `ui-modern-foundation.md` for what exists and the decisions taken (2026-11).
+**Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
 ---

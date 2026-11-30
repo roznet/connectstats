@@ -565,3 +565,16 @@
 "Summary" = "Summary";
 "Yearly" = "Yearly";
 
+/* Modern UI (designs/ui-modernization.md) */
+"ui.metric.distance" = "Distance";
+"ui.metric.duration" = "Durée";
+"ui.metric.pace" = "Allure";
+"ui.metric.speed" = "Vitesse";
+"ui.metric.heartrate.short" = "FC";
+"ui.metric.elevation.short" = "D+";
+"ui.metric.power.short" = "Puiss.";
+"ui.date.today" = "Aujourd’hui";
+"ui.date.yesterday" = "Hier";
+"ui.list.empty" = "Aucune activité";
+"ui.list.empty.detail" = "Les activités apparaissent ici une fois téléchargées.";
+"ui.settings.modernlist" = "Nouvelle liste d’activités (bêta)";

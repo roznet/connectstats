@@ -29,6 +29,7 @@
 #import "GCViewIcons.h"
 #import "GCWebConnect+Requests.h"
 #import "GCService.h"
+#import "ConnectStats-Swift.h"
 
 @interface GCTabBarController ()
 @property (nonatomic,retain)  GCActivityListViewController * activityListViewController;
@@ -46,6 +47,7 @@
 @implementation GCTabBarController
 
 -(void)dealloc{
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
     [_activityDetailViewController release];
     [_activityListViewController release];
     [_calendarViewController release];
@@ -148,7 +150,9 @@
     UITabBarItem * settingsItem	= [[UITabBarItem alloc] initWithTitle:NSLocalizedString(@"Config",      @"TabBar Title")	image:configImg tag:0];
     self.settingsItem = settingsItem;
     
-    UINavigationController *activityNav	= [[UINavigationController alloc] initWithRootViewController:_activityListViewController];
+    // Tab factory: modern list when its switch is on (tester builds only). The legacy list
+    // controller is still created, since GCAppActionDelegate callers reach it directly.
+    UINavigationController *activityNav	= [[UINavigationController alloc] initWithRootViewController:[self activityListRootViewController]];
     UINavigationController *detailNav	= [[UINavigationController alloc] initWithRootViewController:_activityDetailViewController];
     UINavigationController *calendarNav	= [[UINavigationController alloc] initWithRootViewController:_calendarViewController];
     UINavigationController *statsNav	= [[UINavigationController alloc] initWithRootViewController:_fieldListViewController];
@@ -200,6 +204,43 @@
     [calendarNav release];
     [statsNav release];
     [settingsNav release];
+
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(modernUISettingMayHaveChanged) name:kNotifySettingsChange object:nil];
+}
+
+#pragma mark - Modern UI switch
+
+-(UIViewController*)activityListRootViewController{
+    if ([GCModernUI isEnabledForTab:GCModernUITabList]) {
+        return RZReturnAutorelease([[GCModernActivityListViewController alloc] init]);
+    }
+    return self.activityListViewController;
+}
+
+/// Swap the list tab when the switch in Settings > Advanced changed, without a restart.
+-(void)modernUISettingMayHaveChanged{
+    UINavigationController * activityNav = self.viewControllers.firstObject;
+    if (![activityNav isKindOfClass:[UINavigationController class]]) {
+        return;
+    }
+    BOOL wantModern = [GCModernUI isEnabledForTab:GCModernUITabList];
+    BOOL isModern = [activityNav.viewControllers.firstObject isKindOfClass:[GCModernActivityListViewController class]];
+    if (wantModern != isModern) {
+        // A fresh navigation controller, so the bar appearance set by the modern screen
+        // does not leak into the legacy one (and the other way round). Release the old
+        // root first: a view controller can only sit in one navigation stack.
+        activityNav.viewControllers = @[ RZReturnAutorelease([[UIViewController alloc] init]) ];
+        UINavigationController * nav = RZReturnAutorelease([[UINavigationController alloc] initWithRootViewController:[self activityListRootViewController]]);
+        nav.tabBarItem = activityNav.tabBarItem;
+        nav.navigationBar.barStyle = activityNav.navigationBar.barStyle;
+        NSMutableArray<UIViewController*> * controllers = [NSMutableArray arrayWithArray:self.viewControllers];
+        controllers[0] = nav;
+        BOOL wasSelected = self.selectedIndex == 0;
+        self.viewControllers = controllers;
+        if (wasSelected) {
+            self.selectedIndex = 0;
+        }
+    }
 }
 
 -(void)viewWillAppear:(BOOL)animated{
