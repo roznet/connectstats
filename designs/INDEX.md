@@ -56,3 +56,5 @@ Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
 2. **Data model**: Review data-model.md for GCActivity and related classes
 3. **Service sync issues**: See service-integrations.md for auth flows and error handling
 4. **UI changes**: Refer to ui-architecture.md for view controller patterns
+
+<!-- review bot smoke test: this PR is closed without merging -->
