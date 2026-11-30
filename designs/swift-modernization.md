@@ -81,6 +81,8 @@ Migrate one category/extension at a time rather than whole classes.
 
 ### Lower Priority (UI)
 
+The UI rebuild has its own plan: see `ui-modernization.md`.
+
 | Component | Reason | Complexity |
 |-----------|--------|------------|
 | `GCActivityListViewController.m` | Already has Swift cells | Medium |
