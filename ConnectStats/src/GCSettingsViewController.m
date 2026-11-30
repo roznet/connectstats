@@ -206,14 +206,43 @@
     // Uncomment the following line to display an Edit button in the navigation bar for this view controller.
     // self.navigationItem.rightBarButtonItem = self.editButtonItem;
     self.tableView.backgroundView = nil;
-    self.tableView.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorGroupedTable];
-    if ([GCViewConfig isVoltCobaltStyle]) {
-        self.tableView.separatorColor = [UIColor colorWithRed:0x25/255.0 green:0x2A/255.0 blue:0x38/255.0 alpha:1.0];
-    }
+    [self updateVoltCobaltAppearance];
 }
 -(void)viewWillAppear:(BOOL)animated{
     [super viewWillAppear:animated];
     [GCViewConfig setupViewController:self];
+    [self updateVoltCobaltAppearance];
+}
+
+-(void)updateVoltCobaltAppearance{
+    self.tableView.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorGroupedTable];
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        self.tableView.separatorColor = [UIColor colorWithRed:0x25/255.0 green:0x2A/255.0 blue:0x38/255.0 alpha:1.0];
+        GCSettingsThemeHeaderView * header = nil;
+        if ([self.tableView.tableHeaderView isKindOfClass:[GCSettingsThemeHeaderView class]]) {
+            header = (GCSettingsThemeHeaderView*)self.tableView.tableHeaderView;
+        } else {
+            CGFloat w = self.tableView.bounds.size.width > 0 ? self.tableView.bounds.size.width : [UIScreen mainScreen].bounds.size.width;
+            header = [[[GCSettingsThemeHeaderView alloc] initWithFrame:CGRectMake(0, 0, w, [GCSettingsThemeHeaderView preferredHeight])] autorelease];
+            __block GCSettingsViewController * weakSelf = self;
+            header.onTap = ^{
+                NSArray * skins = [GCViewConfigSkin availableSkinNames];
+                NSString * skin = [[GCAppGlobal profile] configGetString:CONFIG_SKIN_NAME defaultValue:kGCSkinNameVoltCobalt];
+                NSUInteger selected = [skins indexOfObject:skin];
+                GCCellEntryListViewController * choices = [GCViewConfig standardEntryListViewController:skins selected:selected];
+                choices.entryFieldDelegate = weakSelf;
+                choices.identifierInt = GC_IDENTIFIER(GC_SECTION_PARAMS, GC_SETTINGS_SKIN);
+                [weakSelf.navigationController pushViewController:choices animated:YES];
+            };
+            self.tableView.tableHeaderView = header;
+        }
+        NSString * skin = [[GCAppGlobal profile] configGetString:CONFIG_SKIN_NAME defaultValue:kGCSkinNameVoltCobalt];
+        [header updateWithSkinName:skin];
+    } else {
+        if ([self.tableView.tableHeaderView isKindOfClass:[GCSettingsThemeHeaderView class]]) {
+            self.tableView.tableHeaderView = nil;
+        }
+    }
 }
 
 - (void)didReceiveMemoryWarning
@@ -732,9 +761,32 @@
         }
     }
     
-    rv.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        rv.backgroundColor = [UIColor colorWithRed:0x18/255.0 green:0x1B/255.0 blue:0x24/255.0 alpha:1.0];
+        if ([rv isKindOfClass:[GCCellEntrySwitch class]]) {
+            GCCellEntrySwitch * sc = (GCCellEntrySwitch*)rv;
+            sc.toggle.onTintColor = [UIColor colorWithRed:0xE2/255.0 green:0xFA/255.0 blue:0x48/255.0 alpha:1.0];
+        }
+    } else {
+        rv.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
+    }
     
     return rv ?: [GCCellGrid cellGrid:tableView];
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)sectionI {
+    if (![GCViewConfig isVoltCobaltStyle]) {
+        return nil;
+    }
+    NSInteger section = [self.remap section:sectionI];
+    switch (section) {
+        case GC_SECTION_LOGIN:    return @"Comptes & Données";
+        case GC_SECTION_PARAMS:   return @"Préférences";
+        case GC_SECTION_OTHER:    return @"Aide & Diagnostic";
+        case GC_SECTION_ADVANCED: return @"Avancé";
+        case GC_SECTION_LOG:      return @"Débogage";
+        default:                  return nil;
+    }
 }
 
 -(void)cellWasChanged:(id<GCEntryFieldProtocol>)cell{
@@ -1076,6 +1128,7 @@
 }
 
 -(void)reloadView{
+    [self updateVoltCobaltAppearance];
     [self.tableView reloadData];
 }
 

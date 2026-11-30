@@ -731,3 +731,385 @@ class GCCellActivity: UITableViewCell {
         onTapWeeklySummary?()
     }
 }
+
+// MARK: - Modern Calendar Summary Card Cell (Volt & Cobalt)
+
+@objcMembers
+class GCCalendarSummaryCardCellModern: UITableViewCell {
+    static let reuseIdentifier = "GCCalendarSummaryCardCellModern"
+    static let defaultHeight: CGFloat = 136.0
+
+    private let cardView = UIView()
+    private let periodLabel = UILabel()
+    private let deltaPill = UILabel()
+    private let distValueLabel = UILabel()
+    private let distSubLabel = UILabel()
+    private let durValueLabel = UILabel()
+    private let durSubLabel = UILabel()
+    private let countValueLabel = UILabel()
+    private let countSubLabel = UILabel()
+    private let progressTrack = UIView()
+    private let progressFill = UIView()
+    private let progressGradient = CAGradientLayer()
+
+    private var progressRatio: CGFloat = 0.65
+
+    private static let monthFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.locale = Locale(identifier: "fr_FR")
+        df.dateFormat = "LLLL yyyy"
+        return df
+    }()
+
+    private static let weekFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.locale = Locale(identifier: "fr_FR")
+        df.dateFormat = "d MMM"
+        return df
+    }()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupViews()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupViews()
+    }
+
+    private func setupViews() {
+        selectionStyle = .none
+        backgroundColor = .clear
+        contentView.backgroundColor = .clear
+
+        cardView.backgroundColor = UIColor(red: 0x18/255.0, green: 0x1B/255.0, blue: 0x24/255.0, alpha: 1.0)
+        cardView.layer.cornerRadius = 18
+        cardView.layer.borderWidth = 1.0
+        cardView.layer.borderColor = UIColor(red: 0x25/255.0, green: 0x2A/255.0, blue: 0x38/255.0, alpha: 1.0).cgColor
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(cardView)
+
+        periodLabel.font = UIFont.systemFont(ofSize: 11, weight: .bold)
+        periodLabel.textColor = UIColor(red: 0x8C/255.0, green: 0x95/255.0, blue: 0xA6/255.0, alpha: 1.0)
+        periodLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        deltaPill.font = UIFont.monospacedDigitSystemFont(ofSize: 11, weight: .bold)
+        deltaPill.textAlignment = .center
+        deltaPill.layer.cornerRadius = 10
+        deltaPill.clipsToBounds = true
+        deltaPill.translatesAutoresizingMaskIntoConstraints = false
+
+        let topRow = UIStackView(arrangedSubviews: [periodLabel, UIView(), deltaPill])
+        topRow.axis = .horizontal
+        topRow.alignment = .center
+        topRow.translatesAutoresizingMaskIntoConstraints = false
+        cardView.addSubview(topRow)
+
+        func configureMetric(_ val: UILabel, _ sub: UILabel, title: String) -> UIStackView {
+            val.font = UIFont.monospacedDigitSystemFont(ofSize: 20, weight: .heavy)
+            val.textColor = UIColor(red: 0xF4/255.0, green: 0xF6/255.0, blue: 0xFA/255.0, alpha: 1.0)
+            val.adjustsFontSizeToFitWidth = true
+            val.minimumScaleFactor = 0.75
+            sub.font = UIFont.systemFont(ofSize: 11, weight: .medium)
+            sub.textColor = UIColor(red: 0x8C/255.0, green: 0x95/255.0, blue: 0xA6/255.0, alpha: 1.0)
+            sub.text = title
+            let st = UIStackView(arrangedSubviews: [val, sub])
+            st.axis = .vertical
+            st.spacing = 2
+            return st
+        }
+
+        let metricsRow = UIStackView(arrangedSubviews: [
+            configureMetric(distValueLabel, distSubLabel, title: "Distance"),
+            configureMetric(durValueLabel, durSubLabel, title: "Durée"),
+            configureMetric(countValueLabel, countSubLabel, title: "Séances")
+        ])
+        metricsRow.axis = .horizontal
+        metricsRow.distribution = .fillEqually
+        metricsRow.spacing = 8
+        metricsRow.translatesAutoresizingMaskIntoConstraints = false
+        cardView.addSubview(metricsRow)
+
+        progressTrack.backgroundColor = UIColor.white.withAlphaComponent(0.06)
+        progressTrack.layer.cornerRadius = 3
+        progressTrack.clipsToBounds = true
+        progressTrack.translatesAutoresizingMaskIntoConstraints = false
+        cardView.addSubview(progressTrack)
+
+        progressFill.layer.cornerRadius = 3
+        progressFill.clipsToBounds = true
+        progressGradient.startPoint = CGPoint(x: 0, y: 0.5)
+        progressGradient.endPoint = CGPoint(x: 1, y: 0.5)
+        progressFill.layer.addSublayer(progressGradient)
+        progressTrack.addSubview(progressFill)
+
+        NSLayoutConstraint.activate([
+            cardView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 6),
+            cardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+            cardView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
+            cardView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),
+
+            topRow.topAnchor.constraint(equalTo: cardView.topAnchor, constant: 14),
+            topRow.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
+            topRow.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
+
+            deltaPill.heightAnchor.constraint(equalToConstant: 20),
+
+            metricsRow.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 10),
+            metricsRow.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
+            metricsRow.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
+
+            progressTrack.topAnchor.constraint(equalTo: metricsRow.bottomAnchor, constant: 12),
+            progressTrack.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
+            progressTrack.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
+            progressTrack.heightAnchor.constraint(equalToConstant: 6)
+        ])
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        cardView.layoutIfNeeded()
+        let trackW = progressTrack.bounds.width
+        let fillW = max(12, trackW * progressRatio)
+        progressFill.frame = CGRect(x: 0, y: 0, width: fillW, height: 6)
+        progressGradient.frame = progressFill.bounds
+    }
+
+    @objc func setup(with holder: GCHistoryAggregatedDataHolder?,
+                     comparisonHolder: GCHistoryAggregatedDataHolder?,
+                     isMonthly: Bool) {
+        let volt = UIColor(red: 0xE2/255.0, green: 0xFA/255.0, blue: 0x48/255.0, alpha: 1.0)
+        let cobalt = UIColor(red: 0x5B/255.0, green: 0x8C/255.0, blue: 0xFF/255.0, alpha: 1.0)
+        let cyan = UIColor(red: 0x38/255.0, green: 0xD9/255.0, blue: 0xF5/255.0, alpha: 1.0)
+        let coral = UIColor(red: 0xFF/255.0, green: 0x8A/255.0, blue: 0x5B/255.0, alpha: 1.0)
+
+        if isMonthly {
+            progressGradient.colors = [cyan.cgColor, cobalt.cgColor]
+            if let d = holder?.date {
+                periodLabel.text = "MOIS · \(Self.monthFormatter.string(from: d).uppercased())"
+            } else {
+                periodLabel.text = "RÉSUMÉ MENSUEL"
+            }
+        } else {
+            progressGradient.colors = [cobalt.cgColor, volt.cgColor]
+            if let d = holder?.date {
+                periodLabel.text = "SEMAINE DU \(Self.weekFormatter.string(from: d).uppercased())"
+            } else {
+                periodLabel.text = "SEMAINE EN COURS"
+            }
+        }
+
+        guard let holder = holder else {
+            distValueLabel.text = "—"
+            durValueLabel.text = "—"
+            countValueLabel.text = "0"
+            deltaPill.isHidden = true
+            progressRatio = 0.08
+            setNeedsLayout()
+            return
+        }
+
+        let actType = holder.activityType
+        let distField = GCField(for: gcFieldFlag.sumDistance, andActivityType: actType)
+        let durField = GCField(for: gcFieldFlag.sumDuration, andActivityType: actType)
+
+        var distKm: Double = 0
+        if let distField = distField, let dNU = holder.number(withUnit: distField, statType: .sum) {
+            let kmUnit = GCUnit(forKey: "kilometer")
+            let converted = kmUnit != nil ? dNU.convert(to: kmUnit!) : dNU
+            distKm = converted.value
+        }
+
+        var durSec: Double = 0
+        if let durField = durField, let tNU = holder.number(withUnit: durField, statType: .sum) {
+            let secUnit = GCUnit(forKey: "second")
+            let converted = secUnit != nil ? tNU.convert(to: secUnit!) : tNU
+            durSec = converted.value
+        }
+
+        var countVal: Int = 0
+        if let distField = distField, let cNU = holder.number(withUnit: distField, statType: .cnt) {
+            countVal = Int(cNU.value.rounded())
+        } else if let durField = durField, let cNU = holder.number(withUnit: durField, statType: .cnt) {
+            countVal = Int(cNU.value.rounded())
+        }
+
+        if distKm >= 0.1 {
+            distValueLabel.text = String(format: "%.1f km", distKm).replacingOccurrences(of: ".", with: ",")
+        } else {
+            distValueLabel.text = "—"
+        }
+
+        let totalMin = Int(durSec / 60.0)
+        let h = totalMin / 60
+        let m = totalMin % 60
+        if h > 0 {
+            durValueLabel.text = String(format: "%dh %02dm", h, m)
+        } else if m > 0 {
+            durValueLabel.text = "\(m) min"
+        } else {
+            durValueLabel.text = "—"
+        }
+
+        countValueLabel.text = "\(countVal)"
+
+        // Delta pill vs previous week/month
+        var compPrimary: Double = 0
+        let curPrimary: Double = distKm >= 0.1 ? distKm : durSec
+        if let comp = comparisonHolder {
+            if distKm >= 0.1, let distField = distField, let cNU = comp.number(withUnit: distField, statType: .sum) {
+                let kmUnit = GCUnit(forKey: "kilometer")
+                compPrimary = (kmUnit != nil ? cNU.convert(to: kmUnit!) : cNU).value
+            } else if let durField = durField, let cNU = comp.number(withUnit: durField, statType: .sum) {
+                let secUnit = GCUnit(forKey: "second")
+                compPrimary = (secUnit != nil ? cNU.convert(to: secUnit!) : cNU).value
+            }
+        }
+
+        if compPrimary > 0.01 && curPrimary > 0 {
+            let pct = Int(((curPrimary - compPrimary) / compPrimary * 100.0).rounded())
+            let sign = pct >= 0 ? "+" : ""
+            deltaPill.text = "  \(sign)\(pct)% vs préc.  "
+            deltaPill.isHidden = false
+            if pct >= 0 {
+                deltaPill.backgroundColor = (isMonthly ? cobalt : volt).withAlphaComponent(0.16)
+                deltaPill.textColor = isMonthly ? cobalt : volt
+            } else {
+                deltaPill.backgroundColor = coral.withAlphaComponent(0.16)
+                deltaPill.textColor = coral
+            }
+            let ratio = CGFloat(curPrimary / max(compPrimary * 1.15, curPrimary))
+            progressRatio = min(1.0, max(0.18, ratio))
+        } else {
+            deltaPill.isHidden = true
+            progressRatio = countVal > 0 ? 0.65 : 0.08
+        }
+        setNeedsLayout()
+    }
+}
+
+// MARK: - Modern Settings Theme Header Card (Volt & Cobalt)
+
+@objcMembers
+class GCSettingsThemeHeaderView: UIView {
+    static let preferredHeight: CGFloat = 104.0
+
+    @objc var onTap: (() -> Void)?
+
+    private let cardView = UIView()
+    private let bgGradient = CAGradientLayer()
+    private let kickerLabel = UILabel()
+    private let titleLabel = UILabel()
+    private let subtitleLabel = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupViews()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupViews()
+    }
+
+    private func setupViews() {
+        backgroundColor = .clear
+
+        cardView.layer.cornerRadius = 20
+        cardView.clipsToBounds = true
+        cardView.layer.borderWidth = 1.0
+        cardView.layer.borderColor = UIColor(red: 0xE2/255.0, green: 0xFA/255.0, blue: 0x48/255.0, alpha: 0.35).cgColor
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(cardView)
+
+        bgGradient.colors = [
+            UIColor(red: 0x1E/255.0, green: 0x24/255.0, blue: 0x36/255.0, alpha: 1.0).cgColor,
+            UIColor(red: 0x15/255.0, green: 0x19/255.0, blue: 0x24/255.0, alpha: 1.0).cgColor
+        ]
+        bgGradient.startPoint = CGPoint(x: 0, y: 0)
+        bgGradient.endPoint = CGPoint(x: 1, y: 1)
+        cardView.layer.insertSublayer(bgGradient, at: 0)
+
+        kickerLabel.text = "APPARENCE ACTIVE"
+        kickerLabel.font = UIFont.systemFont(ofSize: 10, weight: .bold)
+        kickerLabel.textColor = UIColor(red: 0xE2/255.0, green: 0xFA/255.0, blue: 0x48/255.0, alpha: 1.0)
+
+        titleLabel.text = "Volt & Cobalt"
+        titleLabel.font = UIFont.systemFont(ofSize: 18, weight: .heavy)
+        titleLabel.textColor = UIColor(red: 0xF4/255.0, green: 0xF6/255.0, blue: 0xFA/255.0, alpha: 1.0)
+
+        subtitleLabel.text = "Toucher pour changer de thème ›"
+        subtitleLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
+        subtitleLabel.textColor = UIColor(red: 0x8C/255.0, green: 0x95/255.0, blue: 0xA6/255.0, alpha: 1.0)
+
+        let leftStack = UIStackView(arrangedSubviews: [kickerLabel, titleLabel, subtitleLabel])
+        leftStack.axis = .vertical
+        leftStack.spacing = 3
+        leftStack.translatesAutoresizingMaskIntoConstraints = false
+        cardView.addSubview(leftStack)
+
+        let swatchColors: [UIColor] = [
+            UIColor(red: 0xE2/255.0, green: 0xFA/255.0, blue: 0x48/255.0, alpha: 1.0),
+            UIColor(red: 0x5B/255.0, green: 0x8C/255.0, blue: 0xFF/255.0, alpha: 1.0),
+            UIColor(red: 0x38/255.0, green: 0xD9/255.0, blue: 0xF5/255.0, alpha: 1.0),
+            UIColor(red: 0xFF/255.0, green: 0x8A/255.0, blue: 0x5B/255.0, alpha: 1.0)
+        ]
+        let swatchStack = UIStackView()
+        swatchStack.axis = .horizontal
+        swatchStack.spacing = 6
+        swatchStack.translatesAutoresizingMaskIntoConstraints = false
+        for color in swatchColors {
+            let dot = UIView()
+            dot.backgroundColor = color
+            dot.layer.cornerRadius = 9
+            dot.layer.borderWidth = 2
+            dot.layer.borderColor = UIColor(red: 0x0E/255.0, green: 0x10/255.0, blue: 0x15/255.0, alpha: 1.0).cgColor
+            dot.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                dot.widthAnchor.constraint(equalToConstant: 18),
+                dot.heightAnchor.constraint(equalToConstant: 18)
+            ])
+            swatchStack.addArrangedSubview(dot)
+        }
+        cardView.addSubview(swatchStack)
+
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
+        cardView.addGestureRecognizer(tap)
+
+        NSLayoutConstraint.activate([
+            cardView.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            cardView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            cardView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            cardView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+
+            leftStack.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
+            leftStack.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: 16),
+
+            swatchStack.centerYAnchor.constraint(equalTo: cardView.centerYAnchor),
+            swatchStack.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -16),
+            swatchStack.leadingAnchor.constraint(greaterThanOrEqualTo: leftStack.trailingAnchor, constant: 10)
+        ])
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        cardView.layoutIfNeeded()
+        bgGradient.frame = cardView.bounds
+    }
+
+    @objc func update(skinName: String) {
+        titleLabel.text = skinName
+    }
+
+    @objc private func handleTap() {
+        UIView.animate(withDuration: 0.1, animations: {
+            self.cardView.transform = CGAffineTransform(scaleX: 0.98, y: 0.98)
+        }, completion: { _ in
+            UIView.animate(withDuration: 0.15) {
+                self.cardView.transform = .identity
+            }
+            self.onTap?()
+        })
+    }
+}

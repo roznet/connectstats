@@ -130,7 +130,8 @@
     _calendarViewController.dataSource = _calendarDataSource;
     _calendarViewController.delegate = _calendarDataSource;
     _fieldListViewController = [[GCStatsMultiFieldViewController alloc] initWithStyle:UITableViewStylePlain];
-    _settingsViewController = [[GCSettingsViewController alloc] initWithStyle:UITableViewStyleGrouped];
+    UITableViewStyle settingsStyle = [GCViewConfig isVoltCobaltStyle] ? UITableViewStyleInsetGrouped : UITableViewStyleGrouped;
+    _settingsViewController = [[GCSettingsViewController alloc] initWithStyle:settingsStyle];
     
     UIImage * activityImg = [GCViewIcons tabBarIconFor:gcIconTabList];
     UIImage * detailImg   = [GCViewIcons tabBarIconFor:gcIconTabMap];

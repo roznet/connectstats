@@ -551,6 +551,8 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
          forCellReuseIdentifier:@"GCCellActivity"];
     [tableView registerClass:[GCCellActivityModern class]
       forCellReuseIdentifier:[GCCellActivityModern reuseIdentifier]];
+    [tableView registerClass:[GCCalendarSummaryCardCellModern class]
+      forCellReuseIdentifier:[GCCalendarSummaryCardCellModern reuseIdentifier]];
     if ([GCViewConfig isVoltCobaltStyle]) {
         tableView.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
         tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
@@ -646,6 +648,11 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
                 comparisonHolder = [self.weeklyStats dataForDate:comparisonBucket];
             }
         }
+        if( [GCViewConfig isVoltCobaltStyle] ){
+            GCCalendarSummaryCardCellModern * scell = [tableView dequeueReusableCellWithIdentifier:[GCCalendarSummaryCardCellModern reuseIdentifier] forIndexPath:indexPath];
+            [scell setupWith:holder comparisonHolder:comparisonHolder isMonthly:(indexPath.section == GC_SECTION_MONTHLY)];
+            return scell;
+        }
         if (holder) {
             GCStatsMultiFieldConfig * multiFieldConfig = [GCStatsMultiFieldConfig fieldListConfigFrom:nil];
             multiFieldConfig.calendarConfig.calendarUnit = calUnit;
@@ -680,6 +687,9 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
 }
 
 -(CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section{
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        return 4.0;
+    }
     return 20.0;
 }
 
@@ -696,8 +706,12 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
     CGFloat rv = 58;
-    if( [GCViewConfig isVoltCobaltStyle] && self.tableDisplay == gcCalendarTableDisplayActivities ){
-        return [GCCellActivityModern defaultHeight];
+    if( [GCViewConfig isVoltCobaltStyle] ){
+        if( self.tableDisplay == gcCalendarTableDisplayActivities ){
+            return [GCCellActivityModern defaultHeight];
+        }else{
+            return [GCCalendarSummaryCardCellModern defaultHeight];
+        }
     }
     if( [GCViewConfig is2021Style] || [GCViewConfig isVoltCobaltStyle] ){
         NSUInteger rows = 4;
