@@ -408,12 +408,12 @@ class GCCellActivity: UITableViewCell {
     static func sportSymbolName(for activityType: String) -> String {
         switch activityType {
         case GC_TYPE_RUNNING:    return "figure.run"
-        case GC_TYPE_CYCLING:    return "bicycle"
+        case GC_TYPE_CYCLING:    return "figure.outdoor.cycle"
         case GC_TYPE_SWIMMING:   return "figure.pool.swim"
         case GC_TYPE_HIKING:     return "figure.hiking"
         case GC_TYPE_WALKING:    return "figure.walk"
-        case GC_TYPE_FITNESS:    return "dumbbell.fill"
-        case GC_TYPE_TENNIS:     return "tennis.racket"
+        case GC_TYPE_FITNESS:    return "figure.strengthtraining.traditional"
+        case GC_TYPE_TENNIS:     return "figure.tennis"
         case GC_TYPE_SKI_DOWN, GC_TYPE_SKI_BACK: return "figure.skiing.downhill"
         case GC_TYPE_SKI_XC:     return "figure.skiing.crosscountry"
         case GC_TYPE_MULTISPORT: return "figure.mixed.cardio"
