@@ -63,7 +63,14 @@ Migrate one category/extension at a time rather than whole classes.
 
 ## Priority Migration Targets
 
-### High Priority (Service Modernization)
+### Order of the work
+
+The **UI rebuild comes first** (`ui-modernization.md`). Service modernization is a **separate
+track**, done after or alongside it, never as a prerequisite. The OAuth 2.0 migration is not part
+of either: its code has shipped in the app and the server, and the only step left is turning
+`garmin_login` on for everyone.
+
+### Service Modernization (separate track)
 
 The app syncs from two services only: the **ConnectStats server** (our own `connectstats_server`)
 and **Strava**, plus HealthKit on the device. Direct Garmin access (SSO login, Garmin Connect
@@ -74,7 +81,7 @@ focusing on ConnectStats and Strava**, not about rewriting the networking layer.
 | Component | Action | Complexity |
 |---|---|---|
 | Garmin direct code (`GCGarminLoginSSO*`, `GCGarminRequest*`, Garmin parsers) | Remove, after moving the few shared pieces | Medium |
-| `GCConnectStatsRequest*.m` | Switch on OAuth 2.0 before 31 Dec 2026; move to Swift when touched | Low to medium |
+| `GCConnectStatsRequest*.m` | OAuth 2.0 shipped (switch on for everyone pending); move to Swift when touched | Low to medium |
 | `GCStravaRequest*` | Already Swift; keep improving there | Low |
 | `GCWebConnect.m` | No rewrite. Simplify once Garmin dispatch is gone | Medium |
 
@@ -115,8 +122,8 @@ remove it or route it through ConnectStats, since it may hide a dependency the l
 - Every Garmin request is gated by `[GCGarminReqBase killSwitchTriggered]` (`GCGarminRequest.m:37`),
   which reads `CONFIG_GARMIN_KILL_SWITCH` with default **true**. Nothing in the app sets it to
   false, so Garmin direct never runs.
-- Login goes through the ConnectStats server (OAuth 1.0 today, OAuth 2.0 PKCE ready via
-  `GCGarminOAuth2Login.swift`). Garmin data reaches the app through the server.
+- Login goes through the ConnectStats server (OAuth 1.0 for most users, OAuth 2.0 PKCE via
+  `GCGarminOAuth2Login.swift` for the users switched on so far). Garmin data reaches the app through the server.
 
 ### What "Garmin" code must stay
 
@@ -158,8 +165,9 @@ Removing Garmin *network* code is not the same as removing Garmin from the app:
 
 ### Steps
 
-1. **Switch ConnectStats to OAuth 2.0** before Garmin retires OAuth 1.0 on 31 Dec 2026 (issue
-   #112). Server-side switch, independent of the rest.
+1. **Switch ConnectStats to OAuth 2.0 for everyone** before Garmin retires OAuth 1.0 on 31 Dec
+   2026 (issue #112). The app and server code has shipped and a few users are on it; what is
+   left is turning on the server setting. No code to write, independent of the rest.
 2. **Move the shared pieces**: FIT extraction helper out of `GCGarminActivityTrack13Request`,
    rename the OAuth 2.0 login class. No behaviour change. Tests green.
 3. **Remove the Garmin call sites** in `GCWebConnect+Requests.m`, `GCConnectStatsRequestFitFile.m`,
@@ -383,10 +391,12 @@ Complex logic requires manual conversion with:
 
 Migration is a long-term effort. Priorities:
 
-1. **Immediate**: Switch ConnectStats to OAuth 2.0 (before 31 Dec 2026), remove Garmin direct code
-2. **Short-term**: New features in Swift, extensions on existing classes
-3. **Medium-term**: Migrate service request layer
-4. **Long-term**: Core data model migration
+1. **Immediate**: UI rebuild (`ui-modernization.md`). In parallel, no code: turn OAuth 2.0 on for
+   everyone before 31 Dec 2026
+2. **Separate track**: Service modernization (remove Garmin direct code), see above
+3. **Short-term**: New features in Swift, extensions on existing classes
+4. **Medium-term**: Migrate service request layer
+5. **Long-term**: Core data model migration
 
 ---
 
