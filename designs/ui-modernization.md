@@ -16,7 +16,10 @@
 |---|---|
 | Rewrite the app? | **No.** Model, importers, organizer, database and services stay as they are. Only the UI layer is rebuilt. |
 | Build on PR 116? | **No.** PR 116 is used as the **visual spec** (screenshots, palette, SF Symbol mapping, layouts). Its code is not merged. |
-| Keep old looks? | **No.** One design. The skins (Original, Dark, Dynamic, Native iOS13, 2021) go away with the legacy UI. |
+| Keep old looks? | **No.** One design, in **light and dark** appearances following the system setting. The skins (Original, Dark, Dynamic, Native iOS13, 2021) go away with the legacy UI. |
+| Maps | **Apple Maps only** at first, behind a map provider protocol so Google Maps can be added later without touching screens. |
+| Calendar | Native **`UICalendarView`** with custom decorations, no third-party library. Fallback: a custom SwiftUI month grid styled like it. |
+| Features to drop | **None in stats and slicing.** Only presentation options and dead code are candidates. |
 | How to ship? | Screen by screen, behind a per-tab "modern UI" switch, legacy screen kept until the new one reaches parity, then deleted. |
 | UI technology | SwiftUI and Swift Charts for detail, stats, settings. `UICollectionView` + diffable data source with SwiftUI cells (`UIHostingConfiguration`) for long lists. Deployment target is iOS 18.6, so all of this is available. |
 | Where logic lives | In Swift **view models** (value types) built from the existing model. Views do no aggregation, no unit conversion, no string building. |
@@ -30,9 +33,12 @@
 1. Deliver the new visual design on every screen, iPhone and iPad.
 2. Leave the code **simpler** than today: no `if skin` branches, no grid templates, no duplicated palettes.
 3. Put a tested Swift boundary between UI and model: view models with unit tests.
-4. Keep every feature users rely on (see the inventory in §6), or drop it deliberately and on record.
-5. Correct units (metric/imperial via `GCUnit`) and localization (en, fr) everywhere.
+4. Keep every feature users rely on (see the inventory in §5), or drop it deliberately and on record.
+5. Correct units (metric/imperial via `GCUnit`), localization (en, fr), and light and dark
+   appearances everywhere.
 6. Smooth scrolling with large histories (10k+ activities) and no aggregation on the main thread.
+7. Keep the depth of the statistics: every slicing dimension available today stays available
+   (§5.3).
 
 ### Non-goals
 
@@ -101,10 +107,16 @@ Facts from the code as of 2026-11:
 - A Swift `Theme` namespace of **semantic tokens**, e.g. `Theme.Color.background`, `.card`,
   `.cardBorder`, `.textPrimary`, `.textSecondary`, `.accent`, `.sport(_ type: String)`,
   `Theme.Radius.card`, `Theme.Spacing.m`, `Theme.Font.metricValue`.
-- Colours live in the asset catalog as **named colours with appearance variants**. The dark
-  variant is the PR 116 palette (`#0E1015` background, `#181B24` card, `#252A38` border, volt
-  `#E2FA48`, cobalt `#5B8CFF`, cyan `#38D9F5`, coral `#FF8A5B`). This keeps light mode a data
-  change, not a code change (see open decision D1).
+- Colours live in the asset catalog as **named colours with light and dark variants**, and the
+  app follows the system appearance. Views never branch on the appearance themselves.
+- Dark variant: the PR 116 palette (`#0E1015` background, `#181B24` card, `#252A38` border,
+  volt `#E2FA48`, cobalt `#5B8CFF`, cyan `#38D9F5`, coral `#FF8A5B`).
+- Light variant: has to be designed, not derived. Constraint: volt `#E2FA48` has almost no
+  contrast on white, so in light mode volt is only used as a **fill** (with dark ink on top, as
+  the PR 116 weekly card already does), and accent **text and lines** use a darker token
+  (`accentInk`, an olive or the cobalt). Each token pair must pass WCAG AA (4.5:1 for text,
+  3:1 for chart lines) in both appearances. Phase 1 includes a small contrast test over the
+  token table.
 - Fonts use text styles (`.body`, `.caption`, ...) with `monospacedDigit()` for numbers, so
   Dynamic Type works.
 - Graph colours needed by existing RZUtils graph code (`GCSimpleGraph*`) during the transition are
@@ -152,13 +164,71 @@ Rules:
 | Screen | Technology | Why |
 |---|---|---|
 | Activity list | `UICollectionView` (list layout) + diffable data source, cells via `UIHostingConfiguration` | Proven scrolling over thousands of rows, SwiftUI cell code, cheap targeted updates |
-| Activity detail | SwiftUI `ScrollView` with sections; map via `UIViewControllerRepresentable` around the existing `GCMapViewController` at first | Static, layout heavy |
+| Activity detail | SwiftUI `ScrollView` with sections; map through `ActivityMapProvider` (§4.6) | Static, layout heavy |
 | Track graph, lap, swim lap | SwiftUI + Swift Charts | Replaces `GCSimpleGraphView` gestures with chart selection |
 | Stats | SwiftUI + Swift Charts | Dashboard plus drill-downs |
-| Calendar | SwiftUI; month grid custom or `UICalendarView` (see D4) | Removes the external Kal dependency |
+| Calendar | `UICalendarView` (wrapped for SwiftUI) + SwiftUI day and period panels below | Native iOS look, no dependency, removes Kal (§4.7) |
 | Settings | SwiftUI `Form` | Mostly standard rows |
 
-Maps: Apple Maps through MapKit for SwiftUI is the target. Google Maps support is decision D3.
+### 4.6 Maps
+
+Apple Maps only in the new UI, behind a provider protocol so Google can come back later as one
+new type, without changing any screen:
+
+```swift
+protocol ActivityMapProvider {
+    func makeView(for model: ActivityMapModel) -> AnyView        // or a UIView for UIKit hosts
+    func update(_ view: AnyView, with model: ActivityMapModel)
+}
+
+struct ActivityMapModel {          // built by a builder, unit tested
+    var track: [Segment]           // coordinates + gradient value per segment
+    var laps: [LapMarker]          // markers, fastest-unit markers, or none
+    var compareTrack: [Segment]?   // compare-activity overlay
+    var selectedPoint: TrackPointInfo?
+    var mapType: MapType           // standard, satellite, hybrid
+    var wind: WindInfo?
+}
+```
+
+- `AppleActivityMap` (MapKit for SwiftUI) is the only implementation at first.
+- All map logic (gradient colours, lap markers, nearest-point lookup for tap selection) lives in
+  `ActivityMapModel` builders, not in the provider, so a second provider only draws.
+- This mirrors the split the legacy code already has (`GCMapViewController` with
+  `GCMapAppleViewController` and `GCMapGoogleViewController`), with the logic moved out of the
+  view controllers.
+- The GoogleMaps package stays until phase 6, when the legacy map code is deleted. It is then
+  removed from `Package.resolved` unless a Google provider has been written by then.
+
+### 4.7 Calendar
+
+iOS has a native month calendar: **`UICalendarView`** (UIKit, iOS 16+). SwiftUI has no
+equivalent with per-day content (the graphical `DatePicker` is a picker only), so we host
+`UICalendarView` with `UIViewRepresentable`.
+
+What it gives us:
+- The system calendar look and behaviour, accessibility and Dynamic Type for free.
+- Single-date selection (`UICalendarSelectionSingleDate`) for the day panel.
+- Per-day **decorations**: a coloured dot, an SF Symbol, or a small custom `UIView`
+  (`.customView`). Custom views are enough for the "markers by type" mode (stacked
+  colour bars) and the distance/duration % modes (small ring with per-type arcs).
+- `calendar.firstWeekday` set from the app's first-day-of-week setting.
+- Refresh per day with `reloadDecorations(forDateComponents:animated:)`, cheap on data changes.
+
+Limits, and how we handle them:
+- The decoration area under the day number is small, so the text modes (distance, duration,
+  speed/steps as numbers) don't fit well. They move to the day panel below the grid and to
+  the weekly/monthly cards, and the grid keeps the visual modes.
+- Styling is limited to tint and fonts. Fine for a native look, which is the goal.
+
+Fallback, if `UICalendarView` proves too limiting during phase 5: a custom SwiftUI month grid
+(`Grid`/`LazyVGrid`), styled to look like the native calendar. That is a few hundred lines and
+avoids a dependency. Third-party calendars (HorizonCalendar, JTAppleCalendar) were considered and
+rejected: they add a package to keep resolved (see the ZIPFoundation note in `CLAUDE.md`) for
+little gain over either option.
+
+The per-day data the decorations need comes from a `DayMarkersBuilder`, extracted from
+`GCCalendarDataSource` (`GCCalendarDataDateMarkers`), and tested.
 
 ### 4.5 Navigation shell
 
@@ -169,7 +239,7 @@ Maps: Apple Maps through MapKit for SwiftUI is the target. Google Maps support i
   calendar, settings; supplementary: activity list; secondary: detail). Today iPad has no stats or
   calendar tab and `focusOnStatsSummary` is a no-op there. Fixing that is in scope.
 
-### 4.6 File layout
+### 4.8 File layout
 
 New code goes under `ConnectStats/src/UI/` with one type per file:
 
@@ -188,8 +258,8 @@ Adding files to `project.pbxproj` is expected and fine.
 ## 5. Screen specs
 
 Each screen lists what the **current** UI does (the parity checklist), and what the new screen does.
-"Keep", "redesign" and "drop?" mark the intent. "Drop?" items need a decision before that phase
-starts (§9).
+Policy (decision D5): nothing in statistics, slicing or analysis is dropped. Only presentation
+options made obsolete by the single design, and dead code, are removed. Each one is named below.
 
 ### 5.1 Activity list
 
@@ -207,8 +277,8 @@ starts (§9).
 - Keep: long-press preview (map or graph) with "Open". Redesign as a SwiftUI context-menu preview.
 - Keep: `focusOnListWithFilter` entry point (used from stats and calendar drill-down).
 - Hidden: typing the debug token in search toggles debug mode. Keep, moved to settings.
-- Drop?: extended display (3 vs 4 rows) and `CONFIG_SHOW_PHOTOS` (images cell never called).
-  The new card has one layout.
+- Drop (presentation only): extended display (3 vs 4 rows) and `CONFIG_SHOW_PHOTOS` (the images
+  cell is never called). The new card has one layout.
 
 **New screen**
 - Header: sport filter chips (types ordered by frequency) and a "this week" summary card
@@ -240,7 +310,8 @@ starts (§9).
 - **Swim lap screen**: keep lengths list toggle, prev/next.
 - **Map screen**: keep gradient field cycling, map type cycling, lap markers (markers / fastest
   unit / none), tap a point for info, legend, lap panel, wind compass, compare overlay.
-- Drop?: `exportImage` exists but nothing calls it. Either add a real share action (new) or delete.
+- Dead code: `exportImage` exists but nothing calls it. Delete it with the legacy screen. A real
+  share action can be a later feature.
 
 **New screen**
 - Hero header (PR 116 "Option B"): sport-coloured card with title, date and location, type pill,
@@ -268,6 +339,12 @@ starts (§9).
   Analysis".
 - Derived history: method, short/long X, lag and LT/ST periods.
 
+**Rule for this screen: nothing is dropped.** Slicing and advanced statistics are the core of
+the app. Every dimension in the checklist above (activity type, view choice, calendar unit,
+lookback, period type, comparison, field, derived field and month, X field, graph type) must stay
+reachable, and no more than one extra tap away than today. The redesign changes how these are
+presented and organised, not what is available.
+
 **New screen**
 - Top: the PR 116 dashboard: Week / Month / Year segments, 3 KPI tiles, bar chart of buckets with
   the peak highlighted, trend curve, records. All data from `PeriodSummary` (built on
@@ -278,6 +355,9 @@ starts (§9).
   becomes a SwiftUI sheet driven by `GCStatsMultiFieldConfig`, which already holds the state and
   has regression tests (`testStatsConfig`).
 - The dashboard does not hide the analyses. It is a summary on top, and the depth stays one tap away.
+- Slicing controls become a visible, persistent control bar (activity type, period unit,
+  lookback, comparison) instead of today's cycling nav-bar buttons and long-press popover. Same
+  state (`GCStatsMultiFieldConfig`), more discoverable.
 - Gap: there is no explicit all-time records list with the source activity. Build it as a
   `RecordsBuilder` on `GCHistoryFieldSummaryStats` (All) and derived series, and test it.
 
@@ -296,8 +376,10 @@ starts (§9).
 - PR 116 summary cards for week and month with "% vs previous" badges, from `PeriodSummary`.
 - Progress bars only show a real ratio (current vs previous period, or vs goal if goals are added
   later). No placeholder ratios.
-- Day tiles keep at least the markers and the distance/duration modes (D4 decides the grid
-  implementation).
+- Month grid: `UICalendarView` (§4.7). Day decorations for markers by type and distance /
+  duration % rings. The numeric modes (distance, duration, speed/steps) move to the day panel.
+- Day panel below the grid: selected day's totals and activities (activity cards, same swipe
+  actions as the list).
 
 ### 5.5 Settings
 
@@ -316,8 +398,10 @@ starts (§9).
 **New screen**
 - SwiftUI `Form` from a `SettingsModel` listing sections and rows declaratively, so the full and
   reduced versions are two lists instead of index-remap code.
-- Remove: skin, font style. Drop?: extended display, inline gradient, fast map (re-check each one
-  still has an effect in the new UI).
+- Remove: skin, font style, extended display (presentation only).
+- Keep the analysis settings (period, to-date, filter, moving vs elapsed laps, stride, derived,
+  inline graphs, lap overlay). Re-check inline gradient, fast map and map provider against the
+  new map code: keep each one only if it still has an effect.
 - Dead rows today (NEWAPI, RELOAD, not in the remap): delete.
 - Sub-screens (services, profiles, bug report, logs, health zones) are wrapped first and rewritten
   later. They are low traffic and the services screens touch auth flows (`service-integrations.md`).
@@ -330,12 +414,12 @@ Each phase ends with the app shippable and tests green.
 
 | Phase | Content | Exit criteria |
 |---|---|---|
-| 0. Prep | This doc approved. Decisions D1 to D6 taken. PR 116 screenshots saved under `designs/ui-modernization/` as the visual spec. Fix pre-existing issues P1 and P2 (§8). | Decisions recorded in §9 |
+| 0. Prep | This doc approved. Light palette designed (§4.1). PR 116 screenshots saved under `designs/ui-modernization/` as the visual spec. Fix pre-existing issues P1 and P2 (§8). | Decisions recorded in §9 |
 | 1. Foundation | `Theme` + asset colours, `MetricFormatter`, `ModelObserver`, `ModernUI` switch, `PeriodSummary` + `ActivityRowModel` builders with tests. No visible change. | Builders covered by unit tests incl. imperial units, fr locale, week boundaries with `firstDayOfWeek` |
 | 2. List | Modern list tab, iPhone. Search, quick filter, swipe actions, preview, refresh, error alerts. | Parity checklist §5.1 ticked. Scroll test with 10k activities hits 120 fps on a recent device |
-| 3. Detail | Modern detail + lap, swim lap, track graph screens. Map wrapped. | Checklist §5.2 ticked |
+| 3. Detail | Modern detail + lap, swim lap, track graph screens. `ActivityMapProvider` with the Apple implementation. | Checklist §5.2 ticked |
 | 4. Stats | Dashboard + analyses cards + config sheet. | Checklist §5.3 ticked. `testStatsConfig` still passes |
-| 5. Calendar, Settings, iPad | Calendar (D4), settings form, three-column iPad split. | Checklists §5.4 and §5.5 ticked. iPad has stats and calendar |
+| 5. Calendar, Settings, iPad | Calendar on `UICalendarView`, settings form, three-column iPad split. | Checklists §5.4 and §5.5 ticked. iPad has stats and calendar |
 | 6. Cut-over | Modern UI is default for everyone, then the switch and legacy code are removed (§7). | Legacy files deleted, `ui-architecture.md` rewritten |
 
 The switch (`CONFIG_MODERN_UI`, per tab during phases 2 to 5) is visible in Settings > Advanced for
@@ -351,8 +435,8 @@ testers, hidden in release builds until phase 6.
 - `GCCellActivity.swift` + xib, `GCCellFieldValueView`, `GCCellFieldValueColumnView`,
   `GCCellRoundedPatternView`.
 - Legacy view controllers replaced in phases 2 to 5, including `GCStatsMultiFieldViewController`,
-  `GCStatsOneFieldViewController`, `GCCalendarDataSource` and the Kal dependency (if D4 replaces
-  it).
+  `GCStatsOneFieldViewController`, `GCCalendarDataSource` and the Kal dependency.
+- Legacy map controllers and, unless a Google provider exists by then, the GoogleMaps package.
 - Unused stubs found during inventory: `GCActivityListOptionViewController.swift`,
   `GCHistoryFieldSelectionViewController.swift`.
 
@@ -375,26 +459,24 @@ Not caused by this plan, but worth fixing early because the new shell relies on 
 
 ---
 
-## 9. Open decisions
+## 9. Decisions
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| D1 | Dark only? | Dark only / dark + light / follow system | Ship dark first, keep colours as named assets with appearance variants so light is a later data change |
-| D2 | Priority vs services | UI now / services first (`swift-modernization.md` lists Garmin requests and `GCWebConnect` as high priority) | Decide explicitly. Phase 1 is cheap and useful either way |
-| D3 | Google Maps | Keep both providers / Apple only | Apple only in the new UI unless there is a user need for Google, it removes a dependency and an API key |
-| D4 | Calendar grid | Custom SwiftUI grid / `UICalendarView` decorations / keep Kal wrapped | Custom SwiftUI grid: `UICalendarView` decorations can't draw the percentage arcs or text modes |
-| D5 | "Drop?" items | Per item in §5 | Review once with usage in mind before the phase that touches them |
-| D6 | App icon and launch screen from PR 116 | Adopt / keep current | Separate product decision, independent of this plan |
-
----
+| # | Question | Decision (2026-11) |
+|---|---|---|
+| D1 | Appearance | **Light and dark**, following the system. Named asset colours with both variants, light palette designed in phase 0 (§4.1). |
+| D2 | Priority vs services | **Open.** `swift-modernization.md` lists Garmin requests and `GCWebConnect` as high priority. Phase 1 is useful either way. |
+| D3 | Maps | **Apple Maps only** at first, behind `ActivityMapProvider` so Google can be added as one new type (§4.6). |
+| D4 | Calendar | **`UICalendarView`** with custom decorations. Fallback: custom SwiftUI grid styled like it. No third-party library (§4.7). |
+| D5 | Features to drop | **Nothing in stats, slicing or analysis.** Only presentation options and dead code, listed per screen in §5. |
+| D6 | App icon and launch screen from PR 116 | **Deferred.** Decide after looking at the design running: first on the PR 116 build in the simulator, then again once phase 2 (list) is live. |
 
 ## 10. Testing
 
 - **Builders** (view models): XCTest in `ConnectStatsTests`, using the sample databases already
   used by the test suite. Cases: metric and imperial, en and fr, week start Monday/Sunday, empty
   history, history older than the period, single activity, missing fields.
-- **Snapshot tests** for components and screens with fixed view models (no database), light
-  weight, in `ConnectStatsTests` (the existing snapshot setup lives in `connectstatstestapp`;
+- **Snapshot tests** for components and screens with fixed view models (no database), each in
+  **light and dark**, small and large Dynamic Type, in `ConnectStatsTests` (the existing snapshot setup lives in `connectstatstestapp`;
   reuse its approach or a Swift snapshot library, see `swift-modernization.md` on dependencies).
 - **Performance**: an XCTest measuring list view model build and stats builders on a 10k-activity
   database. Budget: list rebuild < 50 ms off main, stats dashboard build < 100 ms off main, no
