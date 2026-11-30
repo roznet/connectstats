@@ -58,6 +58,7 @@
 @property (nonatomic,retain) RZNumberWithUnitGeometry * geometry;
 @property (nonatomic,retain) UIBarButtonItem * rightMostButtonItem;
 @property (nonatomic,assign) BOOL matchPrimaryType;
+@property (nonatomic,retain) GCStatsDashboardView * modernDashboardView;
 @end
 
 @implementation GCStatsMultiFieldViewController
@@ -92,6 +93,7 @@
     [_configViewController release];
     [_updateCallback release];
     [_geometry release];
+    [_modernDashboardView release];
     
     [super dealloc];
 }
@@ -150,6 +152,32 @@
     
 }
 
+-(void)updateModernDashboard{
+    if ([GCViewConfig isVoltCobaltStyle] && self.viewChoice == gcViewChoiceSummary) {
+        CGFloat width = self.tableView.bounds.size.width > 0 ? self.tableView.bounds.size.width : [UIScreen mainScreen].bounds.size.width;
+        if (!self.modernDashboardView) {
+            self.modernDashboardView = RZReturnAutorelease([[GCStatsDashboardView alloc] initWithFrame:CGRectMake(0, 0, width, [GCStatsDashboardView preferredHeight])]);
+        }
+        [self.modernDashboardView updateWith:[GCAppGlobal organizer] activityType:self.displayActivityType];
+        if (self.tableView.tableHeaderView != self.modernDashboardView) {
+            self.tableView.tableHeaderView = self.modernDashboardView;
+        }
+    } else if (self.modernDashboardView && self.tableView.tableHeaderView == self.modernDashboardView) {
+        self.tableView.tableHeaderView = nil;
+    }
+}
+
+-(void)viewDidLayoutSubviews{
+    [super viewDidLayoutSubviews];
+    if (self.modernDashboardView && self.tableView.tableHeaderView == self.modernDashboardView) {
+        CGFloat width = self.tableView.bounds.size.width;
+        if (width > 0 && fabs(self.modernDashboardView.frame.size.width - width) > 0.5) {
+            self.modernDashboardView.frame = CGRectMake(0, 0, width, [GCStatsDashboardView preferredHeight]);
+            self.tableView.tableHeaderView = self.modernDashboardView;
+        }
+    }
+}
+
 -(void)viewWillAppear:(BOOL)animated{
     [super viewWillAppear:animated];
     [GCViewConfig setupViewController:self];
@@ -158,6 +186,7 @@
         RZLog(RZLogInfo, @"Initial start page %@", self.multiFieldConfig);
     }
     self.started = true;
+    [self updateModernDashboard];
 }
 - (void)didReceiveMemoryWarning
 {
@@ -611,6 +640,7 @@
 
 -(void)updateDone{
     [self setupBarButtonItem];
+    [self updateModernDashboard];
     [self.tableView reloadData];
     [self.navigationController.navigationBar setNeedsDisplay];
     if( self.updateCallback ){

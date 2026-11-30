@@ -518,14 +518,21 @@
 
 -(UIBarButtonItem*)standardButtonSetupWithImage:(UIImage*)image orTitle:(NSString*)title
                                          target:(id)target action:(SEL)sel longPress:(SEL)longPressSel{
+    if (!image && title.length == 0) {
+        return nil;
+    }
     UIButton * button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentCenter;
     
     if (image) {
         [button setImage:image forState:UIControlStateNormal];
         button.imageView.contentMode = UIViewContentModeScaleAspectFit;
     }else if (title){
         [button setTitle:title forState:UIControlStateNormal];
+        button.titleLabel.font = [UIFont systemFontOfSize:15.0 weight:UIFontWeightSemibold];
+        button.titleLabel.textAlignment = NSTextAlignmentCenter;
     }
+    [button sizeToFit];
     [button addGestureRecognizer:RZReturnAutorelease([[UITapGestureRecognizer alloc] initWithTarget:target action:sel])];
     if(longPressSel){
         [button addGestureRecognizer:RZReturnAutorelease(([[UILongPressGestureRecognizer alloc] initWithTarget:target action:longPressSel]))];
