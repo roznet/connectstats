@@ -18,7 +18,7 @@
 | Build on PR 116? | **No.** PR 116 is used as the **visual spec** (screenshots, palette, SF Symbol mapping, layouts). Its code is not merged. |
 | Keep old looks? | **No.** One design, in **light and dark** appearances following the system setting. The skins (Original, Dark, Dynamic, Native iOS13, 2021) go away with the legacy UI. |
 | Maps | **Apple Maps only** at first, behind a map provider protocol so Google Maps can be added later without touching screens. |
-| Calendar | Native **`UICalendarView`** with custom decorations, no third-party library. Fallback: a custom SwiftUI month grid styled like it. |
+| Calendar | Native **`UICalendarView`** month view with colour-coded activity dots per day, and a list below showing the selected day's activities or stats. No third-party library. Fallback: a custom SwiftUI month grid styled like it. |
 | Features to drop | **None in stats and slicing.** Only presentation options and dead code are candidates. |
 | How to ship? | Screen by screen, behind a per-tab "modern UI" switch, legacy screen kept until the new one reaches parity, then deleted. |
 | UI technology | SwiftUI and Swift Charts for detail, stats, settings. `UICollectionView` + diffable data source with SwiftUI cells (`UIHostingConfiguration`) for long lists. Deployment target is iOS 18.6, so all of this is available. |
@@ -170,6 +170,15 @@ Rules:
 | Calendar | `UICalendarView` (wrapped for SwiftUI) + SwiftUI day and period panels below | Native iOS look, no dependency, removes Kal (§4.7) |
 | Settings | SwiftUI `Form` | Mostly standard rows |
 
+### 4.5 Navigation shell
+
+- Keep `GCTabBarController`, `GCSplitViewController` and the `GCAppActionDelegate` protocol, so
+  `GCAppGlobal` callers (Spotlight, quick actions, URL handling) keep working unchanged.
+- Each tab gets a factory: `ModernUI.isEnabled(for: .list) ? ModernListHost() : legacyList`.
+- iPad: the modern UI uses a three-column `UISplitViewController` (sidebar: list, stats,
+  calendar, settings; supplementary: activity list; secondary: detail). Today iPad has no stats or
+  calendar tab and `focusOnStatsSummary` is a no-op there. Fixing that is in scope.
+
 ### 4.6 Maps
 
 Apple Maps only in the new UI, behind a provider protocol so Google can come back later as one
@@ -202,42 +211,46 @@ struct ActivityMapModel {          // built by a builder, unit tested
 
 ### 4.7 Calendar
 
-iOS has a native month calendar: **`UICalendarView`** (UIKit, iOS 16+). SwiftUI has no
-equivalent with per-day content (the graphical `DatePicker` is a picker only), so we host
-`UICalendarView` with `UIViewRepresentable`.
+**Functional requirement.** Two parts on one screen:
+1. A **month view** that shows, for each day, which activities happened, colour coded by
+   activity type.
+2. Below it, a **customised list** for the **selected day**. It shows either the day's
+   activities or the stats, switched with a segmented control. Tapping a day in the month view
+   selects it and refreshes the list.
 
-What it gives us:
-- The system calendar look and behaviour, accessibility and Dynamic Type for free.
-- Single-date selection (`UICalendarSelectionSingleDate`) for the day panel.
-- Per-day **decorations**: a coloured dot, an SF Symbol, or a small custom `UIView`
-  (`.customView`). Custom views are enough for the "markers by type" mode (stacked
-  colour bars) and the distance/duration % modes (small ring with per-type arcs).
+That is the whole scope. The other legacy day-tile modes (distance %, duration % arcs, numbers in
+the tiles) are not carried over.
+
+**Month view: `UICalendarView`.** iOS has a native month calendar, `UICalendarView` (UIKit,
+iOS 16+). SwiftUI has no month view with content per day (the graphical `DatePicker` is a picker
+only), so it is hosted with `UIViewRepresentable`. It provides:
+- The system calendar look, month paging, accessibility and Dynamic Type for free.
+- Day selection with `UICalendarSelectionSingleDate`. Its delegate drives the list below.
+- Per-day **decorations**. The built-in `.default(color:size:)` draws a single dot, which is
+  enough for one activity. Days with several activities use `.customView` to draw one dot per
+  activity (capped at 3 or 4, then a "+"), each in its sport colour from the theme.
 - `calendar.firstWeekday` set from the app's first-day-of-week setting.
-- Refresh per day with `reloadDecorations(forDateComponents:animated:)`, cheap on data changes.
+- `calendarView(_:didChangeVisibleDateComponentsFrom:)` to load the markers of the newly
+  visible month, and `reloadDecorations(forDateComponents:animated:)` to refresh only the days
+  that changed when the organizer updates.
+- Styling is limited to tint and fonts, which suits the goal of a native look.
 
-Limits, and how we handle them:
-- The decoration area under the day number is small, so the text modes (distance, duration,
-  speed/steps as numbers) don't fit well. They move to the day panel below the grid and to
-  the weekly/monthly cards, and the grid keeps the visual modes.
-- Styling is limited to tint and fonts. Fine for a native look, which is the goal.
+**List below: SwiftUI**, under the month view in the same screen.
+- **Activities** segment: activity cards for the selected day (same card and swipe actions as the
+  activity list). Tap opens the detail. Empty day: a short empty state.
+- **Stats** segment: the selected day's totals, then the week and the month that contain that
+  day, each compared with the previous week/month (percent, difference or value, as today).
+- The segment choice is remembered.
 
-Fallback, if `UICalendarView` proves too limiting during phase 5: a custom SwiftUI month grid
-(`Grid`/`LazyVGrid`), styled to look like the native calendar. That is a few hundred lines and
-avoids a dependency. Third-party calendars (HorizonCalendar, JTAppleCalendar) were considered and
-rejected: they add a package to keep resolved (see the ZIPFoundation note in `CLAUDE.md`) for
-little gain over either option.
+**Data.** A `DayMarkersBuilder` (extracted from `GCCalendarDataSource`'s `GCCalendarDataDateMarkers`)
+returns, for a month, the list of `(activity type, colour)` per day. The stats segment uses
+`PeriodSummary` for day, week and month. Both builders are unit tested.
 
-The per-day data the decorations need comes from a `DayMarkersBuilder`, extracted from
-`GCCalendarDataSource` (`GCCalendarDataDateMarkers`), and tested.
-
-### 4.5 Navigation shell
-
-- Keep `GCTabBarController`, `GCSplitViewController` and the `GCAppActionDelegate` protocol, so
-  `GCAppGlobal` callers (Spotlight, quick actions, URL handling) keep working unchanged.
-- Each tab gets a factory: `ModernUI.isEnabled(for: .list) ? ModernListHost() : legacyList`.
-- iPad: the modern UI uses a three-column `UISplitViewController` (sidebar: list, stats,
-  calendar, settings; supplementary: activity list; secondary: detail). Today iPad has no stats or
-  calendar tab and `focusOnStatsSummary` is a no-op there. Fixing that is in scope.
+**Fallback.** If `UICalendarView` turns out too limiting during phase 5 (for example the dots
+are too small to read the colours), the fallback is a custom SwiftUI month grid
+(`Grid`/`LazyVGrid`) styled like the native calendar, a few hundred lines. Third-party calendars
+(HorizonCalendar, JTAppleCalendar) were considered and rejected: they add a package to keep
+pinned (see the ZIPFoundation note in `CLAUDE.md`) for little gain over either option.
 
 ### 4.8 File layout
 
@@ -372,14 +385,16 @@ presented and organised, not what is available.
 - Activity rows: tap opens; legacy cells also had compare and ignore buttons (move to swipe
   actions, as in the list).
 
-**New screen**
-- PR 116 summary cards for week and month with "% vs previous" badges, from `PeriodSummary`.
+**New screen** (requirement in §4.7)
+- Month view: `UICalendarView`, one colour-coded dot per activity on each day.
+- Tap a day: selects it, the list below shows that day.
+- List below, with an Activities / Stats segmented control:
+  - Activities: activity cards of the day, same swipe actions as the list.
+  - Stats: day totals, then the week and month containing the day, compared with the previous
+    period, using the PR 116 summary card design.
 - Progress bars only show a real ratio (current vs previous period, or vs goal if goals are added
   later). No placeholder ratios.
-- Month grid: `UICalendarView` (§4.7). Day decorations for markers by type and distance /
-  duration % rings. The numeric modes (distance, duration, speed/steps) move to the day panel.
-- Day panel below the grid: selected day's totals and activities (activity cards, same swipe
-  actions as the list).
+- Not carried over: the distance %, duration % and numeric day-tile modes.
 
 ### 5.5 Settings
 
@@ -466,7 +481,7 @@ Not caused by this plan, but worth fixing early because the new shell relies on 
 | D1 | Appearance | **Light and dark**, following the system. Named asset colours with both variants, light palette designed in phase 0 (§4.1). |
 | D2 | Priority vs services | **Open.** `swift-modernization.md` lists Garmin requests and `GCWebConnect` as high priority. Phase 1 is useful either way. |
 | D3 | Maps | **Apple Maps only** at first, behind `ActivityMapProvider` so Google can be added as one new type (§4.6). |
-| D4 | Calendar | **`UICalendarView`** with custom decorations. Fallback: custom SwiftUI grid styled like it. No third-party library (§4.7). |
+| D4 | Calendar | **`UICalendarView`** month view with colour-coded dots, list below for the selected day (activities or stats). Fallback: custom SwiftUI grid styled like it. No third-party library (§4.7). |
 | D5 | Features to drop | **Nothing in stats, slicing or analysis.** Only presentation options and dead code, listed per screen in §5. |
 | D6 | App icon and launch screen from PR 116 | **Deferred.** Decide after looking at the design running: first on the PR 116 build in the simulator, then again once phase 2 (list) is live. |
 
