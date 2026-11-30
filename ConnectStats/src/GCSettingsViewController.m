@@ -79,7 +79,8 @@
 #define GC_SETTINGS_INLINE_GRADIENT 8
 #define GC_SETTINGS_LANGUAGE        9
 #define GC_SETTINGS_EXTENDED_DISPAY 10
-#define GC_SETTINGS_ADVANCED_END    11
+#define GC_SETTINGS_MODERN_LIST     11
+#define GC_SETTINGS_ADVANCED_END    12
 
 
 //disabled
@@ -181,7 +182,7 @@
                                                        ]];
     
     if (allSections) {
-        [self.remap addSection:GC_SECTION_ADVANCED withRows:@[
+        NSMutableArray<NSNumber*> * advancedRows = [NSMutableArray arrayWithArray:@[
                                                               @( GC_SETTINGS_LANGUAGE        ),
                                                               @( GC_SETTINGS_INLINE_GRAPHS   ),
                                                               @( GC_SETTINGS_INLINE_GRADIENT ),
@@ -193,6 +194,11 @@
                                                               @( GC_SETTINGS_SHOW_DOWNLOAD   ),
                                                               @( GC_SETTINGS_MAP             ),
                                                               @( GC_SETTINGS_FONT_STYLE) ]];
+        if ([GCModernUI isTesterBuild]) {
+            // Modern UI switches: tester builds only (designs/ui-modernization.md §6)
+            [advancedRows addObject:@( GC_SETTINGS_MODERN_LIST )];
+        }
+        [self.remap addSection:GC_SECTION_ADVANCED withRows:advancedRows];
     }
 
 }
@@ -477,6 +483,17 @@
                 (switchcell.toggle).on = [GCAppGlobal configGetBool:CONFIG_CELL_EXTENDED_DISPLAY defaultValue:true];
                 break;
 
+            }
+            case GC_SETTINGS_MODERN_LIST:
+            {
+                switchcell = [GCCellEntrySwitch switchCell:tableView];
+                switchcell.label.attributedText = [NSAttributedString attributedString:[GCViewConfig attribute16]
+                                                                            withString:NSLocalizedString(@"ui.settings.modernlist",@"Settings")];
+                rv = switchcell;
+                [switchcell setIdentifierInt:GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_LIST)];
+                switchcell.entryFieldDelegate = self;
+                (switchcell.toggle).on = [GCModernUI isEnabledForTab:GCModernUITabList];
+                break;
             }
             case GC_SETTINGS_SHOW_DOWNLOAD:
             {
@@ -794,6 +811,11 @@
             break;
         case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_SHOW_DOWNLOAD):
             [GCAppGlobal configSet:CONFIG_SHOW_DOWNLOAD_ICON boolVal:[cell on]];
+            [GCAppGlobal saveSettings];
+            break;
+        case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_LIST):
+            // saveSettings posts kNotifySettingsChange; the tab bar swaps the list tab.
+            [GCModernUI setEnabled:[cell on] forTab:GCModernUITabList];
             [GCAppGlobal saveSettings];
             break;
         case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_EXTENDED_DISPAY):
