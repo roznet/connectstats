@@ -37,6 +37,11 @@ Key exports: `GCActivityType`, `GCActivityTypes`
 Strategy for Obj-C to Swift migration. Guidelines for incremental modernization of the codebase.
 → Full doc: swift-modernization.md
 
+### ui-modernization
+Plan to rebuild the UI layer in Swift (SwiftUI, Swift Charts) with a single modern design, screen by screen, on top of the existing model. Target architecture, per-screen feature inventory, phases and open decisions.
+Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
+→ Full doc: ui-modernization.md
+
 ## Key External Dependencies
 
 | Dependency | Purpose |
