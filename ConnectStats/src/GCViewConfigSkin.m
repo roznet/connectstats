@@ -856,7 +856,6 @@ typedef NS_ENUM(NSUInteger,gcDynamicMethod){
                     @(gcFieldFlagWeightedMeanHeartRate): @[ [coral colorWithAlphaComponent:0.25], coral ],
                     @(gcFieldFlagWeightedMeanSpeed):     @[ [volt colorWithAlphaComponent:0.22], volt ],
                     @(gcFieldFlagPower):                 @[ [cobalt colorWithAlphaComponent:0.25], cobalt ],
-                    @(gcFieldFlagAltitudeMeters):        @[ [cyan colorWithAlphaComponent:0.25], cyan ],
                     @(gcFieldFlagNone):                  @[ [cobalt colorWithAlphaComponent:0.22], cobalt ],
                 },
             kGCSkinKeyGoalPercentBackgroundColor:

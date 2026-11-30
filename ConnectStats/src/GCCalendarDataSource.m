@@ -96,7 +96,7 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
         self.activityTypeSelection = RZReturnAutorelease([[GCActivityTypeSelection alloc] initWithActivityTypeDetail:GCActivityType.all matchPrimaryType:false]);
         self.activityTypeButton = [GCViewActivityTypeButton activityTypeButtonForDelegate:self];
         self.comparisonMetric = gcComparisonMetricPercent;
-        if( [GCViewConfig is2021Style] ){
+        if( [GCViewConfig is2021Style] || [GCViewConfig isVoltCobaltStyle] ){
             _tableDisplay = gcCalendarTableDisplaySummary;
         }
     }
@@ -543,12 +543,18 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
 #pragma mark - Table view data source
 
 -(BOOL)isNewStyle{
-    return [GCViewConfig is2021Style];
+    return [GCViewConfig is2021Style] || [GCViewConfig isVoltCobaltStyle];
 }
 
 -(void)tableViewDidLoad:(UITableView *)tableView{
     [tableView registerNib:[UINib nibWithNibName:@"GCCellActivity" bundle:[NSBundle mainBundle]]
          forCellReuseIdentifier:@"GCCellActivity"];
+    [tableView registerClass:[GCCellActivityModern class]
+      forCellReuseIdentifier:[GCCellActivityModern reuseIdentifier]];
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        tableView.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
+        tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+    }
 
 }
 
@@ -586,7 +592,12 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
     cell.delegate = self;
     if (_tableDisplay==gcCalendarTableDisplayActivities) {
         if( indexPath.row < _selectedActivities.count ){
-            if( self.isNewStyle ){
+            if( [GCViewConfig isVoltCobaltStyle] ){
+                GCActivity * activity = _selectedActivities[indexPath.row];
+                GCCellActivityModern * mcell = [tableView dequeueReusableCellWithIdentifier:[GCCellActivityModern reuseIdentifier] forIndexPath:indexPath];
+                [mcell setupFor:activity];
+                return mcell;
+            } else if( self.isNewStyle ){
                 GCActivity * activity = _selectedActivities[indexPath.row];
                 GCCellActivity * cell = [tableView dequeueReusableCellWithIdentifier:@"GCCellActivity" forIndexPath:indexPath];
                 [cell setupFor:activity];
@@ -685,7 +696,10 @@ NS_INLINE BOOL calendarDisplayIsPercent( gcCalendarDisplay x) {
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
     CGFloat rv = 58;
-    if( [GCViewConfig is2021Style]){
+    if( [GCViewConfig isVoltCobaltStyle] && self.tableDisplay == gcCalendarTableDisplayActivities ){
+        return [GCCellActivityModern defaultHeight];
+    }
+    if( [GCViewConfig is2021Style] || [GCViewConfig isVoltCobaltStyle] ){
         NSUInteger rows = 4;
         if( self.tableDisplay == gcCalendarTableDisplaySummary){
             rows = [GCActivityType.all summaryFields].count;

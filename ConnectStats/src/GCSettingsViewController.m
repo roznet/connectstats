@@ -207,6 +207,9 @@
     // self.navigationItem.rightBarButtonItem = self.editButtonItem;
     self.tableView.backgroundView = nil;
     self.tableView.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorGroupedTable];
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        self.tableView.separatorColor = [UIColor colorWithRed:0x25/255.0 green:0x2A/255.0 blue:0x38/255.0 alpha:1.0];
+    }
 }
 -(void)viewWillAppear:(BOOL)animated{
     [super viewWillAppear:animated];
