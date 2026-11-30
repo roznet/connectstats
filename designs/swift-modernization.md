@@ -11,7 +11,7 @@
 **Already in Swift:**
 - App lifecycle: `GCAppDelegate.swift`, `GCAppSceneDelegate.swift`
 - Modern UI cells: `GCCellActivity.swift`, `GCCellFieldValue*.swift`
-- New service requests: `GCStravaRequest*.swift`, `GCGarminLoginSSO.swift`
+- New service requests: `GCStravaRequest*.swift`, `GCConnectStatsRequest*.swift`, `GCGarminOAuth2Login.swift`
 - Some utilities: `GCAppPasswordManager.swift`, `GCWebRequestCache.swift`
 
 ---
@@ -63,13 +63,20 @@ Migrate one category/extension at a time rather than whole classes.
 
 ## Priority Migration Targets
 
-### High Priority (Service Reliability)
+### High Priority (Service Modernization)
 
-| Component | Reason | Complexity |
-|-----------|--------|------------|
-| `GCGarminRequest*.m` | Service sync issues, SSO changes | Medium |
-| `GCWebConnect.m` | Core networking, error handling | High |
-| `GCConnectStatsRequest*.m` | Backend integration | Medium |
+The app syncs from two services only: the **ConnectStats server** (our own `connectstats_server`)
+and **Strava**, plus HealthKit on the device. Direct Garmin access (SSO login, Garmin Connect
+requests) is no longer used. Service work is therefore about **removing the dead Garmin code and
+focusing on ConnectStats and Strava**, not about rewriting the networking layer. See
+[Service modernization](#service-modernization) below.
+
+| Component | Action | Complexity |
+|---|---|---|
+| Garmin direct code (`GCGarminLoginSSO*`, `GCGarminRequest*`, Garmin parsers) | Remove, after moving the few shared pieces | Medium |
+| `GCConnectStatsRequest*.m` | Switch on OAuth 2.0 before 31 Dec 2026; move to Swift when touched | Low to medium |
+| `GCStravaRequest*` | Already Swift; keep improving there | Low |
+| `GCWebConnect.m` | No rewrite. Simplify once Garmin dispatch is gone | Medium |
 
 ### Medium Priority (Code Quality)
 
@@ -88,6 +95,84 @@ The UI rebuild has its own plan: see `ui-modernization.md`.
 | `GCActivityListViewController.m` | Already has Swift cells | Medium |
 | `GCActivityDetailViewController.m` | Partial Swift extension exists | Medium |
 | `GCCellGrid+Templates.m` | Being replaced by Swift cells | Low |
+
+---
+
+## Service modernization
+
+**Goal:** keep only the services the app uses (ConnectStats server, Strava, HealthKit), delete
+the direct Garmin code, and leave a smaller service layer that is easier to move to Swift.
+
+### Why Garmin direct is dead code
+
+- Every Garmin request is gated by `[GCGarminReqBase killSwitchTriggered]` (`GCGarminRequest.m:37`),
+  which reads `CONFIG_GARMIN_KILL_SWITCH` with default **true**. Nothing in the app sets it to
+  false, so Garmin direct never runs.
+- Login goes through the ConnectStats server (OAuth 1.0 today, OAuth 2.0 PKCE ready via
+  `GCGarminOAuth2Login.swift`). Garmin data reaches the app through the server.
+
+### What "Garmin" code must stay
+
+Removing Garmin *network* code is not the same as removing Garmin from the app:
+
+| Keep | Why |
+|---|---|
+| `gcServiceGarmin` in `GCService` and Garmin activity ids | ConnectStats server activities are Garmin activities. Existing databases store Garmin ids, `externalServiceActivityId` links ConnectStats to Garmin, and duplicate handling uses it (`connectstatsFromGarmin`, see `service-integrations.md`). Must stay order-independent. |
+| `GCGarminOAuth2Login.swift` | It is the OAuth 2.0 login for the **ConnectStats** server (Garmin authorizes, the server holds the tokens). Rename it to say so, e.g. `GCConnectStatsOAuth2Login`. |
+| `+[GCGarminActivityTrack13Request extractWithFitData:baseName:]` | Used by the ConnectStats FIT download (`GCConnectStatsRequestFitFile.m:202`). Move it to a FIT helper before deleting the class. |
+| Garmin activity type names in `GCActivityTypes` | Type strings come from Garmin through the server (`activity-types.md`). |
+
+### What gets removed
+
+- Login: `GCGarminLoginSSO.swift`, `GCGarminLoginSSORequest.{h,m,swift}`,
+  `GCGarminLoginSimulatorRequest.{h,m}`, `CONFIG_GARMIN_LOGIN_METHOD`.
+- Requests: `GCGarminRequest.{h,m}` (`GCGarminReqBase`), `GCGarminRequestActivityList`,
+  `GCGarminRequestActivityReload`, `GCGarminRequestModernSearch`,
+  `GCGarminRequestModernActivityTypes`, `GCGarminRequestHeartRateZones`,
+  `GCGarminActivityTrack13Request.{h,m,swift}` (after moving the FIT helper).
+- Parsers only used by those requests: `GCGarminSearchModernJsonParser`,
+  `GCGarminActivitySummaryParser`, `GCGarminActivityDetailJsonParser`,
+  `GCGarminActivityLapsParser`, `GCGarminHeartRateZoneParser`. Already unreferenced:
+  `GCGarminActivityInterpret`, `GCGarminUserJsonParser`. Check tests and the FitFileExplorer and
+  test-app targets before deleting each one.
+- Call sites:
+  - `GCWebConnect+Requests.m`: the Garmin branches of search, login, track download and summary
+    reload.
+  - `GCConnectStatsRequestFitFile.m:112-135`: the fallback to Garmin when the server can't serve a
+    FIT file.
+  - `GCAppProfiles.m`, `GCViewConfig.m` (login state and service label logic),
+    `GCSettingsServicesViewController.m` (Garmin rows), `GCActivityListViewController.m`
+    (Garmin error alert), `GCAppDelegate.m`.
+- Config keys: `CONFIG_GARMIN_ENABLE`, `CONFIG_GARMIN_KILL_SWITCH`. Leave the stored values in
+  existing profiles alone; they are just no longer read.
+- Stored Garmin passwords: on first launch of the version that removes the code, delete any
+  stored Garmin username and password from the keychain. Nothing should keep a credential the
+  app no longer uses.
+
+### Steps
+
+1. **Switch ConnectStats to OAuth 2.0** before Garmin retires OAuth 1.0 on 31 Dec 2026 (issue
+   #112). Server-side switch, independent of the rest.
+2. **Move the shared pieces**: FIT extraction helper out of `GCGarminActivityTrack13Request`,
+   rename the OAuth 2.0 login class. No behaviour change. Tests green.
+3. **Remove the Garmin call sites** in `GCWebConnect+Requests.m`, `GCConnectStatsRequestFitFile.m`,
+   profiles, settings and the list's error alert. Check that the ConnectStats and Strava sync
+   paths are unchanged, including duplicate handling in both import orders.
+4. **Delete the Garmin classes and parsers**, then the config keys and keychain entries.
+5. **Update docs**: `service-integrations.md`, `architecture.md`, `designs/INDEX.md` and
+   `CLAUDE.md` describe Garmin as a sync source.
+6. **Afterwards**: `GCWebConnect` has only ConnectStats, Strava and HealthKit to dispatch. That is
+   the point to decide whether to move the request queue to Swift (async/await), not before.
+
+### Risks
+
+- An existing user who still has Garmin direct enabled in their profile loses nothing, since
+  the kill switch already blocks it. Confirm with server-side logs or bug reports that no recent
+  version reaches Garmin directly.
+- The FIT fallback removal means an activity the server can't provide has no second source.
+  Today the fallback is already blocked by the kill switch, so behaviour is unchanged.
+- Duplicate handling: run the existing import tests with activities from ConnectStats and Strava
+  in both orders before and after step 3.
 
 ---
 
@@ -237,7 +322,7 @@ Current state: Mix of Objective-C and Swift.
 
 Migration approach:
 1. New requests in Swift (already happening)
-2. Migrate problematic Garmin requests (SSO issues)
+2. Remove the unused Garmin requests (see Service modernization)
 3. Use async/await for cleaner flow control
 
 ```swift
@@ -273,7 +358,7 @@ Complex logic requires manual conversion with:
 
 Migration is a long-term effort. Priorities:
 
-1. **Immediate**: Fix service sync issues (may involve Swift migration)
+1. **Immediate**: Switch ConnectStats to OAuth 2.0 (before 31 Dec 2026), remove Garmin direct code
 2. **Short-term**: New features in Swift, extensions on existing classes
 3. **Medium-term**: Migrate service request layer
 4. **Long-term**: Core data model migration
