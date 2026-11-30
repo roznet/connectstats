@@ -440,9 +440,12 @@ When a service syncs and an activity is missing from the response:
 
 ## Known Issues & Considerations
 
-### Garmin SSO Fragility
+### Garmin direct access (retired)
 
-Garmin's SSO flow is undocumented and changes periodically. The `nk: NT` header and multi-step flow may break with Garmin updates.
+Direct Garmin access (SSO login and Garmin Connect requests) is no longer used: every Garmin
+request is blocked by `CONFIG_GARMIN_KILL_SWITCH`, which defaults to true and is never cleared.
+Garmin data reaches the app through the ConnectStats server. The remaining Garmin code is
+scheduled for removal, see "Service modernization" in `swift-modernization.md`.
 
 ### Strava Rate Limits
 
