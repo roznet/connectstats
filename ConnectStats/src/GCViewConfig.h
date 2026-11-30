@@ -118,6 +118,7 @@ typedef NS_ENUM(NSUInteger, gcMapType) {
 
 +(BOOL)roundedActivityIcons;
 +(BOOL)is2021Style;
++(BOOL)isVoltCobaltStyle;
 
 // FIELDS
 

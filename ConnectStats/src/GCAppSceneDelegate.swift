@@ -47,7 +47,10 @@ import UserNotifications
         if let scene = scene as? UIWindowScene {
             window = UIWindow(windowScene: scene)
             if( appDelegate.startInit() ){
-                
+                if GCViewConfig.isVoltCobaltStyle() {
+                    window?.overrideUserInterfaceStyle = .dark
+                    window?.tintColor = GCViewConfig.defaultColor(.highlightedText)
+                }
                 if( UIDevice.current.userInterfaceIdiom == .pad){
                     splitViewController = GCSplitViewController()
                     window?.rootViewController = splitViewController

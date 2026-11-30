@@ -37,13 +37,13 @@ static GCViewConfigSkin * _skin = nil;
 NS_INLINE GCViewConfigSkin * _current_skin(void){
     if (_skin == nil) {
         
-        NSString * skinName = [[GCAppGlobal profile] configGetString:CONFIG_SKIN_NAME defaultValue:kGCSkinName2021];
+        NSString * skinName = [[GCAppGlobal profile] configGetString:CONFIG_SKIN_NAME defaultValue:kGCSkinNameVoltCobalt];
         if( skinName ){
             _skin = [GCViewConfigSkin skinForName:skinName];
         }
-        // if still nil (name not matching existing skin for ex)
+        // if still nil (name not matching existing skin or profile not yet loaded)
         if( _skin == nil){
-            _skin = [GCViewConfigSkin defaultSkin];
+            _skin = [GCViewConfigSkin voltCobaltSkin];
         }
         [_skin retain];
     }
@@ -226,7 +226,7 @@ NS_INLINE GCViewConfigSkin * _current_skin(void){
     if( viewController.navigationController ){
         viewController.navigationController.navigationBar.translucent = YES;
         viewController.navigationController.view.backgroundColor = backgroundColor;
-        viewController.navigationController.navigationBar.barStyle = UIBarStyleDefault;
+        viewController.navigationController.navigationBar.barStyle = [self isVoltCobaltStyle] ? UIBarStyleBlack : UIBarStyleDefault;
         viewController.navigationController.navigationBar.barTintColor = backgroundColor;
         viewController.navigationController.navigationBar.tintColor = foregroundColor;
         viewController.navigationController.navigationBar.titleTextAttributes = @{
@@ -239,6 +239,12 @@ NS_INLINE GCViewConfigSkin * _current_skin(void){
     if( viewController.tabBarController ){
         viewController.tabBarController.tabBar.barTintColor = backgroundColor;
         viewController.tabBarController.tabBar.tintColor = foregroundColor;
+        if( [self isVoltCobaltStyle] ){
+            viewController.tabBarController.tabBar.unselectedItemTintColor = [GCViewConfig defaultColor:gcSkinDefaultColorSecondaryText];
+        }
+    }
+    if( [self isVoltCobaltStyle] ){
+        viewController.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     }
     if( [viewController isKindOfClass:[UITableViewController class]]){
         UITableViewController * tableViewController = (UITableViewController*)viewController;
@@ -253,7 +259,7 @@ NS_INLINE GCViewConfigSkin * _current_skin(void){
 }
 
 +(nullable NSString*)boldFontName{
-    return [_current_skin() stringFor:gcSkinStringSystemFontName];
+    return [_current_skin() stringFor:gcSkinStringBoldSystemFontName];
 }
 
 
@@ -265,6 +271,9 @@ NS_INLINE GCViewConfigSkin * _current_skin(void){
 
 +(BOOL)is2021Style{
     return [_current_skin() boolFor:gcSkinBoolActivityCellBandedFormat];
+}
++(BOOL)isVoltCobaltStyle{
+    return [_current_skin().skinName isEqualToString:kGCSkinNameVoltCobalt];
 }
 +(BOOL)activityCellMultiColor{
     return [_current_skin() boolFor:gcSkinBoolActivityCellMultiColor];

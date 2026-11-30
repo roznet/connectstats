@@ -565,7 +565,7 @@ void checkVersion(void){
 -(void)settingsUpdateCheck{
     BOOL needToSaveSettings = false;
     if( [[GCAppGlobal profile] configGetBool:@"CONFIG_FIRST_TIME_IOS13" defaultValue:true] ){
-        [[GCAppGlobal profile] configSet:CONFIG_SKIN_NAME stringVal:kGCSkinName2021];
+        [[GCAppGlobal profile] configSet:CONFIG_SKIN_NAME stringVal:kGCSkinNameVoltCobalt];
         [[GCAppGlobal profile] configSet:@"CONFIG_FIRST_TIME_IOS13" boolVal:false];
         needToSaveSettings = true;
     }

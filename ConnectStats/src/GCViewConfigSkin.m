@@ -55,6 +55,7 @@ NSString * kGCSkinNameDark     = @"Dark";
 NSString * kGCSkinNameDynamic  = @"Dynamic";
 NSString * kGCSkinNameiOS13 = @"Native iOS13";
 NSString * kGCSkinName2021 = @"2021";
+NSString * kGCSkinNameVoltCobalt = @"Volt & Cobalt";
 
 NS_INLINE NSArray * gcArrayForDefinitionValue(id input){
     if ([input isKindOfClass:[NSArray class]]) {
@@ -101,6 +102,7 @@ typedef NS_ENUM(NSUInteger,gcDynamicMethod){
 
 +(NSArray<NSString*>*)availableSkinNames{
     return @[
+        kGCSkinNameVoltCobalt,
         kGCSkinNameOriginal,
         kGCSkinNameDark,
         kGCSkinNameDynamic,
@@ -113,7 +115,9 @@ typedef NS_ENUM(NSUInteger,gcDynamicMethod){
         return nil;
     }
     
-    if( [name isEqualToString:kGCSkinNameOriginal] ){
+    if( [name isEqualToString:kGCSkinNameVoltCobalt] ){
+        return [self voltCobaltSkin];
+    }else if( [name isEqualToString:kGCSkinNameOriginal] ){
         return [self defaultSkin];
     }else if ([name isEqualToString:kGCSkinNameDark] ){
         return [self darkSkin];
@@ -706,6 +710,190 @@ typedef NS_ENUM(NSUInteger,gcDynamicMethod){
                     @(gcSkinCalendarElementTileTodayColor):            [UIColor systemFillColor],
                     @(gcSkinCalendarElementTileTodaySelectedColor):    [UIColor secondarySystemBackgroundColor]
                     
+                }
+        };
+    }
+    return rv;
+}
+
++(GCViewConfigSkin*)voltCobaltSkin{
+    GCViewConfigSkin * rv = [[[GCViewConfigSkin alloc]init]autorelease];
+    if (rv) {
+        rv.skinName = kGCSkinNameVoltCobalt;
+
+        // Volt & Cobalt colorblind-friendly palette (Yellow-Lime / Electric Blue / Cyan / Coral)
+        UIColor * bgDeep      = [UIColor colorWithHexValue:0x0E1015 andAlpha:1.0];
+        UIColor * bgCard      = [UIColor colorWithHexValue:0x181B24 andAlpha:1.0];
+        UIColor * bgElevated  = [UIColor colorWithHexValue:0x212533 andAlpha:1.0];
+        UIColor * textPrimary = [UIColor colorWithHexValue:0xF5F7FA andAlpha:1.0];
+        UIColor * textMuted   = [UIColor colorWithHexValue:0x8E95A9 andAlpha:1.0];
+        UIColor * textSubtle  = [UIColor colorWithHexValue:0x5C6478 andAlpha:1.0];
+        UIColor * volt        = [UIColor colorWithHexValue:0xE2FA48 andAlpha:1.0];
+        UIColor * cobalt      = [UIColor colorWithHexValue:0x5B8CFF andAlpha:1.0];
+        UIColor * cyan        = [UIColor colorWithHexValue:0x38D9F5 andAlpha:1.0];
+        UIColor * coral       = [UIColor colorWithHexValue:0xFF8A5B andAlpha:1.0];
+        UIColor * gold        = [UIColor colorWithHexValue:0xFFD147 andAlpha:1.0];
+        UIColor * violet      = [UIColor colorWithHexValue:0x8B7CFF andAlpha:1.0];
+        UIColor * borderSubtle= [UIColor colorWithWhite:1.0 alpha:0.09];
+
+        rv.defs = @{
+            kGCSkinKeyBoolValues:
+                @{
+                    @(gcSkinBoolRoundedActivityIcons): @(false),
+                    @(gcSkinBoolActivityCellMultiColor): @(true),
+                    @(gcSkinBoolActivityCellBandedFormat) : @(true)
+                },
+            kGCSkinKeySwimStrokeColor:
+                @{
+                    @(gcSwimStrokeFree):      [cyan colorWithAlphaComponent:0.85],
+                    @(gcSwimStrokeBack):      [cobalt colorWithAlphaComponent:0.85],
+                    @(gcSwimStrokeBreast):    [volt colorWithAlphaComponent:0.85],
+                    @(gcSwimStrokeButterfly): [violet colorWithAlphaComponent:0.85],
+                    @(gcSwimStrokeOther):     [gold colorWithAlphaComponent:0.85],
+                    @(gcSwimStrokeMixed):     [cyan colorWithAlphaComponent:0.7]
+                },
+            kGCSkinKeyCategoryBackground:
+                @{
+                    @"distance":    [volt colorWithAlphaComponent:0.18],
+                    @"training":    [cobalt colorWithAlphaComponent:0.20],
+                    @"temperature": [cyan colorWithAlphaComponent:0.18],
+                    @"health":      [coral colorWithAlphaComponent:0.20],
+                    @"other":       [bgElevated colorWithAlphaComponent:0.9],
+                    @"ignore":      [bgCard colorWithAlphaComponent:0.9],
+                    @"tennis":      [volt colorWithAlphaComponent:0.18],
+                    @"backhands":   [cyan colorWithAlphaComponent:0.20],
+                    @"forehands":   [gold colorWithAlphaComponent:0.20],
+                    @"serves":      [cobalt colorWithAlphaComponent:0.20],
+                    @"precision":   [violet colorWithAlphaComponent:0.20],
+                    @"bike":        [cobalt colorWithAlphaComponent:0.18],
+                    @"swim":        [cyan colorWithAlphaComponent:0.18],
+                    @"run":         [volt colorWithAlphaComponent:0.18],
+                    @"duration":    [bgElevated colorWithAlphaComponent:0.9],
+                    @"pace":        [volt colorWithAlphaComponent:0.18],
+                    @"heartrate":   [coral colorWithAlphaComponent:0.22],
+                    @"cadence":     [gold colorWithAlphaComponent:0.20],
+                    @"speed":       [cobalt colorWithAlphaComponent:0.20],
+                    @"power":       [volt colorWithAlphaComponent:0.20],
+                    @"elevation":   [cyan colorWithAlphaComponent:0.20]
+                },
+            kgcSkinDefaultColors: @{
+                @(gcSkinDefaultColorGroupedTable):        bgDeep,
+                @(gcSkinDefaultColorPrimaryText):         textPrimary,
+                @(gcSkinDefaultColorSecondaryText):       textMuted,
+                @(gcSkinDefaultColorTertiaryText):        textSubtle,
+                @(gcSkinDefaultColorHighlightedText):     volt,
+                @(gcSkinDefaultColorBackground):          bgDeep,
+                @(gcSkinDefaultColorBackgroundEven):      bgCard,
+                @(gcSkinDefaultColorBackgroundOdd):       bgElevated,
+                @(gcSkinDefaultColorBackgroundSecondary): bgCard,
+                @(gcSkinDefaultColorRoundedBorder):       borderSubtle,
+            },
+            kGCSkinKeyGraphColor:
+                @{
+                    @(gcSkinGraphColorBackground):              bgCard,
+                    @(gcSkinGraphColorForeground):              textPrimary,
+                    @(gcSkinGraphColorAxis):                    textMuted,
+                    @(gcSkinGraphColorBarGraph):                [cobalt colorWithAlphaComponent:0.9],
+                    @(gcSkinGraphColorLineGraph):               volt,
+                    @(gcSkinGraphColorRegressionLine):          cyan,
+                    @(gcSkinGraphColorLapOverlay):              [volt colorWithAlphaComponent:0.12],
+                    @(gcSkinGraphColorRegressionLineSecondary): coral,
+                },
+            kGCSkinKeyActivityCellIconColor:
+                volt,
+            kGCSkinKeyMissingActivityTypeColor:
+                textSubtle,
+            kGCSkinKeyTextColorForActivity:
+                @{GC_TYPE_ALL:        textPrimary,
+                  GC_TYPE_SWIMMING:   cyan,
+                  GC_TYPE_CYCLING:    cobalt,
+                  GC_TYPE_RUNNING:    volt,
+                  GC_TYPE_HIKING:     gold,
+                  GC_TYPE_FITNESS:    violet,
+                  GC_TYPE_TENNIS:     volt,
+                  GC_TYPE_MULTISPORT: cyan,
+                  GC_TYPE_OTHER:      textMuted,
+                  GC_TYPE_SKI_BACK:   cyan,
+                  GC_TYPE_SKI_DOWN:   cobalt
+                },
+            kGCSkinKeyActivityCellLighterBackgroundColor:
+                @{GC_TYPE_SWIMMING:   bgCard,
+                  GC_TYPE_CYCLING:    bgCard,
+                  GC_TYPE_RUNNING:    bgCard,
+                  GC_TYPE_HIKING:     bgCard,
+                  GC_TYPE_FITNESS:    bgCard,
+                  GC_TYPE_TENNIS:     bgCard,
+                  GC_TYPE_MULTISPORT: bgCard,
+                  GC_TYPE_OTHER:      bgCard,
+                  GC_TYPE_SKI_BACK:   bgCard,
+                  GC_TYPE_SKI_DOWN:   bgCard
+                },
+            kGCSkinKeyActivityCellDarkerBackgroundColor:
+                @{GC_TYPE_SWIMMING:   cyan,
+                  GC_TYPE_CYCLING:    cobalt,
+                  GC_TYPE_RUNNING:    volt,
+                  GC_TYPE_HIKING:     gold,
+                  GC_TYPE_FITNESS:    violet,
+                  GC_TYPE_TENNIS:     volt,
+                  GC_TYPE_MULTISPORT: cyan,
+                  GC_TYPE_OTHER:      textMuted,
+                  GC_TYPE_SKI_BACK:   cyan,
+                  GC_TYPE_SKI_DOWN:   cobalt
+                },
+            kGCSkinKeyFieldFillColor:
+                @{
+                    @(gcFieldFlagWeightedMeanHeartRate): [coral colorWithAlphaComponent:0.28],
+                    @(gcFieldFlagWeightedMeanSpeed):     [volt colorWithAlphaComponent:0.26],
+                    @(gcFieldFlagAltitudeMeters):        [cyan colorWithAlphaComponent:0.26],
+                    @(gcFieldFlagGroundContactTime):     [violet colorWithAlphaComponent:0.26],
+                    @(gcFieldFlagVerticalOscillation):   [violet colorWithAlphaComponent:0.26],
+                    @(gcFieldFlagCadence):               [gold colorWithAlphaComponent:0.26],
+                    @(gcFieldFlagPower):                 [cobalt colorWithAlphaComponent:0.28],
+                    @(gcFieldFlagNone):                  [cobalt colorWithAlphaComponent:0.22],
+                },
+            kGCSkinKeyFieldColors:
+                @{
+                    @(gcFieldFlagWeightedMeanHeartRate): @[ [coral colorWithAlphaComponent:0.25], coral ],
+                    @(gcFieldFlagWeightedMeanSpeed):     @[ [volt colorWithAlphaComponent:0.22], volt ],
+                    @(gcFieldFlagPower):                 @[ [cobalt colorWithAlphaComponent:0.25], cobalt ],
+                    @(gcFieldFlagAltitudeMeters):        @[ [cyan colorWithAlphaComponent:0.25], cyan ],
+                    @(gcFieldFlagNone):                  @[ [cobalt colorWithAlphaComponent:0.22], cobalt ],
+                },
+            kGCSkinKeyGoalPercentBackgroundColor:
+                @[ @(0.),  [bgElevated colorWithAlphaComponent:1.0],
+                   @(0.5), [cobalt colorWithAlphaComponent:0.25],
+                   @(1.0), [cyan colorWithAlphaComponent:0.25],
+                   @(1.5), [volt colorWithAlphaComponent:0.25],
+                   @(2.0), [gold colorWithAlphaComponent:0.30],
+                ],
+            kGCSkinKeyGoalPercentTextColor:
+                @[ @(0.),  textMuted,
+                   @(0.5), cobalt,
+                   @(1.0), cyan,
+                   @(1.5), volt,
+                   @(2.0), gold,
+                ],
+            kGCSkinKeyListOfColorsForMultiplots:
+                @[
+                    volt,
+                    cobalt,
+                    cyan,
+                    coral,
+                    gold,
+                    violet,
+                    textPrimary,
+                ],
+            kGCSkinKeyCalendarColors:
+                @{
+                    @(gcSkinCalendarElementWeekdayTextColor):          textMuted,
+                    @(gcSkinCalendarElementDayCurrentMonthTextColor):  textPrimary,
+                    @(gcSkinCalendarElementDayAdjacentMonthTextColor): textSubtle,
+                    @(gcSkinCalendarElementDaySelectedTextColor):      bgDeep,
+                    @(gcSkinCalendarElementSeparatorColor):            borderSubtle,
+                    @(gcSkinCalendarElementTileColor):                 bgCard,
+                    @(gcSkinCalendarElementTileSelectedColor):         volt,
+                    @(gcSkinCalendarElementTileTodayColor):            bgElevated,
+                    @(gcSkinCalendarElementTileTodaySelectedColor):    volt
                 }
         };
     }

@@ -49,6 +49,7 @@ extern NSString * kgcSkinDefaultColors;
 extern NSString * kGCSkinNameOriginal;
 extern NSString * kGCSkinNameiOS13;
 extern NSString * kGCSkinName2021;
+extern NSString * kGCSkinNameVoltCobalt;
 
 typedef NS_ENUM(NSUInteger,gcSkinDefaultColor){
     gcSkinDefaultColorBackground,
@@ -105,6 +106,7 @@ typedef NS_ENUM(NSUInteger,gcSkinString){
 
 +(GCViewConfigSkin*)defaultSkin;
 +(GCViewConfigSkin*)darkSkin;
++(GCViewConfigSkin*)voltCobaltSkin;
 
 +(NSArray<NSString*>*)availableSkinNames;
 +(nullable GCViewConfigSkin*)skinForName:(NSString*)name;

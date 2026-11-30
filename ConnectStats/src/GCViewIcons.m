@@ -119,12 +119,50 @@ UIImage*imageNamedIn(NSArray*defs,NSUInteger idx,NSString*suffix,NSString*bundle
 
 @implementation GCViewIcons
 
++(UIImage*)sfSymbol:(NSString*)symbolName pointSize:(CGFloat)size weight:(UIImageSymbolWeight)weight{
+    UIImageSymbolConfiguration * cfg = [UIImageSymbolConfiguration configurationWithPointSize:size weight:weight];
+    return [UIImage systemImageNamed:symbolName withConfiguration:cfg];
+}
+
 +(UIImage*)tabBarIconFor:(gcIconTab)name{
+    if( [GCViewConfig isVoltCobaltStyle] ){
+        switch (name) {
+            case gcIconTabCalendar:   return [self sfSymbol:@"calendar" pointSize:19 weight:UIImageSymbolWeightMedium];
+            case gcIconTabMap:        return [self sfSymbol:@"map" pointSize:19 weight:UIImageSymbolWeightMedium];
+            case gcIconTabStats:      return [self sfSymbol:@"chart.bar.xaxis" pointSize:19 weight:UIImageSymbolWeightMedium];
+            case gcIconTabSettings:   return [self sfSymbol:@"gearshape" pointSize:19 weight:UIImageSymbolWeightMedium];
+            case gcIconTabList:       return [self sfSymbol:@"list.bullet.rectangle.portrait" pointSize:19 weight:UIImageSymbolWeightMedium];
+            case gcIconTabStatsIPad:  return [self sfSymbol:@"chart.bar.xaxis" pointSize:19 weight:UIImageSymbolWeightMedium];
+            case gcIconTabDay:        return [self sfSymbol:@"sun.max" pointSize:19 weight:UIImageSymbolWeightMedium];
+            default: break;
+        }
+    }
     return imageNamedIn(tabBarIconDefs(), name, nil,nil);
 }
 
 
 +(UIImage*)navigationIconFor:(gcIconNav)name{
+    if( [GCViewConfig isVoltCobaltStyle] ){
+        switch (name) {
+            case gcIconNavMarker:         return [self sfSymbol:@"mappin.and.ellipse" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavTags:           return [self sfSymbol:@"tag" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavEye:            return [self sfSymbol:@"eye" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavAction:         return [self sfSymbol:@"square.and.arrow.up" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavRedo:           return [self sfSymbol:@"arrow.clockwise" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavSliders:        return [self sfSymbol:@"slider.horizontal.3" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavBack:           return [self sfSymbol:@"chevron.left" pointSize:17 weight:UIImageSymbolWeightSemibold];
+            case gcIconNavForward:        return [self sfSymbol:@"chevron.right" pointSize:17 weight:UIImageSymbolWeightSemibold];
+            case gcIconNavGear:           return [self sfSymbol:@"gearshape" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavCalendar:       return [self sfSymbol:@"calendar" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavFullScreen:     return [self sfSymbol:@"arrow.up.left.and.arrow.down.right" pointSize:16 weight:UIImageSymbolWeightMedium];
+            case gcIconNavSplitScreen:    return [self sfSymbol:@"arrow.down.right.and.arrow.up.left" pointSize:16 weight:UIImageSymbolWeightMedium];
+            case gcIconNavGlobe:          return [self sfSymbol:@"globe" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavDetails:        return [self sfSymbol:@"list.bullet" pointSize:17 weight:UIImageSymbolWeightMedium];
+            case gcIconNavFilter:         return [self sfSymbol:@"line.3.horizontal.decrease.circle" pointSize:18 weight:UIImageSymbolWeightMedium];
+            case gcIconNavFilterSelected: return [self sfSymbol:@"line.3.horizontal.decrease.circle.fill" pointSize:18 weight:UIImageSymbolWeightMedium];
+            default: break;
+        }
+    }
     return imageNamedIn(navigationIconDefs(), name,nil,nil);
 }
 

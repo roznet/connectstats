@@ -53,6 +53,8 @@ const CGFloat kCellDaySpacing = 2.f;
 @property (nonatomic,retain) GCActivity * activityForAction;
 @property (nonatomic,assign) BOOL quickFilter;
 @property (nonatomic,assign) BOOL showImages;
+@property (nonatomic,retain) GCActivityListHeaderView * modernHeaderView;
+@property (nonatomic,retain) NSString * selectedSportFilter;
 
 @end
 
@@ -93,6 +95,8 @@ const CGFloat kCellDaySpacing = 2.f;
     RZRelease(_activityForAction);
     RZRelease(_detailController);
     RZRelease(_titleLabel);
+    RZRelease(_modernHeaderView);
+    RZRelease(_selectedSportFilter);
 
     RZSuperDealloc;
 }
@@ -177,6 +181,7 @@ const CGFloat kCellDaySpacing = 2.f;
         if( [notification.name isEqualToString:kNotifyLocationRequestComplete] ){
             [self.organizer filterForLastSearchString];
         }
+        [self updateModernHeader];
         [self.tableView reloadData];
         [self setupQuickFilterIcon];
     }else{
@@ -230,6 +235,8 @@ const CGFloat kCellDaySpacing = 2.f;
 
     [self.tableView registerNib:[UINib nibWithNibName:@"GCCellActivity" bundle:[NSBundle mainBundle]]
          forCellReuseIdentifier:@"GCCellActivity"];
+    [self.tableView registerClass:[GCCellActivityModern class]
+           forCellReuseIdentifier:[GCCellActivityModern reuseIdentifier]];
     
     self.navigationItem.titleView = self.titleLabel;
 
@@ -265,14 +272,53 @@ const CGFloat kCellDaySpacing = 2.f;
         [searchField setEnablesReturnKeyAutomatically:NO];
     }];
 
-    self.tableView.separatorStyle = UITableViewCellSeparatorStyleSingleLine;
+    self.tableView.separatorStyle = [GCViewConfig isVoltCobaltStyle] ? UITableViewCellSeparatorStyleNone : UITableViewCellSeparatorStyleSingleLine;
+    if( [GCViewConfig isVoltCobaltStyle] ){
+        self.tableView.contentInset = UIEdgeInsetsMake(4, 0, 12, 0);
+        if ([[UIDevice currentDevice] userInterfaceIdiom] != UIUserInterfaceIdiomPad) {
+            CGFloat width = self.tableView.bounds.size.width > 0 ? self.tableView.bounds.size.width : [UIScreen mainScreen].bounds.size.width;
+            GCActivityListHeaderView * header = RZReturnAutorelease([[GCActivityListHeaderView alloc] initWithFrame:CGRectMake(0, 0, width, [GCActivityListHeaderView preferredHeight])]);
+            __block GCActivityListViewController * weakSelf = self;
+            header.onSelectActivityType = ^(NSString * _Nullable activityType) {
+                weakSelf.selectedSportFilter = activityType;
+                if (weakSelf.search.text.length > 0) {
+                    weakSelf.search.text = @"";
+                }
+                [weakSelf filterActivityForString:nil];
+                [weakSelf updateModernHeader];
+                [weakSelf.tableView reloadData];
+            };
+            header.onTapWeeklySummary = ^{
+                [GCAppGlobal focusOnStatsSummary];
+            };
+            self.modernHeaderView = header;
+            self.tableView.tableHeaderView = header;
+            [self updateModernHeader];
+        }
+    }
     
     [[GCAppGlobal web] attach:self];
     
 }
+-(void)updateModernHeader{
+    if (self.modernHeaderView && [GCViewConfig isVoltCobaltStyle]) {
+        [self.modernHeaderView updateWith:self.organizer selectedActivityType:self.selectedSportFilter];
+    }
+}
+-(void)viewDidLayoutSubviews{
+    [super viewDidLayoutSubviews];
+    if (self.modernHeaderView && self.tableView.tableHeaderView == self.modernHeaderView) {
+        CGFloat width = self.tableView.bounds.size.width;
+        if (width > 0 && fabs(self.modernHeaderView.frame.size.width - width) > 0.5) {
+            self.modernHeaderView.frame = CGRectMake(0, 0, width, [GCActivityListHeaderView preferredHeight]);
+            self.tableView.tableHeaderView = self.modernHeaderView;
+        }
+    }
+}
 -(void)viewWillAppear:(BOOL)animated{
     [super viewWillAppear:animated];
     [GCViewConfig setupViewController:self];
+    [self updateModernHeader];
 
 }
 -(void)userInterfaceStyleDidChange{
@@ -471,6 +517,11 @@ const CGFloat kCellDaySpacing = 2.f;
 
 - (UITableViewCell *)tableView:(UITableView *)tableView activityCellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
+    if( [GCViewConfig isVoltCobaltStyle] ){
+        GCCellActivityModern * cell = [self.tableView dequeueReusableCellWithIdentifier:[GCCellActivityModern reuseIdentifier] forIndexPath:indexPath];
+        [cell setupFor:[self activityForIndex:indexPath.row]];
+        return cell;
+    }
     BOOL newStyle = [GCViewConfig is2021Style];
     if( newStyle ){
         GCCellActivity * cell = [self.tableView dequeueReusableCellWithIdentifier:@"GCCellActivity" forIndexPath:indexPath];
@@ -521,6 +572,9 @@ const CGFloat kCellDaySpacing = 2.f;
 #pragma mark - Table view delegate
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
+    if( [GCViewConfig isVoltCobaltStyle] ){
+        return [GCCellActivityModern defaultHeight];
+    }
     CGFloat rv = [GCViewConfig sizeForNumberOfRows:self.extendedDisplay ? 4 : 3];
     BOOL newStyle = [GCViewConfig is2021Style];
     if( newStyle ){
@@ -575,7 +629,16 @@ const CGFloat kCellDaySpacing = 2.f;
 }
 
 -(void)filterActivityForString:(NSString*)str{
-    [self.organizer filterForSearchString:str];
+    if (str.length > 0) {
+        [self.organizer filterForSearchString:str];
+    } else if (self.selectedSportFilter != nil) {
+        NSString * targetType = self.selectedSportFilter;
+        [self.organizer filterMatching:^BOOL(GCActivity * act) {
+            return [act.activityType isEqualToString:targetType];
+        }];
+    } else {
+        [self.organizer filterForSearchString:str];
+    }
 }
 
 -(NSUInteger)countOfActivities{
