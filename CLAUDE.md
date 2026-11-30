@@ -42,6 +42,7 @@ xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   app builds but can't sign in anywhere. `.worktreeinclude` copies it into
   Claude-created worktrees. For a manual `git worktree add`, copy it yourself.
 - CI (`.github/workflows/main.yml`) only builds the ConnectStats scheme; it runs no tests.
+  The review bot (`claude-code-review.yml`) runs on Ubuntu and only reads code.
 
 ## Objective-C memory management
 
@@ -67,12 +68,41 @@ FitFileExplorer and all Swift are ARC.
   (`designs/service-integrations.md`).
 - **Privacy manifest**: new required-reason APIs or new data sent off the device must be
   added to `ConnectStats/PrivacyInfo.xcprivacy` and to the App Store privacy label.
+- **Statistics are what users train by.** A plausible wrong number is worse than a crash:
+  pace isn't averaged like speed, missing isn't zero, and a calculation change leaves
+  existing users' cached values stale unless something recomputes them.
+- **The server is a separate repo** (`../connectstats_server`) and old app versions stay in
+  use for years: app changes must work against today's server.
+- **Never commit real user data** (bug-report databases, FIT files): they hold GPS tracks
+  and health data. Test fixtures are invented or anonymised.
+
+## Development cycle
+
+GitHub issues are the user's plans for agents, not bug reports (those come through the app
+and `/bugreport`). One feature goes:
+
+1. The user writes an issue with a detailed plan.
+2. `/implement-issue <n>`: an agent implements the plan in a worktree, builds and tests,
+   updates the design docs, and opens a PR whose body is an owner's brief. It stops there.
+3. The review bot (`.github/workflows/claude-code-review.yml`, running
+   `.claude/commands/code-review.md`) reviews every push and posts one `## Code Review`
+   comment.
+4. `/process-review [pr]`, usually in the implementing session: triage the review, push
+   fixes only for real blockers, max 2 rounds.
+5. `/land-pr <pr>`: the user has decided it lands. It verifies locally (CI runs no tests),
+   merges with rebase, and finishes the remaining findings directly on `master`.
+6. `/release-ios` when there is something to ship.
+
+Design docs are updated in the same PR (`/sync-designs <doc path>`, scoped). These skills
+start small: when a PR shows a gap (a missed check, a wrong step), fix the skill.
 
 ## Git
 
 - Default branch is `master`.
 - Never commit `credentials.json`, `.env` or `*.p8`.
 - Skills live in `.claude/skills/` with a copy in `.agents/skills/`. Keep the two in sync.
+  The review commands (`code-review`, `process-review`) live in `.claude/commands/`; the
+  review Action calls `/code-review` from there.
 
 ## Releasing
 
