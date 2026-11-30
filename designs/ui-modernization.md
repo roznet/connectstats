@@ -1,8 +1,8 @@
 # UI Modernization
 
 > Rebuild the iOS UI layer, one screen at a time, in Swift on top of the existing model and
-> services. The new UI uses a single modern visual design (the dark "Volt & Cobalt" look
-> prototyped in PR 116). Once each screen is replaced, the legacy UI and the skin system are removed.
+> services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
+> prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
 **Status:** proposal, not started (2026-11).
 **Related:** `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
