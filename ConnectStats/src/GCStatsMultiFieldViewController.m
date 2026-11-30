@@ -97,7 +97,7 @@
 }
 
 -(BOOL)isNewStyle{
-    return [GCViewConfig is2021Style];
+    return [GCViewConfig is2021Style] || [GCViewConfig isVoltCobaltStyle];
 }
 
 -(NSString*)activityType{
@@ -117,6 +117,10 @@
     
     [self setupBarButtonItem];
 
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+        self.tableView.contentInset = UIEdgeInsetsMake(6., 0., 16., 0.);
+    }
 }
 
 // If summary stat is the first view to appear
@@ -148,9 +152,9 @@
 
 -(void)viewWillAppear:(BOOL)animated{
     [super viewWillAppear:animated];
+    [GCViewConfig setupViewController:self];
     if( ! self.started){
         [self setupForCurrentActivityAndViewChoice:gcViewChoiceSummary];
-        [GCViewConfig setupViewController:self];
         RZLog(RZLogInfo, @"Initial start page %@", self.multiFieldConfig);
     }
     self.started = true;
@@ -348,6 +352,15 @@
     }else{
         cell.legend = false;
     }
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        cell.backgroundColor = [UIColor clearColor];
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        cell.contentView.layer.cornerRadius = 18.0;
+        cell.contentView.layer.cornerCurve = kCACornerCurveContinuous;
+        cell.contentView.layer.borderWidth = 1.0;
+        cell.contentView.layer.borderColor = [UIColor colorWithRed:0x25/255.0 green:0x2A/255.0 blue:0x38/255.0 alpha:1.0].CGColor;
+        cell.contentView.clipsToBounds = YES;
+    }
     return cell;
 
 }
@@ -544,7 +557,18 @@
     }else if(indexPath.row == GC_SUMMARY_DERIVED_HIST){
         rv = [self tableView:tableView derivedHistCellForRowAtIndexPath:indexPath];
     }
-    rv.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
+    if ([GCViewConfig isVoltCobaltStyle] && [rv isKindOfClass:[GCCellSimpleGraph class]]) {
+        GCCellSimpleGraph * gcell = (GCCellSimpleGraph*)rv;
+        gcell.backgroundColor = [UIColor clearColor];
+        gcell.selectionStyle = UITableViewCellSelectionStyleNone;
+        gcell.contentView.layer.cornerRadius = 18.0;
+        gcell.contentView.layer.cornerCurve = kCACornerCurveContinuous;
+        gcell.contentView.layer.borderWidth = 1.0;
+        gcell.contentView.layer.borderColor = [UIColor colorWithRed:0x25/255.0 green:0x2A/255.0 blue:0x38/255.0 alpha:1.0].CGColor;
+        gcell.contentView.clipsToBounds = YES;
+    } else {
+        rv.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
+    }
     return rv;
 }
 

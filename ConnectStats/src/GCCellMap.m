@@ -24,6 +24,7 @@
 //  
 
 #import "GCCellMap.h"
+#import "GCViewConfig.h"
 
 @implementation GCCellMap
 
@@ -36,6 +37,16 @@
         self.mapController.disableInfoViews = true;
         [self.contentView addSubview:(self.mapController).view];
         self.selectionStyle = UITableViewCellSelectionStyleNone;
+        if ([GCViewConfig isVoltCobaltStyle]) {
+            self.backgroundColor = [UIColor clearColor];
+            self.contentView.backgroundColor = [UIColor clearColor];
+            UIView * mapView = self.mapController.view;
+            mapView.layer.cornerRadius = 18.0;
+            mapView.layer.cornerCurve = kCACornerCurveContinuous;
+            mapView.layer.borderWidth = 1.0;
+            mapView.layer.borderColor = [UIColor colorWithRed:0x25/255.0 green:0x2A/255.0 blue:0x38/255.0 alpha:1.0].CGColor;
+            mapView.clipsToBounds = YES;
+        }
     }
     return self;
 }
@@ -48,6 +59,9 @@
 - (void)layoutSubviews {
 	[super layoutSubviews];
     CGRect rect = self.contentView.bounds;
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        rect = CGRectInset(rect, 14.0, 6.0);
+    }
 
     [self.mapController setupFrames:rect];
     [self.mapController zoomInOnRoute];

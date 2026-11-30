@@ -37,6 +37,18 @@
     CGFloat height            = [GCTableHeaderFieldsCategory tableView:tableView heightForHeaderCategory:category];
     UIView *container         = [[[UIView alloc] initWithFrame:CGRectMake(0,0,width,height)] autorelease];
     NSString *title           = [GCFieldsCategory displayNameForCategory:category];
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        container.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
+        if (title) {
+            UILabel * headerLabel = [[[UILabel alloc] initWithFrame:CGRectMake(18., 8., width - 36., height - 10.)] autorelease];
+            headerLabel.backgroundColor = [UIColor clearColor];
+            headerLabel.text = [title uppercaseString];
+            headerLabel.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightBold];
+            headerLabel.textColor = [UIColor colorWithRed:0x9B/255.0 green:0xA4/255.0 blue:0xB8/255.0 alpha:1.0];
+            [container addSubview:headerLabel];
+        }
+        return container;
+    }
     container.backgroundColor = [GCViewConfig backgroundForCategory:category];
     if (title) {
         UIImage * image = [GCViewIcons categoryIconFor:category];
@@ -61,7 +73,9 @@
 }
 
 +(CGFloat)tableView:(UITableView *)tableView heightForHeaderCategory:(NSString*)category{
-
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        return category ? 36. : 0.;
+    }
     return category ? 32. : 0.;
 }
 

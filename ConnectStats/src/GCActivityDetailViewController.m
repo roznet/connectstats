@@ -143,18 +143,33 @@
 
     [self.tableView registerNib:[UINib nibWithNibName:@"GCCellActivity" bundle:[NSBundle mainBundle]]
          forCellReuseIdentifier:@"GCCellActivity"];
+    [self.tableView registerClass:[GCDetailHeaderCellModern class]
+           forCellReuseIdentifier:[GCDetailHeaderCellModern reuseIdentifier]];
+    [self.tableView registerClass:[GCDetailMetricCardCellModern class]
+           forCellReuseIdentifier:[GCDetailMetricCardCellModern reuseIdentifier]];
+    [self.tableView registerClass:[GCDetailWeatherCellModern class]
+           forCellReuseIdentifier:[GCDetailWeatherCellModern reuseIdentifier]];
+    [self.tableView registerClass:[GCDetailLapsHeaderCellModern class]
+           forCellReuseIdentifier:[GCDetailLapsHeaderCellModern reuseIdentifier]];
+    [self.tableView registerClass:[GCDetailLapCellModern class]
+           forCellReuseIdentifier:[GCDetailLapCellModern reuseIdentifier]];
 
     self.refreshControl = [[[UIRefreshControl alloc] init] autorelease];
     self.refreshControl.attributedTitle = nil;
     [self.refreshControl addTarget:self action:@selector(refreshData) forControlEvents:UIControlEventValueChanged];
 
-    CGFloat height = 20.;
-    if ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad) {
-        height = 64.;
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        self.tableView.tableHeaderView = nil;
+        self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+        self.tableView.contentInset = UIEdgeInsetsMake(6., 0., 16., 0.);
+    } else {
+        CGFloat height = 20.;
+        if ([[UIDevice currentDevice] userInterfaceIdiom] == UIUserInterfaceIdiomPad) {
+            height = 64.;
+        }
+        self.tableView.tableHeaderView = [[[UIView alloc] initWithFrame:CGRectMake(0., 0., 320., height)] autorelease];
+        self.tableView.tableHeaderView.backgroundColor = [GCViewConfig cellBackgroundLighterForActivity:self.activity];
     }
-    self.tableView.tableHeaderView = [[[UIView alloc] initWithFrame:CGRectMake(0., 0., 320., height)] autorelease];
-
-    self.tableView.tableHeaderView.backgroundColor = [GCViewConfig cellBackgroundLighterForActivity:self.activity];
     self.initialized = true;
     self.view.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
     self.tableView.backgroundColor = [GCViewConfig defaultColor:gcSkinDefaultColorBackground];
@@ -164,7 +179,10 @@
 {
     [super viewWillAppear:animated];
 
-    self.tableView.tableHeaderView.backgroundColor = [GCViewConfig cellBackgroundLighterForActivity:self.activity];
+    [GCViewConfig setupViewController:self];
+    if (![GCViewConfig isVoltCobaltStyle]) {
+        self.tableView.tableHeaderView.backgroundColor = [GCViewConfig cellBackgroundLighterForActivity:self.activity];
+    }
     
     // Get ready with current activity
     // when will appear always make sure it's refreshed fully
@@ -244,7 +262,12 @@
     }else if (section == GCVIEW_DETAIL_HEALTH_SECTION){
         return [[GCAppGlobal health] hasHealthData] ? 1 : 0;
     }
-    if( self.isNewStyle ){
+    if( [GCViewConfig isVoltCobaltStyle] ){
+        if (!self.organizedFields) {
+            self.organizedFields = [self.activity groupedFields];
+        }
+        return self.organizedFields.groupedPrimaryFields.count;
+    }else if( self.isNewStyle ){
         if (!self.organizedFields) {
             self.organizedFields = [self.activity groupedFields];
         }
@@ -429,12 +452,31 @@
     UITableViewCell * rv = nil;
 
     if (indexPath.section == GCVIEW_DETAIL_TITLE_SECTION) {
-        GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
-        [cell setupDetailHeader:self.activity];
-        
-        rv = cell;
+        if ([GCViewConfig isVoltCobaltStyle]) {
+            GCDetailHeaderCellModern * cell = [tableView dequeueReusableCellWithIdentifier:[GCDetailHeaderCellModern reuseIdentifier] forIndexPath:indexPath];
+            [cell setupFor:self.activity];
+            rv = cell;
+        } else {
+            GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
+            [cell setupDetailHeader:self.activity];
+            rv = cell;
+        }
     }else if (indexPath.section == GCVIEW_DETAIL_AVGMINMAX_SECTION) {
-        if( self.isNewStyle ){
+        if ([GCViewConfig isVoltCobaltStyle]) {
+            GCDetailMetricCardCellModern * cell = [tableView dequeueReusableCellWithIdentifier:[GCDetailMetricCardCellModern reuseIdentifier] forIndexPath:indexPath];
+            if (!self.organizedFields) {
+                self.organizedFields = [self.activity groupedFields];
+            }
+            if (indexPath.row < self.organizedFields.groupedPrimaryFields.count) {
+                NSArray<GCField*> * fields = self.organizedFields.groupedPrimaryFields[indexPath.row];
+                BOOL hasGraph = false;
+                if (indexPath.row < self.organizedMatchingField.count && [self.organizedMatchingField[indexPath.row] isKindOfClass:[GCField class]]) {
+                    hasGraph = true;
+                }
+                [cell setupWithFields:fields activity:self.activity hasGraph:hasGraph];
+            }
+            rv = cell;
+        } else if( self.isNewStyle ){
             rv = [self tableView:tableView fieldCellForRowAtIndexPath:indexPath];
         }else{
             GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
@@ -469,36 +511,60 @@
         }else{
             rv = [self tableView:tableView activityGraphCellForRowAtIndexPath:indexPath];
         }
-    }else if(indexPath.section == GCVIEW_DETAIL_LAPS_HEADER){
-        GCCellGrid * cell = (GCCellGrid*)[tableView dequeueReusableCellWithIdentifier:@"GCGrid"];
-        if (cell == nil) {
-            cell = [[[GCCellGrid alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"GCGrid"] autorelease];
+        if ([GCViewConfig isVoltCobaltStyle] && [rv isKindOfClass:[GCCellSimpleGraph class]]) {
+            GCCellSimpleGraph * gcell = (GCCellSimpleGraph*)rv;
+            gcell.backgroundColor = [UIColor clearColor];
+            gcell.selectionStyle = UITableViewCellSelectionStyleNone;
+            gcell.contentView.layer.cornerRadius = 18.0;
+            gcell.contentView.layer.cornerCurve = kCACornerCurveContinuous;
+            gcell.contentView.layer.borderWidth = 1.0;
+            gcell.contentView.layer.borderColor = [UIColor colorWithRed:0x25/255.0 green:0x2A/255.0 blue:0x38/255.0 alpha:1.0].CGColor;
+            gcell.contentView.clipsToBounds = YES;
         }
-        [cell setupForRows:2 andCols:1];
-
+    }else if(indexPath.section == GCVIEW_DETAIL_LAPS_HEADER){
         if (self.autolapChoice==nil) {
             self.autolapChoice = [[[GCActivityAutoLapChoices alloc] initWithActivity:self.activity] autorelease];
         }else{
             [self.autolapChoice changeActivity:self.activity];
         }
-        [cell labelForRow:0 andCol:0].attributedText = [GCActivityAutoLapChoices currentDescription:self.activity];
-        if (self.autolapChoice) {
-            [cell labelForRow:1 andCol:0].attributedText = [self.autolapChoice currentDetailledDescription];
-        }else{
-            [cell labelForRow:1 andCol:0].attributedText = [GCActivityAutoLapChoices defaultDescription];
+        if ([GCViewConfig isVoltCobaltStyle]) {
+            GCDetailLapsHeaderCellModern * cell = [tableView dequeueReusableCellWithIdentifier:[GCDetailLapsHeaderCellModern reuseIdentifier] forIndexPath:indexPath];
+            NSString * titleStr = [GCActivityAutoLapChoices currentDescription:self.activity].string ?: @"Tours";
+            NSString * detailStr = self.autolapChoice ? [self.autolapChoice currentDetailledDescription].string : [GCActivityAutoLapChoices defaultDescription].string;
+            [cell setupWithTitle:titleStr detail:detailStr];
+            rv = cell;
+        } else {
+            GCCellGrid * cell = (GCCellGrid*)[tableView dequeueReusableCellWithIdentifier:@"GCGrid"];
+            if (cell == nil) {
+                cell = [[[GCCellGrid alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"GCGrid"] autorelease];
+            }
+            [cell setupForRows:2 andCols:1];
+
+            [cell labelForRow:0 andCol:0].attributedText = [GCActivityAutoLapChoices currentDescription:self.activity];
+            if (self.autolapChoice) {
+                [cell labelForRow:1 andCol:0].attributedText = [self.autolapChoice currentDetailledDescription];
+            }else{
+                [cell labelForRow:1 andCol:0].attributedText = [GCActivityAutoLapChoices defaultDescription];
+            }
+            [GCViewConfig setupGradientForDetails:cell];
+            rv = cell;
         }
-        [GCViewConfig setupGradientForDetails:cell];
-        rv = cell;
     }else if(indexPath.section == GCVIEW_DETAIL_LAPS_SECTION){
-        GCCellGrid * cell = (GCCellGrid*)[tableView dequeueReusableCellWithIdentifier:@"GCGrid"];
-        if (cell == nil) {
-            cell = [[[GCCellGrid alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"GCGrid"] autorelease];
+        if ([GCViewConfig isVoltCobaltStyle]) {
+            GCDetailLapCellModern * cell = [tableView dequeueReusableCellWithIdentifier:[GCDetailLapCellModern reuseIdentifier] forIndexPath:indexPath];
+            [cell setupWithLapIndex:indexPath.row activity:self.activity];
+            rv = cell;
+        } else {
+            GCCellGrid * cell = (GCCellGrid*)[tableView dequeueReusableCellWithIdentifier:@"GCGrid"];
+            if (cell == nil) {
+                cell = [[[GCCellGrid alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"GCGrid"] autorelease];
+            }
+
+            GCActivity * act=self.activity;
+
+            [cell setupForLap:indexPath.row andActivity:act width:tableView.frame.size.width];
+            rv = cell;
         }
-
-        GCActivity * act=self.activity;
-
-        [cell setupForLap:indexPath.row andActivity:act width:tableView.frame.size.width];
-        rv = cell;
 
     }else if (indexPath.section == GCVIEW_DETAIL_EXTRA_SECTION){
         GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
@@ -506,11 +572,17 @@
         [cell setupForExtraSummary:act width:tableView.frame.size.width];
         rv = cell;
     }else if (indexPath.section == GCVIEW_DETAIL_WEATHER_SECTION){
-        GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
+        if ([GCViewConfig isVoltCobaltStyle]) {
+            GCDetailWeatherCellModern * cell = [tableView dequeueReusableCellWithIdentifier:[GCDetailWeatherCellModern reuseIdentifier] forIndexPath:indexPath];
+            [cell setupFor:self.activity];
+            rv = cell;
+        } else {
+            GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
 
-        GCActivity * act=self.activity;
-        [cell setupForWeather:act width:tableView.frame.size.width];
-        rv = cell;
+            GCActivity * act=self.activity;
+            [cell setupForWeather:act width:tableView.frame.size.width];
+            rv = cell;
+        }
     }else if (indexPath.section == GCVIEW_DETAIL_HEALTH_SECTION){
         GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
 
@@ -527,6 +599,29 @@
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath{
     BOOL high = self.tableView.frame.size.height > 600.;
+
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        switch (indexPath.section) {
+            case GCVIEW_DETAIL_TITLE_SECTION:
+                return [GCDetailHeaderCellModern defaultHeight];
+            case GCVIEW_DETAIL_MAP_SECTION:
+                return high ? 220. : 175.;
+            case GCVIEW_DETAIL_GRAPH_SECTION:
+                return high ? 210. : 165.;
+            case GCVIEW_DETAIL_AVGMINMAX_SECTION:
+                return 64.;
+            case GCVIEW_DETAIL_WEATHER_SECTION:
+                return [GCDetailWeatherCellModern defaultHeight];
+            case GCVIEW_DETAIL_LAPS_HEADER:
+                return [GCDetailLapsHeaderCellModern defaultHeight];
+            case GCVIEW_DETAIL_LAPS_SECTION:
+                return [GCDetailLapCellModern defaultHeight];
+            case GCVIEW_DETAIL_LOAD_SECTION:
+                return 80.;
+            default:
+                return [GCViewConfig sizeForNumberOfRows:3];
+        }
+    }
 
     if (indexPath.section == GCVIEW_DETAIL_AVGMINMAX_SECTION) {
         if( self.isNewStyle ){
@@ -807,6 +902,11 @@
 
         self.userActivity = [self.activity spotLightUserActivity];
         [self.userActivity becomeCurrent];
+    }
+    if ([GCViewConfig isVoltCobaltStyle]) {
+        UIColor * bg = [GCDetailHeaderCellModern tintedBackgroundFor:act];
+        self.view.backgroundColor = bg;
+        self.tableView.backgroundColor = bg;
     }
 
     // Below always do in case the activity change.
