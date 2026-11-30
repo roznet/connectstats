@@ -483,7 +483,7 @@ Not caused by this plan, but worth fixing early because the new shell relies on 
 | # | Question | Decision (2026-11) |
 |---|---|---|
 | D1 | Appearance | **Light and dark**, following the system. Named asset colours with both variants, light palette designed in phase 0 (§4.1). |
-| D2 | Priority vs services | **UI first.** Garmin SSO is no longer used; the live services are the ConnectStats server (our own, OAuth 2.0 migration done and ready to switch on before Garmin retires OAuth 1.0 on 31 Dec 2026) and Strava. No service rewrite is planned: request classes move to Swift when they next need a real fix. The `swift-modernization.md` high-priority list predates this. |
+| D2 | Priority vs services | **UI first.** Service modernization (removing the Garmin direct code) is a separate track in `swift-modernization.md`, not a prerequisite. Garmin SSO is no longer used; the live services are the ConnectStats server (our own) and Strava. OAuth 2.0 code has shipped in the app and the server and a few users are on it; the remaining step, before Garmin retires OAuth 1.0 on 31 Dec 2026, is turning the switch on for everyone, with no code to write. No service rewrite is part of this plan: request classes move to Swift when they next need a real fix. |
 | D3 | Maps | **Apple Maps only** at first, behind `ActivityMapProvider` so Google can be added as one new type (§4.6). |
 | D4 | Calendar | **`UICalendarView`** month view with colour-coded dots, list below for the selected day (activities or stats). Fallback: custom SwiftUI grid styled like it. No third-party library (§4.7). |
 | D5 | Features to drop | **Nothing in stats, slicing or analysis.** Only presentation options and dead code, listed per screen in §5. |
