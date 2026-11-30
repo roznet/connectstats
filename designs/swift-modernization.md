@@ -164,6 +164,24 @@ Removing Garmin *network* code is not the same as removing Garmin from the app:
 6. **Afterwards**: `GCWebConnect` has only ConnectStats, Strava and HealthKit to dispatch. That is
    the point to decide whether to move the request queue to Swift (async/await), not before.
 
+### HealthKit
+
+HealthKit stays. It is used less than the two sync services (workouts, daily summaries, day
+detail, body measures and sources, about 24 `GCHealthKit*` files, all Obj-C MRC), but feeds the
+day rows in the activity list and the health sections of the detail screen.
+
+It is a modernization candidate, at lower priority than the Garmin removal:
+- Move the requests to Swift with the async query descriptors (`HKSampleQueryDescriptor`,
+  `HKAnchoredObjectQueryDescriptor`, `HKStatisticsCollectionQueryDescriptor`, iOS 15.4+) instead
+  of the callback queries used today (`HKSampleQuery`, `HKAnchoredObjectQuery`,
+  `HKStatisticsCollectionQuery`).
+- Check the workout parsing against APIs deprecated since iOS 18 (for example workout totals now
+  read through `statistics(for:)` rather than `totalDistance` / `totalEnergyBurned`).
+- Re-check the authorization request asks only for the types the app still reads, and that
+  `PrivacyInfo.xcprivacy` and the App Store privacy label match.
+- Do it when the UI rebuild reaches the screens that show health data (list day rows, detail
+  health section), so the new view models and the new requests are written together.
+
 ### Risks
 
 - An existing user who still has Garmin direct enabled in their profile loses nothing, since
