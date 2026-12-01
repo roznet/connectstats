@@ -144,7 +144,7 @@ extension ActivityDetailInput {
             var related: [(label: String, value: GCNumberWithUnit)] = []
             for other in fields.dropFirst() {
                 guard var number = activity.numberWithUnit(for: other) else { continue }
-                if let mean = other.correspondingWeightedMeanField(), mean.isEqual(to: primary),
+                if let mean = other.correspondingWeightedMean(), mean.isEqual(to: primary),
                    number.unit.canConvert(to: main.unit) {
                     number = number.convert(to: main.unit)
                 }
@@ -217,7 +217,7 @@ extension ActivityDetailInput {
             typeDisplayName: type.displayName(),
             isDay: isDay,
             isPacePreferred: type.isPacePreferred(),
-            isSki: activity.isSkiActivity(),
+            isSki: activity.isSki(),
             isSwim: activity.garminSwimAlgorithm,
             isLoadingTrack: !trackReady,
             hasMap: activity.validCoordinate(),
