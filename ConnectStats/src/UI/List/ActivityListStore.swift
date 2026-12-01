@@ -297,13 +297,10 @@ final class ActivityListStore {
         reload()
     }
 
+    /// The organizer's compare activity: it also drops the marker when it is the current
+    /// activity, so the card's "Compare" tag matches what the detail screen compares with.
     private func readCompareId() -> String? {
-        guard organizer.hasCompareActivity else {
-            return nil
-        }
-        let activities = organizer.activities
-        let index = Int(organizer.selectedCompareActivityIndex)
-        return index < activities.count ? activities[index].activityId : nil
+        organizer.compareActivity()?.activityId
     }
 
     // MARK: - Refresh
@@ -353,6 +350,9 @@ final class ActivityListStore {
         // Only the title follows the web: the spinner starts on a refresh (pull, login,
         // beginRefreshing) or when the screen appears during one, as in the legacy list,
         // not for every track download.
+        guard isRefreshing else {
+            return
+        }
         onEvent?(.refreshStatus(web.currentDescription()))
     }
 
@@ -463,14 +463,33 @@ final class ActivityListStore {
         onUpdate?(.list)
     }
 
-    /// One activity changed: rebuild its row on main (one row is cheap). An id the list
-    /// has never seen is a new activity, so the whole list is rebuilt. A known activity
-    /// that the filter hides is left alone until the next rebuild.
+    /// One activity changed: rebuild its row on main (one row is cheap). The whole list
+    /// is rebuilt instead when the change can reach beyond the row: an id the list has
+    /// never seen (a new activity), an activity whose match against the filter changed
+    /// (the organizer filter, which stats read, must follow), or one in this week (the
+    /// "this week" card would show stale totals).
     private func updateRow(_ id: String) {
-        guard rows[id] != nil, let activity = organizer.activity(forId: id) else {
+        guard let activity = organizer.activity(forId: id) else {
             if !knownIds.contains(id) {
                 reload()
             }
+            return
+        }
+        let filter = currentFilter()
+        if !filter.isEmpty {
+            let passes = (!filter.quickFilter || ListFilter.passesQuickFilter(activity))
+                && (filter.parsedSearch()?.match(activity) ?? true)
+            if passes != (rows[id] != nil) {
+                reload()
+                return
+            }
+        }
+        guard rows[id] != nil else {
+            return
+        }
+        let env = environment()
+        if let week = env.calendar.dateInterval(of: .weekOfYear, for: env.now), week.contains(activity.date) {
+            reload()
             return
         }
         var fields = ActivityRowInput.FieldLookup()

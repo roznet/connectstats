@@ -109,7 +109,9 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 - `ActivityListStore.reload()` takes `organizer.activities` on main (the organizer swaps
   the array on its worker), builds and indexes off main (`build` is `nonisolated static`,
   used by the perf test), and publishes only the latest generation. A row update for a
-  known id is rebuilt on main (one row).
+  known id is rebuilt on main (one row), unless it reaches beyond the row: the activity's
+  match against the filter changed (the organizer filter must follow) or it is in this
+  week (the card's totals), which rebuild the list.
 - The store rebuilds when the day changed since the last build (`refreshIfDayChanged`,
   called in `viewWillAppear`), so "Today" does not go stale.
 
@@ -171,7 +173,8 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   Not on day rows, as in the legacy list. The same actions are in the context menu, with
   Open; the preview is still the legacy `GCActivityPreviewingViewController`, to become
   SwiftUI with the map provider in the detail issue.
-- Compare is list state (`store.compareId`), passed to the card at configure time; only
+- Compare is list state (`store.compareId`, read from `organizer.compareActivity()`, which
+  drops the marker on the current activity), passed to the card at configure time; only
   the old and new rows are reconfigured. Ignored is row data (`ActivityRowModel.isSkipped`);
   toggling it rebuilds the list, since the "this week" card excludes ignored activities.
   Neither dims the card: dimming would put text under the contrast minimum.
