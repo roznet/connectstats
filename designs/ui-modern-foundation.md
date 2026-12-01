@@ -247,7 +247,8 @@ an -Onone test run asserts 10x and prints the time.
   converted copies (`dataSerieConvertedToUnit:`): `timeSerieForField` can return the
   activity's cached calculated serie, which converting in place would change for everyone.
 - Pull to refresh awaits the reload: it ends at the next track publish, or after the
-  download (`NOTIFY_END` then publish, or a web error) when one runs.
+  download (`NOTIFY_END` then publish, or a web error) when one runs, with a 60 s safety
+  timeout; `deinit` resumes any waiter.
 - **KPI tiles:** the first four present of distance, duration, pace/speed, HR, elevation
   gain, power, calories. Missing or `<= 0` is absent, never a 0 tile. Metric groups come
   from `groupedFields` (via `GCModernDetailBridge`, because `GCActivity+Fields.h` imports the
@@ -265,7 +266,9 @@ an -Onone test run asserts 10x and prints the time.
   before thinning to 2000 points (as legacy), quantile buckets (4), inverted when lower is
   better. For a lower-is-better unit the moving average is taken on speed (1/pace) and
   inverted back, so it never averages paces (legacy averages the paces; changed on purpose,
-  it only moves colours and the legend range). Consecutive points with the same
+  it only moves colours and the legend range). A pace of 0 or below (a stop) is missing on
+  the map and the chart, smoothed or not. Thinning keeps the first point of every lap, so
+  each lap gets its marker. Consecutive points with the same
   bucket make one `MapPolyline` segment, each starting at the previous end (no gaps).
   Compare activity = grey track behind (legacy colours by cumulative difference instead).
   Map type is remembered in `UserDefaults` (`net.ro-z.connectstats.modern.mapType`), not `CONFIG_USE_MAP`.

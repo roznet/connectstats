@@ -35,7 +35,8 @@ import RZUtils
 struct TrackChartModel {
 
     struct Point: Identifiable, Hashable {
-        var id: Double { x }
+        /// Index in the unthinned series: two samples can share an elapsed minute.
+        var id: Int = 0
         /// Elapsed minutes since the first point.
         let x: Double
         /// Value in the field's display unit.
@@ -81,15 +82,18 @@ enum TrackChartBuilder {
         return rv
     }
 
-    /// Points of a `timeSerie` (x in seconds), finite values only.
+    /// Points of a `timeSerie` (x in seconds), finite values only. For a lower-is-better
+    /// unit (pace) a value of 0 or below is a stop, so missing: never plotted as 0.
     static func points(of serie: GCStatsDataSerieWithUnit) -> [TrackChartModel.Point] {
         let data: GCStatsDataSerie = serie.serie
         let count = Int(data.count())
+        let skipNonPositive = serie.unit.betterIsMin()
         var rv: [TrackChartModel.Point] = []
         rv.reserveCapacity(count)
         for i in 0..<count {
             guard let p = data[UInt(i)], p.y_data.isFinite, p.x_data.isFinite else { continue }
-            rv.append(TrackChartModel.Point(x: p.x_data / 60, y: p.y_data))
+            if skipNonPositive && p.y_data <= 0 { continue }
+            rv.append(TrackChartModel.Point(id: i, x: p.x_data / 60, y: p.y_data))
         }
         return rv
     }
