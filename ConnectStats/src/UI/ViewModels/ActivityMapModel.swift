@@ -283,7 +283,7 @@ extension ActivityMapModel {
         }
 
         let bundle = L10n.bundle(for: locale)
-        let lapFormat = L10n.string(activity.isSkiActivity() ? "ui.detail.lap.run" : "ui.detail.lap.lap", bundle: bundle)
+        let lapFormat = L10n.string(activity.isSki() ? "ui.detail.lap.run" : "ui.detail.lap.lap", bundle: bundle)
         let laps = output.laps.map { LapMarker(id: $0.index, title: String(format: lapFormat, $0.index + 1), coordinate: $0.coordinate) }
 
         var legend: (low: String, high: String)?

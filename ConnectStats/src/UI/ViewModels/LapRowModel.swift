@@ -76,7 +76,7 @@ extension LapRowInput {
         let hrField = activity.hasTrackField(.weightedMeanHeartRate) ? field(.weightedMeanHeartRate) : nil
         let cadenceField = activity.hasTrackField(.cadence) ? field(.cadence) : nil
         let powerField = activity.hasTrackField(.power) ? field(.power) : nil
-        let isSki = activity.isSkiActivity()
+        let isSki = activity.isSki()
         let elevationKeys = activity.activityTypeDetail.isElevationLossPreferred()
             ? ["LossElevation", "LossCorrectedElevation", "LossUncorrectedElevation"]
             : ["GainElevation", "GainCorrectedElevation", "GainUncorrectedElevation"]
