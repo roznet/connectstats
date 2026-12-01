@@ -26,6 +26,7 @@
 import Foundation
 import Observation
 import RZUtils
+import RZUtilsSwift
 
 /// State of the modern activity list: the search and quick filter, the ordered ids of the
 /// activities they match, a row model per id, the header (sport chips, "this week" card),
@@ -291,12 +292,9 @@ final class ActivityListStore {
         if let db = activity.db {
             activity.save(toDb: db)
         }
-        if currentFilter().quickFilter {
-            // The quick filter hides ignored activities, as the legacy one does.
-            reload()
-        } else {
-            updateRow(id)
-        }
+        // Full rebuild, not one row: the "this week" card excludes ignored activities, and
+        // the quick filter hides them (as the legacy one does).
+        reload()
     }
 
     private func readCompareId() -> String? {
@@ -512,6 +510,8 @@ struct ServiceErrorReport: Equatable {
             messages.append(lastError)
         }
         guard !messages.isEmpty else {
+            // The legacy list showed an empty alert here; keep a trace for bug reports.
+            RZSLog.info("Refresh error with no service status and no last error: no alert")
             return nil
         }
         let title = L10n.string(messageOnly ? "Message" : "Error updating", bundle: bundle)
