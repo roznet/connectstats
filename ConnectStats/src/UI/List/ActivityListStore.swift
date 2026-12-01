@@ -250,7 +250,7 @@ final class ActivityListStore {
             // Exactly the legacy quick filter.
             organizer.filterForQuickFilter()
         } else {
-            organizer.filterMatching { activity in matched.contains(activity.activityId) }
+            organizer.filter(matching: { activity in matched.contains(activity.activityId) })
             // Stats show it as the title of a filtered view.
             organizer.lastSearchString = filter.query
         }
@@ -271,10 +271,10 @@ final class ActivityListStore {
         guard let index = activities.firstIndex(where: { $0.activityId == id }) else {
             return
         }
-        if organizer.hasCompareActivity && organizer.selectedCompareActivityIndex == index {
+        if organizer.hasCompareActivity && organizer.selectedCompareActivityIndex == UInt(index) {
             organizer.hasCompareActivity = false
         } else {
-            organizer.selectedCompareActivityIndex = index
+            organizer.selectedCompareActivityIndex = UInt(index)
             organizer.hasCompareActivity = true
         }
         let old = compareId
@@ -304,7 +304,7 @@ final class ActivityListStore {
             return nil
         }
         let activities = organizer.activities
-        let index = organizer.selectedCompareActivityIndex
+        let index = Int(organizer.selectedCompareActivityIndex)
         return index < activities.count ? activities[index].activityId : nil
     }
 

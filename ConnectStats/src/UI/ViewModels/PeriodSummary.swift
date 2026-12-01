@@ -76,10 +76,10 @@ extension PeriodTotals {
             return field
         }
         func sum(_ flag: gcFieldFlag) -> GCNumberWithUnit? {
-            field(flag).flatMap { holder.numberWithUnit($0, statType: .sum) }
+            field(flag).flatMap { holder.number(withUnit: $0, statType: .sum) }
         }
         // Every activity has a duration, not every one a distance: count on duration.
-        let count = field(.sumDuration).flatMap { holder.numberWithUnit($0, statType: .cnt) }?.value ?? 0
+        let count = field(.sumDuration).flatMap { holder.number(withUnit: $0, statType: .cnt) }?.value ?? 0
 
         return PeriodTotals(count: Int(count.rounded()),
                             distance: sum(.sumDistance),
