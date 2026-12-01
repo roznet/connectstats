@@ -36,6 +36,9 @@ enum ModelChange: Hashable, Sendable {
     case settingsChanged
     /// Web connection progress (`GCWebConnect` notify), with its status string if any.
     case webStatus(String?)
+    /// The web connection reported an error (`NOTIFY_ERROR`). Kept apart from
+    /// `.webStatus` so coalescing, which keeps only the last status, never drops it.
+    case webError
     /// The derived organizer (best rolling, history) finished a step.
     case derivedChanged
 }
@@ -101,6 +104,8 @@ final class ModelObserver: NSObject, RZChildObject {
             observe(name) { .activitiesChanged }
         }
         observe(kNotifySettingsChange) { .settingsChanged }
+        // A `near me` search depends on the current location: re-run it when one arrives.
+        observe(kNotifyLocationRequestComplete) { .activitiesChanged }
     }
 
     deinit {
@@ -128,7 +133,7 @@ final class ModelObserver: NSObject, RZChildObject {
         if let organizer = organizer, parent === organizer {
             receive(ModelObserver.organizerChange(stringInfo: string))
         } else if let web = web, parent === web {
-            receive(.webStatus(string))
+            receive(string == NOTIFY_ERROR ? .webError : .webStatus(string))
         } else if let derived = derived, parent === derived {
             receive(.derivedChanged)
         }
