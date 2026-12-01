@@ -56,6 +56,7 @@ final class ActivityDetailStore {
     @ObservationIgnored private(set) var activity: GCActivity?
     @ObservationIgnored private var autoLapChoices: GCActivityAutoLapChoices?
     @ObservationIgnored private var refreshWaitsForWeb = false
+    @ObservationIgnored private var refreshToken = 0
     @ObservationIgnored private var refreshWaiters: [CheckedContinuation<Void, Never>] = []
 
     init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil) {
@@ -65,6 +66,8 @@ final class ActivityDetailStore {
 
     deinit {
         changesTask?.cancel()
+        // Never leave a pull to refresh suspended.
+        refreshWaiters.forEach { $0.resume() }
     }
 
     /// Start observing and show the current activity. Idempotent.
@@ -148,8 +151,19 @@ final class ActivityDetailStore {
         refreshWaitsForWeb = web?.isProcessing() == true
         rebuild()
         guard isRefreshing else { return }
+        // Safety net: a download whose end is never notified must not hold the spinner.
+        refreshToken += 1
+        let token = refreshToken
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(ActivityDetailStore.refreshTimeout))
+            if let self, self.isRefreshing, self.refreshToken == token {
+                self.endRefresh()
+            }
+        }
         await withCheckedContinuation { refreshWaiters.append($0) }
     }
+
+    static let refreshTimeout: Double = 60
 
     private func endRefresh() {
         isRefreshing = false
