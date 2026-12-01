@@ -48,7 +48,10 @@ NSString * kNotifyOrganizerListChanged = @"kNotifyOrganizerListChanged";
 NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 
 @interface GCActivitiesOrganizer ()
-@property (nonatomic,retain) NSArray * allActivities;
+// atomic: the worker thread replaces the array while main reads it. Under MRC the atomic
+// getter returns it retained+autoreleased, so a reader's snapshot survives the swap.
+// Outside dealloc never read the ivar: take self.allActivities once into a local, and index that.
+@property (atomic,retain) NSArray * allActivities;
 
 @property (nonatomic,retain) FMDatabase * tennisdbCache;
 @property (nonatomic,retain) NSDictionary<NSString*,NSMutableDictionary*> * info;
@@ -424,7 +427,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     self.allActivities = [NSArray arrayWithArray:m_activities];
     
     if (!self.testMode) {
-        RZLog(RZLogInfo, @"Loaded summary %d activities [%.1f sec %@]",(int)[_allActivities count], [[NSDate date] timeIntervalSinceDate:self.loadStartTime],
+        RZLog(RZLogInfo, @"Loaded summary %d activities [%.1f sec %@]",(int)[self.allActivities count], [[NSDate date] timeIntervalSinceDate:self.loadStartTime],
               [RZMemory formatMemoryInUseChangeSince:mem_start]);
         NSDictionary * summary = [self serviceSummary];
         for (NSString * serviceName in summary) {
@@ -481,7 +484,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     [self clearFilter];
 
     if (!self.testMode) {
-        RZLog(RZLogInfo, @"Loaded details %d activities [%.1f sec %@]",(int)[_allActivities count], [[NSDate date] timeIntervalSinceDate:self.loadStartTime],
+        RZLog(RZLogInfo, @"Loaded details %d activities [%.1f sec %@]",(int)[self.allActivities count], [[NSDate date] timeIntervalSinceDate:self.loadStartTime],
               [RZMemory formatMemoryInUseChangeSince:mem_start]);
 
         [_reverseGeocoder start];
@@ -567,7 +570,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
         if (save) {
             [act saveToDb:self.db];
         }
-        NSMutableArray * m_activities = [NSMutableArray arrayWithArray:_allActivities];
+        NSMutableArray * m_activities = [NSMutableArray arrayWithArray:self.allActivities];
         act.settings.organizer = self;
         if (m_activities.count > 0 && [[m_activities[0] date] compare:act.date] != NSOrderedDescending) {
             [m_activities insertObject:act atIndex:0];
@@ -744,7 +747,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
         return other;
     }
 
-    for (GCActivity * other in _allActivities) {
+    for (GCActivity * other in self.allActivities) {
         if (other==act) {
             // don't check for exact same activity, of course they would be duplicate...
             continue;
@@ -777,7 +780,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 }
 
 -(GCActivity*)activityForId:(NSString*)aId{
-    for (GCActivity * act in _allActivities) {
+    for (GCActivity * act in self.allActivities) {
         if ([act.activityId isEqualToString:aId]) {
             return act;
         }
@@ -788,7 +791,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 -(void)setCurrentActivityId:(NSString*)aId{
     BOOL found = false;
     NSUInteger idx = 0;
-    for (GCActivity * act in _allActivities) {
+    for (GCActivity * act in self.allActivities) {
         if ([act.activityId isEqualToString:aId]) {
             found = true;
             break;
@@ -802,32 +805,29 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 }
 
 -(GCActivity*)activityForIndex:(NSUInteger)idx{
-    return idx < _allActivities.count ? (GCActivity*)_allActivities[idx] : nil;
+    NSArray * activities = self.allActivities;
+    return idx < activities.count ? (GCActivity*)activities[idx] : nil;
 }
 
 -(GCActivity*)currentActivity{
-    if (_currentActivityIndex <_allActivities.count) {
-        return (GCActivity*)_allActivities[_currentActivityIndex];
+    NSArray * activities = self.allActivities;
+    if (_currentActivityIndex <activities.count) {
+        return (GCActivity*)activities[_currentActivityIndex];
     }
     return nil;
 }
 
 -(GCActivity*)lastActivity{
-    if (_allActivities.count<1) {
-        return nil;
-    }
-    return _allActivities[0];
+    return self.allActivities.firstObject;
 }
 -(GCActivity*)oldestActivity{
-    if (_allActivities.count<1) {
-        return nil;
-    }
-    return _allActivities.lastObject;
+    return self.allActivities.lastObject;
 }
 
 -(GCActivity*)compareActivity{
-    if (self.hasCompareActivity && self.selectedCompareActivityIndex < _allActivities.count && self.selectedCompareActivityIndex!=self.currentActivityIndex) {
-        return (GCActivity*)_allActivities[self.selectedCompareActivityIndex];
+    NSArray * activities = self.allActivities;
+    if (self.hasCompareActivity && self.selectedCompareActivityIndex < activities.count && self.selectedCompareActivityIndex!=self.currentActivityIndex) {
+        return (GCActivity*)activities[self.selectedCompareActivityIndex];
     }
     return nil;
 }
@@ -844,10 +844,10 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     return nil;
 }
 -(NSUInteger)countOfActivities{
-    return _allActivities.count;
+    return self.allActivities.count;
 }
 -(NSArray*)activities{
-    return _allActivities;
+    return self.allActivities;
 }
 -(void)setActivities:(NSArray*)activities{
     self.allActivities = activities;
@@ -862,7 +862,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 
 -(NSArray*)activitiesMatching:(gcActivityOrganizerMatchBlock)match withLimit:(NSUInteger)limit{
     NSMutableArray * rv = [NSMutableArray array];
-    for (GCActivity * act in _allActivities) {
+    for (GCActivity * act in self.allActivities) {
         if (match(act)) {
             [rv addObject:act];
         }
@@ -936,7 +936,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 
 -(NSArray*)activitiesWithin:(NSTimeInterval)time of:(NSDate*)date{
     NSMutableArray * rv = [NSMutableArray array];
-    for (GCActivity * act in _allActivities) {
+    for (GCActivity * act in self.allActivities) {
         if (fabs([act.date timeIntervalSinceDate:date])<time) {
             [rv addObject:act];
         }
@@ -967,7 +967,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 
 -(NSArray<GCActivity*>*)activitiesFromDate:(NSDate*)aFrom to:(NSDate*)aTo{
     NSMutableArray * rv = [ NSMutableArray arrayWithCapacity:10];
-    for (GCActivity * act in _allActivities) {
+    for (GCActivity * act in self.allActivities) {
         BOOL inside  = [act.date compare:aTo]   == NSOrderedAscending;
         BOOL tooearly = [act.date compare:aFrom] == NSOrderedAscending;
         if (tooearly) {
@@ -984,7 +984,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     RZLog(RZLogInfo, @"Purge Cache");
 
     GCActivity * current =[self currentActivity];
-    for (GCActivity * act in _allActivities) {
+    for (GCActivity * act in self.allActivities) {
         if (act != current) {
             [act purgeCache];
         }
@@ -1081,7 +1081,8 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 }
 
 -(NSArray*)activityIndexesForQuickFilter{
-    NSUInteger n = [self countOfActivities];
+    NSArray * activities = self.allActivities;
+    NSUInteger n = activities.count;
     NSMutableArray * filteredIndexes=[NSMutableArray arrayWithCapacity:n];
 
     NSString * commonActivityType = nil;
@@ -1089,7 +1090,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     gcIgnoreMode mode = gcIgnoreModeActivityFocus;
 
     for (NSUInteger i=0; i<n; i++) {
-        GCActivity * act = _allActivities[i];
+        GCActivity * act = activities[i];
         if (![act ignoreForStats:mode]) {
             if (commonActivityType == nil) {
                 commonActivityType = act.activityType;
@@ -1112,13 +1113,14 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     if( block == nil){
         return nil;
     }
-    NSUInteger n = [self countOfActivities];
+    NSArray * activities = self.allActivities;
+    NSUInteger n = activities.count;
     NSMutableArray * filteredIndexes=[NSMutableArray arrayWithCapacity:n];
 
     NSString * commonActivityType = nil;
 
     for (NSUInteger i=0; i<n; i++) {
-        GCActivity * act = _allActivities[i];
+        GCActivity * act = activities[i];
         if (block(act)) {
             if (commonActivityType == nil) {
                 commonActivityType = act.activityType;
@@ -1141,7 +1143,8 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     }
 
     GCActivitySearch * asearch = [GCActivitySearch activitySearchWithString:str];
-    NSUInteger n = [self countOfActivities];
+    NSArray * activities = self.allActivities;
+    NSUInteger n = activities.count;
     NSMutableArray * filteredIndexes=[NSMutableArray arrayWithCapacity:n];
 
     NSDictionary * dbg = [GCAppGlobal debugState];
@@ -1154,7 +1157,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     NSString * commonActivityType = nil;
 
     for (NSUInteger i=0; i<n; i++) {
-        GCActivity * act = _allActivities[i];
+        GCActivity * act = activities[i];
         if ([asearch match:act]) {
             if (commonActivityType == nil) {
                 commonActivityType = act.activityType;
@@ -1178,7 +1181,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
         NSUInteger nn = filteredIndexes.count;
         for (NSNumber * idx in filteredIndexes) {
             if (ii < 30 || (nn-ii)<5) {
-                GCActivity * act = _allActivities[idx.integerValue];
+                GCActivity * act = activities[idx.integerValue];
                 RZLog(RZLogInfo, @" %d: %@ %@ %f", ii, [act date], [act activityType], [act summaryFieldValueInStoreUnit:gcFieldFlagSumDistance] );
             }
             ii++;
@@ -1275,7 +1278,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     [_db commit];
     _currentActivityIndex = 0;
     [GCAppGlobal saveSettings];
-    self.allActivities = [NSMutableArray arrayWithCapacity:_allActivities.count];
+    self.allActivities = [NSMutableArray arrayWithCapacity:self.allActivities.count];
     self.existingActivityIds = [NSMutableSet set];
     self.duplicateActivityIds = [NSMutableDictionary dictionary];
     [self notify];
@@ -1284,11 +1287,12 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 
 -(void)deleteActivitiesInTrash{
     if (self.activitiesTrash.count) {
-        NSMutableArray * newActivities = [NSMutableArray arrayWithCapacity:_allActivities.count];
+        NSArray * activities = self.allActivities;
+        NSMutableArray * newActivities = [NSMutableArray arrayWithCapacity:activities.count];
         NSMutableSet * newExisting = [NSMutableSet set];
         NSMutableDictionary * toDelete = [NSMutableDictionary dictionaryWithObjects:_activitiesTrash forKeys:_activitiesTrash];
 
-        for (GCActivity * act in _allActivities) {
+        for (GCActivity * act in activities) {
             if (toDelete[act.activityId] == nil) {
                 [newActivities addObject:act];
                 [newExisting addObject:act.activityId];
@@ -1324,8 +1328,9 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 }
 
 -(void)deleteActivityId:(NSString*)aId{
-    for (NSUInteger idx = 0; idx<_allActivities.count; idx++) {
-        GCActivity * act = _allActivities[idx];
+    NSArray * activities = self.allActivities;
+    for (NSUInteger idx = 0; idx<activities.count; idx++) {
+        GCActivity * act = activities[idx];
         if ([act.activityId isEqualToString:aId ]) {
             [self deleteActivityAtIndex:idx];
             return;
@@ -1334,14 +1339,18 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 }
 
 -(void)deleteActivityAtIndex:(NSUInteger)idx{
-    GCActivity * act = _allActivities[idx];
+    NSArray * activities = self.allActivities;
+    if (idx>=activities.count) {
+        return;
+    }
+    GCActivity * act = activities[idx];
     NSString * activityId = [act activityId];
 
     RZLog(RZLogInfo, @"delete index %d id %@", (int)idx, activityId);
     
     act.settings.organizer = nil;
     
-    if (idx<_allActivities.count) {
+    if (idx<activities.count) {
         [_db beginTransaction];
         RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities WHERE activityId=?", activityId);
         RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities_values WHERE activityId=?", activityId);
@@ -1354,7 +1363,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     [self deleteDuplicateForActivities:@[ activityId ]];
     
     _currentActivityIndex = 0;
-    NSMutableArray * array = [NSMutableArray arrayWithArray:_allActivities];
+    NSMutableArray * array = [NSMutableArray arrayWithArray:activities];
     [array removeObjectAtIndex:idx];
     [self.existingActivityIds removeObject:activityId];
     self.allActivities = [NSArray arrayWithArray:array];
@@ -1385,9 +1394,10 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 
     NSMutableArray * toDelete = [NSMutableArray arrayWithCapacity:(idxto-idxfrom)];
     [_db beginTransaction];
+    NSArray * activities = self.allActivities;
     for (NSUInteger i=idxfrom; i<idxto; i++) {
-        if (i<_allActivities.count) {
-            GCActivity * act = self.allActivities[i];
+        if (i<activities.count) {
+            GCActivity * act = activities[i];
             act.settings.organizer = nil;
             NSString * activityId = act.activityId;
             [toDelete addObject:activityId];
