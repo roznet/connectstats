@@ -62,9 +62,12 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   Swift path is also much cheaper than `String(format:)`, which matters for 10k rows.
   Tie-breaking is to-nearest-even on the scaled value; printf rounds the exact binary
   value, so a value like `0.15` can differ in the last digit from the legacy UI.
+  `testFormatterMatchesGCUnitDigitsSweep` compares both on 20k values under 1000 and
+  expects no difference; if it ever finds one, switch `fixed` to `String(format:)`.
 - Everything else (durations, pace `mm:ss`, dates, `GCUnit` subclasses with their own
   formatting) is delegated to `formatComponents()`; a `.` in a purely numeric component is
-  swapped for the locale separator.
+  swapped for the locale separator. Text with letters (e.g. `5 ft 3 in`) is left as
+  `GCUnit` printed it, so a `.` can remain there.
 - Not thread safe (unit cache): one instance per build.
 
 ## Row builder
@@ -117,7 +120,15 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 - `GCModernUI` stores a bit mask in `CONFIG_MODERN_UI` (app config, not profile). It only
   has an effect when `isTesterBuild` (simulator, -Onone build, TestFlight sandbox receipt);
   an App Store build ignores a stored value. The switch row is in Settings > Advanced,
-  tester builds only, full ConnectStats version only.
+  tester builds only, full ConnectStats version only. A stored mask survives an update
+  from a tester build to the App Store build (ignored there) and is listed in the
+  bug-report settings dump (`GCSettingsBugReport.m`) on purpose, to tell testers apart.
+- Refresh, login and `focusOnListWithFilter` still go to the legacy list controller,
+  which is off screen when the modern list is on: downloads still land in the organizer
+  and the modern list picks them up, but there is no spinner and no filter yet.
+- `ActivityListStore.reload()` reads `GCActivity` values (`ActivityRowInput`) off the
+  main thread while the organizer may update them: an open question (thread safety vs
+  the 8 ms main-thread budget), not fixed yet.
 - `GCTabBarController` picks the root in `loadView` and swaps the list tab on
   `kNotifySettingsChange` with a **new** navigation controller, so bar appearances don't
   leak between the two screens (the legacy skin sets `UINavigationBar.appearance()`; the
