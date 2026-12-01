@@ -174,13 +174,16 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
      done
      echo "build check: ${r:-none}"   # "completed success <id>" is the only pass
      ```
-     Only `completed success` counts. `null null null` means no check run exists for that
-     sha (wrong sha, or the push didn't land); anything else after the loop is a timeout.
+     Only `completed success` counts. `null null null` in the first minutes is normal (the
+     check isn't registered yet); only if it lasts to the end of the loop does it mean no
+     check run exists (wrong sha, or the push didn't land). Anything else at the end is a
+     timeout.
      Both go to the Mac checklist as "not compiled", never as a pass.
   3. On failure, the check run id is the Actions job id:
      `gh api repos/roznet/connectstats/actions/jobs/<id>/logs | grep -E 'error:|BUILD FAILED'`.
      Fix, push, wait again. Stop after 3 failing rounds and hand the remaining errors to
-     the Mac checklist.
+     the Mac checklist. Keep the fix commits (the PR lands with rebase) and say in the
+     brief's "How we know it works" how many CI rounds it took and what they fixed.
   CI proves only that the ConnectStats scheme compiles, with `CODE_SIGNING_REQUIRED=NO`
   and the sample credentials (no `credentials.json` on the runner). It runs no tests and
   does not build FitFileExplorer, so those stay in the Mac checklist with exact commands.

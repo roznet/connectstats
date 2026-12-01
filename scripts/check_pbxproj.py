@@ -154,15 +154,16 @@ def walk_ids(v, out: set[str]):
         out.add(v)
 
 
-def added_sources(base: str) -> list[str]:
+def added_sources(base: str) -> list[str] | None:
     try:
         out = subprocess.run(
             ["git", "diff", "--name-only", "--diff-filter=A", f"{base}...HEAD"],
             capture_output=True, text=True, check=True,
         ).stdout
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
-        print(f"note: could not diff against {base} ({e}); pass --expect explicitly")
-        return []
+        print(f"FAIL could not diff against {base} ({e.__class__.__name__}): "
+              "fetch it, or pass --base / --expect explicitly")
+        return None
     return [p for p in out.split() if p.endswith(SOURCE_EXT) and not p.startswith("HealthStats/")]
 
 
@@ -224,6 +225,8 @@ def main() -> int:
                     compiled_by.setdefault(ref, []).append(obj.get("name", "?"))
 
     expected = args.expect if args.expect is not None else added_sources(args.base)
+    if expected is None:
+        return 1
     for f in expected:
         base = Path(f).name
         refs = [oid for oid, o in objects.items() if o.get("isa") == "PBXFileReference"
