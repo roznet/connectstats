@@ -112,6 +112,28 @@ class GCTestActivityRowBuilder: XCTestCase {
         }
     }
 
+    func testFormatterMatchesGCUnitDigitsSweep() {
+        // A sweep of values under 1000 (above it GCUnit groups with the device's locale):
+        // the Swift path must print the same digits as GCUnit, the legacy UI.
+        let formatter = MetricFormatter(system: .metric, locale: Locale(identifier: "en_US_POSIX"))
+        var mismatches: [String] = []
+        var compared = 0
+        for unit in ["kilometer", "kph", "bpm", "watt", "meterelevation"] {
+            for i in 0..<4_000 {
+                let value = Double(i) * 0.2437 + Double(i % 13) * 0.0011
+                let number = nu(unit, value)
+                compared += 1
+                let swift = formatter.format(number)?.value
+                let legacy = number.formatDoubleNoUnits()
+                if swift != legacy {
+                    mismatches.append("\(unit) \(value): \(swift ?? "nil") vs \(legacy)")
+                }
+            }
+        }
+        XCTAssertEqual(compared, 20_000)
+        XCTAssertTrue(mismatches.isEmpty, "\(mismatches.count) mismatches: \(mismatches.prefix(10))")
+    }
+
     func testFormatterDelegatesTimeUnitsToGCUnit() {
         for locale in [en, fr] {
             let formatter = MetricFormatter(system: .metric, locale: locale)
