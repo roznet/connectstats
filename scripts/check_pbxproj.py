@@ -18,6 +18,10 @@ what hand edits usually get wrong:
 
 Exit 0 = OK, 1 = problem found. Standard library only. It does not replace
 `plutil -lint` and a build on the Mac; it catches the obvious breakage early.
+Not covered: headers, xibs, storyboards, asset catalogs and .strings (only
+source files are expected by default), renamed files, and files that share
+a basename with another file in the project (matched by basename; a warning
+is printed).
 """
 from __future__ import annotations
 
@@ -68,7 +72,8 @@ def tokenize(text: str):
             i = j + 1
         else:
             j = i
-            while j < n and not text[j].isspace() and text[j] not in '{}()=;,"' and not text.startswith("/*", j):
+            while (j < n and not text[j].isspace() and text[j] not in '{}()=;,"'
+                   and not text.startswith("/*", j) and not text.startswith("//", j)):
                 j += 1
             if j == i:
                 raise ParseError(f"unexpected character {c!r} at offset {i}")
@@ -77,14 +82,14 @@ def tokenize(text: str):
 
 
 def parse(text: str):
-    if text.startswith("// !$*UTF8*$!"):
-        text = text[text.index("\n") + 1 :]
+    # The "// !$*UTF8*$!" header is a // comment, so the tokenizer skips it
+    # and offsets stay those of the original file.
     toks = list(tokenize(text))
     pos = 0
 
     def where(p):
         off = toks[p][1] if p < len(toks) else len(text)
-        return f"line {text.count(chr(10), 0, off) + 2}"
+        return f"line {text.count(chr(10), 0, off) + 1}"
 
     def expect(sym):
         nonlocal pos
@@ -226,6 +231,8 @@ def main() -> int:
         if not refs:
             problems.append(f"{f}: no PBXFileReference (Xcode won't see it)")
             continue
+        if len(refs) > 1:
+            print(f"warn {f}: {len(refs)} file references named {base}; targets below are for all of them")
         targets = sorted({t for r in refs for t in compiled_by.get(r, [])})
         if f.endswith(SOURCE_EXT) and not targets:
             problems.append(f"{f}: has a file reference but no target compiles it")
