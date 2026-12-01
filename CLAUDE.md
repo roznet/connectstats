@@ -12,7 +12,8 @@ Start with `designs/INDEX.md`. It maps the modules to their design docs.
 | `ConnectStats/src/` | App code (Obj-C + Swift), shared by the iOS targets |
 | `FitFileExplorer/` | macOS FIT file explorer |
 | `ConnectStatsTests/`, `FitFileExplorerTests/` | Unit tests |
-| `HealthStats/`, `connectstatstestapp/` | Legacy / test-harness targets, not shipped |
+| `HealthStats/` | Abandoned app: no shared scheme, don't build or fix it; to be removed |
+| `connectstatstestapp/` | Test-harness target, not shipped |
 | `designs/` | Design docs (architecture, data model, services, DB schema, types) |
 | `scripts/` | Release tooling: `asc.py`, `bump_version.py`, `check_credentials.py` |
 
