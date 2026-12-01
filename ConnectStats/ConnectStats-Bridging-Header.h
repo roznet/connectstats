@@ -59,3 +59,7 @@
 #import "GCConnectStatsRequestFitFile.h"
 
 #import "GCSettingsBugReportViewController.h"
+#import "GCActivitySearch.h"
+#import "GCActivity+Database.h"
+#import "GCActivityPreviewingViewController.h"
+#import "GCHistoryAggregatedStats.h"

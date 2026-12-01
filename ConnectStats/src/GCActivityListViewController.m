@@ -97,6 +97,13 @@ const CGFloat kCellDaySpacing = 2.f;
     RZSuperDealloc;
 }
 
+/// While the modern list is on (tester builds), it owns the organizer filter and the
+/// refresh alerts: this controller still exists (GCAppActionDelegate callers use it) but
+/// must not reset the filter to its own, empty, search bar on every organizer change.
+-(BOOL)modernListActive{
+    return [GCModernUI isEnabledForTab:GCModernUITabList];
+}
+
 -(BOOL)extendedDisplay{
     return [GCAppGlobal configGetBool:CONFIG_CELL_EXTENDED_DISPLAY defaultValue:true];
 }
@@ -174,7 +181,7 @@ const CGFloat kCellDaySpacing = 2.f;
 
 -(void)notifyCallBack:(NSNotification*)notification{
     if ([[NSThread currentThread] isMainThread]) {
-        if( [notification.name isEqualToString:kNotifyLocationRequestComplete] ){
+        if( [notification.name isEqualToString:kNotifyLocationRequestComplete] && ![self modernListActive] ){
             [self.organizer filterForLastSearchString];
         }
         [self.tableView reloadData];
@@ -188,12 +195,18 @@ const CGFloat kCellDaySpacing = 2.f;
 
 -(void)notifyCallBack:(id)theParent info:(RZDependencyInfo*)theInfo{
     if (theParent == self.organizer) {
-        [self filterActivityForString:self.search.text];
-        if (self.quickFilter) {
-            [self.organizer filterForQuickFilter];
+        if (![self modernListActive]) {
+            [self filterActivityForString:self.search.text];
+            if (self.quickFilter) {
+                [self.organizer filterForQuickFilter];
+            }
         }
         [self notifyCallBack:nil];
     }else{
+        if ([self modernListActive]) {
+            // The modern list shows the refresh state and the error alerts.
+            return;
+        }
         dispatch_async(dispatch_get_main_queue(), ^(){
             [self updateRefreshControlTitle];
         });

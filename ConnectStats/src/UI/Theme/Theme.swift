@@ -163,6 +163,10 @@ enum Theme {
         static let metricValue = SwiftUI.Font.body.weight(.bold).monospacedDigit()
         static let metricUnit = SwiftUI.Font.caption.weight(.medium)
         static let secondary = SwiftUI.Font.caption.weight(.medium).monospacedDigit()
+        static let chip = SwiftUI.Font.footnote.weight(.semibold)
+        static let summaryKicker = SwiftUI.Font.caption2.weight(.semibold)
+        static let summaryHeadline = SwiftUI.Font.title3.weight(.bold).monospacedDigit()
+        static let summaryEmpty = SwiftUI.Font.body.weight(.semibold)
     }
 
     // MARK: - Sports

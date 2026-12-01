@@ -270,16 +270,30 @@
     });
 }
 
+/// The modern list when it is the root of the list tab, else nil.
+-(GCModernActivityListViewController*)modernActivityList{
+    UINavigationController * activityNav = self.viewControllers.firstObject;
+    if ([activityNav isKindOfClass:[UINavigationController class]]) {
+        UIViewController * root = activityNav.viewControllers.firstObject;
+        if ([root isKindOfClass:[GCModernActivityListViewController class]]) {
+            return (GCModernActivityListViewController*)root;
+        }
+    }
+    return nil;
+}
+
 -(void)beginRefreshing{
     self.selectedIndex = 0;
     //[[GCAppGlobal web] garminLogin];
     [self.activityListViewController beginRefreshing];
+    [[self modernActivityList] beginRefreshing];
 }
 
 -(void)login{
     self.selectedIndex = 0;
     [[GCAppGlobal web] garminLogin];
     [self.activityListViewController beginRefreshing];
+    [[self modernActivityList] beginRefreshing];
     [self.activityListViewController refreshData];
 }
 
@@ -287,6 +301,7 @@
     self.selectedIndex = 0;
     [[GCAppGlobal web] garminLogout];
     [self.activityListViewController beginRefreshing];
+    [[self modernActivityList] beginRefreshing];
     //[activityListViewController refreshData];
 }
 
@@ -309,7 +324,13 @@
     [self.activityDetailViewController.navigationController setNavigationBarHidden:YES animated:YES];
 }
 -(void)focusOnListWithFilter:(NSString*)aFilter{
-    [self.activityListViewController setupFilterForString:aFilter];
+    GCModernActivityListViewController * modern = [self modernActivityList];
+    if (modern) {
+        // The modern list owns the organizer filter while it is on.
+        [modern focusOnFilter:aFilter];
+    }else{
+        [self.activityListViewController setupFilterForString:aFilter];
+    }
     [self setSelectedIndex:0];
 }
 -(void)focusOnActivityList{

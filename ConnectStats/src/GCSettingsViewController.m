@@ -80,7 +80,8 @@
 #define GC_SETTINGS_LANGUAGE        9
 #define GC_SETTINGS_EXTENDED_DISPAY 10
 #define GC_SETTINGS_MODERN_LIST     11
-#define GC_SETTINGS_ADVANCED_END    12
+#define GC_SETTINGS_DEBUG_MODE      12
+#define GC_SETTINGS_ADVANCED_END    13
 
 
 //disabled
@@ -198,10 +199,20 @@
             // Modern UI switches: tester builds only (designs/ui-modernization.md §6)
             [advancedRows addObject:@( GC_SETTINGS_MODERN_LIST )];
         }
+        // Debug mode used to be toggled by typing a token in the list search; the modern
+        // list's search does not (designs/ui-modernization.md §5.1). Shown to testers, and
+        // to anyone who has it on, so it can always be turned off.
+        if ([GCModernUI isTesterBuild] || [self debugModeEnabled]) {
+            [advancedRows addObject:@( GC_SETTINGS_DEBUG_MODE )];
+        }
         [self.remap addSection:GC_SECTION_ADVANCED withRows:advancedRows];
     }
 
 }
+-(BOOL)debugModeEnabled{
+    return [[GCAppGlobal configGetString:CONFIG_ENABLE_DEBUG defaultValue:CONFIG_ENABLE_DEBUG_OFF] isEqualToString:CONFIG_ENABLE_DEBUG_ON];
+}
+
 - (void)viewDidLoad
 {
     [super viewDidLoad];
@@ -493,6 +504,17 @@
                 [switchcell setIdentifierInt:GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_LIST)];
                 switchcell.entryFieldDelegate = self;
                 (switchcell.toggle).on = [GCModernUI isEnabledForTab:GCModernUITabList];
+                break;
+            }
+            case GC_SETTINGS_DEBUG_MODE:
+            {
+                switchcell = [GCCellEntrySwitch switchCell:tableView];
+                switchcell.label.attributedText = [NSAttributedString attributedString:[GCViewConfig attribute16]
+                                                                            withString:NSLocalizedString(@"ui.settings.debugmode",@"Settings")];
+                rv = switchcell;
+                [switchcell setIdentifierInt:GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_DEBUG_MODE)];
+                switchcell.entryFieldDelegate = self;
+                (switchcell.toggle).on = [self debugModeEnabled];
                 break;
             }
             case GC_SETTINGS_SHOW_DOWNLOAD:
@@ -817,6 +839,13 @@
             // saveSettings posts kNotifySettingsChange; the tab bar swaps the list tab.
             [GCModernUI setEnabled:[cell on] forTab:GCModernUITabList];
             [GCAppGlobal saveSettings];
+            break;
+        case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_DEBUG_MODE):
+            RZLog(RZLogInfo, @"Turning %@ debug", [cell on] ? @"ON" : @"OFF");
+            [GCAppGlobal configSet:CONFIG_ENABLE_DEBUG stringVal:[cell on] ? CONFIG_ENABLE_DEBUG_ON : CONFIG_ENABLE_DEBUG_OFF];
+            [GCAppGlobal saveSettings];
+            // The log section is shown only in debug mode.
+            [self buildRemap];
             break;
         case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_EXTENDED_DISPAY):
             [GCAppGlobal configSet:CONFIG_CELL_EXTENDED_DISPLAY boolVal:[cell on]];

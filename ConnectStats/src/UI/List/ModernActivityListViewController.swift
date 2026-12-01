@@ -25,23 +25,31 @@
 
 import UIKit
 import SwiftUI
+import RZUtils
+import RZUtilsSwift
 
-/// The modern activity list tab (skeleton, issue #120): a `UICollectionView` list with a
-/// diffable data source of activity ids, cells drawn by `ActivityCardView` through
-/// `UIHostingConfiguration`. Tapping a card opens the **legacy** detail through
-/// `GCAppGlobal.focusOnActivityId` (the `GCAppActionDelegate` path).
+/// The modern activity list tab (`designs/ui-modernization.md` §5.1): a `UICollectionView`
+/// list with a diffable data source of activity ids, cards drawn by `ActivityCardView`
+/// through `UIHostingConfiguration`, and a header (sport chips + "this week" card).
 ///
-/// Not yet here (issue #121): search, sport chips, quick filter, swipe and context
-/// actions, preview, pull to refresh, error alerts, "this week" header.
+/// Search bar with the full `GCActivitySearch` syntax, quick filter, swipe actions and a
+/// context menu (compare, ignore), preview, pull to refresh with the web status, and the
+/// per-service error alerts. Tapping a card opens the **legacy** detail through
+/// `GCAppGlobal.focusOnActivityId` (the `GCAppActionDelegate` path).
 @objc(GCModernActivityListViewController)
-final class ModernActivityListViewController: UIViewController, UICollectionViewDelegate {
+final class ModernActivityListViewController: UIViewController, UICollectionViewDelegate,
+                                              UISearchResultsUpdating, UISearchBarDelegate {
 
     private let store: ActivityListStore
     private var collectionView: UICollectionView!
     private var dataSource: UICollectionViewDiffableDataSource<Int, String>!
+    private let searchController = UISearchController(searchResultsController: nil)
+    private let refreshControl = UIRefreshControl()
+    private lazy var quickFilterItem = UIBarButtonItem(image: nil, style: .plain,
+                                                       target: self, action: #selector(toggleQuickFilter))
 
     @objc convenience init() {
-        self.init(store: ActivityListStore(organizer: GCAppGlobal.organizer()))
+        self.init(store: ActivityListStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web()))
     }
 
     init(store: ActivityListStore) {
@@ -58,24 +66,23 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         super.viewDidLoad()
         view.backgroundColor = Theme.uiColor(.background)
 
-        var listConfig = UICollectionLayoutListConfiguration(appearance: .plain)
-        listConfig.showsSeparators = false
-        listConfig.backgroundColor = Theme.uiColor(.background)
-        let layout = UICollectionViewCompositionalLayout.list(using: listConfig)
-
-        collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: layout)
+        collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: makeLayout())
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.backgroundColor = Theme.uiColor(.background)
         collectionView.delegate = self
+        collectionView.keyboardDismissMode = .onDrag
+        collectionView.refreshControl = refreshControl
+        refreshControl.addTarget(self, action: #selector(pulledToRefresh), for: .valueChanged)
         view.addSubview(collectionView)
 
         let registration = UICollectionView.CellRegistration<UICollectionViewListCell, String> { [weak self] cell, _, id in
-            guard let row = self?.store.rows[id] else {
+            guard let self = self, let row = self.store.rows[id] else {
                 cell.contentConfiguration = nil
                 return
             }
+            let isCompare = self.store.compareId == id
             cell.contentConfiguration = UIHostingConfiguration {
-                ActivityCardView(row: row)
+                ActivityCardView(row: row, isCompare: isCompare)
             }
             .margins(.horizontal, 14)
             .margins(.vertical, 5)
@@ -85,11 +92,70 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
             collectionView.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: id)
         }
 
+        let headerRegistration = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
+            elementKind: UICollectionView.elementKindSectionHeader) { [weak self] cell, _, _ in
+            guard let self = self else { return }
+            let store = self.store
+            cell.contentConfiguration = UIHostingConfiguration {
+                ObservedListHeader(store: store,
+                                   onSelectChip: { [weak self] chip in self?.selectChip(chip) },
+                                   onOpenSummary: { GCAppGlobal.focusOnStatsSummary() })
+            }
+            .margins(.all, 0)
+            cell.backgroundConfiguration = .clear()
+        }
+        dataSource.supplementaryViewProvider = { collectionView, _, indexPath in
+            collectionView.dequeueConfiguredReusableSupplementary(using: headerRegistration, for: indexPath)
+        }
+
+        setupSearch()
+
         store.onUpdate = { [weak self] update in
             self?.apply(update)
         }
+        store.onEvent = { [weak self] event in
+            self?.handle(event)
+        }
         store.start()
+        searchController.searchBar.text = store.query
         apply(.list)
+    }
+
+    private func makeLayout() -> UICollectionViewLayout {
+        var listConfig = UICollectionLayoutListConfiguration(appearance: .plain)
+        listConfig.showsSeparators = false
+        listConfig.backgroundColor = Theme.uiColor(.background)
+        listConfig.headerMode = .supplementary
+        listConfig.leadingSwipeActionsConfigurationProvider = { [weak self] indexPath in
+            self?.leadingSwipeActions(at: indexPath)
+        }
+        listConfig.trailingSwipeActionsConfigurationProvider = { [weak self] indexPath in
+            self?.trailingSwipeActions(at: indexPath)
+        }
+        let config = listConfig
+        return UICollectionViewCompositionalLayout { _, environment in
+            let section = NSCollectionLayoutSection.list(using: config, layoutEnvironment: environment)
+            // The header scrolls away with the list rather than floating over it.
+            for item in section.boundarySupplementaryItems {
+                item.pinToVisibleBounds = false
+            }
+            return section
+        }
+    }
+
+    private func setupSearch() {
+        searchController.searchResultsUpdater = self
+        searchController.obscuresBackgroundDuringPresentation = false
+        let bar = searchController.searchBar
+        bar.delegate = self
+        bar.placeholder = L10n.string("Search")
+        bar.autocorrectionType = .no
+        bar.autocapitalizationType = .none
+        bar.searchTextField.returnKeyType = .done
+        bar.searchTextField.enablesReturnKeyAutomatically = false
+        navigationItem.searchController = searchController
+        navigationItem.hidesSearchBarWhenScrolling = false
+        definesPresentationContext = true
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -100,6 +166,33 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         store.refreshIfDayChanged()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // What the legacy list does when it appears; with the modern list on, the legacy
+        // one never appears, so this is the only place it happens.
+        GCAppGlobal.worker().async {
+            _ = GCAppGlobal.organizer().ensureDetailsLoaded()
+        }
+        GCAppGlobal.startupRefreshIfNeeded()
+        store.syncRefreshState()
+    }
+
+    // MARK: - Entry points (GCTabBarController)
+
+    /// `GCAppGlobal.focusOnListWithFilter`, from the stats and calendar drill-downs.
+    @objc(focusOnFilter:)
+    func focus(onFilter filter: String?) {
+        loadViewIfNeeded()
+        store.setQuery(filter)
+        searchController.searchBar.text = store.query
+    }
+
+    /// Show the spinner for a refresh started elsewhere (login, `GCAppGlobal.beginRefreshing`).
+    @objc func beginRefreshing() {
+        loadViewIfNeeded()
+        store.beginRefreshing()
+    }
+
     // MARK: - Updates
 
     private func apply(_ update: ActivityListStore.Update) {
@@ -107,13 +200,14 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         case .list:
             let current = dataSource.snapshot()
             if current.itemIdentifiers == store.ids {
-                // Same list, new content (units, locale, day change): refresh visible cells.
+                // Same list, new content (units, locale, day change, compare): refresh visible cells.
                 reconfigure(Set(collectionView.indexPathsForVisibleItems.compactMap { dataSource.itemIdentifier(for: $0) }))
             } else {
                 // No diffing: cheapest on main for 10k rows, keeps the scroll position.
                 dataSource.applySnapshotUsingReloadData(ModernActivityListViewController.snapshot(for: store.ids))
             }
             updateEmptyState()
+            updateQuickFilterItem()
         case .rows(let ids):
             reconfigure(ids)
         }
@@ -141,11 +235,161 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
             contentUnavailableConfiguration = nil
             return
         }
-        var empty = UIContentUnavailableConfiguration.empty()
-        empty.image = UIImage(systemName: "figure.run")
-        empty.text = L10n.string("ui.list.empty")
-        empty.secondaryText = L10n.string("ui.list.empty.detail")
-        contentUnavailableConfiguration = empty
+        if store.isFiltered {
+            var empty = UIContentUnavailableConfiguration.search()
+            empty.text = L10n.string("ui.list.search.noresults")
+            empty.secondaryText = L10n.string("ui.list.search.noresults.detail")
+            contentUnavailableConfiguration = empty
+        } else {
+            var empty = UIContentUnavailableConfiguration.empty()
+            empty.image = UIImage(systemName: "figure.run")
+            empty.text = L10n.string("ui.list.empty")
+            empty.secondaryText = L10n.string("ui.list.empty.detail")
+            contentUnavailableConfiguration = empty
+        }
+    }
+
+    // MARK: - Search, chips, quick filter
+
+    func updateSearchResults(for searchController: UISearchController) {
+        store.setQuery(searchController.searchBar.text, debounce: true)
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        store.setQuery(searchBar.text)
+        searchBar.resignFirstResponder()
+    }
+
+    private func selectChip(_ chip: SportChip) {
+        searchController.searchBar.text = store.toggleChip(chip)
+    }
+
+    /// Day summaries vs activities. Only shown when the history has both.
+    private func updateQuickFilterItem() {
+        guard store.isQuickFilterApplicable else {
+            navigationItem.rightBarButtonItem = nil
+            return
+        }
+        let on = store.isQuickFilterOn
+        quickFilterItem.image = UIImage(systemName: on ? "line.3.horizontal.decrease.circle.fill"
+                                                       : "line.3.horizontal.decrease.circle")
+        quickFilterItem.accessibilityLabel = L10n.string(on ? "ui.list.quickfilter.on" : "ui.list.quickfilter.off")
+        if navigationItem.rightBarButtonItem !== quickFilterItem {
+            navigationItem.rightBarButtonItem = quickFilterItem
+        }
+    }
+
+    @objc private func toggleQuickFilter() {
+        store.toggleQuickFilter()
+    }
+
+    // MARK: - Refresh and alerts
+
+    @objc private func pulledToRefresh() {
+        store.refresh()
+    }
+
+    private func handle(_ event: ActivityListStore.Event) {
+        switch event {
+        case .refreshStarted:
+            showRefreshing()
+        case .refreshStatus(let text):
+            if refreshControl.isRefreshing {
+                refreshControl.attributedTitle = NSAttributedString(
+                    string: text ?? "",
+                    attributes: [.foregroundColor: Theme.uiColor(.textSecondary)])
+            }
+        case .refreshEnded:
+            refreshControl.endRefreshing()
+            refreshControl.attributedTitle = nil
+        case .serviceError(let report):
+            let alert = UIAlertController(title: report.title, message: report.message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L10n.string("OK"), style: .default))
+            present(alert: alert)
+        case .deletedRemotely(let id):
+            let alert = UIAlertController(
+                title: L10n.string("Deleted Activity"),
+                message: L10n.string("This activity was deleted from garmin connect, do you want to delete in the app too?"),
+                preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L10n.string("Cancel"), style: .cancel))
+            alert.addAction(UIAlertAction(title: L10n.string("Delete"), style: .destructive) { [weak self] _ in
+                self?.store.deleteActivity(id)
+            })
+            present(alert: alert)
+        }
+    }
+
+    private func showRefreshing() {
+        guard isViewLoaded, !refreshControl.isRefreshing else {
+            return
+        }
+        refreshControl.attributedTitle = nil
+        refreshControl.beginRefreshing()
+        let top = -collectionView.adjustedContentInset.top
+        if collectionView.contentOffset.y <= top + 1 {
+            // Scroll so the spinner shows, as the legacy list does.
+            collectionView.setContentOffset(CGPoint(x: 0, y: top - refreshControl.frame.height), animated: true)
+        }
+    }
+
+    /// Alerts only make sense on screen. Like the legacy list, one raised while another
+    /// tab is showing is dropped (it is in the log).
+    private func present(alert: UIAlertController) {
+        guard viewIfLoaded?.window != nil else {
+            RZSLog.info("Modern list alert not shown, list not on screen: \(alert.title ?? "") \(alert.message ?? "")")
+            return
+        }
+        var presenter: UIViewController = self
+        while let presented = presenter.presentedViewController, !presented.isBeingDismissed {
+            presenter = presented
+        }
+        presenter.present(alert, animated: true)
+    }
+
+    // MARK: - Row actions
+
+    private func compareAction(for id: String) -> (title: String, image: String) {
+        (L10n.string(store.compareId == id ? "ui.list.compare.clear" : "ui.list.compare"), "arrow.left.arrow.right")
+    }
+
+    private func ignoreAction(for id: String) -> (title: String, image: String) {
+        store.isIgnored(id) ? (L10n.string("ui.list.use"), "eye") : (L10n.string("ui.list.ignore"), "eye.slash")
+    }
+
+    /// Compare and ignore apply to activities, not day summaries (as in the legacy list).
+    private func actionableId(at indexPath: IndexPath) -> String? {
+        guard let id = dataSource.itemIdentifier(for: indexPath), let row = store.rows[id], !row.isDay else {
+            return nil
+        }
+        return id
+    }
+
+    private func leadingSwipeActions(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard let id = actionableId(at: indexPath) else {
+            return nil
+        }
+        let info = compareAction(for: id)
+        let action = UIContextualAction(style: .normal, title: info.title) { [weak self] _, _, done in
+            self?.store.toggleCompare(id)
+            done(true)
+        }
+        action.image = UIImage(systemName: info.image)
+        action.backgroundColor = .systemBlue
+        return UISwipeActionsConfiguration(actions: [action])
+    }
+
+    private func trailingSwipeActions(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard let id = actionableId(at: indexPath) else {
+            return nil
+        }
+        let info = ignoreAction(for: id)
+        let action = UIContextualAction(style: .normal, title: info.title) { [weak self] _, _, done in
+            self?.store.toggleIgnore(id)
+            done(true)
+        }
+        action.image = UIImage(systemName: info.image)
+        action.backgroundColor = .systemGray
+        return UISwipeActionsConfiguration(actions: [action])
     }
 
     // MARK: - UICollectionViewDelegate
@@ -156,5 +400,69 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
             return
         }
         GCAppGlobal.focus(onActivityId: id)
+    }
+
+    /// Long press: the legacy preview (map or graph) with Open, Compare and Ignore. The
+    /// preview becomes SwiftUI with the map provider of the detail screen (issue #122).
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        guard indexPaths.count == 1, let id = dataSource.itemIdentifier(for: indexPaths[0]) else {
+            return nil
+        }
+        let actionable = actionableId(at: indexPaths[0]) != nil
+        let previewHeight = view.frame.height * 0.75
+        let preview: UIContextMenuContentPreviewProvider = {
+            guard let activity = GCAppGlobal.organizer().activity(forId: id) else {
+                return nil
+            }
+            let controller = GCActivityPreviewingViewController(nibName: nil, bundle: nil)
+            controller.activity = activity
+            controller.preferredContentSize = CGSize(width: 0, height: previewHeight)
+            return controller
+        }
+        return UIContextMenuConfiguration(identifier: id as NSString, previewProvider: preview) { [weak self] _ in
+            guard let self = self else { return nil }
+            var children: [UIMenuElement] = [
+                UIAction(title: L10n.string("ui.list.open"), image: UIImage(systemName: "arrow.up.right.square")) { _ in
+                    GCAppGlobal.focus(onActivityId: id)
+                },
+            ]
+            if actionable {
+                let compare = self.compareAction(for: id)
+                children.append(UIAction(title: compare.title, image: UIImage(systemName: compare.image)) { [weak self] _ in
+                    self?.store.toggleCompare(id)
+                })
+                let ignore = self.ignoreAction(for: id)
+                children.append(UIAction(title: ignore.title, image: UIImage(systemName: ignore.image)) { [weak self] _ in
+                    self?.store.toggleIgnore(id)
+                })
+            }
+            return UIMenu(title: "", children: children)
+        }
+    }
+
+    /// Tapping the preview opens the activity, as "Open" does.
+    func collectionView(_ collectionView: UICollectionView,
+                        willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration,
+                        animator: UIContextMenuInteractionCommitAnimating) {
+        guard let id = configuration.identifier as? String else {
+            return
+        }
+        animator.addCompletion {
+            GCAppGlobal.focus(onActivityId: id)
+        }
+    }
+}
+
+/// The header bound to the store: SwiftUI observation re-renders it when the chips or the
+/// summary change, without reloading the list.
+private struct ObservedListHeader: View {
+    let store: ActivityListStore
+    let onSelectChip: (SportChip) -> Void
+    let onOpenSummary: () -> Void
+
+    var body: some View {
+        ListHeaderView(model: store.header, onSelectChip: onSelectChip, onOpenSummary: onOpenSummary)
     }
 }

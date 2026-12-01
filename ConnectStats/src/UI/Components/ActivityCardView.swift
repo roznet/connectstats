@@ -27,8 +27,12 @@ import SwiftUI
 
 /// The activity card from PR 116 (icon badge, title, date, type pill, three primary
 /// metrics, secondary strip), drawn from an `ActivityRowModel` and theme tokens only.
+///
+/// `isCompare` is list state (the organizer's compare activity), not row data, so marking
+/// another activity only reconfigures two cells.
 struct ActivityCardView: View {
     let row: ActivityRowModel
+    var isCompare: Bool = false
 
     private var sportColor: SwiftUI.Color { Theme.Color.sport(row.sport) }
 
@@ -45,8 +49,12 @@ struct ActivityCardView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            if !row.secondary.isEmpty {
-                secondaryStrip
+            if !row.secondary.isEmpty || isCompare || row.isSkipped {
+                HStack(spacing: Theme.Spacing.m) {
+                    secondaryStrip
+                    Spacer(minLength: 0)
+                    tags
+                }
             }
         }
         .padding(Theme.Spacing.m)
@@ -60,7 +68,29 @@ struct ActivityCardView: View {
         )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.accessibilityLabel)
+        .accessibilityValue(statusText)
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var statusText: String {
+        var status: [String] = []
+        if isCompare { status.append(L10n.string("ui.list.tag.compare")) }
+        if row.isSkipped { status.append(L10n.string("ui.list.tag.ignored")) }
+        return status.joined(separator: ", ")
+    }
+
+    @ViewBuilder
+    private var tags: some View {
+        HStack(spacing: Theme.Spacing.s) {
+            if isCompare {
+                StatusTag(symbolName: "arrow.left.arrow.right", text: L10n.string("ui.list.tag.compare"),
+                          color: Theme.Color.accentInk)
+            }
+            if row.isSkipped {
+                StatusTag(symbolName: "eye.slash", text: L10n.string("ui.list.tag.ignored"),
+                          color: Theme.Color.textSecondary)
+            }
+        }
     }
 
     private var header: some View {
@@ -107,6 +137,23 @@ struct ActivityCardView: View {
                 .lineLimit(1)
             }
         }
+    }
+}
+
+/// A small icon + label marker in the card's bottom row (compare, ignored).
+private struct StatusTag: View {
+    let symbolName: String
+    let text: String
+    let color: SwiftUI.Color
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbolName)
+            Text(text)
+        }
+        .font(Theme.Font.pill)
+        .foregroundStyle(color)
+        .lineLimit(1)
     }
 }
 
