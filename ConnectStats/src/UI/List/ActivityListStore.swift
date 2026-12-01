@@ -352,9 +352,9 @@ final class ActivityListStore {
             endRefreshing()
             return
         }
-        if web.isProcessing() {
-            beginRefreshing()
-        }
+        // Only the title follows the web: the spinner starts on a refresh (pull, login,
+        // beginRefreshing) or when the screen appears during one, as in the legacy list,
+        // not for every track download.
         onEvent?(.refreshStatus(web.currentDescription()))
     }
 
