@@ -4,7 +4,7 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and the first slice of phase 2 (list skeleton behind the switch) implemented in issue #120; see `ui-modern-foundation.md` for what exists and the decisions taken (2026-11).
+**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). See `ui-modern-foundation.md` for what exists and the decisions taken.
 **Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
@@ -279,6 +279,11 @@ Policy (decision D5): nothing in statistics, slicing or analysis is dropped. Onl
 options made obsolete by the single design, and dead code, are removed. Each one is named below.
 
 ### 5.1 Activity list
+
+**Status:** checklist implemented in issue #121 (iPhone, behind the switch). Two items are
+partial on purpose: the long-press preview reuses the legacy preview controller until the
+detail screen brings the map provider (§4.6), and the debug-mode switch in settings is
+shown in tester builds (and whenever debug is on) only.
 
 **Current features (parity checklist)**
 - Keep: one row per filtered activity, day/health rows for `GC_TYPE_DAY`.

@@ -3,15 +3,16 @@
 > What exists of the new UI layer (`ui-modernization.md` §4) and why it is built the way it
 > is. Notes for the next agent; the plan and the screen specs stay in `ui-modernization.md`.
 
-**Status (2026-11, issue #120):** foundation + activity list skeleton, behind the per-tab
-switch. Nothing changes for users unless a tester turns the switch on.
+**Status (2026-12):** foundation + activity list skeleton (issue #120), then list parity
+(issue #121: search, chips, quick filter, actions, refresh, "this week" card), behind the
+per-tab switch. Nothing changes for users unless a tester turns the switch on.
 
 ## Files
 
 All new code is Swift under `ConnectStats/src/UI/`, in the ConnectStats **and** HealthStats
 targets (HealthStats compiles the shared tab bar and settings code that reference it).
 Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI.swift`,
-`GCTestModernUIPerformance.swift`.
+`GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`.
 
 | File | Role |
 |---|---|
@@ -21,9 +22,12 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Bridge/ModernUI.swift` | `CONFIG_MODERN_UI` per-tab switch (`@objc GCModernUI`) |
 | `ViewModels/ActivityRowModel.swift` | Row view model |
 | `ViewModels/ActivityRowBuilder.swift` | `ActivityRowInput` (read from `GCActivity`), `ActivityRowBuilder`, `L10n` |
-| `List/ActivityListStore.swift` | `@MainActor @Observable` store: observes, rebuilds off main, targeted row updates |
-| `List/ModernActivityListViewController.swift` | Collection view list, diffable data source of ids |
-| `Components/ActivityCardView.swift` | SwiftUI activity card (PR 116 layout) |
+| `ViewModels/PeriodSummary.swift` | `PeriodTotals.week` (wraps `GCHistoryAggregatedStats`), `PeriodSummaryBuilder` |
+| `List/ListFiltering.swift` | `ListQuery` (search terms, chips derived from the search), `SportChip`, `ListFilter` |
+| `List/ActivityListStore.swift` | `@MainActor @Observable` store: filter, observe, rebuild off main, row actions, refresh, `ServiceErrorReport` |
+| `List/ModernActivityListViewController.swift` | Collection view list, search controller, swipe/context menu, refresh control, alerts |
+| `Components/ActivityCardView.swift` | SwiftUI activity card (PR 116 layout), compare / ignored tags |
+| `Components/ListHeaderView.swift` | Sport chips + "this week" card |
 
 Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.ColorToken`.
 
@@ -114,27 +118,91 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 - `UICollectionView` list layout, diffable data source of **ids** (not models), cells by
   `UIHostingConfiguration`. A list change uses `applySnapshotUsingReloadData` (no diff on
   main); a content-only change reconfigures visible items.
+- Header = the section's supplementary header (not pinned), a SwiftUI view that reads
+  `store.header` through observation, so chips and card update without a list reload.
 - Tap → `GCAppGlobal.focusOnActivityId`, i.e. the legacy detail tab.
-- Shows `organizer.activities`, **not** the filtered list: there is no search UI yet to
-  clear a filter. `focusOnListWithFilter` still filters the legacy list only.
 - `GCModernUI` stores a bit mask in `CONFIG_MODERN_UI` (app config, not profile). It only
   has an effect when `isTesterBuild` (simulator, -Onone build, TestFlight sandbox receipt);
   an App Store build ignores a stored value. The switch row is in Settings > Advanced,
   tester builds only, full ConnectStats version only. A stored mask survives an update
   from a tester build to the App Store build (ignored there) and is listed in the
   bug-report settings dump (`GCSettingsBugReport.m`) on purpose, to tell testers apart.
-- Refresh, login and `focusOnListWithFilter` still go to the legacy list controller,
-  which is off screen when the modern list is on: downloads still land in the organizer
-  and the modern list picks them up, but there is no spinner and no filter yet.
-- `ActivityListStore.reload()` reads `GCActivity` values (`ActivityRowInput`) off the
-  main thread while the organizer may update them: an open question (thread safety vs
-  the 8 ms main-thread budget), not fixed yet.
 - `GCTabBarController` picks the root in `loadView` and swaps the list tab on
   `kNotifySettingsChange` with a **new** navigation controller, so bar appearances don't
   leak between the two screens (the legacy skin sets `UINavigationBar.appearance()`; the
   modern screen sets its own instance appearance). The legacy list controller is always
-  created: `GCAppActionDelegate` callers use it directly.
+  created: `GCAppActionDelegate` callers use it directly. `beginRefreshing`, `login`,
+  `logout` and `focusOnListWithFilter` reach the modern list too (`modernActivityList`).
 - iPhone only: the iPad split view is untouched.
+
+## Search, chips, quick filter (issue #121)
+
+- **The organizer filter is shared state**: stats ("use filter", title = `lastSearchString`)
+  and the calendar read `organizer.filteredActivities`. So the store owns it while the
+  modern list is on: each published build pushes the filter into the organizer **by id**
+  (`filterMatching`), or `filterForQuickFilter` / `clearFilter`. The legacy list used to
+  reset it to its own (empty) search bar on every organizer change; it now skips that and
+  its refresh alerts when `modernListActive`.
+- Matching runs off main with `GCActivitySearch`, parsed on main first (its element cache
+  is a lazily built global). The ids are applied on main in O(n) set lookups.
+  `filterForSearchString`'s debug consistency log (stats drill-down count/sum) is bypassed;
+  the debug state is cleared instead.
+- **Chips compose with the search**: a chip is the type key as a search term (what the
+  stats drill-down writes: `running weekof …`). The selected chip is derived from the
+  terms, never stored (`ListQuery.selectedChip`), so chips and search cannot disagree
+  (the PR 116 bug). Tapping replaces any type term and keeps the rest. The term is a
+  substring match (`GCSearchElementStringMatch`), so `running` also matches a name or a
+  place containing "running"; good enough, a typed `type:` element would be exact.
+- Quick filter = `CONFIG_QUICK_FILTER` (shared with the legacy list), applied with the
+  search, same rule as the organizer (`ignoreForStats(activityFocus)`: no days, no
+  multisport parents, **no ignored activities**). Button only when
+  `isQuickFilterApplicable`.
+- Search bar applies after a 0.3 s pause, Return applies at once. A search the legacy list
+  left in `lastSearchString` is picked up on start. `focusOnListWithFilter` sets the
+  search. `kNotifyLocationRequestComplete` re-runs the search (`near me`).
+- Debug mode is no longer toggled by typing the token in search: Settings > Advanced >
+  Debug mode, shown in tester builds or when debug is on. The legacy list still takes
+  the token.
+
+## Actions, refresh, errors (issue #121)
+
+- Swipe right: compare (mark/clear, `selectedCompareActivityIndex`, an **index** into the
+  organizer's array as before). Swipe left: ignore/use (`skipAlways`, saved to the db).
+  Not on day rows, as in the legacy list. The same actions are in the context menu, with
+  Open; the preview is still the legacy `GCActivityPreviewingViewController`, to become
+  SwiftUI with the map provider in the detail issue.
+- Compare is list state (`store.compareId`), passed to the card at configure time; only
+  the old and new rows are reconfigured. Ignored is row data (`ActivityRowModel.isSkipped`).
+  Neither dims the card: dimming would put text under the contrast minimum.
+- Refresh: pull → `searchRecentActivities` on the worker. The observer now attaches to
+  `GCAppGlobal.web()`: statuses update the refresh title, `NOTIFY_END` ends it,
+  `NOTIFY_ERROR` becomes `.webError` (never coalesced away) → resource-not-found offers to
+  delete the current activity (by id), else `ServiceErrorReport` (same text as the legacy
+  `reportServiceError`, but no alert when there is nothing to say). Alerts are only
+  presented when the list is on screen, like the legacy list.
+- `viewDidAppear` does what the legacy list did on appear (`ensureDetailsLoaded`,
+  `startupRefreshIfNeeded`, spinner sync): with the modern list on, the legacy one never
+  appears, so before #121 there was no startup refresh.
+- `ActivityListStore.reload()` still reads `GCActivity` values off main while the organizer
+  may update them: an open question (thread safety vs the 8 ms budget), not fixed yet.
+
+## "This week" card
+
+- `PeriodTotals.week(containing: now, …)` pre-selects the week's activities, then lets
+  `GCHistoryAggregatedStats` (weekly buckets, `gcIgnoreModeActivityFocus`) sum them, so
+  the numbers are the stats tab's. Week start = calculation calendar (setting). `now` is
+  explicit; an empty week says so, no fallback to the last active week (PR 116 did).
+- Follows the selected chip's sport, not the rest of the search. Count = count of the
+  duration field (every activity has one; not every one has a distance).
+- Tap → `GCAppGlobal.focusOnStatsSummary()`.
+
+## Snapshot tests
+
+`GCTestModernSnapshots`: in-house, no package. Fixed view models rendered in a
+`UIHostingController` in a `UIWindow` (light/dark × small/AX3), compared with PNGs in
+`ConnectStatsTests/Snapshots/` through `#filePath`, tolerance 0.5% of pixels. A missing
+reference is recorded and fails once; `SNAPSHOT_RECORD=1` re-records.
+`testAppearanceReachesRendering` checks the harness actually changes appearance and size.
 
 ## Performance
 
@@ -144,6 +212,4 @@ an -Onone test run asserts 10x and prints the time.
 
 ## Not here yet
 
-Search, chips, quick filter, swipe/context actions, preview, pull to refresh, error
-alerts, "this week" header (issue #121); `PeriodSummary` (listed in phase 1 of the plan,
-not in #120's scope); snapshot tests; `ThemeBridge` for legacy graphs.
+SwiftUI preview (with the detail's map provider), `ThemeBridge` for legacy graphs, iPad.
