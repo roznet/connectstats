@@ -66,7 +66,7 @@ extern NSString * kNotifyHealthLoadNewData;
 
 -(NSArray<GCHealthMeasure*>*)measuresForDate:(NSDate*)aDate;
 -(GCHealthMeasure*)measureOnSpecificDate:(NSDate*)aDate forField:(GCField*)aField andCalendar:(NSCalendar*)calendar;
--(GCHealthMeasure*)measureForDate:(NSDate*)aDate andField:(GCField*)aField;
+-(GCHealthMeasure*)measureForDate:(NSDate*)aDate andField:(GCField*)aField NS_SWIFT_NAME(measure(for:field:));
 
 -(void)updateForNewProfile;
 -(void)clearAllMeasures;

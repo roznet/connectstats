@@ -36,7 +36,8 @@ final class ModernUI: NSObject {
     @objc(GCModernUITab)
     enum Tab: Int, CaseIterable {
         case list = 1
-        // Next tabs get the next bits: detail = 2, stats = 4, calendar = 8, settings = 16.
+        case detail = 2
+        // Next tabs get the next bits: stats = 4, calendar = 8, settings = 16.
 
         var mask: Int { rawValue }
     }
