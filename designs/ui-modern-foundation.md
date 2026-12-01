@@ -172,7 +172,8 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   Open; the preview is still the legacy `GCActivityPreviewingViewController`, to become
   SwiftUI with the map provider in the detail issue.
 - Compare is list state (`store.compareId`), passed to the card at configure time; only
-  the old and new rows are reconfigured. Ignored is row data (`ActivityRowModel.isSkipped`).
+  the old and new rows are reconfigured. Ignored is row data (`ActivityRowModel.isSkipped`);
+  toggling it rebuilds the list, since the "this week" card excludes ignored activities.
   Neither dims the card: dimming would put text under the contrast minimum.
 - Refresh: pull → `searchRecentActivities` on the worker. The observer now attaches to
   `GCAppGlobal.web()`: statuses update the refresh title, `NOTIFY_END` ends it,
@@ -184,7 +185,8 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   `startupRefreshIfNeeded`, spinner sync): with the modern list on, the legacy one never
   appears, so before #121 there was no startup refresh.
 - `ActivityListStore.reload()` still reads `GCActivity` values off main while the organizer
-  may update them: an open question (thread safety vs the 8 ms budget), not fixed yet.
+  may update them (rows, `GCActivitySearch.match`, and now `GCHistoryAggregatedStats` for
+  one week): an open question (thread safety vs the 8 ms budget), not fixed yet.
 
 ## "This week" card
 
