@@ -325,17 +325,26 @@
 }
 
 /// Show the detail tab on the current activity, for the legacy or the modern detail.
--(void)showDetailForCurrentActivity{
+/// `reloadFirst`: the legacy detail reloads before the pop (focusOnActivityId) or after
+/// it (focusOnActivityAtIndex), as each did before the modern detail.
+-(void)showDetailForCurrentActivityReloadFirst:(BOOL)reloadFirst{
     UINavigationController * detailNav = [self detailNavigationController];
-    [detailNav popToRootViewControllerAnimated:YES];
-    self.selectedIndex = 1;
     GCModernActivityDetailViewController * modern = [self modernActivityDetail];
     if (modern) {
+        [detailNav popToRootViewControllerAnimated:YES];
+        self.selectedIndex = 1;
         [detailNav setNavigationBarHidden:NO animated:YES];
         [modern showCurrentActivity];
     }else{
+        if (reloadFirst) {
+            [self.activityDetailViewController notifyCallBack:nil info:nil];
+        }
+        [detailNav popToRootViewControllerAnimated:YES];
+        self.selectedIndex = 1;
         [detailNav setNavigationBarHidden:YES animated:YES];
-        [self.activityDetailViewController notifyCallBack:nil info:nil];
+        if (!reloadFirst) {
+            [self.activityDetailViewController notifyCallBack:nil info:nil];
+        }
     }
 }
 
@@ -365,14 +374,14 @@
 -(void)focusOnActivityAtIndex:(NSUInteger)aIdx{
     GCActivitiesOrganizer * organizer = [GCAppGlobal organizer];
     organizer.currentActivityIndex = aIdx;
-    [self showDetailForCurrentActivity];
+    [self showDetailForCurrentActivityReloadFirst:NO];
     [organizer notifyOnMainThread:NOTIFY_CHANGE];
 }
 
 -(void)focusOnActivityId:(NSString*)aId{
     GCActivitiesOrganizer * organizer = [GCAppGlobal organizer];
     [organizer setCurrentActivityId:aId];
-    [self showDetailForCurrentActivity];
+    [self showDetailForCurrentActivityReloadFirst:YES];
 }
 -(void)focusOnListWithFilter:(NSString*)aFilter{
     GCModernActivityListViewController * modern = [self modernActivityList];

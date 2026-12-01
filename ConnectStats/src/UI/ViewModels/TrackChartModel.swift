@@ -117,16 +117,20 @@ enum TrackChartBuilder {
             return nil
         }
         let displayUnit = activity.displayUnit(for: field).forGlobalSystem()
-        let serie = activity.timeSerie(for: field)
-        serie.convert(to: displayUnit)
+        // Converted copies: `timeSerie` can return the activity's cached calculated
+        // serie, which converting in place would change for every other reader.
+        let raw = activity.timeSerie(for: field)
+        let converted: GCStatsDataSerieWithUnit? = raw.dataSerieConverted(to: displayUnit)
+        let serie = converted ?? raw
         let points = thinned(TrackChartBuilder.points(of: serie))
         guard !points.isEmpty else {
             return nil
         }
         var comparePoints: [TrackChartModel.Point] = []
         if let compare = compare, compare.hasTrack(for: field) {
-            let other = compare.timeSerie(for: field)
-            other.convert(to: displayUnit)
+            let otherRaw = compare.timeSerie(for: field)
+            let otherConverted: GCStatsDataSerieWithUnit? = otherRaw.dataSerieConverted(to: displayUnit)
+            let other = otherConverted ?? otherRaw
             comparePoints = thinned(TrackChartBuilder.points(of: other))
         }
         return TrackChartModel(activityId: activity.activityId,
