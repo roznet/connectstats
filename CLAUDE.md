@@ -15,7 +15,7 @@ Start with `designs/INDEX.md`. It maps the modules to their design docs.
 | `HealthStats/` | Abandoned app: no shared scheme, don't build or fix it; to be removed |
 | `connectstatstestapp/` | Test-harness target, not shipped |
 | `designs/` | Design docs (architecture, data model, services, DB schema, types) |
-| `scripts/` | Release tooling: `asc.py`, `bump_version.py`, `check_credentials.py` |
+| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`) and `check_pbxproj.py` (checks a hand-edited project file without Xcode) |
 
 Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, GoogleMaps, …).
 Resolved versions are committed in
@@ -42,7 +42,8 @@ xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   to build. If it is missing, a build phase silently copies the sample in, so the
   app builds but can't sign in anywhere. `.worktreeinclude` copies it into
   Claude-created worktrees. For a manual `git worktree add`, copy it yourself.
-- CI (`.github/workflows/main.yml`) only builds the ConnectStats scheme; it runs no tests.
+- CI (`.github/workflows/main.yml`) only builds the ConnectStats scheme, on every push to any
+  branch; it runs no tests. Cloud agents (no Xcode) use it as their compile check.
   The review bot (`claude-code-review.yml`) runs on Ubuntu and only reads code.
 
 ## Objective-C memory management
