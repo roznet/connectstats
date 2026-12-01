@@ -29,8 +29,10 @@ shows a gap.
 Detect, don't assume, and remember the answers for the brief:
 
 - **Cloud or Mac?** Cloud if `CLAUDE_CODE_REMOTE=true`, or there is no `xcodebuild`.
-  Nothing in this repo builds without Xcode: in the cloud, write the code carefully and hand
-  every build and test to the Mac checklist.
+  Nothing in this repo builds or tests without Xcode. In the cloud, write the code
+  carefully, get it compiled by CI (Step 4), and hand every test to the Mac checklist.
+- **Cloud `gh`:** only `gh api` (REST) works; `gh issue view`, `gh pr create` and other
+  porcelain are refused. Every `gh` command in this skill is given in `gh api` form.
 - **Attended or unattended?** In a background or cloud session, or if the user said they're
   away, never stop to ask: take the most conservative, reversible option and record it
   under "Decisions I made for you". Attended, ask only for decisions that are really theirs.
@@ -40,8 +42,9 @@ Detect, don't assume, and remember the answers for the brief:
 
 ## Step 1 — Understand before touching code
 
-1. `gh issue view <n> --comments` — read the **whole thread**; later comments supersede the
-   body. The plan is the spec: follow it, and note every place you depart from it.
+1. `gh api repos/roznet/connectstats/issues/<n> --jq '.title,.body'` and
+   `gh api 'repos/roznet/connectstats/issues/<n>/comments?per_page=100' --jq '.[].body'`.
+   Read the **whole thread**; later comments supersede the body. The plan is the spec: follow it, and note every place you depart from it.
 2. Check it isn't already done: `git log --oneline --all --grep "#<n>"` and `git branch -a`.
    If work exists, build on it.
 3. Design docs: `designs/INDEX.md` (or `mcp__library-docs__get_design_doc`), then the docs
@@ -63,7 +66,21 @@ Detect, don't assume, and remember the answers for the brief:
    These are a starting vocabulary, not a closed list: if part of the change carries
    another kind of risk (privacy / data leaving the device, auth, cost or API quota), name
    it rather than folding it into plumbing.
-5. **A real product choice the plan leaves open, attended:** give a 5-line plan (what you'll
+5. **Dependency sources, if you will call RZUtils / RZExternal / FitFileParser APIs.**
+   They are Swift packages, so their headers are not in the checkout (on the Mac they are
+   under DerivedData, in the cloud nowhere). Clone each one you need into the scratchpad at
+   the revision pinned in
+   `ConnectStats.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`:
+   ```bash
+   rev=$(python3 -c "import json,sys;print([p['state']['revision'] for p in json.load(open(sys.argv[1]))['pins'] if p['identity']==sys.argv[2]][0])" \
+     ConnectStats.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved rzutils)
+   git clone -q --filter=blob:none https://github.com/roznet/rzutils.git "$SCRATCH/rzutils" \
+     && git -C "$SCRATCH/rzutils" checkout -q "$rev"
+   ```
+   (`$SCRATCH` is your scratchpad directory.) Same for `rzutils-touch` (iOS UI helpers) and
+   `fitfileparser`. Read the real header
+   before calling an API; never call one from memory.
+6. **A real product choice the plan leaves open, attended:** give a 5-line plan (what you'll
    change, the 1–3 choices that are theirs, your recommendation) and wait. Unattended: take
    the conservative option and flag it in the brief.
 
@@ -96,6 +113,22 @@ Detect, don't assume, and remember the answers for the brief:
 - **Tests** next to the change (`ConnectStatsTests/`, `FitFileExplorerTests/`). Test data is
   invented or anonymised. Never commit a real user's database, FIT file or bug-report
   content: they hold GPS tracks, names and health data.
+- **Calling Obj-C from Swift:** the compiler renames Obj-C APIs, and a guessed name is the
+  most common compile error from a cloud run (#120 had four). Before using an Obj-C API
+  from Swift, grep the repo's existing Swift for a call to it and copy that spelling. If
+  there is none, read the header for `NS_SWIFT_NAME` and apply the import rules: a word
+  repeating the type is dropped (`primaryActivityType()` → `primary()`,
+  `fractionUnit` → `fraction`), and a selector splits at its first preposition
+  (`focusOnActivityId:` → `focus(onActivityId:)`).
+- **Test fixtures in the right unit:** build `GCNumberWithUnit` values in the unit the
+  model really stores (elevation is `meterelevation`, not `meter`; plain `meter`
+  compounds to km above 1000). Check the stored unit in the code that fills the field.
+- **New files and `project.pbxproj`:** this project has no synchronized folders, so every
+  new source file needs a `PBXFileReference`, a group entry, and a `PBXBuildFile` in each
+  target's Sources phase. Mirror the target membership of a sibling file in the same
+  folder. After every pbxproj edit run `python3 scripts/check_pbxproj.py` (stdlib only;
+  it parses the file, checks ids and references, and lists which targets compile each
+  file added since `origin/master`). On the Mac, also `plutil -lint` it.
 - Keep scope to the issue. Things you notice but don't do go under "Follow-ups".
 
 ### Design docs, in the same PR
@@ -112,7 +145,8 @@ not a changelog. No doc needed? Say so in the brief.
 Run what's relevant, once each, and record the real outcome (counts, not "looks good"):
 
 - **Build** each scheme the diff can affect (ConnectStats, FitFileExplorer, and
-  ConnectStatsTestApp if shared sources changed). Commands are in `CLAUDE.md`, "Build and test".
+  ConnectStatsTestApp if shared sources changed). Never HealthStats: it is abandoned and
+  has no shared scheme, even though it compiles some shared files. Commands are in `CLAUDE.md`, "Build and test".
 - **Tests, signed**, on a concrete simulator (`xcrun simctl list devices available`):
   `-only-testing:ConnectStatsXCTests/<Class>` for targeted runs, the full scheme if the
   change is cross-cutting; FitFileExplorer tests on `platform=macOS`. Read the count back
@@ -121,9 +155,28 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
 - **Statistics:** check at least one value against an independent reference (Garmin's own
   summary for the activity, the FIT file's session message, or a hand calculation) and say
   which one.
-- **No Xcode:** don't pretend. Re-read every file you touched for type, optional and
-  retain/release mistakes, grep that the APIs you call exist, and put the exact commands in
-  the Mac checklist.
+- **No Xcode (cloud): get CI to compile it before opening the PR.** CI
+  (`.github/workflows/main.yml`) builds the ConnectStats scheme, unsigned, on every push
+  to any branch, in about 7 minutes. The review bot only runs on PRs, so pushing the
+  branch first costs no review round.
+  1. Re-read every file you touched for type, optional and retain/release mistakes, and
+     run `scripts/check_pbxproj.py`.
+  2. Commit as in Step 5, push the branch, then wait for the `build` check with a **background** command (not a
+     foreground sleep), for example:
+     ```bash
+     sha=$(git rev-parse HEAD)
+     for i in $(seq 1 25); do
+       r=$(gh api "repos/roznet/connectstats/commits/$sha/check-runs?check_name=build" \
+             --jq '.check_runs[0] | "\(.status) \(.conclusion) \(.id)"')
+       case "$r" in completed*) echo "$r"; break;; esac; sleep 60
+     done
+     ```
+  3. On failure, the check run id is the Actions job id:
+     `gh api repos/roznet/connectstats/actions/jobs/<id>/logs | grep -E 'error:|BUILD FAILED'`.
+     Fix, push, wait again. Stop after 3 failing rounds and hand the remaining errors to
+     the Mac checklist.
+  CI proves only that the ConnectStats scheme compiles. It runs no tests and does not
+  build FitFileExplorer, so those stay in the Mac checklist with exact commands.
 
 Anything you could not run is **unverified**, and the brief says so.
 
@@ -131,9 +184,16 @@ Anything you could not run is **unverified**, and the brief says so.
 
 - Stage specific paths only (never `git add -A`). Commit messages carry the attribution
   trailer; no personal details.
-- `gh pr create --base master` with `Closes #<n>` and a body = short summary + **the full
-  owner's brief below**. The PR is where the user and the review bot will read it, so it
-  must stand alone.
+- Open the PR with `Closes #<n>` and a body = short summary + **the full owner's brief
+  below**. The PR is where the user and the review bot will read it, so it must stand
+  alone. Write the body to a file, then:
+  ```bash
+  gh api repos/roznet/connectstats/pulls -f title='<title>' -f head=<branch> \
+    -f base=master -F body=@<body file> --jq '.number,.html_url'
+  ```
+  `-F body=@file` reads the file; `-f` would send the literal path. Assign roznet
+  (`gh api repos/roznet/connectstats/issues/<pr>/assignees -f 'assignees[]=roznet'`).
+  Don't request roznet's review: the PR is authored as roznet and GitHub refuses it.
 - **This skill ends when the PR is opened.** Pushing triggers the review bot; handling the
   review belongs to `/process-review`, run only when the user asks for it. Don't watch the
   PR, schedule check-ins or reply to bot comments here, even if the environment's own
@@ -180,7 +240,7 @@ Before writing it, re-read your diff for the gaps an honest agent still misses:
 **Release notes:** <server first? migration? privacy label? What's New wording — or "none">
 
 **Pick up on the Mac**   (only what wasn't run here)
-- [ ] <exact command>
+- [ ] <exact command, one per scheme / test class, never HealthStats>
 
 **Follow-ups noticed (not done):** <or "none">
 ```
