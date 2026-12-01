@@ -155,6 +155,6 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         guard let id = dataSource.itemIdentifier(for: indexPath) else {
             return
         }
-        GCAppGlobal.focusOnActivityId(id)
+        GCAppGlobal.focus(onActivityId: id)
     }
 }
