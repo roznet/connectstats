@@ -153,7 +153,7 @@
     // Tab factory: modern list when its switch is on (tester builds only). The legacy list
     // controller is still created, since GCAppActionDelegate callers reach it directly.
     UINavigationController *activityNav	= [[UINavigationController alloc] initWithRootViewController:[self activityListRootViewController]];
-    UINavigationController *detailNav	= [[UINavigationController alloc] initWithRootViewController:_activityDetailViewController];
+    UINavigationController *detailNav	= [[UINavigationController alloc] initWithRootViewController:[self activityDetailRootViewController]];
     UINavigationController *calendarNav	= [[UINavigationController alloc] initWithRootViewController:_calendarViewController];
     UINavigationController *statsNav	= [[UINavigationController alloc] initWithRootViewController:_fieldListViewController];
     UINavigationController *settingsNav	= [[UINavigationController alloc] initWithRootViewController:_settingsViewController];
@@ -217,28 +217,52 @@
     return self.activityListViewController;
 }
 
-/// Swap the list tab when the switch in Settings > Advanced changed, without a restart.
+/// The detail tab's root: the modern detail when its switch is on (tester builds only).
+/// The legacy detail controller is still created: the legacy list and iPad use it.
+-(UIViewController*)activityDetailRootViewController{
+    if ([GCModernUI isEnabledForTab:GCModernUITabDetail]) {
+        return RZReturnAutorelease([[GCModernActivityDetailViewController alloc] init]);
+    }
+    return self.activityDetailViewController;
+}
+
+/// Swap the list and detail tabs when their switch in Settings > Advanced changed,
+/// without a restart.
 -(void)modernUISettingMayHaveChanged{
-    UINavigationController * activityNav = self.viewControllers.firstObject;
-    if (![activityNav isKindOfClass:[UINavigationController class]]) {
+    [self swapTabAtIndex:0
+              wantModern:[GCModernUI isEnabledForTab:GCModernUITabList]
+             modernClass:[GCModernActivityListViewController class]
+                    root:^UIViewController *{ return [self activityListRootViewController]; }];
+    [self swapTabAtIndex:1
+              wantModern:[GCModernUI isEnabledForTab:GCModernUITabDetail]
+             modernClass:[GCModernActivityDetailViewController class]
+                    root:^UIViewController *{ return [self activityDetailRootViewController]; }];
+}
+
+-(void)swapTabAtIndex:(NSUInteger)index wantModern:(BOOL)wantModern modernClass:(Class)modernClass root:(UIViewController*(^)(void))root{
+    if (index >= self.viewControllers.count) {
         return;
     }
-    BOOL wantModern = [GCModernUI isEnabledForTab:GCModernUITabList];
-    BOOL isModern = [activityNav.viewControllers.firstObject isKindOfClass:[GCModernActivityListViewController class]];
+    UINavigationController * tabNav = self.viewControllers[index];
+    if (![tabNav isKindOfClass:[UINavigationController class]]) {
+        return;
+    }
+    BOOL isModern = [tabNav.viewControllers.firstObject isKindOfClass:modernClass];
     if (wantModern != isModern) {
         // A fresh navigation controller, so the bar appearance set by the modern screen
         // does not leak into the legacy one (and the other way round). Release the old
         // root first: a view controller can only sit in one navigation stack.
-        activityNav.viewControllers = @[ RZReturnAutorelease([[UIViewController alloc] init]) ];
-        UINavigationController * nav = RZReturnAutorelease([[UINavigationController alloc] initWithRootViewController:[self activityListRootViewController]]);
-        nav.tabBarItem = activityNav.tabBarItem;
-        nav.navigationBar.barStyle = activityNav.navigationBar.barStyle;
+        tabNav.viewControllers = @[ RZReturnAutorelease([[UIViewController alloc] init]) ];
+        UINavigationController * nav = RZReturnAutorelease([[UINavigationController alloc] initWithRootViewController:root()]);
+        nav.tabBarItem = tabNav.tabBarItem;
+        nav.navigationBar.barStyle = tabNav.navigationBar.barStyle;
+        nav.delegate = tabNav.delegate;
         NSMutableArray<UIViewController*> * controllers = [NSMutableArray arrayWithArray:self.viewControllers];
-        controllers[0] = nav;
-        BOOL wasSelected = self.selectedIndex == 0;
+        controllers[index] = nav;
+        BOOL wasSelected = self.selectedIndex == index;
         self.viewControllers = controllers;
         if (wasSelected) {
-            self.selectedIndex = 0;
+            self.selectedIndex = index;
         }
     }
 }
@@ -282,6 +306,39 @@
     return nil;
 }
 
+/// The modern detail when it is the root of the detail tab, else nil.
+-(GCModernActivityDetailViewController*)modernActivityDetail{
+    UINavigationController * detailNav = [self detailNavigationController];
+    UIViewController * root = detailNav.viewControllers.firstObject;
+    if ([root isKindOfClass:[GCModernActivityDetailViewController class]]) {
+        return (GCModernActivityDetailViewController*)root;
+    }
+    return nil;
+}
+
+/// The detail tab's navigation controller, whichever detail is its root.
+-(UINavigationController*)detailNavigationController{
+    if (self.viewControllers.count > 1 && [self.viewControllers[1] isKindOfClass:[UINavigationController class]]) {
+        return (UINavigationController*)self.viewControllers[1];
+    }
+    return nil;
+}
+
+/// Show the detail tab on the current activity, for the legacy or the modern detail.
+-(void)showDetailForCurrentActivity{
+    UINavigationController * detailNav = [self detailNavigationController];
+    [detailNav popToRootViewControllerAnimated:YES];
+    self.selectedIndex = 1;
+    GCModernActivityDetailViewController * modern = [self modernActivityDetail];
+    if (modern) {
+        [detailNav setNavigationBarHidden:NO animated:YES];
+        [modern showCurrentActivity];
+    }else{
+        [detailNav setNavigationBarHidden:YES animated:YES];
+        [self.activityDetailViewController notifyCallBack:nil info:nil];
+    }
+}
+
 -(void)beginRefreshing{
     self.selectedIndex = 0;
     //[[GCAppGlobal web] garminLogin];
@@ -308,20 +365,14 @@
 -(void)focusOnActivityAtIndex:(NSUInteger)aIdx{
     GCActivitiesOrganizer * organizer = [GCAppGlobal organizer];
     organizer.currentActivityIndex = aIdx;
-    [self.activityDetailViewController.navigationController popToRootViewControllerAnimated:YES];
-    self.selectedIndex = 1;
-    [self.activityDetailViewController.navigationController setNavigationBarHidden:YES animated:YES];
-    [self.activityDetailViewController notifyCallBack:nil info:nil];
+    [self showDetailForCurrentActivity];
     [organizer notifyOnMainThread:NOTIFY_CHANGE];
 }
 
 -(void)focusOnActivityId:(NSString*)aId{
     GCActivitiesOrganizer * organizer = [GCAppGlobal organizer];
     [organizer setCurrentActivityId:aId];
-    [self.activityDetailViewController notifyCallBack:nil info:nil];
-    [self.activityDetailViewController.navigationController popToRootViewControllerAnimated:YES];
-    self.selectedIndex = 1;
-    [self.activityDetailViewController.navigationController setNavigationBarHidden:YES animated:YES];
+    [self showDetailForCurrentActivity];
 }
 -(void)focusOnListWithFilter:(NSString*)aFilter{
     GCModernActivityListViewController * modern = [self modernActivityList];

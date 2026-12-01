@@ -43,8 +43,8 @@ Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
 → Full doc: ui-modernization.md
 
 ### ui-modern-foundation
-What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the per-tab modern UI switch, the activity row builder, and the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, snapshot tests). Decisions and gotchas.
-Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`
+What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the per-tab modern UI switch, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, snapshot tests), and the modern activity detail with the map provider and full map. Decisions and gotchas.
+Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `HealthItemSource`
 → Full doc: ui-modern-foundation.md
 
 ## Key External Dependencies

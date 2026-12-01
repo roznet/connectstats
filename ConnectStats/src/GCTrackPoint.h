@@ -122,7 +122,7 @@
 /**
  Main Access for value
  */
--(GCNumberWithUnit*)numberWithUnitForField:(GCField*)aF inActivity:(GCActivity*)act;
+-(GCNumberWithUnit*)numberWithUnitForField:(GCField*)aF inActivity:(GCActivity*)act NS_SWIFT_NAME(numberWithUnit(for:in:));
 -(void)setNumberWithUnit:(GCNumberWithUnit*)nu forField:(GCField*)field inActivity:(GCActivity*)act;
 
 -(NSArray<GCField*>*)availableFieldsInActivity:(GCActivity*)act;

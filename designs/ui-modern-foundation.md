@@ -4,15 +4,17 @@
 > is. Notes for the next agent; the plan and the screen specs stay in `ui-modernization.md`.
 
 **Status (2026-12):** foundation + activity list skeleton (issue #120), then list parity
-(issue #121: search, chips, quick filter, actions, refresh, "this week" card), behind the
-per-tab switch. Nothing changes for users unless a tester turns the switch on.
+(issue #121: search, chips, quick filter, actions, refresh, "this week" card), then the
+activity detail and full map (issue #122, first PR), each behind its per-tab switch.
+Nothing changes for users unless a tester turns a switch on.
 
 ## Files
 
 All new code is Swift under `ConnectStats/src/UI/`, in the ConnectStats **and** HealthStats
 targets (HealthStats compiles the shared tab bar and settings code that reference it).
 Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI.swift`,
-`GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`.
+`GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
+`GCTestActivityDetailBuilder.swift`.
 
 | File | Role |
 |---|---|
@@ -28,6 +30,17 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `List/ModernActivityListViewController.swift` | Collection view list, search controller, swipe/context menu, refresh control, alerts |
 | `Components/ActivityCardView.swift` | SwiftUI activity card (PR 116 layout), compare / ignored tags |
 | `Components/ListHeaderView.swift` | Sport chips + "this week" card |
+| `ViewModels/ActivityDetailModel.swift` | Detail view model: header + KPIs, metric groups, info, weather, health, laps |
+| `ViewModels/ActivityDetailBuilder.swift` | `ActivityDetailInput` (read from `GCActivity`), `HealthItemSource`, `ActivityDetailBuilder` |
+| `ViewModels/LapRowModel.swift` | `LapRowModel`, `LapRowInput`, `LapRowBuilder` (relative speed bars) |
+| `ViewModels/ActivityMapModel.swift` | `ActivityMapModel`, `TrackSample`, `ActivityMapBuilder` (gradient buckets, lap markers, bounds) |
+| `ViewModels/TrackChartModel.swift` | Chart card model and builder (provisional, see below) |
+| `Detail/ActivityMapProvider.swift` | `ActivityMapProvider` protocol, `AppleActivityMap` (MapKit for SwiftUI), bucket colours |
+| `Detail/ActivityDetailStore.swift` | `@MainActor @Observable` store: current activity, summary on main, map + chart on the worker |
+| `Detail/ActivityDetailView.swift` | SwiftUI detail screen and its cards |
+| `Detail/ActivityFullMapView.swift` | Full map screen |
+| `Detail/ModernActivityDetailViewController.swift` | Detail tab host, pushes the full map and the legacy lap / graph screens |
+| `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift, builds the legacy lap / swim lap / track graph controllers |
 
 Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.ColorToken`.
 
@@ -215,6 +228,48 @@ reference is recorded and fails once; `SNAPSHOT_RECORD=1` re-records.
 < 50 ms, the main-thread snapshot of 10k ids < 8 ms. Budgets apply to optimized builds;
 an -Onone test run asserts 10x and prints the time.
 
+## Activity detail (issue #122, first PR)
+
+- **Split agreed with Brice (2026-12-01):** PR 1 = detail + map provider + full map, behind
+  `GCModernUITabDetail` (bit 2, own switch in Settings > Advanced, tester builds). PR 2 =
+  modern lap / swim lap / track graph screens, cut-over to default, legacy deletion. The
+  new graph screens are to be **designed with Brice first**; do not build them blind.
+- The detail is still a tab (index 1). `GCTabBarController` picks its root like the list
+  (`activityDetailRootViewController`, swap on settings change through `swapTabAtIndex:`)
+  and `focusOn*` go through `showDetailForCurrentActivity`, which works for both details.
+  The legacy detail controller is always created (legacy list, iPad split view).
+- Store: the summary (`ActivityDetailInput` → `ActivityDetailBuilder`) is read and built on
+  main, as the legacy detail; the map and chart need trackpoints (db read or download), so
+  they are built on `GCAppGlobal.worker()` and published if still the current generation.
+  An organizer update for the shown or compare activity id rebuilds; when the track becomes
+  ready the summary is rebuilt once (laps and graphable groups need it).
+- **KPI tiles:** the first four present of distance, duration, pace/speed, HR, elevation
+  gain, power, calories. Missing or `<= 0` is absent, never a 0 tile. Metric groups come
+  from `groupedFields` (via `GCModernDetailBridge`, because `GCActivity+Fields.h` imports the
+  generated Swift header and cannot be in the bridging header) and keep the legacy rule:
+  a related max of a weighted mean is shown in the primary's unit (max pace as a pace).
+- **Health section is the extension point** for server health data: items come from
+  `ActivityDetailInput.healthSources` (`HealthItemSource`). Today one source, the local
+  weight at the activity date (legacy parity). Adding server data = one new source.
+- **Laps:** same fields as the legacy lap cell; relative bar = lap speed / fastest lap speed,
+  in the reference unit (m/s), so a pace unit never gives an inverted ratio. Swim laps with
+  no distance are "Rest". The auto-lap choice is a menu (not for swims, as legacy); it calls
+  `changeSelectedTo:` on main and rebuilds.
+- **Map:** `ActivityMapBuilder` mirrors `GCMapRouteLogic`: value per trackpoint from
+  `timeSerieForField` by time, moving average 10 for noisy fields, quantile buckets (4),
+  inverted when lower is better, thinned to 2000 points. Consecutive points with the same
+  bucket make one `MapPolyline` segment, each starting at the previous end (no gaps).
+  Compare activity = grey track behind (legacy colours by cumulative difference instead).
+  Map type is remembered in `UserDefaults` (`ui.map.type`), not `CONFIG_USE_MAP`.
+- **Chart card is provisional:** one track field over elapsed minutes, field menu, compare
+  behind, y reversed when lower is better, tap opens the legacy track graph. The series is
+  thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.
+- Pushed screens through `GCModernDetailBridge`: legacy lap / swim lap and track graph (a
+  fresh `GCTrackStats`, not the inline graph's configuration).
+- Not carried over yet (PR 2 or later): map tap-for-point info, lap panel, "fastest unit"
+  markers, inline graph style cycling and swipe; the list's long-press preview is still the
+  legacy one; detail snapshot tests.
+
 ## Not here yet
 
-SwiftUI preview (with the detail's map provider), `ThemeBridge` for legacy graphs, iPad.
+SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, iPad.

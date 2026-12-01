@@ -1,0 +1,230 @@
+//  MIT License
+//
+//  Created on 01/12/2026 for ConnectStats
+//
+//  Copyright (c) 2026 Brice Rosenzweig
+//
+//  Permission is hereby granted, free of charge, to any person obtaining a copy
+//  of this software and associated documentation files (the "Software"), to deal
+//  in the Software without restriction, including without limitation the rights
+//  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+//  copies of the Software, and to permit persons to whom the Software is
+//  furnished to do so, subject to the following conditions:
+//
+//  The above copyright notice and this permission notice shall be included in all
+//  copies or substantial portions of the Software.
+//
+//  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+//  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+//  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+//  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+//  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+//  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+//  SOFTWARE.
+//
+
+import Foundation
+import Observation
+import RZUtils
+
+/// State of the modern detail screen: the organizer's current activity, its summary
+/// model, and the track-based map and chart models.
+///
+/// - The summary (`model`) is read and built on main: it is small and the legacy detail
+///   does the same. The map and chart need the trackpoints, which can mean a database
+///   read or a download, so they are read and built on `GCAppGlobal.worker()`, as the
+///   legacy detail does, and published on main if still current (`generation`).
+/// - Observes the organizer through `ModelObserver`: a change of the current activity
+///   switches to it, an update of the shown or compare activity (trackpoints arrived,
+///   renamed, ...) rebuilds, settings (units) rebuild.
+@MainActor
+@Observable
+final class ActivityDetailStore {
+
+    private(set) var model: ActivityDetailModel?
+    private(set) var map: ActivityMapModel?
+    private(set) var chart: TrackChartModel?
+    private(set) var isRefreshing = false
+    /// The field the chart shows, chosen by the user; `nil` = default.
+    private(set) var chartFieldKey: String?
+
+    @ObservationIgnored private let organizer: GCActivitiesOrganizer
+    @ObservationIgnored private let web: GCWebConnect?
+    @ObservationIgnored private var observer: ModelObserver?
+    @ObservationIgnored private var changesTask: Task<Void, Never>?
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private(set) var activity: GCActivity?
+    @ObservationIgnored private var autoLapChoices: GCActivityAutoLapChoices?
+
+    init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil) {
+        self.organizer = organizer
+        self.web = web
+    }
+
+    deinit {
+        changesTask?.cancel()
+    }
+
+    /// Start observing and show the current activity. Idempotent.
+    func start() {
+        guard observer == nil else {
+            showCurrentActivity()
+            return
+        }
+        let observer = ModelObserver(organizer: organizer, web: web)
+        self.observer = observer
+        let changes = observer.changes
+        changesTask = Task { [weak self] in
+            for await change in changes {
+                guard let self = self else { return }
+                self.handle(change)
+            }
+        }
+        showCurrentActivity()
+    }
+
+    func handle(_ change: ModelChange) {
+        switch change {
+        case .activitiesChanged:
+            showCurrentActivity()
+        case .activityUpdated(let id):
+            if id == activity?.activityId || id == compareActivity()?.activityId {
+                rebuild()
+            } else if organizer.currentActivity()?.activityId != activity?.activityId {
+                showCurrentActivity()
+            }
+        case .settingsChanged:
+            rebuild()
+        case .webStatus(let status):
+            if isRefreshing && status == NOTIFY_END {
+                isRefreshing = false
+                rebuild()
+            }
+        case .webError:
+            if isRefreshing {
+                isRefreshing = false
+                rebuild()
+            }
+        case .derivedChanged:
+            break
+        }
+    }
+
+    /// `GCAppGlobal.focusOnActivityId` and friends: the organizer's current activity
+    /// changed, or the screen appears.
+    func showCurrentActivity() {
+        let current = organizer.currentActivity()
+        if current?.activityId != activity?.activityId {
+            activity = current
+            autoLapChoices = nil
+            chartFieldKey = nil
+            map = nil
+            chart = nil
+        }
+        rebuild()
+    }
+
+    func compareActivity() -> GCActivity? {
+        guard let activity = activity else { return nil }
+        return organizer.validCompareActivity(for: activity)
+    }
+
+    // MARK: - Actions
+
+    /// Pull to refresh: reload the trackpoints (`forceReloadTrackPoints`), as the legacy
+    /// detail. The organizer notifies the activity id when they are back.
+    func refresh() {
+        guard let activity = activity else { return }
+        isRefreshing = true
+        activity.forceReloadTrackPoints()
+        rebuild()
+        if web?.isProcessing() != true {
+            // Reloaded from the local track database, no download: nothing will notify.
+            isRefreshing = false
+        }
+    }
+
+    func selectChartField(_ key: String) {
+        guard key != chartFieldKey else { return }
+        chartFieldKey = key
+        rebuildTrack()
+    }
+
+    /// Change the auto-lap choice (recorded, accumulated, zones, best rolling, ...).
+    /// Recomputes the activity's laps on main, as the legacy entry list does.
+    func selectLapChoice(_ index: Int) {
+        guard let choices = autoLapChoices, index >= 0, index < Int(choices.count) else { return }
+        choices.changeSelected(to: UInt(index))
+        rebuild()
+    }
+
+    // MARK: - Build
+
+    /// - Parameter withTrack: also rebuild the map and chart (off main).
+    private func rebuild(withTrack: Bool = true) {
+        if withTrack {
+            generation += 1
+        }
+        guard let activity = activity else {
+            model = nil
+            map = nil
+            chart = nil
+            return
+        }
+        if activity.trackpointsReadyNoLoad() {
+            if autoLapChoices == nil {
+                autoLapChoices = GCActivityAutoLapChoices(activity: activity)
+            }
+        }
+        let input = ActivityDetailInput(activity: activity, autoLapChoices: autoLapChoices)
+        model = ActivityDetailStore.builder().model(for: input)
+        if withTrack {
+            rebuildTrack()
+        }
+    }
+
+    /// Map and chart, on the worker. Loads the trackpoints if needed; when they come
+    /// from a download the organizer notifies the id later and this runs again.
+    private func rebuildTrack() {
+        guard let activity = activity else { return }
+        let gen = generation
+        let fieldKey = chartFieldKey
+        let compare = compareActivity()
+        let system = GCUnit.getGlobalSystem()
+        let locale = Locale.autoupdatingCurrent
+        let wasReady = activity.trackpointsReadyNoLoad()
+        GCAppGlobal.worker().async { [weak self] in
+            _ = activity.trackpointsReadyOrLoad()
+            let gradient = fieldKey.flatMap { key in
+                ActivityMapModel.gradientFields(for: activity).first(where: { $0.key == key })
+            } ?? TrackChartBuilder.defaultField(in: ActivityMapModel.gradientFields(for: activity),
+                                                activityType: activity.activityType)
+            let map = activity.validCoordinate()
+                ? ActivityMapModel.make(activity: activity, field: gradient, compare: compare, system: system, locale: locale)
+                : nil
+            let chart = TrackChartBuilder.make(activity: activity, fieldKey: fieldKey, compare: compare)
+            let nowReady = activity.trackpointsReadyNoLoad()
+            Task { @MainActor [weak self] in
+                self?.publishTrack(map: map, chart: chart, generation: gen, activity: activity,
+                                   becameReady: !wasReady && nowReady)
+            }
+        }
+    }
+
+    private func publishTrack(map: ActivityMapModel?, chart: TrackChartModel?, generation gen: Int,
+                              activity built: GCActivity, becameReady: Bool) {
+        guard generation == gen, activity === built else { return }
+        self.map = map
+        self.chart = chart
+        if becameReady {
+            // Laps and graphable groups need the track: rebuild the summary once.
+            rebuild(withTrack: false)
+        }
+    }
+
+    static func builder() -> ActivityDetailBuilder {
+        ActivityDetailBuilder(system: GCUnit.getGlobalSystem(),
+                              locale: .autoupdatingCurrent,
+                              calendar: GCAppGlobal.calculationCalendar())
+    }
+}

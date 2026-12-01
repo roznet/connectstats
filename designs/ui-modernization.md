@@ -4,7 +4,7 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). See `ui-modern-foundation.md` for what exists and the decisions taken.
+**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map behind their own switch (first PR); lap, swim lap and track graph screens, cut-over and legacy deletion follow in a second PR, graphs designed with the owner first. See `ui-modern-foundation.md` for what exists and the decisions taken.
 **Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
@@ -312,6 +312,9 @@ shown in tester builds (and whenever debug is on) only.
   pace/speed, secondary strip HR / elevation gain / power), all values from `ActivityRowModel`.
 
 ### 5.2 Activity detail and pushed screens
+
+**Status:** detail screen, map provider and full map implemented in issue #122 (first PR,
+behind `GCModernUITabDetail`). Lap, swim lap and track graph still push the legacy screens.
 
 **Current features (parity checklist)**
 - Keep: header, loading status row while trackpoints download.
