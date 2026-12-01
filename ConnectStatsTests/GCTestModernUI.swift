@@ -139,8 +139,8 @@ class GCTestModernUI: XCTestCase {
                 }
             }
         }
-        organizer.notifyForString("act-1")
-        organizer.notifyForString("act-1")
+        organizer.notify(for: "act-1")
+        organizer.notify(for: "act-1")
         center.post(name: Notification.Name(kNotifySettingsChange), object: nil)
         wait(for: [received], timeout: 2)
         XCTAssertEqual(batch.items, [.activityUpdated("act-1"), .settingsChanged])
@@ -157,6 +157,6 @@ class GCTestModernUI: XCTestCase {
         XCTAssertNil(weakObserver)
         // Must not reach the released observer (the dependency list does not retain it).
         organizer.notify()
-        organizer.notifyForString("act-1")
+        organizer.notify(for: "act-1")
     }
 }

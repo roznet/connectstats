@@ -83,7 +83,7 @@ extension ActivityRowInput {
             date: activity.date,
             name: activity.displayName,
             typeKey: type.key,
-            primaryTypeKey: type.primaryActivityType().key,
+            primaryTypeKey: type.primary().key,
             typeDisplayName: type.displayName(),
             isDay: isDay,
             isPacePreferred: type.isPacePreferred(),

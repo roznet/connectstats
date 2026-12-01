@@ -62,7 +62,7 @@ class GCTestActivityRowBuilder: XCTestCase {
                duration: GCNumberWithUnit? = GCNumberWithUnit(name: "second", andValue: 6_330),
                speed: GCNumberWithUnit? = GCNumberWithUnit(name: "minperkm", andValue: 5.0),
                heartRate: GCNumberWithUnit? = GCNumberWithUnit(name: "bpm", andValue: 152),
-               elevation: GCNumberWithUnit? = GCNumberWithUnit(name: "meter", andValue: 1_234),
+               elevation: GCNumberWithUnit? = GCNumberWithUnit(name: "meterelevation", andValue: 1_234),
                power: GCNumberWithUnit? = nil) -> ActivityRowInput {
         ActivityRowInput(id: id, date: date ?? self.date(0), name: name,
                          typeKey: type, primaryTypeKey: type, typeDisplayName: typeName,
@@ -96,9 +96,10 @@ class GCTestActivityRowBuilder: XCTestCase {
         XCTAssertEqual(metricFr.format(nu("kph", 30.4))?.value, "30,4")
 
         // Grouping above 1000, with the locale's separator (not the device's)
-        XCTAssertEqual(metricEn.format(nu("meter", 1_234))?.value, "1\(en.groupingSeparator!)234")
-        XCTAssertEqual(metricFr.format(nu("meter", 1_234))?.value, "1\(fr.groupingSeparator!)234")
-        XCTAssertEqual(metricEn.format(nu("meter", 345))?.value, "345")
+        // Elevation is stored as meterelevation; plain "meter" compounds into km above 1000 (GCUnit).
+        XCTAssertEqual(metricEn.format(nu("meterelevation", 1_234))?.value, "1\(en.groupingSeparator!)234")
+        XCTAssertEqual(metricFr.format(nu("meterelevation", 1_234))?.value, "1\(fr.groupingSeparator!)234")
+        XCTAssertEqual(metricEn.format(nu("meterelevation", 345))?.value, "345")
     }
 
     func testFormatterMatchesGCUnitDigits() {

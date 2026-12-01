@@ -91,8 +91,8 @@ final class MetricFormatter {
         if let known = plainUnitCache[unit.key] {
             return known
         }
-        let plain = unit.fractionUnit == nil
-            && unit.compoundUnit == nil
+        let plain = unit.fraction == nil
+            && unit.compound == nil
             && unit.format != .time
             && unit.format != .double
             && MetricFormatter.plainUnitClassNames.contains(NSStringFromClass(type(of: unit)))
