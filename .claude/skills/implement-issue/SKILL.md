@@ -77,7 +77,9 @@ Detect, don't assume, and remember the answers for the brief:
    git clone -q --filter=blob:none https://github.com/roznet/rzutils.git "$SCRATCH/rzutils" \
      && git -C "$SCRATCH/rzutils" checkout -q "$rev"
    ```
-   (`$SCRATCH` is your scratchpad directory.) Same for `rzutils-touch` (iOS UI helpers) and
+   (`$SCRATCH` is your scratchpad directory.) List the identities first
+   (`jq -r '.pins[].identity'` on that file) and use them exactly; a wrong one fails with
+   `IndexError`. Same for `rzutils-touch` (iOS UI helpers) and
    `fitfileparser`. Read the real header
    before calling an API; never call one from memory.
 6. **A real product choice the plan leaves open, attended:** give a 5-line plan (what you'll
@@ -156,27 +158,32 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
   summary for the activity, the FIT file's session message, or a hand calculation) and say
   which one.
 - **No Xcode (cloud): get CI to compile it before opening the PR.** CI
-  (`.github/workflows/main.yml`) builds the ConnectStats scheme, unsigned, on every push
+  (`.github/workflows/main.yml`) builds the ConnectStats scheme on every push
   to any branch, in about 7 minutes. The review bot only runs on PRs, so pushing the
   branch first costs no review round.
   1. Re-read every file you touched for type, optional and retain/release mistakes, and
      run `scripts/check_pbxproj.py`.
-  2. Commit as in Step 5, push the branch, then wait for the `build` check with a **background** command (not a
-     foreground sleep), for example:
+  2. Commit as in Step 5, push the branch, then wait for the `build` check with a
+     **background** command (not a foreground sleep), for example:
      ```bash
      sha=$(git rev-parse HEAD)
      for i in $(seq 1 25); do
        r=$(gh api "repos/roznet/connectstats/commits/$sha/check-runs?check_name=build" \
              --jq '.check_runs[0] | "\(.status) \(.conclusion) \(.id)"')
-       case "$r" in completed*) echo "$r"; break;; esac; sleep 60
+       case "$r" in completed*) break;; esac; sleep 60
      done
+     echo "build check: ${r:-none}"   # "completed success <id>" is the only pass
      ```
+     Only `completed success` counts. `null null null` means no check run exists for that
+     sha (wrong sha, or the push didn't land); anything else after the loop is a timeout.
+     Both go to the Mac checklist as "not compiled", never as a pass.
   3. On failure, the check run id is the Actions job id:
      `gh api repos/roznet/connectstats/actions/jobs/<id>/logs | grep -E 'error:|BUILD FAILED'`.
      Fix, push, wait again. Stop after 3 failing rounds and hand the remaining errors to
      the Mac checklist.
-  CI proves only that the ConnectStats scheme compiles. It runs no tests and does not
-  build FitFileExplorer, so those stay in the Mac checklist with exact commands.
+  CI proves only that the ConnectStats scheme compiles, with `CODE_SIGNING_REQUIRED=NO`
+  and the sample credentials (no `credentials.json` on the runner). It runs no tests and
+  does not build FitFileExplorer, so those stay in the Mac checklist with exact commands.
 
 Anything you could not run is **unverified**, and the brief says so.
 
