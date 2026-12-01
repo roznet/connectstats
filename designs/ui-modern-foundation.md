@@ -236,13 +236,18 @@ an -Onone test run asserts 10x and prints the time.
   new graph screens are to be **designed with Brice first**; do not build them blind.
 - The detail is still a tab (index 1). `GCTabBarController` picks its root like the list
   (`activityDetailRootViewController`, swap on settings change through `swapTabAtIndex:`)
-  and `focusOn*` go through `showDetailForCurrentActivity`, which works for both details.
+  and `focusOn*` go through `showDetailForCurrentActivityReloadFirst:`, which works for both
+  details and keeps each legacy call's reload / pop order.
   The legacy detail controller is always created (legacy list, iPad split view).
 - Store: the summary (`ActivityDetailInput` → `ActivityDetailBuilder`) is read and built on
   main, as the legacy detail; the map and chart need trackpoints (db read or download), so
   they are built on `GCAppGlobal.worker()` and published if still the current generation.
   An organizer update for the shown or compare activity id rebuilds; when the track becomes
-  ready the summary is rebuilt once (laps and graphable groups need it).
+  ready the summary is rebuilt once (laps and graphable groups need it). Series are read as
+  converted copies (`dataSerieConvertedToUnit:`): `timeSerieForField` can return the
+  activity's cached calculated serie, which converting in place would change for everyone.
+- Pull to refresh awaits the reload: it ends at the next track publish, or after the
+  download (`NOTIFY_END` then publish, or a web error) when one runs.
 - **KPI tiles:** the first four present of distance, duration, pace/speed, HR, elevation
   gain, power, calories. Missing or `<= 0` is absent, never a 0 tile. Metric groups come
   from `groupedFields` (via `GCModernDetailBridge`, because `GCActivity+Fields.h` imports the
@@ -256,11 +261,14 @@ an -Onone test run asserts 10x and prints the time.
   no distance are "Rest". The auto-lap choice is a menu (not for swims, as legacy); it calls
   `changeSelectedTo:` on main and rebuilds.
 - **Map:** `ActivityMapBuilder` mirrors `GCMapRouteLogic`: value per trackpoint from
-  `timeSerieForField` by time, moving average 10 for noisy fields, quantile buckets (4),
-  inverted when lower is better, thinned to 2000 points. Consecutive points with the same
+  `timeSerieForField` by time, moving average 10 for noisy fields over every valid point
+  before thinning to 2000 points (as legacy), quantile buckets (4), inverted when lower is
+  better. For a lower-is-better unit the moving average is taken on speed (1/pace) and
+  inverted back, so it never averages paces (legacy averages the paces; changed on purpose,
+  it only moves colours and the legend range). Consecutive points with the same
   bucket make one `MapPolyline` segment, each starting at the previous end (no gaps).
   Compare activity = grey track behind (legacy colours by cumulative difference instead).
-  Map type is remembered in `UserDefaults` (`ui.map.type`), not `CONFIG_USE_MAP`.
+  Map type is remembered in `UserDefaults` (`net.ro-z.connectstats.modern.mapType`), not `CONFIG_USE_MAP`.
 - **Chart card is provisional:** one track field over elapsed minutes, field menu, compare
   behind, y reversed when lower is better, tap opens the legacy track graph. The series is
   thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.

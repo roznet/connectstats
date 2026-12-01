@@ -221,6 +221,27 @@ class GCTestActivityDetailBuilder: XCTestCase {
         XCTAssertTrue(ActivityMapBuilder().build([]).segments.isEmpty)
     }
 
+    func testMapSmoothsPaceAsSpeed() {
+        // Paces 4 and 6 min/km: the mean speed is 1/4+1/6 over 2, pace 4.8, not 5.
+        let builder = ActivityMapBuilder(movingAverage: 2, betterIsMin: true)
+        let out = builder.smoothed([4, 6, nil, 0])
+        XCTAssertEqual(out[0] ?? 0, 4, accuracy: 1e-9)
+        XCTAssertEqual(out[1] ?? 0, 4.8, accuracy: 1e-9)
+        XCTAssertNil(out[2], "missing stays missing")
+        XCTAssertNil(out[3], "a pace of 0 is not a value")
+        // Higher is better: plain mean.
+        XCTAssertEqual(ActivityMapBuilder(movingAverage: 2).smoothed([4, 6])[1] ?? 0, 5, accuracy: 1e-9)
+    }
+
+    func testMapSmoothsBeforeThinning() {
+        // Alternating 0 / 10: smoothed over the raw points every value is near 5, so the
+        // range is narrow; smoothing after thinning (every 2nd point) would keep only 0s.
+        let values: [Double?] = (0..<4_000).map { $0 % 2 == 0 ? 0 : 10 }
+        let out = ActivityMapBuilder(maxPoints: 2_000, movingAverage: 10).build(samples(values))
+        XCTAssertEqual(out.thresholds?.high ?? 0, 5, accuracy: 1e-9)
+        XCTAssertEqual(out.thresholds?.low ?? 0, 0, accuracy: 1e-9, "first point has a window of one")
+    }
+
     // MARK: - Chart
 
     func testChartIsThinnedNotAveraged() {

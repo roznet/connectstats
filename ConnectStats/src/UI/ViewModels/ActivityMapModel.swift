@@ -111,11 +111,16 @@ struct ActivityMapBuilder {
             let zero = CLLocationCoordinate2D(latitude: 0, longitude: 0)
             return Output(segments: [], laps: [], thresholds: nil, southWest: zero, northEast: zero)
         }
+        // Smooth over every valid point first (as the legacy map), then thin.
+        let allValues = smoothed(valid.map { $0.value })
         let step = valid.count > maxPoints ? Int((Double(valid.count) / Double(maxPoints)).rounded(.up)) : 1
         var points: [TrackSample] = []
+        var values: [Double?] = []
         points.reserveCapacity(valid.count / step + 2)
+        values.reserveCapacity(valid.count / step + 2)
         for (i, sample) in valid.enumerated() where i % step == 0 || i == valid.count - 1 {
             points.append(sample)
+            values.append(allValues[i])
         }
 
         // Bounds over the whole track.
@@ -137,7 +142,6 @@ struct ActivityMapBuilder {
         }
 
         // Gradient: smoothed values, quantile thresholds, one bucket per point.
-        let values = smoothed(points.map { $0.value })
         let present = values.compactMap { $0 }.sorted()
         var thresholds: [Double] = []
         if present.count >= bucketCount, bucketCount > 1 {
@@ -178,18 +182,29 @@ struct ActivityMapBuilder {
     }
 
     /// Trailing moving average over `movingAverage` present values; missing stays missing.
+    /// For a lower-is-better unit (pace) the average is taken on the inverse (speed) and
+    /// inverted back, so 10 paces smooth to the pace of their mean speed, never to the
+    /// mean of the paces. A pace of 0 or below is treated as missing.
     func smoothed(_ values: [Double?]) -> [Double?] {
         guard movingAverage > 1 else { return values }
         var window: [Double] = []
         var sum = 0.0
         return values.map { value in
             guard let value = value, value.isFinite else { return nil }
-            window.append(value)
-            sum += value
+            let x: Double
+            if betterIsMin {
+                guard value > 0 else { return nil }
+                x = 1 / value
+            } else {
+                x = value
+            }
+            window.append(x)
+            sum += x
             if window.count > movingAverage {
                 sum -= window.removeFirst()
             }
-            return sum / Double(window.count)
+            let mean = sum / Double(window.count)
+            return betterIsMin ? 1 / mean : mean
         }
     }
 }
@@ -219,8 +234,11 @@ extension ActivityMapModel {
         var unit: GCUnit?
         if let field = field, activity.hasTrack(for: field) {
             let displayUnit = activity.displayUnit(for: field).forGlobalSystem()
-            let serie = activity.timeSerie(for: field)
-            serie.convert(to: displayUnit)
+            // Converted copy: `timeSerie` can return the activity's cached calculated
+            // serie, which converting in place would change for every other reader.
+            let raw = activity.timeSerie(for: field)
+            let converted: GCStatsDataSerieWithUnit? = raw.dataSerieConverted(to: displayUnit)
+            let serie = converted ?? raw
             unit = serie.unit
             builder.betterIsMin = serie.unit.betterIsMin()
             builder.movingAverage = field.isNoisy ? 10 : 0

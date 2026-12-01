@@ -55,6 +55,8 @@ final class ActivityDetailStore {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private(set) var activity: GCActivity?
     @ObservationIgnored private var autoLapChoices: GCActivityAutoLapChoices?
+    @ObservationIgnored private var refreshWaitsForWeb = false
+    @ObservationIgnored private var refreshWaiters: [CheckedContinuation<Void, Never>] = []
 
     init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil) {
         self.organizer = organizer
@@ -97,12 +99,13 @@ final class ActivityDetailStore {
             rebuild()
         case .webStatus(let status):
             if isRefreshing && status == NOTIFY_END {
-                isRefreshing = false
+                // Ends at the next track publish, once the downloaded track is shown.
+                refreshWaitsForWeb = false
                 rebuild()
             }
         case .webError:
             if isRefreshing {
-                isRefreshing = false
+                endRefresh()
                 rebuild()
             }
         case .derivedChanged:
@@ -116,6 +119,9 @@ final class ActivityDetailStore {
         let current = organizer.currentActivity()
         if current?.activityId != activity?.activityId {
             activity = current
+            if isRefreshing {
+                endRefresh()
+            }
             autoLapChoices = nil
             chartFieldKey = nil
             map = nil
@@ -132,16 +138,25 @@ final class ActivityDetailStore {
     // MARK: - Actions
 
     /// Pull to refresh: reload the trackpoints (`forceReloadTrackPoints`), as the legacy
-    /// detail. The organizer notifies the activity id when they are back.
-    func refresh() {
+    /// detail. Returns when the reload is shown, so the spinner stays until then: at the
+    /// end of the download when one runs (web status end or error), else at the next
+    /// track publish (the local reload happens on the worker).
+    func refresh() async {
         guard let activity = activity else { return }
         isRefreshing = true
         activity.forceReloadTrackPoints()
+        refreshWaitsForWeb = web?.isProcessing() == true
         rebuild()
-        if web?.isProcessing() != true {
-            // Reloaded from the local track database, no download: nothing will notify.
-            isRefreshing = false
-        }
+        guard isRefreshing else { return }
+        await withCheckedContinuation { refreshWaiters.append($0) }
+    }
+
+    private func endRefresh() {
+        isRefreshing = false
+        refreshWaitsForWeb = false
+        let waiters = refreshWaiters
+        refreshWaiters = []
+        waiters.forEach { $0.resume() }
     }
 
     func selectChartField(_ key: String) {
@@ -169,6 +184,9 @@ final class ActivityDetailStore {
             model = nil
             map = nil
             chart = nil
+            if isRefreshing {
+                endRefresh()
+            }
             return
         }
         if activity.trackpointsReadyNoLoad() {
@@ -216,6 +234,9 @@ final class ActivityDetailStore {
         guard generation == gen, activity === built else { return }
         self.map = map
         self.chart = chart
+        if isRefreshing && !refreshWaitsForWeb {
+            endRefresh()
+        }
         if becameReady {
             // Laps and graphable groups need the track: rebuild the summary once.
             rebuild(withTrack: false)

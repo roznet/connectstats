@@ -129,8 +129,8 @@ struct ActivityFullMapView: View {
 
     /// Last map type chosen on this screen (the modern screen's own setting).
     static var storedMapType: ActivityMapModel.MapType {
-        get { ActivityMapModel.MapType(rawValue: UserDefaults.standard.integer(forKey: "ui.map.type")) ?? .standard }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: "ui.map.type") }
+        get { ActivityMapModel.MapType(rawValue: UserDefaults.standard.integer(forKey: "net.ro-z.connectstats.modern.mapType")) ?? .standard }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: "net.ro-z.connectstats.modern.mapType") }
     }
 }
 
