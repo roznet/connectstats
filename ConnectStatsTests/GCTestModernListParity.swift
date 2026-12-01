@@ -104,14 +104,23 @@ class GCTestModernListParity: XCTestCase {
         act.activityName = name
         act.date = date
         act.changeActivityType(type)
+        // A real summaryData: with none, the first field read starts the lazy
+        // loadSummaryData, which finds nothing in the db for an invented id and
+        // replaces metaData (wiping skipAlways). setSummaryField also ignores elevation.
+        var values: [GCField: GCActivitySummaryValue] = [:]
+        func set(_ flag: gcFieldFlag, _ unit: GCUnit, _ value: Double) {
+            let field = GCField(for: flag, andActivityType: act.activityType)!
+            values[field] = GCActivitySummaryValue(for: field, value: GCNumberWithUnit(unit: unit, andValue: value))
+        }
         if let distance = distance {
-            act.setSummaryField(.sumDistance, inStoreUnitValue: distance)
-            act.setSummaryField(.weightedMeanSpeed, inStoreUnitValue: distance / duration)
+            set(.sumDistance, GCUnit.meter(), distance)
+            set(.weightedMeanSpeed, GCUnit.mps(), distance / duration)
         }
-        act.setSummaryField(.sumDuration, inStoreUnitValue: duration)
+        set(.sumDuration, GCUnit.second(), duration)
         if let elevation = elevation {
-            act.setSummaryField(.altitudeMeters, inStoreUnitValue: elevation)
+            set(.altitudeMeters, GCUnit.meter(), elevation)
         }
+        act.updateSummaryData(values)
         if skip {
             act.skipAlways = true
         }
