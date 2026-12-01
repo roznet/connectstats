@@ -16,17 +16,25 @@
 		9B1BF507619E15E4D74E577D /* ModernUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B4F22C7A16601DDAF63043 /* ModernUI.swift */; };
 		B6EC5847691787DC65C22711 /* ModernUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B4F22C7A16601DDAF63043 /* ModernUI.swift */; };
 		9726A3AA2F46364734DE042A /* ActivityRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */; };
+		8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */; };
 		4714948B0920FE73460415CC /* ActivityRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */; };
+		970BAE4847A9796CE52D63FF /* PeriodSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */; };
 		74CA6826ADA75BBFB646E0F8 /* ActivityRowBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0B208CF5B11C055A52B38A2 /* ActivityRowBuilder.swift */; };
 		8BC07FF6E6F4180BE7B45C1E /* ActivityRowBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0B208CF5B11C055A52B38A2 /* ActivityRowBuilder.swift */; };
 		216DEA2E08D820D680091E35 /* ActivityListStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA145ED055395A8718B0306 /* ActivityListStore.swift */; };
+		2211F651E1F14D294975DC7A /* ListFiltering.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7030FC3F7607D06D2068C70 /* ListFiltering.swift */; };
 		2D33D8610AAAF65FDD4157BE /* ActivityListStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA145ED055395A8718B0306 /* ActivityListStore.swift */; };
+		9D81DA99CDF62218FF9C60B1 /* ListFiltering.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7030FC3F7607D06D2068C70 /* ListFiltering.swift */; };
 		F39ED4A5DA450F543C7205E1 /* ModernActivityListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D94206A8AF7640D2A42E1B /* ModernActivityListViewController.swift */; };
 		AA3B59244D654CF1DDC34C0A /* ModernActivityListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D94206A8AF7640D2A42E1B /* ModernActivityListViewController.swift */; };
 		FE18F398EF077C576749F418 /* ActivityCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66713B2251563C1F7193FAB /* ActivityCardView.swift */; };
+		9597280A007AD399DE1FD2A4 /* ListHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B567527C965879436EEB35DD /* ListHeaderView.swift */; };
 		298A2030908ED71DEDBDDFBB /* ActivityCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66713B2251563C1F7193FAB /* ActivityCardView.swift */; };
+		FD82C9A5AADF726772781F4C /* ListHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B567527C965879436EEB35DD /* ListHeaderView.swift */; };
 		A18C5D9BB000BA25391B7E77 /* GCTestActivityRowBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CB387A22367755425E6407 /* GCTestActivityRowBuilder.swift */; };
 		899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */; };
+		1DC49077E89BC3862BA96B2C /* GCTestModernSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */; };
+		43C03CCE10F8969C50628225 /* GCTestModernListParity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */; };
 		CC7B7EAAB8BC040F7274D95B /* GCTestModernUIPerformance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A147F00077728714729C260A /* GCTestModernUIPerformance.swift */; };
 		4C5A1B2E2F00000100A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4C5A1B2E2F00000200A1B2C3 /* PrivacyInfo.xcprivacy */; };
 		1C07D5D20DFB869B1FC8958E /* GCAppReviewPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C2B3F7CEE1D0E0BDC8FBEF /* GCAppReviewPrompt.swift */; };
@@ -1331,12 +1339,17 @@
 		424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelObserver.swift; sourceTree = "<group>"; };
 		B2B4F22C7A16601DDAF63043 /* ModernUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernUI.swift; sourceTree = "<group>"; };
 		C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRowModel.swift; sourceTree = "<group>"; };
+		06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodSummary.swift; sourceTree = "<group>"; };
 		F0B208CF5B11C055A52B38A2 /* ActivityRowBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRowBuilder.swift; sourceTree = "<group>"; };
 		5EA145ED055395A8718B0306 /* ActivityListStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityListStore.swift; sourceTree = "<group>"; };
+		A7030FC3F7607D06D2068C70 /* ListFiltering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListFiltering.swift; sourceTree = "<group>"; };
 		71D94206A8AF7640D2A42E1B /* ModernActivityListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernActivityListViewController.swift; sourceTree = "<group>"; };
 		F66713B2251563C1F7193FAB /* ActivityCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityCardView.swift; sourceTree = "<group>"; };
+		B567527C965879436EEB35DD /* ListHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListHeaderView.swift; sourceTree = "<group>"; };
 		27CB387A22367755425E6407 /* GCTestActivityRowBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityRowBuilder.swift; sourceTree = "<group>"; };
 		378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernUI.swift; sourceTree = "<group>"; };
+		34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernSnapshots.swift; sourceTree = "<group>"; };
+		256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernListParity.swift; sourceTree = "<group>"; };
 		A147F00077728714729C260A /* GCTestModernUIPerformance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernUIPerformance.swift; sourceTree = "<group>"; };
 		4C5A1B2E2F00000200A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		04ADAE7DBACEE3DD181E7EF7 /* CHCSVParser.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = CHCSVParser.h; sourceTree = "<group>"; };
@@ -2388,6 +2401,7 @@
 			isa = PBXGroup;
 			children = (
 				C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */,
+				06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */,
 				F0B208CF5B11C055A52B38A2 /* ActivityRowBuilder.swift */,
 			);
 			path = ViewModels;
@@ -2397,6 +2411,7 @@
 			isa = PBXGroup;
 			children = (
 				5EA145ED055395A8718B0306 /* ActivityListStore.swift */,
+				A7030FC3F7607D06D2068C70 /* ListFiltering.swift */,
 				71D94206A8AF7640D2A42E1B /* ModernActivityListViewController.swift */,
 			);
 			path = List;
@@ -2406,6 +2421,7 @@
 			isa = PBXGroup;
 			children = (
 				F66713B2251563C1F7193FAB /* ActivityCardView.swift */,
+				B567527C965879436EEB35DD /* ListHeaderView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -3483,6 +3499,8 @@
 			children = (
 				27CB387A22367755425E6407 /* GCTestActivityRowBuilder.swift */,
 				378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */,
+				34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */,
+				256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */,
 				A147F00077728714729C260A /* GCTestModernUIPerformance.swift */,
 				42C226172325AC0100F52A23 /* Common */,
 				42B088441C38894D00113306 /* GCTestFields.m */,
@@ -5185,10 +5203,13 @@
 				A4BB89761A1EEE9C7C6F521B /* ModelObserver.swift in Sources */,
 				B6EC5847691787DC65C22711 /* ModernUI.swift in Sources */,
 				4714948B0920FE73460415CC /* ActivityRowModel.swift in Sources */,
+				970BAE4847A9796CE52D63FF /* PeriodSummary.swift in Sources */,
 				8BC07FF6E6F4180BE7B45C1E /* ActivityRowBuilder.swift in Sources */,
 				2D33D8610AAAF65FDD4157BE /* ActivityListStore.swift in Sources */,
+				9D81DA99CDF62218FF9C60B1 /* ListFiltering.swift in Sources */,
 				AA3B59244D654CF1DDC34C0A /* ModernActivityListViewController.swift in Sources */,
 				298A2030908ED71DEDBDDFBB /* ActivityCardView.swift in Sources */,
+				FD82C9A5AADF726772781F4C /* ListHeaderView.swift in Sources */,
 				426DFE6A19D5FE130031EFF1 /* GCHealthKitActivityParser.m in Sources */,
 				422DCC8F258A656C000DEE4B /* FITFitEnumMap.m in Sources */,
 				4211C52D19AAF2D3000DEF87 /* GCHealthKitRequest.m in Sources */,
@@ -5523,10 +5544,13 @@
 				9B1CE42570244B3BE195198F /* ModelObserver.swift in Sources */,
 				9B1BF507619E15E4D74E577D /* ModernUI.swift in Sources */,
 				9726A3AA2F46364734DE042A /* ActivityRowModel.swift in Sources */,
+				8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */,
 				74CA6826ADA75BBFB646E0F8 /* ActivityRowBuilder.swift in Sources */,
 				216DEA2E08D820D680091E35 /* ActivityListStore.swift in Sources */,
+				2211F651E1F14D294975DC7A /* ListFiltering.swift in Sources */,
 				F39ED4A5DA450F543C7205E1 /* ModernActivityListViewController.swift in Sources */,
 				FE18F398EF077C576749F418 /* ActivityCardView.swift in Sources */,
+				9597280A007AD399DE1FD2A4 /* ListHeaderView.swift in Sources */,
 				42FC98D9261C6A4D00ACF6E1 /* GCActivityTypeSelectionViewController.swift in Sources */,
 				42ACFE9818C099AB00BF27A5 /* GCGarminLoginSSORequest.m in Sources */,
 				42E1A74D24277FF9006C868A /* GCActivity+BestRolling.m in Sources */,
@@ -5775,6 +5799,8 @@
 			files = (
 				A18C5D9BB000BA25391B7E77 /* GCTestActivityRowBuilder.swift in Sources */,
 				899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */,
+				1DC49077E89BC3862BA96B2C /* GCTestModernSnapshots.swift in Sources */,
+				43C03CCE10F8969C50628225 /* GCTestModernListParity.swift in Sources */,
 				CC7B7EAAB8BC040F7274D95B /* GCTestModernUIPerformance.swift in Sources */,
 				421517CC2429607800FEE8D7 /* GCTestsActivitiesCalculated.m in Sources */,
 				421E8BF727C2C3F700A9B264 /* GCHistoryStatistics.swift in Sources */,

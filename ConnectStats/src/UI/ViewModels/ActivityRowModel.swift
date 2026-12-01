@@ -50,4 +50,7 @@ struct ActivityRowModel: Hashable, Identifiable, Sendable {
     /// Only the values the activity has: heart rate, elevation gain, power.
     let secondary: [Metric]
     let accessibilityLabel: String
+    /// Ignored in stats (`skipAlways`). The card shows an "Ignored" tag (not dimmed: a
+    /// dimmed card would drop its text under the contrast minimum).
+    var isSkipped: Bool = false
 }

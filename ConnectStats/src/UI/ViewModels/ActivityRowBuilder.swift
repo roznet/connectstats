@@ -45,6 +45,8 @@ struct ActivityRowInput {
     let heartRate: GCNumberWithUnit?
     let elevationGain: GCNumberWithUnit?
     let power: GCNumberWithUnit?
+    /// `skipAlways`: the user chose to ignore it in stats ("Ignore" action).
+    var isSkipped: Bool = false
 }
 
 extension ActivityRowInput {
@@ -94,7 +96,8 @@ extension ActivityRowInput {
             speed: isDay ? nil : value(.weightedMeanSpeed),
             heartRate: isDay ? nil : value(.weightedMeanHeartRate),
             elevationGain: isDay ? nil : value(.altitudeMeters),
-            power: isDay ? nil : value(.power)
+            power: isDay ? nil : value(.power),
+            isSkipped: activity.skipAlways
         )
     }
 
@@ -299,7 +302,8 @@ struct ActivityRowBuilder {
                 isDay: input.isDay,
                 primary: primary,
                 secondary: secondary,
-                accessibilityLabel: spoken.joined(separator: ", ")
+                accessibilityLabel: spoken.joined(separator: ", "),
+                isSkipped: input.isSkipped
             )
         }
     }
