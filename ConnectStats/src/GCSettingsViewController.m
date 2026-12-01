@@ -838,6 +838,11 @@
         case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_LIST):
             // saveSettings posts kNotifySettingsChange; the tab bar swaps the list tab.
             [GCModernUI setEnabled:[cell on] forTab:GCModernUITabList];
+            if (![cell on]) {
+                // The modern list owned the organizer filter; the legacy list starts with
+                // an empty search, so stats "use filter" must not keep the old one.
+                [[GCAppGlobal organizer] clearFilter];
+            }
             [GCAppGlobal saveSettings];
             break;
         case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_DEBUG_MODE):
