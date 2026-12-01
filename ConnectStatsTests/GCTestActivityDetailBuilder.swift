@@ -200,9 +200,28 @@ class GCTestActivityDetailBuilder: XCTestCase {
 
     func testMapBucketsInvertedWhenLowerIsBetter() {
         // Pace: low value = fast = top colour.
-        let values: [Double?] = (0..<100).map { Double($0) }
+        let values: [Double?] = (1...100).map { Double($0) }
         let out = ActivityMapBuilder(bucketCount: 4, betterIsMin: true).build(samples(values))
         XCTAssertEqual(out.segments.map { $0.bucket }, [3, 2, 1, 0])
+    }
+
+    func testMapZeroPaceIsMissingWithoutSmoothing() {
+        // A stop (pace 0) must not become the fastest colour or the legend's low end.
+        let values: [Double?] = [0] + (1...100).map { Double($0) }
+        let out = ActivityMapBuilder(bucketCount: 4, betterIsMin: true).build(samples(values))
+        XCTAssertNil(out.segments.first?.bucket)
+        XCTAssertEqual(out.thresholds?.low, 1)
+    }
+
+    func testMapThinningKeepsEveryLapMarker() {
+        // 10 000 points thinned by 10; lap 1 is 3 points long, between kept points.
+        let laps = (0..<10_000).map { i -> TrackSample in
+            TrackSample(coordinate: CLLocationCoordinate2D(latitude: 51.44 + Double(i) * 0.0001, longitude: -0.27),
+                        lapIndex: i < 5_001 ? 0 : (i < 5_004 ? 1 : 2), value: 1)
+        }
+        let out = ActivityMapBuilder(maxPoints: 1_000).build(laps)
+        XCTAssertEqual(out.laps.map { $0.index }, [0, 1, 2])
+        XCTAssertEqual(out.laps[1].coordinate.latitude, 51.44 + 5_001 * 0.0001, accuracy: 1e-9)
     }
 
     func testMapMissingValuesAndPlainTrack() {
@@ -253,5 +272,12 @@ class GCTestActivityDetailBuilder: XCTestCase {
         let original = Set(points)
         XCTAssertTrue(thinned.allSatisfy { original.contains($0) })
         XCTAssertEqual(TrackChartBuilder.thinned(Array(points.prefix(50)), max: 100).count, 50)
+    }
+
+    func testChartSkipsZeroPace() {
+        let xy: [Double] = [0, 5, 60, 0, 120, 5.5]
+        let pace = GCStatsDataSerieWithUnit(GCUnit(forKey: "minperkm"), xUnit: GCUnit(forKey: "second"),
+                                            andSerie: GCStatsDataSerie(arrayOfDouble: xy as [NSNumber]))
+        XCTAssertEqual(TrackChartBuilder.points(of: pace).map { $0.y }, [5.0, 5.5])
     }
 }

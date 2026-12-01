@@ -111,14 +111,20 @@ struct ActivityMapBuilder {
             let zero = CLLocationCoordinate2D(latitude: 0, longitude: 0)
             return Output(segments: [], laps: [], thresholds: nil, southWest: zero, northEast: zero)
         }
-        // Smooth over every valid point first (as the legacy map), then thin.
-        let allValues = smoothed(valid.map { $0.value })
+        // Smooth over every valid point first (as the legacy map), then thin. A pace of 0
+        // or below (a stop) is missing, smoothed or not: never the "fastest" colour.
+        let allValues = smoothed(valid.map { value in
+            guard let v = value.value, v.isFinite, !(betterIsMin && v <= 0) else { return nil }
+            return v
+        })
         let step = valid.count > maxPoints ? Int((Double(valid.count) / Double(maxPoints)).rounded(.up)) : 1
         var points: [TrackSample] = []
         var values: [Double?] = []
         points.reserveCapacity(valid.count / step + 2)
         values.reserveCapacity(valid.count / step + 2)
-        for (i, sample) in valid.enumerated() where i % step == 0 || i == valid.count - 1 {
+        // Keep the first point of each lap too, so every lap gets its marker.
+        for (i, sample) in valid.enumerated()
+        where i % step == 0 || i == valid.count - 1 || (i > 0 && valid[i - 1].lapIndex != sample.lapIndex) {
             points.append(sample)
             values.append(allValues[i])
         }
@@ -271,7 +277,8 @@ extension ActivityMapModel {
         var compareTrack: [CLLocationCoordinate2D]?
         if let compare = compare, let comparePoints = compare.trackpoints {
             let coords = comparePoints.filter { $0.validCoordinate }.map { $0.coordinate2D }
-            let step = max(1, coords.count / builder.maxPoints)
+            let step = coords.count > builder.maxPoints
+                ? Int((Double(coords.count) / Double(builder.maxPoints)).rounded(.up)) : 1
             compareTrack = stride(from: 0, to: coords.count, by: step).map { coords[$0] }
         }
 
