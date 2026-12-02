@@ -4,7 +4,7 @@
 > and a proposal for what replaces it: a typed, unit-aware column core in Swift, Swift Charts
 > for rendering, and one definition of each statistic shared by the app, the server and MCP.
 
-**Status:** direction agreed by the owner on 2026-12-02 (§9: S1 to S9 decided). Nothing is built yet.
+**Status:** direction agreed by the owner on 2026-12-02 (§9: S1 to S10 decided). Nothing is built yet.
 **Related:** `ui-modernization.md` (§5.2 track graph screens, §5.3 stats), `data-model.md`,
 `swift-modernization.md`, `designs/health-mcp.md` in the **connectstats_server** repository
 ("Stats over time"),
@@ -402,6 +402,10 @@ struct ChartSpec: Sendable, Equatable {
 }
 ```
 
+`ChartSpec` and `ChartView` live in the rzutils package, not in ConnectStats (owner, 2026-12-02):
+FlightLogStats draws with `GCSimpleGraphView` too and gets the same layer. The builders that turn
+a ConnectStats analysis into a spec stay in ConnectStats.
+
 `ChartSpec` is the modern form of `GCSimpleGraphCachedDataSource`: a value that says what to
 draw. One `ChartView` renders any spec with Swift Charts. This gives three things. Each of the
 graphs of `+Templates.m` becomes a function that returns a spec and can be unit tested without
@@ -524,7 +528,7 @@ summary values.
 
 ## 9. Decisions
 
-The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Three
+The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Four
 additions from the same discussion, which have no row in the table below:
 
 - **S5 refined: the renderer comes first, shaped by the target.** The seam of step 0 is written
@@ -546,6 +550,10 @@ additions from the same discussion, which have no row in the table below:
   mistake (owner, 2026-12-02). The new engine weights it by time, like heart rate (§5.3). It
   changes numbers users already see, so it ships with the version stamp of §7.3 for stored
   summary values and is listed as an intended difference (§8).
+
+- **S10, decided: `ChartSpec` and `ChartView` live in rzutils** (§6.2), with the column and unit
+  types. The plan for that library is `designs/columns-and-units.md` in the rzutils repository
+  (its issue 1).
 
 The table below is the record of what was asked and recommended.
 
