@@ -97,11 +97,11 @@ const CGFloat kCellDaySpacing = 2.f;
     RZSuperDealloc;
 }
 
-/// While the modern list is on (tester builds), it owns the organizer filter and the
+/// While the modern UI is on (tester builds), the modern list owns the organizer filter and the
 /// refresh alerts: this controller still exists (GCAppActionDelegate callers use it) but
 /// must not reset the filter to its own, empty, search bar on every organizer change.
 -(BOOL)modernListActive{
-    return [GCModernUI isEnabledForTab:GCModernUITabList];
+    return GCModernUI.isEnabled;
 }
 
 -(BOOL)extendedDisplay{

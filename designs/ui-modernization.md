@@ -20,7 +20,7 @@
 | Maps | **Apple Maps only** at first, behind a map provider protocol so Google Maps can be added later without touching screens. |
 | Calendar | Native **`UICalendarView`** month view with colour-coded activity dots per day, and a list below showing the selected day's activities or stats. No third-party library. Fallback: a custom SwiftUI month grid styled like it. |
 | Features to drop | **None in stats and slicing.** Only presentation options and dead code are candidates. |
-| How to ship? | Screen by screen, behind a per-tab "modern UI" switch, legacy screen kept until the new one reaches parity, then deleted. |
+| How to ship? | Screen by screen, behind one "modern UI" switch for the whole app (owner, 2026-12), legacy screen kept until the new one reaches parity, then deleted. |
 | UI technology | SwiftUI and Swift Charts for detail, stats, settings. `UICollectionView` + diffable data source with SwiftUI cells (`UIHostingConfiguration`) for long lists. Deployment target is iOS 26, so all of this is available. |
 | Where logic lives | In Swift **view models** (value types) built from the existing model. Views do no aggregation, no unit conversion, no string building. |
 
@@ -178,7 +178,7 @@ Rules:
 
 - Keep `GCTabBarController`, `GCSplitViewController` and the `GCAppActionDelegate` protocol, so
   `GCAppGlobal` callers (Spotlight, quick actions, URL handling) keep working unchanged.
-- Each tab gets a factory: `ModernUI.isEnabled(for: .list) ? ModernListHost() : legacyList`.
+- Each tab gets a factory: `ModernUI.isEnabled ? ModernListHost() : legacyList`.
 - iPad: the modern UI uses a three-column `UISplitViewController` (sidebar: list, stats,
   calendar, settings; supplementary: activity list; secondary: detail). Today iPad has no stats or
   calendar tab and `focusOnStatsSummary` is a no-op there. Fixing that is in scope.
@@ -314,7 +314,7 @@ shown in tester builds (and whenever debug is on) only.
 ### 5.2 Activity detail and pushed screens
 
 **Status:** detail screen, map provider and full map implemented in issue #122 (first PR,
-behind `GCModernUITabDetail`). Lap, swim lap and track graph still push the legacy screens.
+behind `GCModernUI`). Lap, swim lap and track graph still push the legacy screens.
 
 **Current features (parity checklist)**
 - Keep: header, loading status row while trackpoints download.
@@ -449,7 +449,7 @@ Each phase ends with the app shippable and tests green.
 | 5. Calendar, Settings, iPad | Calendar on `UICalendarView`, settings form, three-column iPad split. | Checklists §5.4 and §5.5 ticked. iPad has stats and calendar |
 | 6. Cut-over | Modern UI is default for everyone, then the switch and legacy code are removed (§7). | Legacy files deleted, `ui-architecture.md` rewritten |
 
-The switch (`CONFIG_MODERN_UI`, per tab during phases 2 to 5) is visible in Settings > Advanced for
+The switch (`CONFIG_MODERN_UI`, one for the whole app) is visible in Settings > Advanced for
 testers, hidden in release builds until phase 6.
 
 ---

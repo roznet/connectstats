@@ -215,30 +215,30 @@ static const NSUInteger kTabIndexDetail = 1;
 #pragma mark - Modern UI switch
 
 -(UIViewController*)activityListRootViewController{
-    if ([GCModernUI isEnabledForTab:GCModernUITabList]) {
+    if (GCModernUI.isEnabled) {
         return RZReturnAutorelease([[GCModernActivityListViewController alloc] init]);
     }
     return self.activityListViewController;
 }
 
-/// The detail tab's root: the modern detail when its switch is on (tester builds only).
+/// The detail tab's root: the modern detail when the modern UI is on (tester builds only).
 /// The legacy detail controller is still created: the legacy list and iPad use it.
 -(UIViewController*)activityDetailRootViewController{
-    if ([GCModernUI isEnabledForTab:GCModernUITabDetail]) {
+    if (GCModernUI.isEnabled) {
         return RZReturnAutorelease([[GCModernActivityDetailViewController alloc] init]);
     }
     return self.activityDetailViewController;
 }
 
-/// Swap the list and detail tabs when their switch in Settings > Advanced changed,
+/// Swap the list and detail tabs when the modern UI switch in Settings > Advanced changed,
 /// without a restart.
 -(void)modernUISettingMayHaveChanged{
     [self swapTabAtIndex:kTabIndexList
-              wantModern:[GCModernUI isEnabledForTab:GCModernUITabList]
+              wantModern:GCModernUI.isEnabled
              modernClass:[GCModernActivityListViewController class]
                     root:^UIViewController *{ return [self activityListRootViewController]; }];
     [self swapTabAtIndex:kTabIndexDetail
-              wantModern:[GCModernUI isEnabledForTab:GCModernUITabDetail]
+              wantModern:GCModernUI.isEnabled
              modernClass:[GCModernActivityDetailViewController class]
                     root:^UIViewController *{ return [self activityDetailRootViewController]; }];
 }

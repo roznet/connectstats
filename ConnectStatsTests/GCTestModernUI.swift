@@ -92,15 +92,14 @@ class GCTestModernUI: XCTestCase {
 
     // MARK: - ModernUI switch
 
-    func testModernUIMask() {
-        XCTAssertFalse(ModernUI.isEnabled(.list, in: 0, testerBuild: true))
-        let on = ModernUI.mask(0, setting: .list, enabled: true)
-        XCTAssertTrue(ModernUI.isEnabled(.list, in: on, testerBuild: true))
-        // Never on in an App Store build, whatever the stored value
-        XCTAssertFalse(ModernUI.isEnabled(.list, in: on, testerBuild: false))
-        // Other bits are preserved
-        let withOther = on | 0b100
-        XCTAssertEqual(ModernUI.mask(withOther, setting: .list, enabled: false), 0b100)
+    func testModernUIIsOneSwitch() {
+        XCTAssertFalse(ModernUI.isEnabled(stored: 0, testerBuild: true))
+        // 1 today; 2 and 3 were stored by the per-tab switches and mean on
+        for stored in [1, 2, 3] {
+            XCTAssertTrue(ModernUI.isEnabled(stored: stored, testerBuild: true))
+            // Never on in an App Store build, whatever the stored value
+            XCTAssertFalse(ModernUI.isEnabled(stored: stored, testerBuild: false))
+        }
     }
 
     // MARK: - ModelObserver
