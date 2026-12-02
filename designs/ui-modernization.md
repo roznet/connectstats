@@ -21,7 +21,7 @@
 | Calendar | Native **`UICalendarView`** month view with colour-coded activity dots per day, and a list below showing the selected day's activities or stats. No third-party library. Fallback: a custom SwiftUI month grid styled like it. |
 | Features to drop | **None in stats and slicing.** Only presentation options and dead code are candidates. |
 | How to ship? | Screen by screen, behind a per-tab "modern UI" switch, legacy screen kept until the new one reaches parity, then deleted. |
-| UI technology | SwiftUI and Swift Charts for detail, stats, settings. `UICollectionView` + diffable data source with SwiftUI cells (`UIHostingConfiguration`) for long lists. Deployment target is iOS 18.6, so all of this is available. |
+| UI technology | SwiftUI and Swift Charts for detail, stats, settings. `UICollectionView` + diffable data source with SwiftUI cells (`UIHostingConfiguration`) for long lists. Deployment target is iOS 26, so all of this is available. |
 | Where logic lives | In Swift **view models** (value types) built from the existing model. Views do no aggregation, no unit conversion, no string building. |
 
 ---

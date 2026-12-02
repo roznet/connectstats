@@ -14,7 +14,7 @@ All new code is Swift under `ConnectStats/src/UI/`, in the ConnectStats **and** 
 targets (HealthStats compiles the shared tab bar and settings code that reference it).
 Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI.swift`,
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
-`GCTestActivityDetailBuilder.swift`.
+`GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`.
 
 | File | Role |
 |---|---|
