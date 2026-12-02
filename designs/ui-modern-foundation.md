@@ -246,6 +246,11 @@ an -Onone test run asserts 10x and prints the time.
   ready the summary is rebuilt once (laps and graphable groups need it). Series are read as
   converted copies (`dataSerieConvertedToUnit:`): `timeSerieForField` can return the
   activity's cached calculated serie, which converting in place would change for everyone.
+  Coming back to the same activity keeps the map and chart; every queued track build bumps
+  `generation`, so only the last one queued is published.
+- **Known risk, same as legacy:** main (summary, auto-lap choice, `forceReloadTrackPoints`)
+  and the worker (map, chart) read the same `GCActivity`, whose lazy caches are mostly not
+  locked. The legacy detail shares it the same way; not made safe here.
 - Pull to refresh awaits the reload: it ends at the next track publish, or after the
   download (`NOTIFY_END` then publish, or a web error) when one runs, with a 60 s safety
   timeout; `deinit` resumes any waiter.
@@ -266,7 +271,8 @@ an -Onone test run asserts 10x and prints the time.
   before thinning to 2000 points (as legacy), quantile buckets (4), inverted when lower is
   better. For a lower-is-better unit the moving average is taken on speed (1/pace) and
   inverted back, so it never averages paces (legacy averages the paces; changed on purpose,
-  it only moves colours and the legend range). A pace of 0 or below (a stop) is missing on
+  it only moves colours and the legend range). The window is samples, not time, so it spans
+  different durations with smart recording. A pace of 0 or below (a stop) is missing on
   the map and the chart, smoothed or not. Thinning keeps the first point of every lap, so
   each lap gets its marker. Consecutive points with the same
   bucket make one `MapPolyline` segment, each starting at the previous end (no gaps).
@@ -275,6 +281,7 @@ an -Onone test run asserts 10x and prints the time.
 - **Chart card is provisional:** one track field over elapsed minutes, field menu, compare
   behind, y reversed when lower is better, tap opens the legacy track graph. The series is
   thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.
+  Thinning can drop short peaks, so the card is not for reading extremes (max HR, power).
 - Pushed screens through `GCModernDetailBridge`: legacy lap / swim lap and track graph (a
   fresh `GCTrackStats`, not the inline graph's configuration).
 - Not carried over yet (PR 2 or later): map tap-for-point info, lap panel, "fastest unit"

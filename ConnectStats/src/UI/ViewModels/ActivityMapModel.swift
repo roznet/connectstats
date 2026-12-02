@@ -191,6 +191,10 @@ struct ActivityMapBuilder {
     /// For a lower-is-better unit (pace) the average is taken on the inverse (speed) and
     /// inverted back, so 10 paces smooth to the pace of their mean speed, never to the
     /// mean of the paces. A pace of 0 or below is treated as missing.
+    ///
+    /// Same window as legacy `GCMapRouteLogic` on purpose: a number of samples, not a
+    /// time, and not reset across gaps. It only drives colours and the legend range; do
+    /// not use it as a time-weighted mean.
     func smoothed(_ values: [Double?]) -> [Double?] {
         guard movingAverage > 1 else { return values }
         var window: [Double] = []
