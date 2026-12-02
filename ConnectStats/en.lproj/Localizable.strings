@@ -577,7 +577,7 @@
 "ui.date.yesterday" = "Yesterday";
 "ui.list.empty" = "No Activities";
 "ui.list.empty.detail" = "Activities appear here once they are downloaded.";
-"ui.settings.modernlist" = "Modern Activity List (beta)";
+"ui.settings.modernui" = "Modern UI (beta)";
 "ui.chip.all" = "All";
 "ui.summary.thisweek" = "This week";
 "ui.summary.empty" = "No activities yet this week";
@@ -596,7 +596,6 @@
 "ui.list.tag.compare" = "Compare";
 "ui.list.tag.ignored" = "Ignored";
 "ui.settings.debugmode" = "Debug mode";
-"ui.settings.moderndetail" = "Modern Activity Detail (beta)";
 "ui.metric.heartrate" = "Heart Rate";
 "ui.metric.elevation" = "Elevation Gain";
 "ui.metric.power" = "Power";

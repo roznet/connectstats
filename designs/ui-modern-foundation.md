@@ -5,8 +5,8 @@
 
 **Status (2026-12):** foundation + activity list skeleton (issue #120), then list parity
 (issue #121: search, chips, quick filter, actions, refresh, "this week" card), then the
-activity detail and full map (issue #122, first PR), each behind its per-tab switch.
-Nothing changes for users unless a tester turns a switch on.
+activity detail and full map (issue #122, first PR), behind one switch for the whole app.
+Nothing changes for users unless a tester turns it on.
 
 ## Files
 
@@ -21,7 +21,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Theme/Theme.swift` | `Theme` tokens: colours, radii, spacing, fonts, sport colour + SF Symbol per type, contrast table |
 | `Theme/MetricFormatter.swift` | The only `GCNumberWithUnit` → text path (`FormattedMetric`) |
 | `Bridge/ModelObserver.swift` | `RZChildObject` + notifications → coalesced `AsyncStream<ModelChange>` |
-| `Bridge/ModernUI.swift` | `CONFIG_MODERN_UI` per-tab switch (`@objc GCModernUI`) |
+| `Bridge/ModernUI.swift` | `CONFIG_MODERN_UI` switch for the whole app (`@objc GCModernUI`) |
 | `ViewModels/ActivityRowModel.swift` | Row view model |
 | `ViewModels/ActivityRowBuilder.swift` | `ActivityRowInput` (read from `GCActivity`), `ActivityRowBuilder`, `L10n` |
 | `ViewModels/PeriodSummary.swift` | `PeriodTotals.week` (wraps `GCHistoryAggregatedStats`), `PeriodSummaryBuilder` |
@@ -136,10 +136,11 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 - Header = the section's supplementary header (not pinned), a SwiftUI view that reads
   `store.header` through observation, so chips and card update without a list reload.
 - Tap → `GCAppGlobal.focusOnActivityId`, i.e. the legacy detail tab.
-- `GCModernUI` stores a bit mask in `CONFIG_MODERN_UI` (app config, not profile). It only
-  has an effect when `isTesterBuild` (simulator, -Onone build, TestFlight sandbox receipt);
+- `GCModernUI` stores one on/off value in `CONFIG_MODERN_UI` (app config, not profile): one
+  switch for the whole app (owner, 2026-12). It was a bit mask of tabs, so any nonzero value
+  is on. It only has an effect when `isTesterBuild` (simulator, -Onone build, TestFlight sandbox receipt);
   an App Store build ignores a stored value. The switch row is in Settings > Advanced,
-  tester builds only, full ConnectStats version only. A stored mask survives an update
+  tester builds only, full ConnectStats version only. A stored value survives an update
   from a tester build to the App Store build (ignored there) and is listed in the
   bug-report settings dump (`GCSettingsBugReport.m`) on purpose, to tell testers apart.
 - `GCTabBarController` picks the root in `loadView` and swaps the list tab on
@@ -231,7 +232,7 @@ an -Onone test run asserts 10x and prints the time.
 ## Activity detail (issue #122, first PR)
 
 - **Split agreed with Brice (2026-12-01):** PR 1 = detail + map provider + full map, behind
-  `GCModernUITabDetail` (bit 2, own switch in Settings > Advanced, tester builds). PR 2 =
+  the modern UI switch (tester builds). PR 2 =
   modern lap / swim lap / track graph screens, cut-over to default, legacy deletion. The
   new graph screens are to be **designed with Brice first**; do not build them blind.
 - The detail is still a tab (index 1). `GCTabBarController` picks its root like the list
