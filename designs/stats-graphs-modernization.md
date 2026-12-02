@@ -433,6 +433,17 @@ Pass means 60 fps while panning and no gesture conflicts. If one fails, that cha
 SwiftUI `Canvas` renderer behind the same `ChartSpec`, and everything else stays on Swift Charts.
 The spike result decides the design of the track graph screen in #122, so it should come first.
 
+**Result (2026-12-02):** tried by the owner on a phone: the gradient works well, two axes and
+the zoom work. Frame rate while panning was not reported. Swift Charts is kept, no `Canvas`
+fallback. What the spike settled:
+- The line coloured by a second field is a horizontal `LinearGradient` per segment, at most about
+  150 stops, rather than one short series per colour.
+- Only the visible window plus one screen each side is drawn, thinned to the min and max of each
+  pixel bucket, recorded points only.
+- Clipping the plot also clips the x labels of a scrollable chart, so values outside the fitted
+  domain are drawn at its edge.
+- Implementer's choice, not yet confirmed by the owner: pace clips its slowest 2% when fitting y.
+
 ---
 
 ## 7. App, server and MCP
