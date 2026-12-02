@@ -53,6 +53,8 @@ final class ActivityDetailStore {
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
+    /// Compare activity of the last track build queued.
+    @ObservationIgnored private var queuedCompareId: String?
     @ObservationIgnored private(set) var activity: GCActivity?
     @ObservationIgnored private var autoLapChoices: GCActivityAutoLapChoices?
     @ObservationIgnored private var refreshWaitsForWeb = false
@@ -91,7 +93,7 @@ final class ActivityDetailStore {
     func handle(_ change: ModelChange) {
         switch change {
         case .activitiesChanged:
-            showCurrentActivity()
+            showCurrentActivity(forceTrack: true)
         case .activityUpdated(let id):
             if id == activity?.activityId || id == compareActivity()?.activityId {
                 rebuild()
@@ -117,8 +119,9 @@ final class ActivityDetailStore {
     }
 
     /// `GCAppGlobal.focusOnActivityId` and friends: the organizer's current activity
-    /// changed, or the screen appears.
-    func showCurrentActivity() {
+    /// changed, or the screen appears. Coming back to the same activity (from the map, a
+    /// graph, a lap) keeps the map and chart already shown, unless `forceTrack`.
+    func showCurrentActivity(forceTrack: Bool = false) {
         let current = organizer.currentActivity()
         if current?.activityId != activity?.activityId {
             activity = current
@@ -130,7 +133,8 @@ final class ActivityDetailStore {
             map = nil
             chart = nil
         }
-        rebuild()
+        let trackShown = chart != nil && queuedCompareId == compareActivity()?.activityId
+        rebuild(withTrack: forceTrack || !trackShown)
     }
 
     func compareActivity() -> GCActivity? {
@@ -176,7 +180,8 @@ final class ActivityDetailStore {
     func selectChartField(_ key: String) {
         guard key != chartFieldKey else { return }
         chartFieldKey = key
-        rebuildTrack()
+        // Summary too: this supersedes a build that would have rebuilt it on becoming ready.
+        rebuild()
     }
 
     /// Change the auto-lap choice (recorded, accumulated, zones, best rolling, ...).
@@ -191,10 +196,8 @@ final class ActivityDetailStore {
 
     /// - Parameter withTrack: also rebuild the map and chart (off main).
     private func rebuild(withTrack: Bool = true) {
-        if withTrack {
-            generation += 1
-        }
         guard let activity = activity else {
+            generation += 1
             model = nil
             map = nil
             chart = nil
@@ -219,9 +222,11 @@ final class ActivityDetailStore {
     /// from a download the organizer notifies the id later and this runs again.
     private func rebuildTrack() {
         guard let activity = activity else { return }
+        generation += 1
         let gen = generation
         let fieldKey = chartFieldKey
         let compare = compareActivity()
+        queuedCompareId = compare?.activityId
         let system = GCUnit.getGlobalSystem()
         let locale = Locale.autoupdatingCurrent
         let wasReady = activity.trackpointsReadyNoLoad()

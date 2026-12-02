@@ -31,6 +31,10 @@
 #import "GCService.h"
 #import "ConnectStats-Swift.h"
 
+// Tabs the modern screens swap: their position in the viewControllers set in loadView.
+static const NSUInteger kTabIndexList = 0;
+static const NSUInteger kTabIndexDetail = 1;
+
 @interface GCTabBarController ()
 @property (nonatomic,retain)  GCActivityListViewController * activityListViewController;
 @property (nonatomic,retain)  GCActivityDetailViewController * activityDetailViewController;
@@ -229,11 +233,11 @@
 /// Swap the list and detail tabs when their switch in Settings > Advanced changed,
 /// without a restart.
 -(void)modernUISettingMayHaveChanged{
-    [self swapTabAtIndex:0
+    [self swapTabAtIndex:kTabIndexList
               wantModern:[GCModernUI isEnabledForTab:GCModernUITabList]
              modernClass:[GCModernActivityListViewController class]
                     root:^UIViewController *{ return [self activityListRootViewController]; }];
-    [self swapTabAtIndex:1
+    [self swapTabAtIndex:kTabIndexDetail
               wantModern:[GCModernUI isEnabledForTab:GCModernUITabDetail]
              modernClass:[GCModernActivityDetailViewController class]
                     root:^UIViewController *{ return [self activityDetailRootViewController]; }];
@@ -318,8 +322,8 @@
 
 /// The detail tab's navigation controller, whichever detail is its root.
 -(UINavigationController*)detailNavigationController{
-    if (self.viewControllers.count > 1 && [self.viewControllers[1] isKindOfClass:[UINavigationController class]]) {
-        return (UINavigationController*)self.viewControllers[1];
+    if (self.viewControllers.count > kTabIndexDetail && [self.viewControllers[kTabIndexDetail] isKindOfClass:[UINavigationController class]]) {
+        return (UINavigationController*)self.viewControllers[kTabIndexDetail];
     }
     return nil;
 }
@@ -332,7 +336,7 @@
     GCModernActivityDetailViewController * modern = [self modernActivityDetail];
     if (modern) {
         [detailNav popToRootViewControllerAnimated:YES];
-        self.selectedIndex = 1;
+        self.selectedIndex = kTabIndexDetail;
         [detailNav setNavigationBarHidden:NO animated:YES];
         [modern showCurrentActivity];
     }else{
@@ -340,7 +344,7 @@
             [self.activityDetailViewController notifyCallBack:nil info:nil];
         }
         [detailNav popToRootViewControllerAnimated:YES];
-        self.selectedIndex = 1;
+        self.selectedIndex = kTabIndexDetail;
         [detailNav setNavigationBarHidden:YES animated:YES];
         if (!reloadFirst) {
             [self.activityDetailViewController notifyCallBack:nil info:nil];
