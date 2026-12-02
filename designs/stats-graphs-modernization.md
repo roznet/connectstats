@@ -7,7 +7,8 @@
 **Status:** proposal for discussion (2026-12-02). Nothing here is built or decided. The
 decisions wanted from the owner are in §9.
 **Related:** `ui-modernization.md` (§5.2 track graph screens, §5.3 stats), `data-model.md`,
-`swift-modernization.md`, `connectstats_server/designs/health-mcp.md` ("Stats over time"),
+`swift-modernization.md`, `designs/health-mcp.md` in the **connectstats_server** repository
+("Stats over time"),
 RZUtils `designs/rzdata.md`, `designs/rzutils-objc.md`, `designs/rzutils-universal.md`.
 **Reviewed at:** RZUtils 1.0.31 (`e2c6633`), RZUtils-touch 1.0.8, connectstats `33852d5`.
 
@@ -282,7 +283,7 @@ category, running max and min, min-max and LTTB downsampling for display.
 
 ### 4.4 Where it lives
 
-Brice's other apps use RZUtils, so the core belongs in the `rzutils` package, not in ConnectStats.
+The owner's other apps use RZUtils, so the core belongs in the `rzutils` package, not in ConnectStats.
 
 - New targets `RZUnits` and `RZColumns` (names open), or new types inside `RZData`, next to
   `DataFrame`. `DataFrame` keeps working for FlightLog1000. Later `DataFrame<I, Double, F>` can
@@ -332,7 +333,7 @@ Foundation stays useful at the edge: a `UnitKey` can vend a `Dimension` for
 | Concern | Type | Content |
 |---|---|---|
 | Physics | `UnitKey` (struct, `Sendable`, `Codable` as the existing string key) + `Quantity` (speed, length, elevation, heart rate, ...) + `Converter` (linear, inverse, log) | Conversion, compatibility, canonical unit per quantity. Keys stay identical to today's (`minperkm`, `mps`, `meter`) so databases and the server need no migration. |
-| Semantics | `FieldSpec.aggregation`, `zeroIsMissing`, `betterIsMin` | On the **field**, because power and heart rate are both "per time" but distance and steps are sums, whatever their unit. Rule 2 of §3.4 becomes a table that can be read and reviewed. |
+| Semantics | `FieldSpec.aggregation`, `zeroIsMissing`, `betterIsMin` | On the **field**, because power and heart rate are both "per time" but distance and steps are sums, whatever their unit. Proposed: power is weighted by time, like heart rate. That changes today's count weighting across activities, so it is an intended difference to confirm (§8). Rule 2 of §3.4 becomes a table that can be read and reviewed. |
 | Presentation | `UnitFormat` + `UnitSystem` preference + `AxisTicks` | Digits, compound format, metric or imperial choice per quantity, tick base. Used by `MetricFormatter` and by the chart layer. No global mutable state: the unit system is a value passed in (today `GCUnit.setGlobalSystem` is process-wide, which makes off-main computation and tests fragile). |
 
 Arithmetic rules, enforced by the types:
@@ -427,7 +428,7 @@ The spike result decides the design of the track graph screen in #122, so it sho
 
 ### 7.1 Who owns the statistics
 
-The open question on #123 and on server issue #4. Recommendation: **the device computes the
+The open question on #123 and on issue #4 of the connectstats_server repository. Recommendation: **the device computes the
 statistics the app shows. The server computes its own for MCP. Both use the same definitions.**
 
 Why the server cannot be the single owner:
@@ -479,7 +480,11 @@ columns can be stored as raw `Double` blobs in SQLite.
 
 Every cached result (calculated track, derived curve, stored summary) carries the version of the
 algorithm that produced it, as `GCDerivedOrganizer` already does per activity. A version bump
-triggers a background recompute. This is what makes it safe to fix rule 1 of §3.4 for existing
+triggers a background recompute. Calculated tracks and stored summary values have no stamp
+today, so the first analysis ported for each of them brings one: a migration that adds the
+version (per `database-schema.md`, never assuming a fresh database) and treats every existing
+entry as version 0, which is recomputed. Until that migration ships, no intended difference
+ships either. This is what makes it safe to fix rule 1 of §3.4 for existing
 users, and it applies to `activity_metrics` on the server in the same way.
 
 ---
@@ -504,7 +509,10 @@ speed gains arrive, and it is the only step that touches persistence. It needs n
 migration if columns are built from the existing track tables at load.
 
 Intended differences from legacy (to be confirmed, each behind a cache version bump): smoothing
-done on speed and shown as pace, time-based smoothing windows, explicit aggregation per field.
+done on speed and shown as pace, time-based smoothing windows, explicit aggregation per field
+(in particular power weighted by time instead of by count). Each one ships together with the
+version stamp of §7.3 for the cache it affects, in step 3 for calculated tracks and step 4 for
+summary values.
 
 ---
 
