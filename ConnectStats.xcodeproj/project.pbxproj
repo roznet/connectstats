@@ -1266,6 +1266,8 @@
 		06CA801AF78E9E9EE1B50679 /* ActivityMapModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */; };
 		9EA6FE269E10758F99C65D66 /* ActivityMapModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */; };
 		66EA7D8F6397E567B989AE03 /* TrackChartModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAE08AFD32D9D60F34623C5 /* TrackChartModel.swift */; };
+		C5D11D4E2E5A4B0F9A7E0142 /* TrackChartSpecBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0141 /* TrackChartSpecBuilder.swift */; };
+		C5D11D4E2E5A4B0F9A7E0143 /* TrackChartSpecBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0141 /* TrackChartSpecBuilder.swift */; };
 		BC6AFCBB4E3870D72ED1CB70 /* TrackChartModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAE08AFD32D9D60F34623C5 /* TrackChartModel.swift */; };
 		B8C0EEDA38F2019AF2C6F5B9 /* ActivityMapProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 760BD0F86FB29DDFCB89CC8B /* ActivityMapProvider.swift */; };
 		36DFAA16B087FD4238A49874 /* ActivityMapProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 760BD0F86FB29DDFCB89CC8B /* ActivityMapProvider.swift */; };
@@ -1281,6 +1283,7 @@
 		1C9B5AC08E95C79279A262F5 /* GCModernDetailBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */; };
 		BB8725935310CE428A51F897 /* GCTestActivityDetailBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */; };
 		C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */; };
+		C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2243,6 +2246,7 @@
 		1F912F1E3B8E349D343FD609 /* LapRowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LapRowModel.swift; sourceTree = "<group>"; };
 		99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityMapModel.swift; sourceTree = "<group>"; };
 		9DAE08AFD32D9D60F34623C5 /* TrackChartModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackChartModel.swift; sourceTree = "<group>"; };
+		C5D11D4E2E5A4B0F9A7E0141 /* TrackChartSpecBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackChartSpecBuilder.swift; sourceTree = "<group>"; };
 		760BD0F86FB29DDFCB89CC8B /* ActivityMapProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityMapProvider.swift; sourceTree = "<group>"; };
 		1CF1E355C74095D79D5D6E94 /* ActivityDetailStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityDetailStore.swift; sourceTree = "<group>"; };
 		AD39A7894F2AFB96C5C92C1A /* ActivityDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityDetailView.swift; sourceTree = "<group>"; };
@@ -2252,6 +2256,7 @@
 		B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernDetailBridge.m; path = src/GCModernDetailBridge.m; sourceTree = "<group>"; };
 		BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityDetailBuilder.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityDetailStore.swift; sourceTree = "<group>"; };
+		C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackChartSpecBuilder.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2446,6 +2451,7 @@
 				1F912F1E3B8E349D343FD609 /* LapRowModel.swift */,
 				99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */,
 				9DAE08AFD32D9D60F34623C5 /* TrackChartModel.swift */,
+				C5D11D4E2E5A4B0F9A7E0141 /* TrackChartSpecBuilder.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -3559,6 +3565,7 @@
 				256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */,
 				BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */,
 				C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */,
+				C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */,
 				A147F00077728714729C260A /* GCTestModernUIPerformance.swift */,
 				42C226172325AC0100F52A23 /* Common */,
 				42B088441C38894D00113306 /* GCTestFields.m */,
@@ -5263,6 +5270,7 @@
 				71C79A21480363FFECD3BF30 /* LapRowModel.swift in Sources */,
 				06CA801AF78E9E9EE1B50679 /* ActivityMapModel.swift in Sources */,
 				66EA7D8F6397E567B989AE03 /* TrackChartModel.swift in Sources */,
+				C5D11D4E2E5A4B0F9A7E0142 /* TrackChartSpecBuilder.swift in Sources */,
 				B8C0EEDA38F2019AF2C6F5B9 /* ActivityMapProvider.swift in Sources */,
 				BACE0801F82840111B0A4EB1 /* ActivityDetailStore.swift in Sources */,
 				14C122B489369FA5C697CFB2 /* ActivityDetailView.swift in Sources */,
@@ -5615,6 +5623,7 @@
 				5A7CA78B93E75F6FC7CB85D3 /* LapRowModel.swift in Sources */,
 				9EA6FE269E10758F99C65D66 /* ActivityMapModel.swift in Sources */,
 				BC6AFCBB4E3870D72ED1CB70 /* TrackChartModel.swift in Sources */,
+				C5D11D4E2E5A4B0F9A7E0143 /* TrackChartSpecBuilder.swift in Sources */,
 				36DFAA16B087FD4238A49874 /* ActivityMapProvider.swift in Sources */,
 				BA724980DFFF50F7DDB2609D /* ActivityDetailStore.swift in Sources */,
 				C88F9BFF4FD7B7CFEB3E7A20 /* ActivityDetailView.swift in Sources */,
@@ -5881,6 +5890,7 @@
 			files = (
 				BB8725935310CE428A51F897 /* GCTestActivityDetailBuilder.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */,
+				C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */,
 				A18C5D9BB000BA25391B7E77 /* GCTestActivityRowBuilder.swift in Sources */,
 				899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */,
 				1DC49077E89BC3862BA96B2C /* GCTestModernSnapshots.swift in Sources */,
