@@ -82,8 +82,9 @@ enum TrackChartBuilder {
         return rv
     }
 
-    /// Points of a `timeSerie` (x in seconds), finite values only. For a lower-is-better
-    /// unit (pace) a value of 0 or below is a stop, so missing: never plotted as 0.
+    /// Points of a `timeSerie` (x in seconds), finite values only. A point with no value (a
+    /// stop) has y = 0 in the legacy engine: skipped, never plotted as 0. Nor is a pace of 0
+    /// or below.
     static func points(of serie: GCStatsDataSerieWithUnit) -> [TrackChartModel.Point] {
         let data: GCStatsDataSerie = serie.serie
         let count = Int(data.count())
@@ -91,7 +92,7 @@ enum TrackChartBuilder {
         var rv: [TrackChartModel.Point] = []
         rv.reserveCapacity(count)
         for i in 0..<count {
-            guard let p = data[UInt(i)], p.y_data.isFinite, p.x_data.isFinite else { continue }
+            guard let p = data[UInt(i)], p.hasValue, p.y_data.isFinite, p.x_data.isFinite else { continue }
             if skipNonPositive && p.y_data <= 0 { continue }
             rv.append(TrackChartModel.Point(id: i, x: p.x_data / 60, y: p.y_data))
         }

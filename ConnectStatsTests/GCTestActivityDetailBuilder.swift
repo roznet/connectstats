@@ -280,4 +280,14 @@ class GCTestActivityDetailBuilder: XCTestCase {
                                                           andSerie: GCStatsDataSerie(arrayOfDouble: xy as [NSNumber])))
         XCTAssertEqual(TrackChartBuilder.points(of: pace).map { $0.y }, [5.0, 5.5])
     }
+
+    /// A stop is a point with no value (its y is 0), in any unit.
+    func testChartSkipsNoValuePoints() throws {
+        let serie = try XCTUnwrap(GCStatsDataSerie(arrayOfDouble: [0, 150] as [NSNumber]))
+        serie.addDataPointNoValueWith(x: 60)
+        serie.addDataPointWith(x: 120, andY: 152)
+        let hr = try XCTUnwrap(GCStatsDataSerieWithUnit(GCUnit(forKey: "bpm"), xUnit: GCUnit(forKey: "second"),
+                                                        andSerie: serie))
+        XCTAssertEqual(TrackChartBuilder.points(of: hr).map { $0.y }, [150, 152])
+    }
 }
