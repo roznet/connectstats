@@ -4,8 +4,7 @@
 > and a proposal for what replaces it: a typed, unit-aware column core in Swift, Swift Charts
 > for rendering, and one definition of each statistic shared by the app, the server and MCP.
 
-**Status:** direction agreed by the owner on 2026-12-02 (§9: S1 to S7 and S9 accepted, S5 refined,
-S8 added). Nothing is built yet.
+**Status:** direction agreed by the owner on 2026-12-02 (§9: S1 to S9 decided). Nothing is built yet.
 **Related:** `ui-modernization.md` (§5.2 track graph screens, §5.3 stats), `data-model.md`,
 `swift-modernization.md`, `designs/health-mcp.md` in the **connectstats_server** repository
 ("Stats over time"),
@@ -333,7 +332,7 @@ Foundation stays useful at the edge: a `UnitKey` can vend a `Dimension` for
 | Concern | Type | Content |
 |---|---|---|
 | Physics | `UnitKey` (struct, `Sendable`, `Codable` as the existing string key) + `Quantity` (speed, length, elevation, heart rate, ...) + `Converter` (linear, inverse, log) | Conversion, compatibility, canonical unit per quantity. Keys stay identical to today's (`minperkm`, `mps`, `meter`) so databases and the server need no migration. |
-| Semantics | `FieldSpec.aggregation`, `zeroIsMissing`, `betterIsMin` | On the **field**, because power and heart rate are both "per time" but distance and steps are sums, whatever their unit. Proposed: power is weighted by time, like heart rate. That changes today's count weighting across activities, so it is an intended difference to confirm (§8). Rule 2 of §3.4 becomes a table that can be read and reviewed. |
+| Semantics | `FieldSpec.aggregation`, `zeroIsMissing`, `betterIsMin` | On the **field**, because power and heart rate are both "per time" but distance and steps are sums, whatever their unit. Power is weighted by time, like heart rate (decided, S9). That changes today's count weighting across activities, so it is an intended difference (§8). Rule 2 of §3.4 becomes a table that can be read and reviewed. |
 | Presentation | `UnitFormat` + `UnitSystem` preference + `AxisTicks` | Digits, compound format, metric or imperial choice per quantity, tick base. Used by `MetricFormatter` and by the chart layer. No global mutable state: the unit system is a value passed in (today `GCUnit.setGlobalSystem` is process-wide, which makes off-main computation and tests fragile). |
 
 Arithmetic rules, enforced by the types:
@@ -514,7 +513,8 @@ Steps 0 and 1 are worth doing even if the rest is postponed. Step 7 is where the
 speed gains arrive, and it is the only step that touches persistence. It needs no database
 migration if columns are built from the existing track tables at load.
 
-Intended differences from legacy (to be confirmed, each behind a cache version bump): smoothing
+Intended differences from legacy (each behind a cache version bump; power weighting is decided
+in S9, the others are to be confirmed when they are ported): smoothing
 done on speed and shown as pace, time-based smoothing windows, explicit aggregation per field
 (in particular power weighted by time instead of by count). Each one ships together with the
 version stamp of §7.3 for the cache it affects, in step 3 for calculated tracks and step 4 for
@@ -524,7 +524,8 @@ summary values.
 
 ## 9. Decisions
 
-The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Two additions:
+The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Three
+additions from the same discussion, which have no row in the table below:
 
 - **S5 refined: the renderer comes first, shaped by the target.** The seam of step 0 is written
   in the target's vocabulary from the start, so it does not have to be redone. The small value
