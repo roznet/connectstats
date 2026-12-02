@@ -362,7 +362,9 @@ arithmetic mean of pace equals neither, and a test asserts that it differs.
 
 ### 6.1 Swift Charts against the feature list
 
-Deployment target is iOS 18.6, so the iOS 17 interaction APIs and the iOS 18 vectorized plots
+Deployment target is iOS 18.6 today, and S8 (§9) raises it to iOS 26 as the first change of the
+step 0 seam (#122 PR 2), before the spike, so the spike may assume iOS 26. The table below only
+needs iOS 18: the iOS 17 interaction APIs and the iOS 18 vectorized plots
 (`LinePlot`, `AreaPlot`, `PointPlot`, `BarPlot`, `RectanglePlot`, `RulePlot`) are available.
 
 | Legacy feature | Swift Charts | Risk |
@@ -534,6 +536,10 @@ The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Tw
   Swift Charts change in iOS 27, so there is no charting reason to require it yet. Revisit if the
   spike of §6.3 hits a limit that iOS 27 removes. To check first: CI must build with the
   matching Xcode, and an app built with the iOS 27 SDK needs a scene delegate to launch.
+
+- **S9, open: power weighting.** Averaging power across activities by time instead of by count
+  (§5.3) changes numbers users already see. It is not covered by the acceptance of S7 and does
+  not ship until the owner decides it on its own.
 
 The table below is the record of what was asked and recommended.
 
