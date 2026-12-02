@@ -103,7 +103,10 @@ the app is assembled.
 
 References in `ConnectStats/src`: `GCNumberWithUnit` 446 in 73 files, `GCUnit` 378 in 80,
 `GCStatsDataSerie` 255 in 37, `GCStatsDataSerieWithUnit` 167 in 32,
-`GCSimpleGraphCachedDataSource` 110 in 21. `DataFrame`: 0.
+`GCSimpleGraphCachedDataSource` 110 in 21. `DataFrame`: 0. Counted with
+`grep -r <name> ConnectStats/src | wc -l` (and `grep -rl` for files) at the commit above, so the
+first three include longer names that contain them. Line counts are `wc -l` on the RZUtils
+sources at the pinned revision.
 
 The model stores a track as `NSArray<GCTrackPoint*>` (an object per point, a few fixed doubles
 plus dictionaries of `GCNumberWithUnit` for extra and calculated fields), loaded lazily from a
@@ -347,8 +350,10 @@ Arithmetic rules, enforced by the types:
 ### 5.4 Tests
 
 Port `RZUtilsTestsUnits.m` (13 tests) to the new types. Add round-trip tests of every key against
-`GCUnit` while both exist. Add property tests: convert there and back, mean of pace equals pace
-of mean speed, merge of `SummaryStats` is associative.
+`GCUnit` while both exist. Add property tests: convert there and back, merge of `SummaryStats` is
+associative, and the two pace identities: the time-weighted mean of speed equals total distance
+over total time, and the distance-weighted mean of pace equals the pace of that mean speed. The
+arithmetic mean of pace equals neither, and a test asserts that it differs.
 
 ---
 
@@ -487,7 +492,7 @@ The engine is large and trusted, so no big-bang rewrite. Each step ships on its 
 |---|---|---|---|
 | 0. Seam | `ChartSpec` + `ChartView`. Builders for the track graph, lap and stats charts that read the **legacy** `GCTrackStats` and `GCHistory*` classes and return specs. Swift Charts spike (§6.3). | Nothing | No. This **is** #122 PR 2 and #123 |
 | 1. Golden tests | For each row of §3.1 and §3.2, record the legacy output on the sample databases as JSON fixtures. Write down the implicit rules of §3.4 as tests. | Nothing | No |
-| 2. Units and columns | `RZUnits`, `RZColumns` in rzutils with Linux CI. Bridges by key. Unit tests ported. | Decisions D1, D2, D6 | No |
+| 2. Units and columns | `RZUnits`, `RZColumns` in rzutils with Linux CI. Bridges by key. Unit tests ported. | Decisions S1, S2, S6 | No |
 | 3. Track analyses | Build the track table from `GCTrackPoint` once per activity. Port the analyses of §3.1 one at a time behind the builders of step 0. Each must match its fixture or be a listed intended change. | 1, 2 | No |
 | 4. History analyses | Summary table from the organizer (it is already in memory). Port §3.2. Performance target of the UI plan: dashboard under 100 ms off main on 10,000 activities. | 1, 2 | No |
 | 5. Derived store | Curve matrix, versioned cache, background recompute. | 3 | No |
