@@ -4,8 +4,8 @@
 > and a proposal for what replaces it: a typed, unit-aware column core in Swift, Swift Charts
 > for rendering, and one definition of each statistic shared by the app, the server and MCP.
 
-**Status:** direction agreed by the owner on 2026-12-02 (§9: S1 to S7 accepted, S5 refined, S8
-added). Nothing is built yet.
+**Status:** direction agreed by the owner on 2026-12-02 (§9: S1 to S7 and S9 accepted, S5 refined,
+S8 added). Nothing is built yet.
 **Related:** `ui-modernization.md` (§5.2 track graph screens, §5.3 stats), `data-model.md`,
 `swift-modernization.md`, `designs/health-mcp.md` in the **connectstats_server** repository
 ("Stats over time"),
@@ -541,9 +541,10 @@ The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Tw
   spike of §6.3 hits a limit that iOS 27 removes. To check first: CI must build with the
   matching Xcode, and an app built with the iOS 27 SDK needs a scene delegate to launch.
 
-- **S9, open: power weighting.** Averaging power across activities by time instead of by count
-  (§5.3) changes numbers users already see. It is not covered by the acceptance of S7 and does
-  not ship until the owner decides it on its own.
+- **S9, decided: power is weighted by time.** Averaging power across activities by count is a
+  mistake (owner, 2026-12-02). The new engine weights it by time, like heart rate (§5.3). It
+  changes numbers users already see, so it ships with the version stamp of §7.3 for stored
+  summary values and is listed as an intended difference (§8).
 
 The table below is the record of what was asked and recommended.
 
