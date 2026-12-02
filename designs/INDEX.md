@@ -47,6 +47,10 @@ What exists of the new Swift UI layer: theme tokens and light/dark palette, Metr
 Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `HealthItemSource`
 → Full doc: ui-modern-foundation.md
 
+### stats-graphs-modernization
+Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions wanted.
+→ Full doc: stats-graphs-modernization.md
+
 ## Key External Dependencies
 
 | Dependency | Purpose |
