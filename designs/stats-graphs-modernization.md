@@ -405,6 +405,8 @@ struct ChartSpec: Sendable, Equatable {
 `ChartSpec` and `ChartView` live in the rzutils package, not in ConnectStats (owner, 2026-12-02):
 FlightLogStats draws with `GCSimpleGraphView` too and gets the same layer. The builders that turn
 a ConnectStats analysis into a spec stay in ConnectStats.
+`ChartSpec` is a plain `Codable` value in a pure-Swift target that builds on Linux. `ChartView`
+needs Swift Charts, so it sits in an Apple-only target.
 
 `ChartSpec` is the modern form of `GCSimpleGraphCachedDataSource`: a value that says what to
 draw. One `ChartView` renders any spec with Swift Charts. This gives three things. Each of the
