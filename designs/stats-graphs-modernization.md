@@ -353,7 +353,8 @@ Arithmetic rules, enforced by the types:
 Port `RZUtilsTestsUnits.m` (13 tests) to the new types. Add round-trip tests of every key against
 `GCUnit` while both exist. Add property tests: convert there and back, merge of `SummaryStats` is
 associative, and the two pace identities: the time-weighted mean of speed equals total distance
-over total time, and the distance-weighted mean of pace equals the pace of that mean speed. The
+over total time, and the distance-weighted mean of pace equals total time over total distance, which is the pace of
+that time-weighted mean speed. The
 arithmetic mean of pace equals neither, and a test asserts that it differs.
 
 ---
@@ -529,7 +530,10 @@ The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Tw
   in the target's vocabulary from the start, so it does not have to be redone. The small value
   types `UnitKey`, `FieldSpec` and `NumericColumn` (storage and metadata only, no kernels) are
   defined first, and the chart builders return series made of them, filled from the legacy
-  engine through the bridges. The analysis kernels still come later, one at a time (§8).
+  engine through the bridges. They are created directly in the new rzutils targets
+  of S6, not as copies in ConnectStats, so there is one definition from the start. Step 2 of §8
+  then adds conversions, formatting and kernels to the same targets. The analysis kernels still
+  come later, one at a time (§8).
 - **S8: deployment target.** No compatibility with older iOS is needed: older devices keep the
   current version. Raise the minimum to **iOS 26** when the track graph work starts. iOS 27 runs
   on the same devices as iOS 26 (iPhone 11 and later), but the WWDC 2026 write-ups checked list no
