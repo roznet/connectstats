@@ -79,10 +79,9 @@
 #define GC_SETTINGS_INLINE_GRADIENT 8
 #define GC_SETTINGS_LANGUAGE        9
 #define GC_SETTINGS_EXTENDED_DISPAY 10
-#define GC_SETTINGS_MODERN_LIST     11
+#define GC_SETTINGS_MODERN_UI       11
 #define GC_SETTINGS_DEBUG_MODE      12
-#define GC_SETTINGS_MODERN_DETAIL   13
-#define GC_SETTINGS_ADVANCED_END    14
+#define GC_SETTINGS_ADVANCED_END    13
 
 
 //disabled
@@ -197,9 +196,8 @@
                                                               @( GC_SETTINGS_MAP             ),
                                                               @( GC_SETTINGS_FONT_STYLE) ]];
         if ([GCModernUI isTesterBuild]) {
-            // Modern UI switches: tester builds only (designs/ui-modernization.md §6)
-            [advancedRows addObject:@( GC_SETTINGS_MODERN_LIST )];
-            [advancedRows addObject:@( GC_SETTINGS_MODERN_DETAIL )];
+            // Modern UI switch: tester builds only (designs/ui-modernization.md §6)
+            [advancedRows addObject:@( GC_SETTINGS_MODERN_UI )];
         }
         // Debug mode used to be toggled by typing a token in the list search; the modern
         // list's search does not (designs/ui-modernization.md §5.1). Shown to testers, and
@@ -497,26 +495,15 @@
                 break;
 
             }
-            case GC_SETTINGS_MODERN_LIST:
+            case GC_SETTINGS_MODERN_UI:
             {
                 switchcell = [GCCellEntrySwitch switchCell:tableView];
                 switchcell.label.attributedText = [NSAttributedString attributedString:[GCViewConfig attribute16]
-                                                                            withString:NSLocalizedString(@"ui.settings.modernlist",@"Settings")];
+                                                                            withString:NSLocalizedString(@"ui.settings.modernui",@"Settings")];
                 rv = switchcell;
-                [switchcell setIdentifierInt:GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_LIST)];
+                [switchcell setIdentifierInt:GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_UI)];
                 switchcell.entryFieldDelegate = self;
-                (switchcell.toggle).on = [GCModernUI isEnabledForTab:GCModernUITabList];
-                break;
-            }
-            case GC_SETTINGS_MODERN_DETAIL:
-            {
-                switchcell = [GCCellEntrySwitch switchCell:tableView];
-                switchcell.label.attributedText = [NSAttributedString attributedString:[GCViewConfig attribute16]
-                                                                            withString:NSLocalizedString(@"ui.settings.moderndetail",@"Settings")];
-                rv = switchcell;
-                [switchcell setIdentifierInt:GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_DETAIL)];
-                switchcell.entryFieldDelegate = self;
-                (switchcell.toggle).on = [GCModernUI isEnabledForTab:GCModernUITabDetail];
+                (switchcell.toggle).on = GCModernUI.isEnabled;
                 break;
             }
             case GC_SETTINGS_DEBUG_MODE:
@@ -848,19 +835,14 @@
             [GCAppGlobal configSet:CONFIG_SHOW_DOWNLOAD_ICON boolVal:[cell on]];
             [GCAppGlobal saveSettings];
             break;
-        case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_LIST):
-            // saveSettings posts kNotifySettingsChange; the tab bar swaps the list tab.
-            [GCModernUI setEnabled:[cell on] forTab:GCModernUITabList];
+        case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_UI):
+            // saveSettings posts kNotifySettingsChange; the tab bar swaps the screens.
+            GCModernUI.isEnabled = [cell on];
             if (![cell on]) {
                 // The modern list owned the organizer filter; the legacy list starts with
                 // an empty search, so stats "use filter" must not keep the old one.
                 [[GCAppGlobal organizer] clearFilter];
             }
-            [GCAppGlobal saveSettings];
-            break;
-        case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_MODERN_DETAIL):
-            // saveSettings posts kNotifySettingsChange; the tab bar swaps the detail tab.
-            [GCModernUI setEnabled:[cell on] forTab:GCModernUITabDetail];
             [GCAppGlobal saveSettings];
             break;
         case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_DEBUG_MODE):
