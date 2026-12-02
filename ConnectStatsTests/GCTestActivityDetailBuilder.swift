@@ -78,7 +78,7 @@ class GCTestActivityDetailBuilder: XCTestCase {
     func testKpisAreTheFirstFourPresentValues() {
         let model = builder().model(for: input())
         XCTAssertEqual(model.header.kpis.map { $0.caption }, ["Distance", "Duration", "Pace", "Heart Rate"])
-        XCTAssertEqual(model.header.kpis.first?.value?.text, "10.2 km")
+        XCTAssertEqual(model.header.kpis.first?.value?.text, "10.20 km")
         XCTAssertEqual(model.header.title, "Morning Run")
         XCTAssertEqual(model.header.location, "Richmond Park")
     }
@@ -104,7 +104,7 @@ class GCTestActivityDetailBuilder: XCTestCase {
     func testFrenchLocale() {
         let model = builder(fr).model(for: input())
         XCTAssertEqual(model.header.kpis.first?.caption, "Distance")
-        XCTAssertEqual(model.header.kpis.first?.value?.value, "10,2")
+        XCTAssertEqual(model.header.kpis.first?.value?.value, "10,20")
         XCTAssertEqual(model.header.kpis[3].caption, "Fréquence cardiaque")
     }
 
@@ -274,10 +274,10 @@ class GCTestActivityDetailBuilder: XCTestCase {
         XCTAssertEqual(TrackChartBuilder.thinned(Array(points.prefix(50)), max: 100).count, 50)
     }
 
-    func testChartSkipsZeroPace() {
+    func testChartSkipsZeroPace() throws {
         let xy: [Double] = [0, 5, 60, 0, 120, 5.5]
-        let pace = GCStatsDataSerieWithUnit(GCUnit(forKey: "minperkm"), xUnit: GCUnit(forKey: "second"),
-                                            andSerie: GCStatsDataSerie(arrayOfDouble: xy as [NSNumber]))
+        let pace = try XCTUnwrap(GCStatsDataSerieWithUnit(GCUnit(forKey: "minperkm"), xUnit: GCUnit(forKey: "second"),
+                                                          andSerie: GCStatsDataSerie(arrayOfDouble: xy as [NSNumber])))
         XCTAssertEqual(TrackChartBuilder.points(of: pace).map { $0.y }, [5.0, 5.5])
     }
 }
