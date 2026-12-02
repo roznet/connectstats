@@ -4,8 +4,8 @@
 > and a proposal for what replaces it: a typed, unit-aware column core in Swift, Swift Charts
 > for rendering, and one definition of each statistic shared by the app, the server and MCP.
 
-**Status:** proposal for discussion (2026-12-02). Nothing here is built or decided. The
-decisions wanted from the owner are in §9.
+**Status:** direction agreed by the owner on 2026-12-02 (§9: S1 to S7 accepted, S5 refined, S8
+added). Nothing is built yet.
 **Related:** `ui-modernization.md` (§5.2 track graph screens, §5.3 stats), `data-model.md`,
 `swift-modernization.md`, `designs/health-mcp.md` in the **connectstats_server** repository
 ("Stats over time"),
@@ -495,7 +495,7 @@ The engine is large and trusted, so no big-bang rewrite. Each step ships on its 
 
 | Step | Content | Depends on | Blocks UI track? |
 |---|---|---|---|
-| 0. Seam | `ChartSpec` + `ChartView`. Builders for the track graph, lap and stats charts that read the **legacy** `GCTrackStats` and `GCHistory*` classes and return specs. Swift Charts spike (§6.3). | Nothing | No. This **is** #122 PR 2 and #123 |
+| 0. Seam | `UnitKey`, `FieldSpec`, `NumericColumn` as plain value types (S5). `ChartSpec` + `ChartView`. Builders for the track graph, lap and stats charts that read the **legacy** `GCTrackStats` and `GCHistory*` classes and return specs. Swift Charts spike (§6.3). | Nothing | No. This **is** #122 PR 2 and #123 |
 | 1. Golden tests | For each row of §3.1 and §3.2, record the legacy output on the sample databases as JSON fixtures. Write down the implicit rules of §3.4 as tests. | Nothing | No |
 | 2. Units and columns | `RZUnits`, `RZColumns` in rzutils with Linux CI. Bridges by key. Unit tests ported. | Decisions S1, S2, S6 | No |
 | 3. Track analyses | Build the track table from `GCTrackPoint` once per activity. Port the analyses of §3.1 one at a time behind the builders of step 0. Each must match its fixture or be a listed intended change. | 1, 2 | No |
@@ -516,7 +516,23 @@ summary values.
 
 ---
 
-## 9. Decisions wanted
+## 9. Decisions
+
+The owner accepted all seven recommendations on 2026-12-02, S4 in particular. Two additions:
+
+- **S5 refined: the renderer comes first, shaped by the target.** The seam of step 0 is written
+  in the target's vocabulary from the start, so it does not have to be redone. The small value
+  types `UnitKey`, `FieldSpec` and `NumericColumn` (storage and metadata only, no kernels) are
+  defined first, and the chart builders return series made of them, filled from the legacy
+  engine through the bridges. The analysis kernels still come later, one at a time (§8).
+- **S8: deployment target.** No compatibility with older iOS is needed: older devices keep the
+  current version. Raise the minimum to **iOS 26** when the track graph work starts. iOS 27 runs
+  on the same devices as iOS 26 (iPhone 11 and later), but the WWDC 2026 write-ups checked list no
+  Swift Charts change in iOS 27, so there is no charting reason to require it yet. Revisit if the
+  spike of §6.3 hits a limit that iOS 27 removes. To check first: CI must build with the
+  matching Xcode, and an app built with the iOS 27 SDK needs a scene delegate to launch.
+
+The table below is the record of what was asked and recommended.
 
 | # | Question | Recommendation | Main alternative |
 |---|---|---|---|
