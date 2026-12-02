@@ -415,7 +415,10 @@ without the same custom work).
 One to two days, on a phone, with a real 3 h ride at 1 s recording (about 11,000 points):
 
 1. Line coloured by a third field, panned and zoomed.
-2. Pinch zoom, pan and tap ruler together on one chart.
+2. Pan, zoom and tap ruler together on one chart. The legacy pinch and pan never worked well
+   and is **not** to be reproduced (owner, 2026-12-02). The goal is what feels natural with Swift
+   Charts: horizontal scroll, zoom on the x axis only (visible span), y fitted to what is
+   visible, and a ruler on touch. Free two-axis pinch is dropped.
 3. Two y axes (heart rate and pace reversed) with correct tick labels.
 
 Pass means 60 fps while panning and no gesture conflicts. If one fails, that chart type gets a
