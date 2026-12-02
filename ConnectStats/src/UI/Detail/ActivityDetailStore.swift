@@ -52,7 +52,8 @@ final class ActivityDetailStore {
     @ObservationIgnored private let web: GCWebConnect?
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
-    @ObservationIgnored private var generation = 0
+    /// Number of the last track build queued: only that one is published.
+    @ObservationIgnored private(set) var generation = 0
     /// Compare activity of the last track build queued.
     @ObservationIgnored private var queuedCompareId: String?
     @ObservationIgnored private(set) var activity: GCActivity?
@@ -248,7 +249,8 @@ final class ActivityDetailStore {
         }
     }
 
-    private func publishTrack(map: ActivityMapModel?, chart: TrackChartModel?, generation gen: Int,
+    /// Not private for tests, which replay a build that finishes late.
+    func publishTrack(map: ActivityMapModel?, chart: TrackChartModel?, generation gen: Int,
                               activity built: GCActivity, becameReady: Bool) {
         guard generation == gen, activity === built else { return }
         self.map = map

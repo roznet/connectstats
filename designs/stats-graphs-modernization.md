@@ -362,9 +362,9 @@ arithmetic mean of pace equals neither, and a test asserts that it differs.
 
 ### 6.1 Swift Charts against the feature list
 
-Deployment target is iOS 18.6 today, and S8 (§9) raises it to iOS 26 as the first change of the
-step 0 seam (#122 PR 2), before the spike, so the spike may assume iOS 26. The table below only
-needs iOS 18: the iOS 17 interaction APIs and the iOS 18 vectorized plots
+Deployment target is iOS 26 (S8, §9), raised as the first change of the step 0 seam (#122 PR 2),
+before the spike. The table below only needs iOS 18: the iOS 17 interaction APIs and the iOS 18
+vectorized plots
 (`LinePlot`, `AreaPlot`, `PointPlot`, `BarPlot`, `RectanglePlot`, `RulePlot`) are available.
 
 | Legacy feature | Swift Charts | Risk |
