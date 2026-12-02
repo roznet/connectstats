@@ -48,7 +48,7 @@ Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `Activit
 → Full doc: ui-modern-foundation.md
 
 ### stats-graphs-modernization
-Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions wanted.
+Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions recorded (2026-12-02).
 → Full doc: stats-graphs-modernization.md
 
 ## Key External Dependencies
