@@ -5,8 +5,6 @@
 //  Copyright (c) 2026 Brice Rosenzweig
 //
 
-// Runs once the rzutils release with RZChartSpec is in Package.resolved (see the builder).
-#if canImport(RZChartSpec)
 import XCTest
 import RZUtils
 import RZUtilsSwift
@@ -109,4 +107,3 @@ final class GCTestTrackChartSpecBuilder: XCTestCase {
         XCTAssertEqual(bands.map(\.name), ["Lap 1", "Lap 3", "Lap 4"])
     }
 }
-#endif
