@@ -97,6 +97,6 @@ final class ModernStatsViewController: UIViewController {
 
     /// The activity list on one period, as a legacy calendar row does.
     private func filterList(_ date: Date) {
-        GCAppGlobal.focus(onListWithFilter: GCModernStatsBridge.listFilter(config: store.config, date: date))
+        GCAppGlobal.focusOnList(withFilter: GCModernStatsBridge.listFilter(config: store.config, date: date))
     }
 }
