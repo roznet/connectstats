@@ -92,8 +92,12 @@
     if (index == NSNotFound) {
         return nil;
     }
+    // bestMatchingDerivedSerieFor: returns, at index i, the month serie that holds the
+    // best of the all-time curve at its point i (GCDerivedOrganizer.h): same indexes.
     NSArray<GCDerivedDataSerie*>* months = [derived bestMatchingDerivedSerieFor:all completion:nil];
     if (index >= months.count) {
+        RZLog(RZLogWarning, @"best rolling %@ %@ at %@: no month serie for point %@ of %@",
+              @(flag), activityType, @(x), @(index), @(months.count));
         return nil;
     }
     GCDerivedDataSerie * month = months[index];
@@ -102,7 +106,12 @@
         return nil;
     }
     NSArray<GCActivity*>* best = [derived bestMatchingActivitySerieFor:month within:activities completion:nil];
-    return monthIndex < best.count ? best[monthIndex] : nil;
+    if (monthIndex >= best.count) {
+        RZLog(RZLogWarning, @"best rolling %@ %@ at %@: no activity for point %@ of %@",
+              @(flag), activityType, @(x), @(monthIndex), @(best.count));
+        return nil;
+    }
+    return best[monthIndex];
 }
 
 +(GCHistoryFieldDataSerie*)historyFieldDataSerieForConfig:(GCStatsMultiFieldConfig*)config field:(GCField*)field{

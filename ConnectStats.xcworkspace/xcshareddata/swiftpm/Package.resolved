@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/roznet/rzutils-touch.git",
       "state" : {
-        "revision" : "abca256f68fc385b70d8c96ae4c95feb745499fc",
-        "version" : "1.0.8"
+        "revision" : "4aa74087e9d07bacdc1d0967b846832433cd960b",
+        "version" : "1.0.9"
       }
     },
     {
