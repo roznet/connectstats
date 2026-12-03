@@ -551,7 +551,10 @@ activities that have the field only (the old running average weighted by every a
 duration, so a ride without a power meter pulled the week's power down) and prefers it for
 power; `GCHistoryFieldSummaryDataHolder` and `SummaryStatistics` weight power by time
 (`GCField.sumWeightBy`). Summary values are computed when shown, not stored, so no cache
-version is needed; users will see different weekly and monthly power averages.
+version is needed; users will see different weekly and monthly power averages. The
+same `wvg` now covers only the activities that have the field for every field, so the
+legacy stats cell's extra weighted row for HR, cadence and the like also changes: before, an
+activity without HR still added its duration to the weight. Intended, not a regression.
 
 Already shipped as a display-only difference (no cache affected, issue #122 second PR): the
 modern track graph smooths speed and pace in m/s and converts to pace afterwards, and a

@@ -332,8 +332,13 @@ static void registerInCache(GCField*field){
 }
 
 -(BOOL)isPower{
+    // Called per field and per activity when aggregating: look up watt once.
+    static GCUnit * watt = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        watt = RZRetain([GCUnit unitForKey:@"watt"]);
+    });
     GCUnit * unit = self.unit;
-    GCUnit * watt = [GCUnit unitForKey:@"watt"];
     return unit != nil && watt != nil && [unit canConvertTo:watt];
 }
 
