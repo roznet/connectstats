@@ -331,12 +331,23 @@ static void registerInCache(GCField*field){
     return [field hasPrefix:@"Sum"] || [field isEqualToString:@"GainElevation"] || [field isEqualToString:@"LossElevation"] || [field isEqualToString:@"shots"];
 }
 
--(GCUnitSumWeightBy)sumWeightBy{
+-(BOOL)isPower{
+    // Called per field and per activity when aggregating: look up watt once.
+    static GCUnit * watt = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        watt = [GCUnit unitForKey:@"watt"];
+        RZRetain(watt);
+    });
     GCUnit * unit = self.unit;
-    GCUnit * watt = [GCUnit unitForKey:@"watt"];
-    if( unit && watt && [unit canConvertTo:watt] ){
+    return unit != nil && watt != nil && [unit canConvertTo:watt];
+}
+
+-(GCUnitSumWeightBy)sumWeightBy{
+    if( self.isPower ){
         return GCUnitSumWeightByTime;
     }
+    GCUnit * unit = self.unit;
     return unit ? unit.sumWeightBy : GCUnitSumWeightByCount;
 }
 

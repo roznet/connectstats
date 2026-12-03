@@ -66,19 +66,13 @@
 -(gcAggregatedType)preferredAggregatedTypeForField:(GCField*)field{
     if( field.canSum){
         return gcAggregatedSum;
-    }else if( [GCHistoryAggregatedDataHolder isPowerField:field] ){
+    }else if( field.isPower ){
         // Power across activities is weighted by time, not by count
         // (stats-graphs-modernization.md S9).
         return gcAggregatedWvg;
     }else{
         return gcAggregatedAvg;
     }
-}
-
-+(BOOL)isPowerField:(GCField*)field{
-    GCUnit * watt = [GCUnit unitForKey:@"watt"];
-    GCUnit * unit = field.unit;
-    return unit != nil && watt != nil && [unit canConvertTo:watt];
 }
 
 -(void)setupForFields:(NSArray<GCField*>*)fields{
@@ -211,7 +205,9 @@
     }
     
     // Duration of this activity, the weight of each of its values in the time weighted
-    // average. An activity with no duration does not count in it.
+    // average. An activity with no duration does not count in it. It needs the duration
+    // field among the aggregated fields (`defaultFieldsForActivityTypeDetail:` has it);
+    // without it, wvg falls back to the count average in aggregateEnd.
     double activityDuration = 0.;
     if( self.indexForDurationField < fieldEnd && hasField[self.indexForDurationField] ){
         activityDuration = data[self.indexForDurationField];

@@ -63,6 +63,8 @@
 @property (nonatomic,readonly) BOOL isMin;
 @property (nonatomic,readonly) BOOL isSpeedOrPace;
 @property (nonatomic,readonly) BOOL isZeroValid;
+/// The unit converts to watt.
+@property (nonatomic,readonly) BOOL isPower;
 /// How an average of this field across activities is weighted. The unit's rule, except
 /// power, which is weighted by time (the unit rule gives count for watts, a mistake:
 /// stats-graphs-modernization.md S9).
