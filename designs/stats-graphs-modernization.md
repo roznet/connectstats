@@ -545,6 +545,10 @@ done on speed and shown as pace, time-based smoothing windows, explicit aggregat
 version stamp of §7.3 for the cache it affects, in step 3 for calculated tracks and step 4 for
 summary values.
 
+Already shipped as a display-only difference (no cache affected, issue #122 second PR): the
+modern track graph smooths speed and pace in m/s and converts to pace afterwards, and a
+missing row restarts the window instead of counting as 0 (`ui-modern-foundation.md`).
+
 ---
 
 ## 9. Decisions

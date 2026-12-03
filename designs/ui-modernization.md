@@ -314,7 +314,10 @@ shown in tester builds (and whenever debug is on) only.
 ### 5.2 Activity detail and pushed screens
 
 **Status:** detail screen, map provider and full map implemented in issue #122 (first PR,
-behind `GCModernUI`). Lap, swim lap and track graph still push the legacy screens.
+behind `GCModernUI`). Track graph, lap and swim lap screens implemented in the second PR
+(`ui-modern-foundation.md`, "Track graph, lap and swim lap screens"). Not done yet: log x
+axis for power (needs rzutils), the inline chart card still draws with Swift Charts directly,
+and the cut-over to default with the legacy deletion.
 
 **Current features (parity checklist)**
 - Keep: header, loading status row while trackpoints download.
