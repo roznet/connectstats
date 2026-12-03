@@ -39,6 +39,22 @@ final class GCTestTrackChartSpecBuilder: XCTestCase {
         XCTAssertEqual(TrackChartSpecBuilder.format(try XCTUnwrap(GCUnit(forKey: "bpm"))), .number(decimals: 0))
     }
 
+    /// Every lower-is-better unit of GCUnit: paces are m:ss in the right unit, l/100km stays a number.
+    func testFormatsOfEveryLowerIsBetterUnit() throws {
+        let expected: [String: AxisSpec.Format] = [
+            "secperkm": .duration(secondsPerUnit: 1), "secpermile": .duration(secondsPerUnit: 1),
+            "sec100m": .duration(secondsPerUnit: 1), "sec100yd": .duration(secondsPerUnit: 1),
+            "minperkm": .duration(secondsPerUnit: 60), "minpermile": .duration(secondsPerUnit: 60),
+            "min100m": .duration(secondsPerUnit: 60), "min100yd": .duration(secondsPerUnit: 60),
+            "literper100km": .number(decimals: 1),
+        ]
+        for (key, format) in expected {
+            let unit = try XCTUnwrap(GCUnit(forKey: key), key)
+            XCTAssertTrue(unit.betterIsMin(), key)
+            XCTAssertEqual(TrackChartSpecBuilder.format(unit), format, key)
+        }
+    }
+
     func testLineKeepsGaps() throws {
         let spec = TrackChartSpecBuilder.line(try hr())
         XCTAssertEqual(spec.series.count, 1)
@@ -85,6 +101,13 @@ final class GCTestTrackChartSpecBuilder: XCTestCase {
         XCTAssertEqual((0..<3).map { spec.series[0].x[$0] }, [140, 150, 160])
         XCTAssertEqual((0..<3).map { spec.series[0].y[$0] }, [6, 5.5, 5])
         XCTAssertEqual(spec.x.unit, .bpm)
+    }
+
+    func testScatterDropsAPaceOfZero() throws {
+        let xy = try serie([160, 5, 140, 0, 150, 5.5], unit: "minperkm", xUnit: "bpm")
+        let spec = TrackChartSpecBuilder.scatter(try pace(), over: try hr(), xySerie: xy)
+        XCTAssertEqual(spec.series[0].x.count, 2, "the stop is missing, not the fastest pace")
+        XCTAssertEqual((0..<2).map { spec.series[0].y[$0] }, [5.5, 5])
     }
 
     func testStepsWithAPart() throws {
