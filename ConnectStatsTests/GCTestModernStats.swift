@@ -18,6 +18,24 @@ final class GCTestModernStats: XCTestCase {
     var calendar: Calendar { GCAppGlobal.calculationCalendar() }
     let en = Locale(identifier: "en_GB")
 
+    /// Fresh field cache, settings and time zone per test, as `GCTestCase` gives the Obj-C
+    /// tests: fields registered by earlier tests in the global cache otherwise change the
+    /// units (and so the values) the legacy engine aggregates, and the golden file with them.
+    private var helper: GCTestsHelper?
+
+    override func setUp() {
+        super.setUp()
+        let helper = GCTestsHelper()
+        helper.setUp()
+        self.helper = helper
+    }
+
+    override func tearDown() {
+        helper?.tearDown()
+        helper = nil
+        super.tearDown()
+    }
+
     func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12) -> Date {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
     }
