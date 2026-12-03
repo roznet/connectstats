@@ -64,5 +64,6 @@
 #import "GCActivityPreviewingViewController.h"
 #import "GCHistoryAggregatedStats.h"
 #import "GCActivity+Series.h"
+#import "GCActivity+CalculatedTracks.h"
 #import "GCActivity+CSSearch.h"
 #import "GCModernDetailBridge.h"
