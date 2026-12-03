@@ -16,7 +16,7 @@ targets (HealthStats compiles the shared tab bar and settings code that referenc
 Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI.swift`,
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
 `GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
-`GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`.
+`GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`.
 
 | File | Role |
 |---|---|
@@ -50,6 +50,14 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Detail/TrackGraphScreen.swift` | SwiftUI track graph, lap and swim lap screen (one screen), `TrackGraphStyle` |
 | `Detail/ModernActivityDetailViewController.swift` | Detail tab host, pushes the full map and the track graph / lap screen |
 | `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift (its legacy lap / graph builders are unused since PR 2) |
+| `ViewModels/StatsControls.swift` | `StatsControls`: every slicing control of the stats screen as one value, to and from `GCStatsMultiFieldConfig` |
+| `ViewModels/StatsSource.swift` | Reads the stats inputs through the legacy engine: buckets, current and previous period, trend, records, Fields |
+| `ViewModels/StatsDashboard.swift` | Dashboard inputs, `StatsDashboardModel`, `StatsDashboardBuilder` (tiles, bars, trend, records) |
+| `ViewModels/StatsLists.swift` | Fields and Calendar view rows and their builders (comparison rules of the legacy cells) |
+| `Stats/StatsStore.swift` | `@MainActor @Observable` store: controls, builds the view on screen on the worker |
+| `Stats/StatsScreen.swift` | SwiftUI stats screen: control bar, options sheet, Dashboard, Fields, Calendar |
+| `Stats/ModernStatsViewController.swift` | Stats tab host, pushes the legacy drill-downs |
+| `../GCModernStatsBridge.{h,m}` | Obj-C: legacy drill-down controllers, best rolling curves without creating one, list filter of a period |
 
 Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.ColorToken`.
 
@@ -357,6 +365,45 @@ lengths with their stroke, and the strokes colour the chart.
 - Dropped on purpose (spec): the single-lap map on the lap screen, cumulative and buckets
   views, the legacy options screen.
 
+## Stats screen (issue #123, first PR)
+
+iPhone tab bar only, behind the same switch (`GCTabBarController.statsRootViewController`,
+tab index 2). The iPad split view keeps the legacy stats.
+
+- **State.** `StatsControls` is a value copy of `GCStatsMultiFieldConfig` (type, exact or
+  primary type, view, period, lookback, period type, comparison, graph, list search). The store
+  keeps both and converts on main, so the legacy drill-downs get the same slicing.
+  `normalized()` keeps the combination valid (no "all" period outside Fields, the lookbacks
+  each period offers in legacy, no to-date in Fields).
+- **Control bar.** Type menu, view and period segments stay on top (`safeAreaInset`); the
+  options sheet has the rest. Every legacy dimension is at most one tap further than today.
+- **Numbers.** `StatsSource` reads everything through the legacy engine:
+  `GCHistoryAggregatedStats` for buckets and the current and previous period (to the same
+  point), `GCHistoryFieldSummaryStats` for Fields. The only sums done in Swift are the day by
+  day totals of the trend and the maxima of the records, which the engine has no API for.
+  Missing is `nil`; an empty bucket is a real 0 (nothing done that week) and is added by
+  `StatsDashboardBuilder.filled`.
+- **Dashboard.** Header with count and three tiles (distance, time, elevation gain) and their
+  change against the previous period to the same point; bars of the last 12 weeks, 12 months
+  or every year (the lookback control is for the Calendar view), peak in the accent; cumulative trend of this period against the
+  previous one; records; analysis cards.
+- **Records.** Longest distance, longest time, most elevation gain (activity known), and best
+  efforts from the derived best rolling curves: run 1 km to marathon on speed, bike 5 s to
+  60 min on power. `bestRollingAllTime` uses `groupedSeriesMatching`, because
+  `derivedDataSerie:` creates and saves a serie. The activity of a best effort is found on
+  tap only (it loads the tracks of one month).
+- **Drill-downs.** Legacy for now: the summary page pushed with a back button
+  (`GCStatsMultiFieldViewController startPushedWithConfig:`: performance, best rolling,
+  derived history and their long-press screens), the one-field screen, and the cumulative
+  graph. The modern ones are the second PR, charts agreed with the owner first.
+- **Charts.** rzutils `ChartView` with `interactive: false` (no zoom or ruler on a dashboard
+  card) and the calculation calendar for the date ticks. Bars use `SeriesSpec.barWidth`, the
+  y axis `AxisSpec.includesZero`, the x axis `.date(unit:)` (rzutils PR 4).
+- **Power.** Averaged across activities by time over the activities that have power, in the
+  legacy engine itself (see `stats-graphs-modernization.md` §8). Tests in
+  `GCTestModernStats.swift`, with golden aggregates of `test_activities_stats.db` in
+  `ConnectStatsTests/golden/` (recorded when missing or with `GOLDEN_RECORD=1`).
+
 ## iPad (issue #122, third PR)
 
 - **Two-column interim, decided with Brice (2026-12-03).** `GCSplitViewController` builds
@@ -386,4 +433,4 @@ PR before #124 deletes a legacy screen or makes a modern one the default.
 ## Not here yet
 
 SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, the
-three-column iPad shell.
+three-column iPad shell, the modern stats drill-downs (#123 second PR).
