@@ -442,7 +442,15 @@ fallback. What the spike settled:
   pixel bucket, recorded points only.
 - Clipping the plot also clips the x labels of a scrollable chart, so values outside the fitted
   domain are drawn at its edge.
-- Implementer's choice, not yet confirmed by the owner: pace clips its slowest 2% when fitting y.
+- Pace clips its slowest 2% when fitting y (confirmed by the owner, 2026-12-03).
+
+`ChartView` (rzutils 2.0.0) was then seen on a simulator with real activities, through a spike
+screen that is not merged: gradient, two axes, x zoom, pan, ruler, double tap reset, and a gap at
+a recorded stop event. Found on the way:
+- Double tap has to be a simultaneous gesture, the chart's selection wins over `onTapGesture`.
+- A stop recorded as speed 0 (no stop event) is dropped by the legacy standard filter and leaves no
+  gap marker, so the line is drawn across it. Decided (owner, 2026-12-03): the speed and pace line
+  breaks there. Not for power or cadence, where zeros are frequent.
 
 ---
 

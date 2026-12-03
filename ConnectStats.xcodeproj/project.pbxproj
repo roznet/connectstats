@@ -164,6 +164,9 @@
 		422CE58625DC1E1400723D4D /* GCTestAggregatedStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 422CE58525DC1E1400723D4D /* GCTestAggregatedStats.swift */; };
 		422D900417A1AE2C00C131DC /* GCViewIcons.m in Sources */ = {isa = PBXBuildFile; fileRef = 422D900317A1AE2C00C131DC /* GCViewIcons.m */; };
 		422DCB6F258A2779000DEE4B /* RZUtilsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCB6E258A2779000DEE4B /* RZUtilsSwift */; };
+		C5D11D4E2E5A4B0F9A7E0132 /* RZCharts in Frameworks */ = {isa = PBXBuildFile; productRef = C5D11D4E2E5A4B0F9A7E0131 /* RZCharts */; };
+		C5D11D4E2E5A4B0F9A7E0134 /* RZChartSpec in Frameworks */ = {isa = PBXBuildFile; productRef = C5D11D4E2E5A4B0F9A7E0133 /* RZChartSpec */; };
+		C5D11D4E2E5A4B0F9A7E0136 /* RZColumns in Frameworks */ = {isa = PBXBuildFile; productRef = C5D11D4E2E5A4B0F9A7E0135 /* RZColumns */; };
 		422DCB71258A2779000DEE4B /* RZUtilsUniversal in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCB70258A2779000DEE4B /* RZUtilsUniversal */; };
 		422DCB7B258A278E000DEE4B /* RZUtilsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCB7A258A278E000DEE4B /* RZUtilsSwift */; };
 		422DCB7D258A278E000DEE4B /* RZUtilsUniversal in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCB7C258A278E000DEE4B /* RZUtilsUniversal */; };
@@ -2332,6 +2335,9 @@
 				42200E9D17EEF0EC0078B45A /* StoreKit.framework in Frameworks */,
 				42DD59E117E60B6E00227A36 /* libc++.dylib in Frameworks */,
 				422DCB6F258A2779000DEE4B /* RZUtilsSwift in Frameworks */,
+				C5D11D4E2E5A4B0F9A7E0132 /* RZCharts in Frameworks */,
+				C5D11D4E2E5A4B0F9A7E0134 /* RZChartSpec in Frameworks */,
+				C5D11D4E2E5A4B0F9A7E0136 /* RZColumns in Frameworks */,
 				424BDAD425E2E25400EC7DBE /* RZExternalUniversal in Frameworks */,
 				42AB66D316DACF8A00C633BD /* CoreText.framework in Frameworks */,
 				42418F0A299797D20027986F /* RZUtilsTouchHealthKit in Frameworks */,
@@ -4590,6 +4596,9 @@
 			name = ConnectStats;
 			packageProductDependencies = (
 				422DCB6E258A2779000DEE4B /* RZUtilsSwift */,
+				C5D11D4E2E5A4B0F9A7E0131 /* RZCharts */,
+				C5D11D4E2E5A4B0F9A7E0133 /* RZChartSpec */,
+				C5D11D4E2E5A4B0F9A7E0135 /* RZColumns */,
 				422DCB70258A2779000DEE4B /* RZUtilsUniversal */,
 				422DCB85258A27EF000DEE4B /* FMDB */,
 				422DCC0C258A62EE000DEE4B /* RZUtilsTouch */,
@@ -7132,7 +7141,7 @@
 			repositoryURL = "https://github.com/roznet/rzutils.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.23;
+				minimumVersion = 2.0.0;
 			};
 		};
 		422DCB84258A27EF000DEE4B /* XCRemoteSwiftPackageReference "fmdb" */ = {
@@ -7249,6 +7258,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4221EDE626F091D3006049DE /* XCRemoteSwiftPackageReference "generic-json-swift" */;
 			productName = GenericJSON;
+		};
+		C5D11D4E2E5A4B0F9A7E0131 /* RZCharts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 422DCB6D258A2779000DEE4B /* XCRemoteSwiftPackageReference "rzutils" */;
+			productName = RZCharts;
+		};
+		C5D11D4E2E5A4B0F9A7E0133 /* RZChartSpec */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 422DCB6D258A2779000DEE4B /* XCRemoteSwiftPackageReference "rzutils" */;
+			productName = RZChartSpec;
+		};
+		C5D11D4E2E5A4B0F9A7E0135 /* RZColumns */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 422DCB6D258A2779000DEE4B /* XCRemoteSwiftPackageReference "rzutils" */;
+			productName = RZColumns;
 		};
 		422DCB6E258A2779000DEE4B /* RZUtilsSwift */ = {
 			isa = XCSwiftPackageProductDependency;
