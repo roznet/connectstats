@@ -35,15 +35,12 @@ enum TrackChartSpecBuilder {
 
     // MARK: Axes
 
-    /// Pace is written as m:ss: the key says if a unit is seconds or minutes.
+    /// Pace is written as m:ss. Explicit keys: lower-is-better is not enough (l/100km is too).
     static func format(_ unit: GCUnit) -> AxisSpec.Format {
-        if unit.betterIsMin() {
-            return .duration(secondsPerUnit: unit.key.hasPrefix("sec") ? 1 : 60)
-        }
         switch unit.key {
-        case "second": return .duration(secondsPerUnit: 1)
-        case "minute": return .duration(secondsPerUnit: 60)
-        case "kph", "mph", "mps", "kilometer", "mile": return .number(decimals: 1)
+        case "second", "secperkm", "secpermile", "sec100m", "sec100yd": return .duration(secondsPerUnit: 1)
+        case "minute", "minperkm", "minpermile", "min100m", "min100yd": return .duration(secondsPerUnit: 60)
+        case "kph", "mph", "mps", "kilometer", "mile", "literper100km": return .number(decimals: 1)
         default: return .number(decimals: 0)
         }
     }
@@ -103,8 +100,11 @@ enum TrackChartSpecBuilder {
 
     /// One field against another. Rows are sorted by x: the spec wants increasing x.
     static func scatter(_ y: Input, over x: Input, xySerie: GCStatsDataSerieWithUnit) -> ChartSpec {
-        let data = xySerie.columns(x: FieldSpec(key: x.key, unit: x.serie.unit.unitKey),
-                                   y: FieldSpec(key: y.key, unit: y.serie.unit.unitKey))
+        // A pace of 0 is a stop, on either axis: missing, as in `columns(_:)`.
+        let data = xySerie.columns(x: FieldSpec(key: x.key, unit: x.serie.unit.unitKey,
+                                                zeroIsMissing: x.serie.unit.betterIsMin()),
+                                   y: FieldSpec(key: y.key, unit: y.serie.unit.unitKey,
+                                                zeroIsMissing: y.serie.unit.betterIsMin()))
         let order = (0..<data.x.count).filter { data.y[$0] != nil && data.x[$0] != nil }
             .sorted { data.x.storage[$0] < data.x.storage[$1] }
         let sorted = (x: NumericColumn(spec: data.x.spec, values: order.map { data.x[$0] }),
