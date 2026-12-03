@@ -5,8 +5,6 @@
 //  Copyright (c) 2026 Brice Rosenzweig
 //
 
-// Guarded until the rzutils release with RZChartSpec is in Package.resolved.
-#if canImport(RZChartSpec)
 import Foundation
 import RZUtils
 import RZUtilsSwift
@@ -152,4 +150,3 @@ enum TrackChartSpecBuilder {
         }
     }
 }
-#endif

@@ -357,7 +357,8 @@ behind `GCModernUI`). Lap, swim lap and track graph still push the legacy screen
 - Lap bands are off by default, with a toggle.
 - The lap and swim lap screens are this chart with the lap highlighted, plus the lap's summary
   values (and strokes for swim): one chart screen, not three.
-- Open: whether a stop recorded as speed 0 (dropped by the standard filter) breaks the line.
+- A stop recorded as speed 0 (dropped by the standard filter) breaks the speed and pace line,
+  not the power or cadence line.
 
 ### 5.3 Stats
 
