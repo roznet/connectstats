@@ -83,6 +83,29 @@ final class GCTestTrackGraph: XCTestCase {
 
     // MARK: Smoothing
 
+    /// Distance axis: x of the serie (meters through the legacy serie, then converted) and
+    /// of the trackpoints (`TrackGraphSource.meters`) must match exactly, or every row
+    /// would count as a stop. A stop repeats its distance: no break, it has no width.
+    func testDistanceAxisBreaksOnlyAtDroppedPoints() throws {
+        let km = try unit("kilometer")
+        let distances: [Double] = [0, 3.7, 7.31, 7.31, 11.93, 15.257, 15.257, 19.6, 23.1111, 27.4, 31.03]
+        let speeds: [Double] = [3.1, 3.2, 3.3, 0, 3.0, 0.2, 0.4, 3.4, 0.5, 3.5, 3.6]
+        // The standard filter drops speeds below 1 m/s: those rows are not in the serie.
+        let kept = speeds.indices.filter { speeds[$0] >= 1 }
+        let meters = try rows(kept.map { distances[$0] }, kept.map { speeds[$0] }, unit: "mps", xUnit: "meter")
+        let serie = TrackGraphSeries(serie: meters.legacySerie()).convertedX(to: km)
+        let trackX = distances.map { TrackGraphSource.meters($0, to: km) }
+        let broken = serie.breaking(at: trackX)
+        // 7.31 repeats a kept distance: no break. 15.257 (two dropped points) and 23.1111
+        // are dropped: one missing row each.
+        XCTAssertEqual(broken.y.filter { $0 == nil }.count, 2)
+        XCTAssertEqual(broken.count, kept.count + 2)
+        for d in [15.257, 23.1111] {
+            XCTAssertNil(broken.y[try XCTUnwrap(broken.x.firstIndex(of: TrackGraphSource.meters(d, to: km)))])
+        }
+        XCTAssertNotNil(broken.y[try XCTUnwrap(broken.x.firstIndex(of: TrackGraphSource.meters(7.31, to: km)))])
+    }
+
     func testSmoothingPaceIsDoneOnSpeed() throws {
         // 4:00 and 6:00 /km: the mean speed is 4.8 min/km, not the mean pace 5:00.
         let pace = try rows([0, 1], [4, 6], unit: "minperkm")

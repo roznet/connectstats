@@ -104,8 +104,11 @@ final class TrackGraphStore {
         let system = GCUnit.getGlobalSystem()
         isBuilding = true
         GCAppGlobal.worker().async { [weak self] in
-            // The legacy lap screens set this hint for laps sharing points (lap compounds).
-            if let lapIndex = config.lapIndex {
+            // As the legacy lap screen: for a compound lap (laps sharing points, e.g. best
+            // rolling), assign the shared trackpoints to this lap, so its band and summary
+            // use them. It changes the activity's trackpoints and is never undone, also as
+            // legacy. Needs the trackpoints, so load them first.
+            if let lapIndex = config.lapIndex, activity.trackpointsReadyOrLoad() {
                 activity.focus(onLapIndex: UInt(lapIndex))
             }
             let data = TrackGraphSource.data(activity: activity, config: config, compare: compare)
