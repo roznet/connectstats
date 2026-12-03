@@ -34,8 +34,9 @@ import RZUtilsSwift
 ///
 /// Search bar with the full `GCActivitySearch` syntax, quick filter, swipe actions and a
 /// context menu (compare, ignore), preview, pull to refresh with the web status, and the
-/// per-service error alerts. Tapping a card opens the **legacy** detail through
-/// `GCAppGlobal.focusOnActivityId` (the `GCAppActionDelegate` path).
+/// per-service error alerts. Tapping a card opens the detail through
+/// `GCAppGlobal.focusOnActivityId` (the `GCAppActionDelegate` path): the detail tab on
+/// iPhone, the detail column on iPad (`GCSplitViewController`).
 @objc(GCModernActivityListViewController)
 final class ModernActivityListViewController: UIViewController, UICollectionViewDelegate,
                                               UISearchResultsUpdating, UISearchBarDelegate {

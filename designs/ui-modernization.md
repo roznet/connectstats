@@ -4,7 +4,7 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map behind their own switch (first PR); lap, swim lap and track graph screens, cut-over and legacy deletion follow in a second PR, graphs designed with the owner first. See `ui-modern-foundation.md` for what exists and the decisions taken.
+**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
 **Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
@@ -316,8 +316,9 @@ shown in tester builds (and whenever debug is on) only.
 **Status:** detail screen, map provider and full map implemented in issue #122 (first PR,
 behind `GCModernUI`). Track graph, lap and swim lap screens implemented in the second PR
 (`ui-modern-foundation.md`, "Track graph, lap and swim lap screens"). Not done yet: log x
-axis for power (needs rzutils), the inline chart card still draws with Swift Charts directly,
-and the cut-over to default with the legacy deletion.
+axis for power (needs rzutils), the inline chart card still draws with Swift Charts directly.
+The third PR puts the modern list and detail in the iPad split view (two-column interim).
+No cut-over in #122 (decided 2026-12-03): default and legacy deletion move to phase 6 (#124).
 
 **Current features (parity checklist)**
 - Keep: header, loading status row while trackpoints download.
@@ -465,7 +466,7 @@ Each phase ends with the app shippable and tests green.
 | 3. Detail | Modern detail + lap, swim lap, track graph screens. `ActivityMapProvider` with the Apple implementation. | Checklist §5.2 ticked |
 | 4. Stats | Dashboard + analyses cards + config sheet. | Checklist §5.3 ticked. `testStatsConfig` still passes |
 | 5. Calendar, Settings, iPad | Calendar on `UICalendarView`, settings form, three-column iPad split. | Checklists §5.4 and §5.5 ticked. iPad has stats and calendar |
-| 6. Cut-over | Modern UI is default for everyone, then the switch and legacy code are removed (§7). | Legacy files deleted, `ui-architecture.md` rewritten |
+| 6. Cut-over | After phases 3 to 5 are all done (decided 2026-12-03). The first release makes the modern UI the default with a way back to the legacy UI; a later release removes the switch and the legacy code (§7). | Legacy files deleted, `ui-architecture.md` rewritten |
 
 The switch (`CONFIG_MODERN_UI`, one for the whole app) is visible in Settings > Advanced for
 testers, hidden in release builds until phase 6.
