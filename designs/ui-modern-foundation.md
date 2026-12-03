@@ -166,7 +166,7 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   modern screen sets its own instance appearance). The legacy list controller is always
   created: `GCAppActionDelegate` callers use it directly. `beginRefreshing`, `login`,
   `logout` and `focusOnListWithFilter` reach the modern list too (`modernActivityList`).
-- iPhone only: the iPad split view is untouched.
+- iPad: `GCSplitViewController` does the same for its two columns (see "iPad" below).
 
 ## Search, chips, quick filter (issue #121)
 
@@ -250,7 +250,8 @@ an -Onone test run asserts 10x and prints the time.
 
 - **Split agreed with Brice (2026-12-01):** PR 1 = detail + map provider + full map, behind
   the modern UI switch (tester builds). PR 2 =
-  modern lap / swim lap / track graph screens, cut-over to default, legacy deletion. The
+  modern lap / swim lap / track graph screens, cut-over to default, legacy deletion (later
+  changed: PR 2 = the screens, PR 3 = iPad, and no cut-over before #124, see below). The
   new graph screens are to be **designed with Brice first**; do not build them blind.
 - The detail is still a tab (index 1). `GCTabBarController` picks its root like the list
   (`activityDetailRootViewController`, swap on settings change through `swapTabAtIndex:`)
@@ -403,6 +404,33 @@ tab index 2). The iPad split view keeps the legacy stats.
   `GCTestModernStats.swift`, with golden aggregates of `test_activities_stats.db` in
   `ConnectStatsTests/golden/` (recorded when missing or with `GOLDEN_RECORD=1`).
 
+## iPad (issue #122, third PR)
+
+- **Two-column interim, decided with Brice (2026-12-03).** `GCSplitViewController` builds
+  its two columns from the switch (`columnsModern:`): modern list in the primary column,
+  modern detail in the secondary, else the legacy pair. It swaps both columns on
+  `kNotifySettingsChange` like the tab bar (new navigation controllers, old stacks emptied
+  first), deferred to the next run loop, and pushes Settings back if it was showing: the
+  switch lives in Settings, which sits in the list column on iPad.
+- Calendar, stats and settings stay the **legacy** screens: SF Symbol buttons on the modern
+  list's left bar push calendar and settings in the list column, stats in the detail column
+  (as the legacy iPad buttons). `focusOnStatsSummary` was a no-op on iPad; with the modern UI
+  it shows the stats (the list's "this week" card calls it).
+- `focusOn*`, `beginRefreshing`, `login`, `logout` and the first-run settings push reach the
+  modern screens; the legacy branches are unchanged. The detail's left button is the split
+  view's `displayModeButtonItem`. The two columns' navigation controllers are kept in
+  properties: a collapsed split (narrow window) lists only the primary in `viewControllers`.
+- The final iPad shell (three columns, sidebar with list, stats, calendar, settings,
+  `ui-modernization.md` §4.5) comes with phase 5 (#124).
+
+## No cut-over yet (decided with Brice, 2026-12-03)
+
+The modern screens stay behind `GCModernUI` (tester builds) until #123 and #124 are done.
+The first release with them makes them the default **with a way back** to the legacy UI;
+the switch and the legacy code (§7 of `ui-modernization.md`) go in a later release. So no
+PR before #124 deletes a legacy screen or makes a modern one the default.
+
 ## Not here yet
 
-SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, iPad, the modern stats drill-downs (#123 second PR).
+SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, the
+three-column iPad shell, the modern stats drill-downs (#123 second PR).
