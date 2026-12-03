@@ -34,6 +34,7 @@
 // Tabs the modern screens swap: their position in the viewControllers set in loadView.
 static const NSUInteger kTabIndexList = 0;
 static const NSUInteger kTabIndexDetail = 1;
+static const NSUInteger kTabIndexStats = 2;
 
 @interface GCTabBarController ()
 @property (nonatomic,retain)  GCActivityListViewController * activityListViewController;
@@ -159,7 +160,7 @@ static const NSUInteger kTabIndexDetail = 1;
     UINavigationController *activityNav	= [[UINavigationController alloc] initWithRootViewController:[self activityListRootViewController]];
     UINavigationController *detailNav	= [[UINavigationController alloc] initWithRootViewController:[self activityDetailRootViewController]];
     UINavigationController *calendarNav	= [[UINavigationController alloc] initWithRootViewController:_calendarViewController];
-    UINavigationController *statsNav	= [[UINavigationController alloc] initWithRootViewController:_fieldListViewController];
+    UINavigationController *statsNav	= [[UINavigationController alloc] initWithRootViewController:[self statsRootViewController]];
     UINavigationController *settingsNav	= [[UINavigationController alloc] initWithRootViewController:_settingsViewController];
 
     (statsNav.navigationBar).titleTextAttributes = @{NSFontAttributeName:[GCViewConfig boldSystemFontOfSize:16.]};
@@ -230,7 +231,17 @@ static const NSUInteger kTabIndexDetail = 1;
     return self.activityDetailViewController;
 }
 
-/// Swap the list and detail tabs when the modern UI switch in Settings > Advanced changed,
+/// The stats tab's root: the modern stats screen when the modern UI is on (tester builds
+/// only, iPhone tab bar; the iPad split view keeps its own). The legacy controller is still
+/// created and set up, as for the list and the detail.
+-(UIViewController*)statsRootViewController{
+    if (GCModernUI.isEnabled) {
+        return RZReturnAutorelease([[GCModernStatsViewController alloc] init]);
+    }
+    return self.fieldListViewController;
+}
+
+/// Swap the list, detail and stats tabs when the modern UI switch in Settings > Advanced changed,
 /// without a restart.
 -(void)modernUISettingMayHaveChanged{
     [self swapTabAtIndex:kTabIndexList
@@ -241,6 +252,10 @@ static const NSUInteger kTabIndexDetail = 1;
               wantModern:GCModernUI.isEnabled
              modernClass:[GCModernActivityDetailViewController class]
                     root:^UIViewController *{ return [self activityDetailRootViewController]; }];
+    [self swapTabAtIndex:kTabIndexStats
+              wantModern:GCModernUI.isEnabled
+             modernClass:[GCModernStatsViewController class]
+                    root:^UIViewController *{ return [self statsRootViewController]; }];
 }
 
 -(void)swapTabAtIndex:(NSUInteger)index wantModern:(BOOL)wantModern modernClass:(Class)modernClass root:(UIViewController*(^)(void))root{
@@ -401,7 +416,7 @@ static const NSUInteger kTabIndexDetail = 1;
     self.selectedIndex = 0;
 }
 -(void)focusOnStatsSummary{
-    self.selectedIndex = 2;
+    self.selectedIndex = kTabIndexStats;
 }
 
 - (void)navigationController:(UINavigationController *)navigationController

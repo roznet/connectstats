@@ -90,8 +90,13 @@
     return [GCNumberWithUnit numberWithUnitName:@"dimensionless" andValue:_count[which]];
 }
 
+/// The field decides (power is weighted by time), the unit only when there is no field.
+-(GCUnitSumWeightBy)weightBy{
+    return self.field ? self.field.sumWeightBy : self.unit.sumWeightBy;
+}
+
 -(GCNumberWithUnit*)weightedSumWithUnit:(gcHistoryStats)which{
-    switch (self.unit.sumWeightBy) {
+    switch (self.weightBy) {
         case GCUnitSumWeightByTime:
             return [self numberWithUnitForValue:self.timewsum[which]];
         case GCUnitSumWeightByCount:
@@ -101,7 +106,7 @@
     }
 }
 -(GCNumberWithUnit*)weightedAverageWithUnit:(gcHistoryStats)which{
-    switch (self.unit.sumWeightBy) {
+    switch (self.weightBy) {
         case GCUnitSumWeightByTime:
             if (self.timeweight[which]!= 0.) {
                 return [self numberWithUnitForValue:self.timewsum[which]/self.timeweight[which]];

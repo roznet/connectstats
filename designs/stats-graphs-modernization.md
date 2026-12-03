@@ -545,6 +545,14 @@ done on speed and shown as pace, time-based smoothing windows, explicit aggregat
 version stamp of §7.3 for the cache it affects, in step 3 for calculated tracks and step 4 for
 summary values.
 
+Already shipped, in the legacy engine (issue #123 first PR): **power across activities is
+weighted by time** (S9). `GCHistoryAggregatedDataHolder` computes `gcAggregatedWvg` over the
+activities that have the field only (the old running average weighted by every activity's
+duration, so a ride without a power meter pulled the week's power down) and prefers it for
+power; `GCHistoryFieldSummaryDataHolder` and `SummaryStatistics` weight power by time
+(`GCField.sumWeightBy`). Summary values are computed when shown, not stored, so no cache
+version is needed; users will see different weekly and monthly power averages.
+
 Already shipped as a display-only difference (no cache affected, issue #122 second PR): the
 modern track graph smooths speed and pace in m/s and converts to pace afterwards, and a
 missing row restarts the window instead of counting as 0 (`ui-modern-foundation.md`).

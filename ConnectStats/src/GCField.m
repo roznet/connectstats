@@ -331,6 +331,15 @@ static void registerInCache(GCField*field){
     return [field hasPrefix:@"Sum"] || [field isEqualToString:@"GainElevation"] || [field isEqualToString:@"LossElevation"] || [field isEqualToString:@"shots"];
 }
 
+-(GCUnitSumWeightBy)sumWeightBy{
+    GCUnit * unit = self.unit;
+    GCUnit * watt = [GCUnit unitForKey:@"watt"];
+    if( unit && watt && [unit canConvertTo:watt] ){
+        return GCUnitSumWeightByTime;
+    }
+    return unit ? unit.sumWeightBy : GCUnitSumWeightByCount;
+}
+
 -(BOOL)validForGraph{
     if( self.isInternal ){
         return false;

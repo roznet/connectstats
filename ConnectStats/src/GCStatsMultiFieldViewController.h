@@ -55,6 +55,9 @@
 -(void)setupForCurrentActivityType:(NSString*)aType andViewChoice:(gcViewChoice)choice;
 //-(void)setupForCurrentActivityAndViewChoice:(gcViewChoice)choice;
 -(void)setupForFieldListConfig:(GCStatsMultiFieldConfig*)nConfig;
+/// Pushed from the modern stats screen: start on this config (not on the current
+/// activity's type, as the tab does) and keep the back button.
+-(void)startPushedWithConfig:(GCStatsMultiFieldConfig*)nConfig;
 
 -(void)setupBarButtonItem;
 

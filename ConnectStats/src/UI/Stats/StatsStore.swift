@@ -1,0 +1,219 @@
+//  MIT License
+//
+//  Created on 03/12/2026 for ConnectStats
+//
+//  Copyright (c) 2026 Brice Rosenzweig
+//
+
+import Foundation
+import Observation
+import RZUtils
+import RZChartSpec
+
+/// A sport the type menu offers.
+struct StatsTypeChoice: Hashable, Identifiable, Sendable {
+    var id: String { key }
+    let key: String
+    let name: String
+}
+
+/// State of the modern stats screen (`ui-modernization.md` §5.3). The controls are kept
+/// in a `GCStatsMultiFieldConfig`, so the legacy drill-down screens get the same slicing.
+/// Only the view on screen is built, on the worker; `generation` drops stale builds.
+@MainActor
+@Observable
+final class StatsStore {
+
+    private(set) var controls: StatsControls
+    private(set) var dashboard: StatsDashboardModel?
+    private(set) var fieldSections: [StatsFieldSection] = []
+    private(set) var calendarRows: [StatsCalendarRow] = []
+    private(set) var calendarChart: ChartSpec?
+    private(set) var typeChoices: [StatsTypeChoice] = []
+    private(set) var isBuilding = false
+    /// The list search, when the stats follow it (`useFilter`).
+    private(set) var filterText: String?
+    /// A best effort's activity is being looked up.
+    private(set) var findingRecord: String?
+
+    @ObservationIgnored private(set) var config: GCStatsMultiFieldConfig
+    @ObservationIgnored private(set) var allFields: [GCField] = []
+    @ObservationIgnored private let organizer: GCActivitiesOrganizer
+    @ObservationIgnored private var observer: ModelObserver?
+    @ObservationIgnored private var changesTask: Task<Void, Never>?
+    @ObservationIgnored private(set) var generation = 0
+    @ObservationIgnored private var builtDay: Date?
+
+    init(organizer: GCActivitiesOrganizer, config: GCStatsMultiFieldConfig? = nil) {
+        self.organizer = organizer
+        // Same start as the legacy tab: the current activity's sport.
+        var start = config.map { StatsControls(config: $0) } ?? StatsControls()
+        if config == nil, let current = organizer.currentActivity() {
+            start.typeKey = current.activityTypeDetail.key
+        }
+        start = start.normalized()
+        self.controls = start
+        self.config = start.config(from: config)
+    }
+
+    deinit {
+        changesTask?.cancel()
+    }
+
+    /// Observe the organizer, the derived curves and the settings, and build. Idempotent.
+    func start(derived: RZParentObject? = GCAppGlobal.derived()) {
+        if observer == nil {
+            let observer = ModelObserver(organizer: organizer, web: nil, derived: derived)
+            self.observer = observer
+            let changes = observer.changes
+            changesTask = Task { [weak self] in
+                for await change in changes {
+                    guard let self else { return }
+                    switch change {
+                    case .activitiesChanged, .settingsChanged, .derivedChanged:
+                        self.rebuild()
+                    default:
+                        break
+                    }
+                }
+            }
+        }
+        if dashboard == nil && fieldSections.isEmpty && calendarRows.isEmpty {
+            rebuild()
+        }
+    }
+
+    /// The day changed since the last build: "this week" moved.
+    func refreshIfDayChanged(now: Date = Date()) {
+        let calendar = GCAppGlobal.calculationCalendar()
+        if let builtDay, !calendar.isDate(builtDay, inSameDayAs: now) {
+            rebuild()
+        }
+    }
+
+    func update(_ change: (inout StatsControls) -> Void) {
+        var next = controls
+        change(&next)
+        next = next.normalized()
+        guard next != controls else { return }
+        let needsBuild = next.typeKey != controls.typeKey || next.matchPrimaryType != controls.matchPrimaryType
+            || next.view != controls.view || next.period != controls.period || next.lookback != controls.lookback
+            || next.periodType != controls.periodType || next.useFilter != controls.useFilter
+            || next.comparison != controls.comparison
+        controls = next
+        config = next.config(from: config)
+        if needsBuild {
+            rebuild()
+        }
+    }
+
+    // MARK: - Build
+
+    func rebuild() {
+        generation += 1
+        let gen = generation
+        let controls = self.controls
+        let now = Date()
+        builtDay = now
+        let calendarConfig = config.calendarConfig
+        let request = StatsSource.Request(
+            controls: controls,
+            activities: controls.useFilter ? organizer.filteredActivities() : organizer.activities,
+            now: now,
+            calendar: GCAppGlobal.calculationCalendar(),
+            referenceDate: calendarConfig?.referenceDate,
+            cutOff: calendarConfig?.cutOff)
+        filterText = controls.useFilter ? organizer.lastSearchString : nil
+        let locale = Locale.autoupdatingCurrent
+        let system = GCUnit.getGlobalSystem()
+        isBuilding = true
+        GCAppGlobal.worker().async { [weak self] in
+            let built = StatsStore.build(request, system: system, locale: locale)
+            Task { @MainActor [weak self] in
+                self?.publish(built, generation: gen)
+            }
+        }
+    }
+
+    /// What one build produced: only the view on screen is filled.
+    struct Built {
+        var dashboard: StatsDashboardModel?
+        var fieldSections: [StatsFieldSection] = []
+        var allFields: [GCField] = []
+        var calendarRows: [StatsCalendarRow] = []
+        var calendarChart: ChartSpec?
+        var typeChoices: [StatsTypeChoice] = []
+    }
+
+    /// Worker. `nonisolated static` so the performance test can time it.
+    nonisolated static func build(_ request: StatsSource.Request, system: gcUnitSystem, locale: Locale) -> Built {
+        var built = Built()
+        let calendar = request.calendar
+        switch request.controls.view {
+        case .dashboard:
+            let input = StatsSource.dashboard(request)
+            built.dashboard = StatsDashboardBuilder(system: system, locale: locale, calendar: calendar).model(input)
+        case .fields:
+            let fields = StatsSource.fields(request)
+            built.fieldSections = StatsFieldsBuilder(system: system, locale: locale).sections(fields.sections)
+            built.allFields = fields.allFields
+        case .calendar:
+            let period: StatsControls.Period = request.controls.period == .all ? .year : request.controls.period
+            let buckets = StatsSource.buckets(request, period: period)
+            let start = request.controls.lookbackStart(before: request.now, calendar: calendar)
+            let shown = start.map { from in buckets.filter { $0.start >= from } } ?? buckets
+            built.calendarRows = StatsCalendarBuilder(system: system, locale: locale, calendar: calendar)
+                .rows(shown, period: period, comparison: request.controls.comparison)
+            let dashboard = StatsDashboardBuilder(system: system, locale: locale, calendar: calendar)
+            let current = calendar.dateInterval(of: dashboard.component(period), for: request.now)?.start ?? request.now
+            built.calendarChart = dashboard.periodChart(buckets, period: period, from: start, through: current)
+        }
+        let types = GCActivityTypeSelection(activityType: GC_TYPE_ALL).activityTypeList(in: request.activities)
+        built.typeChoices = types.map { StatsTypeChoice(key: $0.key, name: $0.displayName()) }
+            .sorted { ($0.key == GC_TYPE_ALL ? 0 : 1, $0.name) < ($1.key == GC_TYPE_ALL ? 0 : 1, $1.name) }
+        return built
+    }
+
+    /// Not private for tests, which replay a build that finishes late.
+    func publish(_ built: Built, generation gen: Int) {
+        guard gen == generation else { return }
+        isBuilding = false
+        dashboard = built.dashboard
+        fieldSections = built.fieldSections
+        allFields = built.allFields
+        calendarRows = built.calendarRows
+        calendarChart = built.calendarChart
+        if !built.typeChoices.isEmpty {
+            typeChoices = built.typeChoices
+        }
+    }
+
+    // MARK: - Records
+
+    /// The activity of a record: known for the maxima, looked up for a best effort (it reads
+    /// the tracks of one month of activities), then shown in the detail.
+    func openRecord(_ record: StatsRecord) {
+        if let id = record.activityId {
+            GCAppGlobal.focus(onActivityId: id)
+            return
+        }
+        guard let key = record.bestEffort, findingRecord == nil else { return }
+        findingRecord = record.id
+        let activities = organizer.activities
+        GCAppGlobal.worker().async { [weak self] in
+            let found = GCModernStatsBridge.bestRollingActivity(flag: key.flag, activityType: key.typeKey,
+                                                                x: key.x, within: activities)
+            let id = found?.activityId
+            Task { @MainActor [weak self] in
+                self?.findingRecord = nil
+                if let id {
+                    GCAppGlobal.focus(onActivityId: id)
+                }
+            }
+        }
+    }
+
+    func field(forKey key: String) -> GCField? {
+        allFields.first { $0.key == key }
+    }
+}
