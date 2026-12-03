@@ -336,7 +336,8 @@ static void registerInCache(GCField*field){
     static GCUnit * watt = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        watt = RZRetain([GCUnit unitForKey:@"watt"]);
+        watt = [GCUnit unitForKey:@"watt"];
+        RZRetain(watt);
     });
     GCUnit * unit = self.unit;
     return unit != nil && watt != nil && [unit canConvertTo:watt];
