@@ -1,0 +1,145 @@
+//  MIT License
+//
+//  Created on 03/12/2026 for ConnectStats
+//
+//  Copyright (c) 2026 Brice Rosenzweig
+//
+//  Permission is hereby granted, free of charge, to any person obtaining a copy
+//  of this software and associated documentation files (the "Software"), to deal
+//  in the Software without restriction, including without limitation the rights
+//  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+//  copies of the Software, and to permit persons to whom the Software is
+//  furnished to do so, subject to the following conditions:
+//
+//  The above copyright notice and this permission notice shall be included in all
+//  copies or substantial portions of the Software.
+//
+//  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+//  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+//  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+//  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+//  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+//  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+//  SOFTWARE.
+//
+
+#import "GCModernStatsBridge.h"
+#import "GCAppGlobal.h"
+#import "GCActivity.h"
+#import "GCField.h"
+#import "GCFields.h"
+#import "GCDerivedOrganizer.h"
+#import "GCDerivedDataSerie.h"
+#import "GCDerivedGroupedSeries.h"
+#import "GCHistoryFieldDataSerie.h"
+#import "GCHistoryFieldDataSerieConfig.h"
+#import "GCStatsMultiFieldConfig.h"
+#import "GCStatsMultiFieldViewController.h"
+#import "GCStatsOneFieldConfig.h"
+#import "GCStatsOneFieldViewController.h"
+#import "GCStatsOneFieldGraphViewController.h"
+@import RZUtils;
+@import RZUtilsTouch;
+
+@implementation GCModernStatsBridge
+
++(nullable GCDerivedDataSerie*)existingAllTimeSerie:(gcFieldFlag)flag activityType:(NSString*)activityType{
+    NSArray<GCDerivedGroupedSeries*>* grouped = [[GCAppGlobal derived] groupedSeriesMatching:^(GCDerivedDataSerie * serie){
+        return (BOOL)(serie.derivedType == gcDerivedTypeBestRolling &&
+                      serie.derivedPeriod == gcDerivedPeriodAll &&
+                      serie.fieldFlag == flag &&
+                      [serie.activityType isEqualToString:activityType]);
+    }];
+    for (GCDerivedGroupedSeries * one in grouped) {
+        for (GCDerivedDataSerie * serie in one.series) {
+            if (serie.derivedPeriod == gcDerivedPeriodAll) {
+                return serie;
+            }
+        }
+    }
+    return nil;
+}
+
++(GCStatsDataSerieWithUnit*)bestRollingAllTimeForFieldFlag:(gcFieldFlag)flag activityType:(NSString*)activityType{
+    GCDerivedDataSerie * serie = [self existingAllTimeSerie:flag activityType:activityType];
+    if (serie == nil || serie.isEmpty) {
+        return nil;
+    }
+    return serie.serieWithUnit;
+}
+
+/// Index of the point of the serie nearest to x.
++(NSUInteger)indexIn:(GCStatsDataSerieWithUnit*)serie nearestX:(double)x{
+    NSUInteger best = NSNotFound;
+    double bestDistance = INFINITY;
+    for (NSUInteger i = 0; i < serie.count; i++) {
+        double d = fabs([serie dataPointAtIndex:i].x_data - x);
+        if (d < bestDistance) {
+            bestDistance = d;
+            best = i;
+        }
+    }
+    return best;
+}
+
++(GCActivity*)bestRollingActivityForFieldFlag:(gcFieldFlag)flag activityType:(NSString*)activityType atX:(double)x within:(NSArray<GCActivity*>*)activities{
+    GCDerivedDataSerie * all = [self existingAllTimeSerie:flag activityType:activityType];
+    if (all == nil || all.isEmpty) {
+        return nil;
+    }
+    GCDerivedOrganizer * derived = [GCAppGlobal derived];
+    NSUInteger index = [self indexIn:all.serieWithUnit nearestX:x];
+    if (index == NSNotFound) {
+        return nil;
+    }
+    NSArray<GCDerivedDataSerie*>* months = [derived bestMatchingDerivedSerieFor:all completion:nil];
+    if (index >= months.count) {
+        return nil;
+    }
+    GCDerivedDataSerie * month = months[index];
+    NSUInteger monthIndex = [self indexIn:month.serieWithUnit nearestX:x];
+    if (monthIndex == NSNotFound) {
+        return nil;
+    }
+    NSArray<GCActivity*>* best = [derived bestMatchingActivitySerieFor:month within:activities completion:nil];
+    return monthIndex < best.count ? best[monthIndex] : nil;
+}
+
++(GCHistoryFieldDataSerie*)historyFieldDataSerieForConfig:(GCStatsMultiFieldConfig*)config field:(GCField*)field{
+    GCHistoryFieldDataSerieConfig * serieConfig = [GCHistoryFieldDataSerieConfig configWithFilter:config.useFilter field:field];
+    return [GCHistoryFieldDataSerie historyFieldDataSerieLoadedFromConfig:serieConfig andOrganizer:[GCAppGlobal organizer]];
+}
+
++(UIViewController*)fieldStatisticsControllerForConfig:(GCStatsMultiFieldConfig*)config field:(GCField*)field allFields:(NSArray<GCField*>*)allFields{
+    // As the legacy fields view: x is the next graphable field.
+    GCField * xfield = [GCViewConfig nextFieldForGraph:nil fieldOrder:[GCViewConfig validChoicesForGraphIn:allFields] differentFrom:field];
+    GCStatsOneFieldViewController * controller = RZReturnAutorelease([[GCStatsOneFieldViewController alloc] initWithStyle:UITableViewStylePlain]);
+    controller.fieldOrder = [GCFields categorizeAndOrderFields:allFields];
+    [controller setupForFieldListConfig:[GCStatsOneFieldConfig configFromMultiFieldConfig:config forY:field andX:xfield]];
+    [UIViewController setupEdgeExtendedLayout:controller];
+    return controller;
+}
+
++(UIViewController*)historyGraphControllerForSerie:(GCHistoryFieldDataSerie*)serie config:(GCStatsMultiFieldConfig*)config graphChoice:(gcGraphChoice)graphChoice{
+    GCStatsOneFieldGraphViewController * graph = RZReturnAutorelease([[GCStatsOneFieldGraphViewController alloc] initWithNibName:nil bundle:nil]);
+    [graph setupForHistoryField:serie
+                    graphChoice:graphChoice
+                      andConfig:[GCStatsOneFieldConfig configFromMultiFieldConfig:config forY:serie.activityField andX:nil]];
+    [graph setCanSum:true];
+    [UIViewController setupEdgeExtendedLayout:graph];
+    return graph;
+}
+
++(UIViewController*)analysesControllerForConfig:(GCStatsMultiFieldConfig*)config{
+    GCStatsMultiFieldViewController * controller = RZReturnAutorelease([[GCStatsMultiFieldViewController alloc] initWithStyle:UITableViewStylePlain]);
+    GCStatsMultiFieldConfig * summary = [GCStatsMultiFieldConfig fieldListConfigFrom:config];
+    summary.viewChoice = gcViewChoiceSummary;
+    [controller startPushedWithConfig:summary];
+    return controller;
+}
+
++(NSString*)listFilterForConfig:(GCStatsMultiFieldConfig*)config date:(NSDate*)date{
+    return [GCViewConfig filterFor:config.calendarConfig date:date andActivityType:config.activityType];
+}
+
+@end

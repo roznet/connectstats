@@ -7,6 +7,23 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C239B70CB8E34844546B0AD8 /* GCTestModernStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */; };
+		EBC6A867D30B2D93EEC1E9D4 /* StatsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92534DCC18F7B8AEA00D169A /* StatsControls.swift */; };
+		74C8B8E671963F565FB3A34E /* StatsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92534DCC18F7B8AEA00D169A /* StatsControls.swift */; };
+		983503BB613F869D81767494 /* StatsDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */; };
+		4772459B6E00BE30005DB8F2 /* StatsDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */; };
+		A9B39EFF53337318470CE640 /* StatsLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */; };
+		2C69E22EA7661690F8542F74 /* StatsLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */; };
+		FE474A00F408572E06C0E5C4 /* StatsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9BCADE778E8F31B3A0899F /* StatsSource.swift */; };
+		CD68D5F161D1527F90552CC1 /* StatsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9BCADE778E8F31B3A0899F /* StatsSource.swift */; };
+		1F58B296AC06CD5F8C854D08 /* StatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF92FA6214E226085D87B071 /* StatsStore.swift */; };
+		4B9F603EFA2F0B06DF955882 /* StatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF92FA6214E226085D87B071 /* StatsStore.swift */; };
+		12C8318398A274712E8004DD /* StatsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */; };
+		220FCEA5992FA39D64956DE9 /* StatsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */; };
+		9AF2FE1B9D477AC31082A0C4 /* ModernStatsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */; };
+		5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */; };
+		D9FB564E77BFEA50E9FE7C56 /* GCModernStatsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */; };
+		45D6699EB4682D619247F91A /* GCModernStatsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */; };
 		E59D98B4BF3F69ABD5F39C85 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28B6D79659BDF0F9CF5783A /* Theme.swift */; };
 		184596A607F5AB591E157A24 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28B6D79659BDF0F9CF5783A /* Theme.swift */; };
 		8F958B7806C6525FE54A28F0 /* MetricFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D24E3CA179D8463F33D3FD6E /* MetricFormatter.swift */; };
@@ -1377,6 +1394,16 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernStats.swift; sourceTree = "<group>"; };
+		92534DCC18F7B8AEA00D169A /* StatsControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsControls.swift; sourceTree = "<group>"; };
+		8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDashboard.swift; sourceTree = "<group>"; };
+		BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsLists.swift; sourceTree = "<group>"; };
+		CC9BCADE778E8F31B3A0899F /* StatsSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsSource.swift; sourceTree = "<group>"; };
+		BF92FA6214E226085D87B071 /* StatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsStore.swift; sourceTree = "<group>"; };
+		D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsScreen.swift; sourceTree = "<group>"; };
+		A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernStatsViewController.swift; sourceTree = "<group>"; };
+		C1C71F0657C859F16B5CA6A9 /* GCModernStatsBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCModernStatsBridge.h; path = src/GCModernStatsBridge.h; sourceTree = "<group>"; };
+		772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernStatsBridge.m; path = src/GCModernStatsBridge.m; sourceTree = "<group>"; };
 		B28B6D79659BDF0F9CF5783A /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		D24E3CA179D8463F33D3FD6E /* MetricFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricFormatter.swift; sourceTree = "<group>"; };
 		424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelObserver.swift; sourceTree = "<group>"; };
@@ -2482,6 +2509,10 @@
 				503A407F1A1C9F931FF9A0DC /* TrackGraphSource.swift */,
 				CB7B068BB93E8BC5510C880E /* TrackGraphModel.swift */,
 				5C2F13EED69C5EA682BD4AAD /* TrackGraphSeries.swift */,
+				92534DCC18F7B8AEA00D169A /* StatsControls.swift */,
+				8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */,
+				BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */,
+				CC9BCADE778E8F31B3A0899F /* StatsSource.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -2510,6 +2541,16 @@
 			path = Detail;
 			sourceTree = "<group>";
 		};
+		569FB8185ED72F3706B646EE /* Stats */ = {
+			isa = PBXGroup;
+			children = (
+				BF92FA6214E226085D87B071 /* StatsStore.swift */,
+				D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */,
+				A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */,
+			);
+			path = Stats;
+			sourceTree = "<group>";
+		};
 		CB9B43129A51A6B2D6C23926 /* Components */ = {
 			isa = PBXGroup;
 			children = (
@@ -2527,6 +2568,7 @@
 				DC6687327160B7886A836098 /* ViewModels */,
 				D63AD9C2F5DDCE78EFCCD190 /* List */,
 				AAED3BB6C354CCBBED223665 /* Detail */,
+				569FB8185ED72F3706B646EE /* Stats */,
 				CB9B43129A51A6B2D6C23926 /* Components */,
 			);
 			name = ModernUI;
@@ -3599,6 +3641,7 @@
 				C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */,
 				C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */,
 				7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */,
+				A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */,
 				A147F00077728714729C260A /* GCTestModernUIPerformance.swift */,
 				42C226172325AC0100F52A23 /* Common */,
 				42B088441C38894D00113306 /* GCTestFields.m */,
@@ -4195,6 +4238,8 @@
 				4231A2B71603BF9C00C02D79 /* GCActivityDetailViewController.m */,
 				B36C446F7FCB8FDE5280598D /* GCModernDetailBridge.h */,
 				B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */,
+				C1C71F0657C859F16B5CA6A9 /* GCModernStatsBridge.h */,
+				772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */,
 				42D8BEE5256FED0F0051903E /* GCActivityDetailViewController.swift */,
 			);
 			name = ActivityDetail;
@@ -5315,6 +5360,14 @@
 				BACE0801F82840111B0A4EB1 /* ActivityDetailStore.swift in Sources */,
 				05649F84F5BA898F0BB7B599 /* TrackGraphScreen.swift in Sources */,
 				558AE59DB401DD03816A7A8D /* TrackGraphStore.swift in Sources */,
+				EBC6A867D30B2D93EEC1E9D4 /* StatsControls.swift in Sources */,
+				983503BB613F869D81767494 /* StatsDashboard.swift in Sources */,
+				A9B39EFF53337318470CE640 /* StatsLists.swift in Sources */,
+				FE474A00F408572E06C0E5C4 /* StatsSource.swift in Sources */,
+				1F58B296AC06CD5F8C854D08 /* StatsStore.swift in Sources */,
+				12C8318398A274712E8004DD /* StatsScreen.swift in Sources */,
+				9AF2FE1B9D477AC31082A0C4 /* ModernStatsViewController.swift in Sources */,
+				D9FB564E77BFEA50E9FE7C56 /* GCModernStatsBridge.m in Sources */,
 				14C122B489369FA5C697CFB2 /* ActivityDetailView.swift in Sources */,
 				22C926FA92D8C3077F4893BA /* ActivityFullMapView.swift in Sources */,
 				AC8E817AF1E8F7E1B7CBA31B /* ModernActivityDetailViewController.swift in Sources */,
@@ -5674,6 +5727,14 @@
 				BA724980DFFF50F7DDB2609D /* ActivityDetailStore.swift in Sources */,
 				5213C00ABE53C971C3E572E5 /* TrackGraphScreen.swift in Sources */,
 				ABB7D86D158C1DE823C80519 /* TrackGraphStore.swift in Sources */,
+				74C8B8E671963F565FB3A34E /* StatsControls.swift in Sources */,
+				4772459B6E00BE30005DB8F2 /* StatsDashboard.swift in Sources */,
+				2C69E22EA7661690F8542F74 /* StatsLists.swift in Sources */,
+				CD68D5F161D1527F90552CC1 /* StatsSource.swift in Sources */,
+				4B9F603EFA2F0B06DF955882 /* StatsStore.swift in Sources */,
+				220FCEA5992FA39D64956DE9 /* StatsScreen.swift in Sources */,
+				5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */,
+				45D6699EB4682D619247F91A /* GCModernStatsBridge.m in Sources */,
 				C88F9BFF4FD7B7CFEB3E7A20 /* ActivityDetailView.swift in Sources */,
 				1A6663787BFB84633E1BC856 /* ActivityFullMapView.swift in Sources */,
 				6979A4A4C03DB852CCED48CA /* ModernActivityDetailViewController.swift in Sources */,
@@ -5940,6 +6001,7 @@
 				C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */,
 				C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */,
+				C239B70CB8E34844546B0AD8 /* GCTestModernStats.swift in Sources */,
 				A18C5D9BB000BA25391B7E77 /* GCTestActivityRowBuilder.swift in Sources */,
 				899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */,
 				1DC49077E89BC3862BA96B2C /* GCTestModernSnapshots.swift in Sources */,

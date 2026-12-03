@@ -365,6 +365,10 @@ and the cut-over to default with the legacy deletion.
 
 ### 5.3 Stats
 
+**Status:** first PR of issue #123 (iPhone, behind the switch): dashboard, persistent control
+bar, options sheet, Fields and Calendar views, analysis cards opening the legacy drill-downs.
+Modern drill-downs follow in a second PR. Details in `ui-modern-foundation.md`.
+
 **Current features (parity checklist)**
 - Three view choices: Summary, Fields, Calendar (calendar unit week, month, year).
   Lookback All/3M/6M/1Y. Period calendar, to-date, rolling. Comparison none/percent/difference.
