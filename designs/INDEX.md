@@ -43,12 +43,12 @@ Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
 → Full doc: ui-modernization.md
 
 ### ui-modern-foundation
-What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the modern UI switch, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, snapshot tests), the modern activity detail with the map provider and full map, and the track graph, lap and swim lap screen on `ChartSpec`. Decisions and gotchas.
-Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`
+What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the modern UI switch, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, snapshot tests), the modern activity detail with the map provider and full map, the track graph, lap and swim lap screen on `ChartSpec`, and the stats screen (dashboard, control bar, Fields, Calendar). Decisions and gotchas.
+Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`, `StatsControls`, `StatsSource`, `StatsDashboardBuilder`, `StatsStore`
 → Full doc: ui-modern-foundation.md
 
 ### stats-graphs-modernization
-Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions recorded (2026-12-02).
+Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions recorded (2026-12-02). Power weighted by time shipped in the legacy engine (#123).
 → Full doc: stats-graphs-modernization.md
 
 ## Key External Dependencies
