@@ -100,8 +100,11 @@ class SummaryStatistics {
     var timeweightsum : Double
     var distweightsum : Double
 
+    /// From the field when known (power is weighted by time), else from the unit.
+    var weightBy : GCUnitSumWeightBy
+
     var wavg : Double? {
-        switch self.unit.sumWeightBy {
+        switch self.weightBy {
         case .distance:
             guard self.distweight != 0.0 else { return nil }
             return self.distweightsum / self.distweight
@@ -117,8 +120,9 @@ class SummaryStatistics {
     var timeweightavg : Double { return self.timeweightsum / self.timeweight }
     var distweightavg : Double { return self.distweightsum / self.distweight }
     
-    init(numberWithUnit : GCNumberWithUnit, timeweight : Double, distweight : Double) {
+    init(numberWithUnit : GCNumberWithUnit, timeweight : Double, distweight : Double, weightBy : GCUnitSumWeightBy? = nil) {
         self.unit = numberWithUnit.unit.reference ?? numberWithUnit.unit
+        self.weightBy = weightBy ?? self.unit.sumWeightBy
         let val =  self.unit.convert( numberWithUnit.value, from: numberWithUnit.unit )
         self.cnt = 1
         self.sum = val
@@ -262,7 +266,7 @@ class IndexData {
                 if let stats = self.data[field] {
                     stats.add(numberWithUnit: nu, timeweight: duration, distweight: distance)
                 }else{
-                    self.data[field] = SummaryStatistics(numberWithUnit: nu, timeweight: duration, distweight: distance)
+                    self.data[field] = SummaryStatistics(numberWithUnit: nu, timeweight: duration, distweight: distance, weightBy: field.sumWeightBy)
                 }
             }
         }

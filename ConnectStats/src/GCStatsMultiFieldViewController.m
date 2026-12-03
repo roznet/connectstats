@@ -58,6 +58,7 @@
 @property (nonatomic,retain) RZNumberWithUnitGeometry * geometry;
 @property (nonatomic,retain) UIBarButtonItem * rightMostButtonItem;
 @property (nonatomic,assign) BOOL matchPrimaryType;
+@property (nonatomic,assign) BOOL pushed;
 @end
 
 @implementation GCStatsMultiFieldViewController
@@ -112,7 +113,9 @@
 
     [self registerForTraitChanges:@[UITraitUserInterfaceStyle.class] withAction:@selector(userInterfaceStyleDidChange)];
 
-    self.navigationItem.hidesBackButton = YES;
+    self.navigationItem.hidesBackButton = !self.pushed;
+    // The activity type button goes next to the back button, not instead of it.
+    self.navigationItem.leftItemsSupplementBackButton = self.pushed;
     self.activityTypeButton = [GCViewActivityTypeButton activityTypeButtonForDelegate:self];
     
     [self setupBarButtonItem];
@@ -572,6 +575,11 @@
     if( theParent == self){
         skipSetup = true;
     }
+    // Pushed from the modern screen: keep its config, setup would switch to the
+    // current activity's type.
+    if( self.pushed ){
+        skipSetup = true;
+    }
     if (!ignoreNotify) {
         if (!skipSetup) {
             [self setupForCurrentActivityAndViewChoice:self.viewChoice];
@@ -817,6 +825,13 @@
     dispatch_async(dispatch_get_main_queue(), ^(){
         [self updateDone];
     });
+}
+
+-(void)startPushedWithConfig:(GCStatsMultiFieldConfig*)nConfig{
+    self.pushed = true;
+    self.started = true;
+    [GCViewConfig setupViewController:self];
+    [self setupForFieldListConfig:nConfig];
 }
 
 -(void)setupForCurrentActivityAndViewChoice:(gcViewChoice)choice{

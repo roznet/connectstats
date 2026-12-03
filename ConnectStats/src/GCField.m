@@ -331,6 +331,30 @@ static void registerInCache(GCField*field){
     return [field hasPrefix:@"Sum"] || [field isEqualToString:@"GainElevation"] || [field isEqualToString:@"LossElevation"] || [field isEqualToString:@"shots"];
 }
 
+-(BOOL)isPower{
+    // Called per field and per activity when aggregating: look up watt once.
+    static GCUnit * watt = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        watt = [GCUnit unitForKey:@"watt"];
+        RZRetain(watt);
+    });
+    // A max or min power is a peak, not an average to weight by time.
+    if( self.isMax || self.isMin ){
+        return false;
+    }
+    GCUnit * unit = self.unit;
+    return unit != nil && watt != nil && [unit canConvertTo:watt];
+}
+
+-(GCUnitSumWeightBy)sumWeightBy{
+    if( self.isPower ){
+        return GCUnitSumWeightByTime;
+    }
+    GCUnit * unit = self.unit;
+    return unit ? unit.sumWeightBy : GCUnitSumWeightByCount;
+}
+
 -(BOOL)validForGraph{
     if( self.isInternal ){
         return false;

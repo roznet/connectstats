@@ -32,6 +32,10 @@
 @property (nonatomic,assign) BOOL started;
 @property (nonatomic,assign) double * stats;
 @property (nonatomic,assign) BOOL * flags;
+/// Per field: sum of value x duration and sum of duration, over the activities that have
+/// a value for that field only, for `gcAggregatedWvg`.
+@property (nonatomic,assign) double * timeWeightedSum;
+@property (nonatomic,assign) double * timeWeight;
 
 @property (nonatomic,retain) NSArray<GCField*>*fields;
 @property (nonatomic,retain) NSMutableArray<GCUnit*>*units;
@@ -51,6 +55,8 @@
     if (self) {
         _stats = nil;
         _flags = nil;
+        _timeWeightedSum = nil;
+        _timeWeight = nil;
         self.date = adate;
         [self setupForFields:fields];
     }
@@ -60,6 +66,10 @@
 -(gcAggregatedType)preferredAggregatedTypeForField:(GCField*)field{
     if( field.canSum){
         return gcAggregatedSum;
+    }else if( field.isPower ){
+        // Power across activities is weighted by time, not by count
+        // (stats-graphs-modernization.md S9).
+        return gcAggregatedWvg;
     }else{
         return gcAggregatedAvg;
     }
@@ -79,8 +89,16 @@
     if( _flags ){
         free(_flags);
     }
+    if( _timeWeightedSum ){
+        free(_timeWeightedSum);
+    }
+    if( _timeWeight ){
+        free(_timeWeight);
+    }
     _stats = malloc(sizeof(double)*n);
     _flags = malloc(sizeof(BOOL)*fields.count);
+    _timeWeightedSum = calloc(fields.count > 0 ? fields.count : 1, sizeof(double));
+    _timeWeight = calloc(fields.count > 0 ? fields.count : 1, sizeof(double));
     
     for (size_t i=0; i<n; i++) {
         _stats[i] = 0.;
@@ -108,6 +126,12 @@
     }
     if( _flags){
         free(_flags);
+    }
+    if( _timeWeightedSum ){
+        free(_timeWeightedSum);
+    }
+    if( _timeWeight ){
+        free(_timeWeight);
     }
     [_date release];
     [_fields release];
@@ -180,6 +204,21 @@
         }
     }
     
+    // Duration of this activity, the weight of each of its values in the time weighted
+    // average. An activity with no duration does not count in it. It needs the duration
+    // field among the aggregated fields (`defaultFieldsForActivityTypeDetail:` has it);
+    // without it, wvg falls back to the count average in aggregateEnd.
+    double activityDuration = 0.;
+    if( self.indexForDurationField < fieldEnd && hasField[self.indexForDurationField] ){
+        activityDuration = data[self.indexForDurationField];
+    }
+    for( size_t f=0; f<fieldEnd; f++){
+        if( hasField[f] && activityDuration > 0. && isfinite(data[f]) ){
+            _timeWeightedSum[f] += data[f] * activityDuration;
+            _timeWeight[f] += activityDuration;
+        }
+    }
+
     if (_activityType==nil) {
         self.activityType = act.activityType;
     }else if (![_activityType isEqualToString:act.activityType]){
@@ -211,14 +250,6 @@
             }
         }
     }else{
-        double dur_w0 = 0.;
-        double dur_w1 = 1.;
-        if( self.indexForDurationField < self.fields.count){
-            dur_w0  = _stats[self.indexForDurationField*gcAggregatedTypeEnd+gcAggregatedSum];
-            dur_w1  = data[self.indexForDurationField];
-        }
-        double dur_tot = dur_w0+dur_w1;
-
         for (size_t f =0; f<fieldEnd; f++) {
             if (hasField[f]) {
                 _flags[f]=true;
@@ -228,7 +259,6 @@
                 _stats[f*gcAggregatedTypeEnd+gcAggregatedCnt] += 1.;
                 _stats[f*gcAggregatedTypeEnd+gcAggregatedMax] = MAX(data[f], _stats[f*gcAggregatedTypeEnd+gcAggregatedMax]);
                 _stats[f*gcAggregatedTypeEnd+gcAggregatedMin] = MIN(data[f], _stats[f*gcAggregatedTypeEnd+gcAggregatedMin]);
-                _stats[f*gcAggregatedTypeEnd+gcAggregatedWvg] = (_stats[f*gcAggregatedTypeEnd+gcAggregatedWvg]*dur_w0+data[f]*dur_w1)/dur_tot;
             }
         }
     }
@@ -250,6 +280,14 @@
         if (cnt>0) {
             _stats[f*gcAggregatedTypeEnd+gcAggregatedAvg] /= cnt;
             _stats[f*gcAggregatedTypeEnd+gcAggregatedStd] = STDDEV(cnt, sum, ssq);
+        }
+        // Weighted by the duration of the activities that have the field only: the old
+        // running average weighted by every activity's duration, so a week with a run
+        // without power and a ride at 200 W showed 100 W.
+        if( _timeWeight[f] > 0. ){
+            _stats[f*gcAggregatedTypeEnd+gcAggregatedWvg] = _timeWeightedSum[f] / _timeWeight[f];
+        }else{
+            _stats[f*gcAggregatedTypeEnd+gcAggregatedWvg] = _stats[f*gcAggregatedTypeEnd+gcAggregatedAvg];
         }
     }
     if (adate) {

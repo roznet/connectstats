@@ -310,7 +310,8 @@ extension GCCellGrid {
         var fieldIdx : UInt = 0
         
         let preferred = dataHolder.preferredAggregatedType(for: field)
-        let aggregatedStats = [ preferred, .max, .cnt, .wvg, .min]
+        // Power's preferred is already the time weighted average: not twice.
+        let aggregatedStats : [gcAggregatedType] = preferred == .wvg ? [ preferred, .max, .cnt, .min] : [ preferred, .max, .cnt, .wvg, .min]
         
         for stat in aggregatedStats {
             if let nu = (stat == preferred) ? dataHolder.preferredNumber(withUnit: field) : dataHolder.number(withUnit: field, statType: stat){
