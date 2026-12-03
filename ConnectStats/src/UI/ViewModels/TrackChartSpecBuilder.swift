@@ -60,7 +60,7 @@ enum TrackChartSpecBuilder {
         input.serie.columns(
             x: FieldSpec(key: "x", unit: input.serie.xUnit.unitKey),
             y: FieldSpec(key: input.key, unit: input.serie.unit.unitKey,
-                         // A pace of 0 is a stop.
+                         // 0 of a lower-is-better unit (pace, l/100km) is a stop or missing, never a value.
                          zeroIsMissing: input.serie.unit.betterIsMin()))
     }
 
@@ -100,7 +100,7 @@ enum TrackChartSpecBuilder {
 
     /// One field against another. Rows are sorted by x: the spec wants increasing x.
     static func scatter(_ y: Input, over x: Input, xySerie: GCStatsDataSerieWithUnit) -> ChartSpec {
-        // A pace of 0 is a stop, on either axis: missing, as in `columns(_:)`.
+        // As in `columns(_:)`, on either axis: 0 of a lower-is-better unit is missing.
         let data = xySerie.columns(x: FieldSpec(key: x.key, unit: x.serie.unit.unitKey,
                                                 zeroIsMissing: x.serie.unit.betterIsMin()),
                                    y: FieldSpec(key: y.key, unit: y.serie.unit.unitKey,
