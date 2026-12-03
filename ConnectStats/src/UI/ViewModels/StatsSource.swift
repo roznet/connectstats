@@ -46,7 +46,7 @@ enum StatsSource {
     /// Every bucket of the period, newest first, as the legacy stats tab aggregates them.
     static func buckets(_ request: Request, period: StatsControls.Period) -> [StatsBucket] {
         let controls = request.controls
-        let stats = GCHistoryAggregatedStats(forActivityTypeSelection: selection(controls))
+        let stats = GCHistoryAggregatedStats(for: selection(controls))
         stats.activities = request.activities
         let unit: NSCalendar.Unit = period == .month ? .month : (period == .week ? .weekOfYear : .year)
         stats.aggregate(unit, referenceDate: controls.periodType == .rolling ? request.referenceDate : nil,
@@ -89,7 +89,7 @@ enum StatsSource {
         let last = min(interval.end, end)
         let inPeriod = request.activities.filter { $0.date >= interval.start && $0.date < last }
         guard !inPeriod.isEmpty else { return .empty }
-        let stats = GCHistoryAggregatedStats(forActivityTypeSelection: selection(request.controls))
+        let stats = GCHistoryAggregatedStats(for: selection(request.controls))
         stats.activities = inPeriod
         stats.aggregate(unit, referenceDate: nil, ignoreMode: ignoreMode(request.controls.typeKey))
         guard let holder = stats.data(for: interval.start),
@@ -275,7 +275,7 @@ enum StatsSource {
                                                ignoreMode: mode)
         let health = GCAppGlobal.health()
         if health.hasHealthData() {
-            stats.addHealthMeasures(health.measures, referenceDate: controls.periodType == .rolling ? request.referenceDate : nil)
+            stats.add(health.measures, referenceDate: controls.periodType == .rolling ? request.referenceDate : nil)
         }
         let found = stats.foundActivityTypes
         let typeKey = found.count == 1 ? found[0] : GC_TYPE_ALL
