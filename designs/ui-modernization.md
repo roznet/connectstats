@@ -345,6 +345,20 @@ behind `GCModernUI`). Lap, swim lap and track graph still push the legacy screen
 - Rounded map card, chart card, metric cards, weather card, laps with relative speed bars.
 - The sport tint behind the screen is a theme token per sport, not a hard-coded switch.
 
+**Track graph, lap and swim lap screens (decided by the owner, 2026-12-03; issue #122, second PR)**
+- One chart: a main field, and an optional second field shown as colour, as a second axis, or as
+  the x of a scatter. Built with `TrackChartSpecBuilder`, drawn by the rzutils `ChartView`.
+- A View menu with line, rolling best, histogram, time in zone, compare with another activity.
+  Cumulative and buckets are dropped.
+- x axis: time or distance, a toggle, as in the legacy screen.
+- Smoothing stays sample-based (legacy window, automatic for noisy fields) but is done in m/s and
+  converted to pace afterwards (`stats-graphs-modernization.md` §3.4).
+- Pace y axis ignores its slowest 2% when fitting; the ruler shows the real value.
+- Lap bands are off by default, with a toggle.
+- The lap and swim lap screens are this chart with the lap highlighted, plus the lap's summary
+  values (and strokes for swim): one chart screen, not three.
+- Open: whether a stop recorded as speed 0 (dropped by the standard filter) breaks the line.
+
 ### 5.3 Stats
 
 **Current features (parity checklist)**
