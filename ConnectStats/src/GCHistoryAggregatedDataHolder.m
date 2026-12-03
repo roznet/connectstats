@@ -66,17 +66,13 @@
 -(gcAggregatedType)preferredAggregatedTypeForField:(GCField*)field{
     if( field.canSum){
         return gcAggregatedSum;
-    }else if( [GCHistoryAggregatedDataHolder isPowerField:field] ){
+    }else if( field.isPower ){
         // Power across activities is weighted by time, not by count
         // (stats-graphs-modernization.md S9).
         return gcAggregatedWvg;
     }else{
         return gcAggregatedAvg;
     }
-}
-
-+(BOOL)isPowerField:(GCField*)field{
-    return field.isPower;
 }
 
 -(void)setupForFields:(NSArray<GCField*>*)fields{
