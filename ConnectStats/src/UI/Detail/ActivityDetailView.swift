@@ -144,7 +144,7 @@ struct ActivityDetailContent: View {
 // MARK: - Cards
 
 /// Card background and border shared by the detail cards.
-private struct DetailCard<Content: View>: View {
+struct DetailCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -164,7 +164,7 @@ private struct DetailCard<Content: View>: View {
     }
 }
 
-private struct CardTitle: View {
+struct CardTitle: View {
     let text: String
     var symbol: String?
 
@@ -530,7 +530,7 @@ private struct LapsCard: View {
     }
 }
 
-private struct LapRow: View {
+struct LapRow: View {
     let lap: LapRowModel
     let sportColor: Color
 
