@@ -151,6 +151,23 @@ final class GCTestTrackGraph: XCTestCase {
         XCTAssertEqual(TrackGraphSeries.estimatedWindow(x: [0, 1]), 0, "a single interval")
     }
 
+    // MARK: Lap starts
+
+    func testLapStartsEmptyLapTakesNextStart() {
+        // Laps 0, 1 (no trackpoint), 2, 3 (no trackpoint, trailing).
+        let starts = TrackGraphSource.lapStarts(lapIndices: [0, 0, 2, 2], trackX: [0, 10, 20, 30], lapCount: 4, end: 30)
+        XCTAssertEqual(starts, [0, 20, 20, 30])
+        let bands = TrackChartSpecBuilder.lapBands(starts: starts, end: 30) { "Lap \($0)" }
+        XCTAssertEqual(bands.map(\.id), ["lap0", "lap2"], "the empty laps have no band")
+        XCTAssertEqual(bands.first?.start, 0)
+        XCTAssertEqual(bands.first?.end, 20, "lap 0 keeps its whole range")
+    }
+
+    func testLapStartsIgnoresOutOfRangeIndices() {
+        let starts = TrackGraphSource.lapStarts(lapIndices: [0, 5, 1], trackX: [0, 5, 10], lapCount: 2, end: 10)
+        XCTAssertEqual(starts, [0, 10])
+    }
+
     // MARK: Builder
 
     func data(main: TrackGraphSeries, noisy: Bool = false, second: TrackGraphSeries? = nil,
