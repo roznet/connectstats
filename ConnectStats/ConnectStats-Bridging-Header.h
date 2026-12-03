@@ -52,6 +52,7 @@
 #import "GCHistoryFieldSummaryDataHolder.h"
 #import "GCHistoryFieldSummaryStats.h"
 #import "GCFieldsForCategory.h"
+#import "GCFieldsCategory.h"
 
 #import "GCGarminLoginSSORequest.h"
 #import "GCConnectStatsRequest.h"

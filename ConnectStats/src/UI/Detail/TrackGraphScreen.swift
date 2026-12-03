@@ -299,7 +299,7 @@ private struct LapValues: View {
         } else {
             ForEach(lap.groups) { group in
                 DetailCard {
-                    CardTitle(text: group.title)
+                    CardTitle(text: GCFieldsCategory.displayName(forCategory: group.title))
                     ForEach(group.rows) { row in
                         HStack(alignment: .firstTextBaseline) {
                             Text(row.label)
