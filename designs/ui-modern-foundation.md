@@ -5,7 +5,8 @@
 
 **Status (2026-12):** foundation + activity list skeleton (issue #120), then list parity
 (issue #121: search, chips, quick filter, actions, refresh, "this week" card), then the
-activity detail and full map (issue #122, first PR), behind one switch for the whole app.
+activity detail and full map (issue #122, first PR), then the track graph, lap and swim lap
+screens on `ChartSpec` (issue #122, second PR), behind one switch for the whole app.
 Nothing changes for users unless a tester turns it on.
 
 ## Files
@@ -14,7 +15,8 @@ All new code is Swift under `ConnectStats/src/UI/`, in the ConnectStats **and** 
 targets (HealthStats compiles the shared tab bar and settings code that reference it).
 Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI.swift`,
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
-`GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`.
+`GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
+`GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`.
 
 | File | Role |
 |---|---|
@@ -39,8 +41,15 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Detail/ActivityDetailStore.swift` | `@MainActor @Observable` store: current activity, summary on main, map + chart on the worker |
 | `Detail/ActivityDetailView.swift` | SwiftUI detail screen and its cards |
 | `Detail/ActivityFullMapView.swift` | Full map screen |
-| `Detail/ModernActivityDetailViewController.swift` | Detail tab host, pushes the full map and the legacy lap / graph screens |
-| `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift, builds the legacy lap / swim lap / track graph controllers |
+| `ViewModels/TrackGraphSeries.swift` | Plain rows (`nil` = missing) for the track graph: stop breaks, smoothing in m/s, the legacy auto window |
+| `ViewModels/TrackChartSpecBuilder.swift` | Rows → `ChartSpec` (line, scatter, steps, curve, lap and stroke bands), palette slots |
+| `ViewModels/TrackGraphModel.swift` | `TrackGraphConfig` (what the user picked), `TrackGraphData` (read from the activity), `TrackGraphBuilder` → `TrackGraphModel` |
+| `ViewModels/TrackGraphSource.swift` | Reads `TrackGraphData` through the legacy engine (series, best rolling, histogram, zones, cumulative difference, scatter pairing) |
+| `ViewModels/LapDetailModel.swift` | Lap summary under the chart: lap row, values by category, swim lengths |
+| `Detail/TrackGraphStore.swift` | `@MainActor @Observable` store for the track graph / lap screen, builds on the worker |
+| `Detail/TrackGraphScreen.swift` | SwiftUI track graph, lap and swim lap screen (one screen), `TrackGraphStyle` |
+| `Detail/ModernActivityDetailViewController.swift` | Detail tab host, pushes the full map and the track graph / lap screen |
+| `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift (its legacy lap / graph builders are unused since PR 2) |
 
 Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.ColorToken`.
 
@@ -280,14 +289,60 @@ an -Onone test run asserts 10x and prints the time.
   Compare activity = grey track behind (legacy colours by cumulative difference instead).
   Map type is remembered in `UserDefaults` (`net.ro-z.connectstats.modern.mapType`), not `CONFIG_USE_MAP`.
 - **Chart card is provisional:** one track field over elapsed minutes, field menu, compare
-  behind, y reversed when lower is better, tap opens the legacy track graph. The series is
+  behind, y reversed when lower is better, tap opens the track graph screen. The series is
   thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.
   Thinning can drop short peaks, so the card is not for reading extremes (max HR, power).
-- Pushed screens through `GCModernDetailBridge`: legacy lap / swim lap and track graph (a
-  fresh `GCTrackStats`, not the inline graph's configuration).
+- Pushed screens (PR 1): legacy lap / swim lap and track graph through `GCModernDetailBridge` (a
+  fresh `GCTrackStats`, not the inline graph's configuration). Replaced in PR 2 by `TrackGraphScreen`.
 - Not carried over yet (PR 2 or later): map tap-for-point info, lap panel, "fastest unit"
   markers, inline graph style cycling and swipe; the list's long-press preview is still the
   legacy one; detail snapshot tests.
+
+## Track graph, lap and swim lap screens (issue #122, second PR)
+
+Spec: `ui-modernization.md` §5.2, decided with Brice 2026-12-03. One SwiftUI screen
+(`TrackGraphScreen`) serves the track graph (tap on a graphable field or the chart card) and
+the lap screen (tap on a lap: same chart, `lapIndex` set, the lap highlighted, the lap's
+values under it, prev/next lap in the toolbar). For swims the lap screen also lists the
+lengths with their stroke, and the strokes colour the chart.
+
+- **Layers.** `TrackGraphSource` (worker, legacy engine) → `TrackGraphData` → pure
+  `TrackGraphBuilder` → `TrackGraphModel` with a `ChartSpec` → rzutils `ChartView`. Every
+  statistic is the legacy one (histogram 30 buckets, zone buckets, best rolling and its
+  standardized curve, cumulative difference, scatter pairing by interpolation and the
+  regression). The only computation done here is the smoothing, see below. Builders are unit
+  tested on plain rows; nothing there reads `GCActivity`.
+- **Only the selected view is computed.** Changing the view, field or axis rebuilds on the
+  worker; `generation` drops stale builds, as in the detail store.
+- **Missing is `nil`, never 0.** A non-finite value, a point with no value and a pace of 0 or
+  less are missing. The standard filter drops speeds below `CONFIG_FILTER_SPEED_BELOW`, so a
+  stop leaves no row at all: `breaking(at:)` inserts a missing row at every trackpoint x the
+  serie lacks, for speed and pace only (a power or cadence of 0 is a value).
+- **Smoothing** keeps the legacy sample window (auto = `estimateMovingAverageFor`, ported and
+  tested against legacy; off, or 10 to 600 samples in the menu; second field fixed 10 when noisy) but
+  averages in m/s and converts back to pace. A missing row restarts the window, so stops
+  still break the line, and the first rows of a segment average what is there (legacy counted
+  missing as 0 and dropped the first rows). Display only: no calculated track or cache
+  changes.
+- **Views** offered per field: line always; rolling best and histogram for speed, HR and
+  power, not for swims (legacy list); time in zone when a zone calculator exists (for a lap:
+  the lap's time over the activity's, same buckets); compare when a compare activity is
+  set, for any field (legacy offered the cumulative difference from speed only).
+- **Axes.** x is elapsed time or distance (display unit), never reversed. A pace axis is
+  reversed and fits `.upTo(0.98)`; other axes fit everything. Power rolling best is on a
+  linear x: rzutils has no log axis yet.
+- **Colour.** The second field as colour uses the rzutils gradient; the legend names the ends
+  (low/high, slow/fast) because `ChartView` fits the colours to the visible window, so fixed
+  numbers would be wrong after a zoom. Palette slots are fixed in
+  `TrackChartSpecBuilder.Palette` and filled by `TrackGraphStyle` from the theme.
+- **ChartView keeps its zoom in `@State`:** the screen sets `.id()` from the chart identity
+  (field, view, axis, lap), so a new chart starts unzoomed.
+- **Lap values** come from `lap.availableFields(in:)` grouped by
+  `GCFields.categorizeAndOrder` and the lap field mapping, converted to the display unit,
+  category titles through `GCFieldsCategory.displayName(forCategory:)` (on main, its cache
+  is not locked). A stored 0 is shown (0 m of ascent is a value), as legacy.
+- Dropped on purpose (spec): the single-lap map on the lap screen, cumulative and buckets
+  views, the legacy options screen.
 
 ## Not here yet
 
