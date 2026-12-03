@@ -66,6 +66,11 @@ enum StatsSource {
         let available = Set(holder.availableFields().map(\.key))
         var bucket = StatsBucket(start: start, count: 0)
         for metric in StatsMetric.allCases {
+            // Cadence across sports mixes rpm and steps per minute, and the legacy "all"
+            // field is whichever cadence field loaded first: not shown for all sports.
+            if metric == .cadence && typeKey == GC_TYPE_ALL {
+                continue
+            }
             guard let field = GCField(for: metric.flag, andActivityType: typeKey), available.contains(field.key) else {
                 continue
             }
