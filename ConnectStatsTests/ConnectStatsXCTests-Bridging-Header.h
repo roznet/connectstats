@@ -24,3 +24,4 @@
 #import "GCHistoryFieldSummaryStats.h"
 
 #import "GCTestsSamples.h"
+#import "GCTestsHelper.h"
