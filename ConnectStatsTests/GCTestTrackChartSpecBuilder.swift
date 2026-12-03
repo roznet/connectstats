@@ -116,6 +116,7 @@ final class GCTestTrackChartSpecBuilder: XCTestCase {
         XCTAssertEqual(spec.series.map(\.mark), [.step, .step])
         XCTAssertEqual(spec.series.map(\.role), [.background, .highlight])
         XCTAssertEqual(TrackChartSpecBuilder.steps(total).series[0].role, .main)
+        XCTAssertEqual((0..<3).map { spec.series[0].x[$0] }, [1, 2, 3], "closing row one bucket after the last")
     }
 
     func testCurveWithStandardized() throws {
@@ -128,5 +129,21 @@ final class GCTestTrackChartSpecBuilder: XCTestCase {
         XCTAssertEqual(bands.map(\.start), [0, 60, 100])
         XCTAssertEqual(bands.map(\.end), [60, 100, 150])
         XCTAssertEqual(bands.map(\.name), ["Lap 1", "Lap 3", "Lap 4"])
+        typealias P = TrackChartSpecBuilder.Palette
+        XCTAssertEqual(bands.map(\.colorIndex), [P.band, P.band, P.clear], "every other lap, by lap index")
+        let lap = TrackChartSpecBuilder.lapBands(starts: [0, 60, 100], end: 150, highlight: 1, all: false) { "Lap \($0)" }
+        XCTAssertEqual(lap.map(\.colorIndex), [P.highlight])
+        XCTAssertEqual(lap.map(\.start), [60])
+    }
+
+    func testCompareIsBehindTheMainLine() throws {
+        let spec = TrackChartSpecBuilder.line(try hr(), compare: try hr())
+        XCTAssertEqual(spec.series.map(\.role), [.compare, .main])
+    }
+
+    func testHistogramXIsNeverReversed() throws {
+        let counts = Input(key: "count", name: "Pace", rows: TrackGraphSeries(x: [4, 5, 6], y: [1, 3, 2],
+                           unit: try XCTUnwrap(GCUnit(forKey: "dimensionless")), xUnit: try XCTUnwrap(GCUnit(forKey: "minperkm"))))
+        XCTAssertFalse(TrackChartSpecBuilder.steps(counts).x.reversed)
     }
 }

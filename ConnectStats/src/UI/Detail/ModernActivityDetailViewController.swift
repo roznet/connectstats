@@ -30,9 +30,8 @@ import RZUtils
 /// The modern activity detail tab (`designs/ui-modernization.md` §5.2): hosts
 /// `ActivityDetailScreen` for the organizer's current activity.
 ///
-/// Pushed screens: the full map is modern (`ActivityFullMapView`); the track graph and the
-/// lap / swim lap screens are still the legacy controllers, through
-/// `GCModernDetailBridge`, until they are redesigned (issue #122, second PR).
+/// Pushed screens: the full map (`ActivityFullMapView`), and the track graph, lap and swim
+/// lap screens, which are one screen (`TrackGraphScreen`).
 @objc(GCModernActivityDetailViewController)
 final class ModernActivityDetailViewController: UIViewController {
 
@@ -119,18 +118,25 @@ final class ModernActivityDetailViewController: UIViewController {
     }
 
     private func openTrackGraph(fieldKey: String) {
-        guard let activity = store.activity,
-              let field = GCField(forKey: fieldKey, andActivityType: activity.activityType),
-              let controller = GCModernDetailBridge.trackGraph(for: activity, field: field) else {
-            return
-        }
-        navigationController?.pushViewController(controller, animated: true)
+        guard let activity = store.activity else { return }
+        var config = TrackGraphConfig()
+        config.fieldKey = fieldKey
+        push(TrackGraphStore(activity: activity, compare: store.compareActivity(), config: config))
     }
 
+    /// The lap screen, also for swims (`garminSwimAlgorithm`): the track graph with the
+    /// lap highlighted and its values (`ui-modernization.md` §5.2).
     private func openLap(_ index: Int) {
         guard let activity = store.activity, index >= 0, index < Int(activity.lapCount()) else { return }
-        let controller = GCModernDetailBridge.lap(for: activity, lapIndex: UInt(index))
-        navigationController?.pushViewController(controller, animated: true)
+        var config = TrackGraphConfig()
+        config.fieldKey = store.chart?.fieldKey
+        config.lapIndex = index
+        push(TrackGraphStore(activity: activity, compare: store.compareActivity(), config: config))
+    }
+
+    private func push(_ graph: TrackGraphStore) {
+        let host = UIHostingController(rootView: TrackGraphScreen(store: graph))
+        navigationController?.pushViewController(host, animated: true)
     }
 
     private func showText(title: String, text: String) {
