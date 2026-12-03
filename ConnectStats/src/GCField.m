@@ -339,6 +339,10 @@ static void registerInCache(GCField*field){
         watt = [GCUnit unitForKey:@"watt"];
         RZRetain(watt);
     });
+    // A max or min power is a peak, not an average to weight by time.
+    if( self.isMax || self.isMin ){
+        return false;
+    }
     GCUnit * unit = self.unit;
     return unit != nil && watt != nil && [unit canConvertTo:watt];
 }
