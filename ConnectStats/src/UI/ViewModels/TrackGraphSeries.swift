@@ -99,10 +99,15 @@ struct TrackGraphSeries: Equatable {
     /// The standard filter drops speeds below a threshold (`CONFIG_FILTER_SPEED_BELOW`),
     /// so a stop recorded as speed 0 leaves no row and the line would be drawn straight
     /// across it. Only for speed and pace: a power or cadence of 0 is a value.
+    ///
+    /// x must be computed the same way on both sides (exact match). On the distance axis a
+    /// stop repeats the previous distance, which the serie already has: no break there,
+    /// and none is needed, a stop takes no width on that axis.
     func breaking(at trackX: [Double]) -> TrackGraphSeries {
         guard !trackX.isEmpty else { return self }
-        let present = Set(x)
-        let missing = trackX.filter { !present.contains($0) }
+        var present = Set(x)
+        // One missing row per x, even when several trackpoints share it.
+        let missing = trackX.filter { present.insert($0).inserted }
         guard !missing.isEmpty else { return self }
         var rv = TrackGraphSeries(x: x + missing, y: y + missing.map { _ in nil }, unit: unit, xUnit: xUnit)
         rv.sortByX()
@@ -169,12 +174,17 @@ struct TrackGraphSeries: Equatable {
             }
             if samples.count < window {
                 samples.append(value)
+                sum += value
             } else {
                 sum -= samples[head]
                 samples[head] = value
+                sum += value
                 head = (head + 1) % window
+                // Once per window, so the running sum never drifts on a long segment.
+                if head == 0 {
+                    sum = samples.reduce(0, +)
+                }
             }
-            sum += value
             out.append(sum / Double(samples.count))
         }
         return TrackGraphSeries(x: x, y: out, unit: base, xUnit: xUnit).converted(to: unit)

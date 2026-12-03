@@ -102,9 +102,26 @@ struct TrackGraphScreen: View {
         }
     }
 
+    /// What makes a new chart, which starts unzoomed (`ChartView` keeps its zoom in
+    /// `@State`). Smoothing and lap bands keep the zoom.
     struct ChartIdentity: Hashable {
         let activityId: String
-        let config: TrackGraphConfig
+        let fieldKey: String?
+        let secondKey: String?
+        let secondRole: TrackGraphConfig.SecondRole
+        let view: TrackGraphConfig.View
+        let distanceAxis: Bool
+        let lapIndex: Int?
+
+        init(activityId: String, config: TrackGraphConfig) {
+            self.activityId = activityId
+            fieldKey = config.fieldKey
+            secondKey = config.secondKey
+            secondRole = config.secondRole
+            view = config.view
+            distanceAxis = config.distanceAxis
+            lapIndex = config.lapIndex
+        }
     }
 
     @ViewBuilder

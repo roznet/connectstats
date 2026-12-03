@@ -317,7 +317,10 @@ lengths with their stroke, and the strokes colour the chart.
 - **Missing is `nil`, never 0.** A non-finite value, a point with no value and a pace of 0 or
   less are missing. The standard filter drops speeds below `CONFIG_FILTER_SPEED_BELOW`, so a
   stop leaves no row at all: `breaking(at:)` inserts a missing row at every trackpoint x the
-  serie lacks, for speed and pace only (a power or cadence of 0 is a value).
+  serie lacks, for speed and pace only (a power or cadence of 0 is a value). Matching is by
+  exact x, so both sides compute x the same way (tested on the distance axis). On the
+  distance axis a stop repeats its distance: it takes no width, so there is no break and
+  the smoothing window does not restart there, unlike on the time axis.
 - **Smoothing** keeps the legacy sample window (auto = `estimateMovingAverageFor`, ported and
   tested against legacy; off, or 10 to 600 samples in the menu; second field fixed 10 when noisy) but
   averages in m/s and converts back to pace. A missing row restarts the window, so stops
@@ -336,7 +339,11 @@ lengths with their stroke, and the strokes colour the chart.
   numbers would be wrong after a zoom. Palette slots are fixed in
   `TrackChartSpecBuilder.Palette` and filled by `TrackGraphStyle` from the theme.
 - **ChartView keeps its zoom in `@State`:** the screen sets `.id()` from the chart identity
-  (field, view, axis, lap), so a new chart starts unzoomed.
+  (fields, second role, view, axis, lap), so a new chart starts unzoomed; changing smoothing
+  or lap bands keeps the zoom.
+- **Lap focus:** for a lap, the store calls `focusOnLapIndex:` after loading trackpoints, as
+  the legacy lap screen; for a compound lap it reassigns shared trackpoints to that lap on the
+  shared activity and is never undone (legacy behaviour).
 - **Lap values** come from `lap.availableFields(in:)` grouped by
   `GCFields.categorizeAndOrder` and the lap field mapping, converted to the display unit,
   category titles through `GCFieldsCategory.displayName(forCategory:)` (on main, its cache
