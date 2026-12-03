@@ -102,7 +102,8 @@ struct TrackGraphSeries: Equatable {
     ///
     /// x must be computed the same way on both sides (exact match). On the distance axis a
     /// stop repeats the previous distance, which the serie already has: no break there,
-    /// and none is needed, a stop takes no width on that axis.
+    /// and none is needed, a stop takes no width on that axis. A slow point the filter
+    /// dropped while still moving has its own x, so it breaks the line on both axes.
     func breaking(at trackX: [Double]) -> TrackGraphSeries {
         guard !trackX.isEmpty else { return self }
         var present = Set(x)

@@ -320,7 +320,10 @@ lengths with their stroke, and the strokes colour the chart.
   serie lacks, for speed and pace only (a power or cadence of 0 is a value). Matching is by
   exact x, so both sides compute x the same way (tested on the distance axis). On the
   distance axis a stop repeats its distance: it takes no width, so there is no break and
-  the smoothing window does not restart there, unlike on the time axis.
+  the smoothing window does not restart there, unlike on the time axis. A slow point dropped
+  by the filter while still moving has its own distance, so it breaks the line on both axes.
+- **Lap starts** are each lap's first trackpoint. A lap with no trackpoint starts where the
+  next lap does (or at the end), so it has no band and its neighbours keep their ranges.
 - **Smoothing** keeps the legacy sample window (auto = `estimateMovingAverageFor`, ported and
   tested against legacy; off, or 10 to 600 samples in the menu; second field fixed 10 when noisy) but
   averages in m/s and converts back to pace. A missing row restarts the window, so stops
@@ -343,7 +346,9 @@ lengths with their stroke, and the strokes colour the chart.
   or lap bands keeps the zoom.
 - **Lap focus:** for a lap, the store calls `focusOnLapIndex:` after loading trackpoints, as
   the legacy lap screen; for a compound lap it reassigns shared trackpoints to that lap on the
-  shared activity and is never undone (legacy behaviour).
+  shared activity and is never undone (legacy behaviour). Known shared-state hazard: the
+  modern detail's lap list and the bands read the same activity, so they see the reassigned
+  laps after a compound lap was opened.
 - **Lap values** come from `lap.availableFields(in:)` grouped by
   `GCFields.categorizeAndOrder` and the lap field mapping, converted to the display unit,
   category titles through `GCFieldsCategory.displayName(forCategory:)` (on main, its cache

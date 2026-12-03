@@ -47,20 +47,9 @@ enum TrackGraphSource {
                            rows: rows(activity, other, distanceAxis: distanceAxis, distanceUnit: distanceUnit))
         }
 
-        // Laps start at their first trackpoint. A lap with none keeps the previous start
-        // (an empty band), so indices stay lap indices.
-        let lapCount = Int(activity.lapCount())
-        var lapStarts: [Double] = Array(repeating: .nan, count: lapCount)
-        for (i, point) in points.enumerated() where Int(point.lapIndex) < lapCount && lapStarts[Int(point.lapIndex)].isNaN {
-            lapStarts[Int(point.lapIndex)] = trackX[i]
-        }
-        var previous = trackX.first ?? 0
-        lapStarts = lapStarts.map { start in
-            if start.isNaN { return previous }
-            previous = start
-            return start
-        }
         let end = trackX.last ?? 0
+        let lapStarts = lapStarts(lapIndices: points.map { Int($0.lapIndex) }, trackX: trackX,
+                                  lapCount: Int(activity.lapCount()), end: end)
 
         var lengths: [TrackChartSpecBuilder.Length] = []
         if activity.garminSwimAlgorithm {
@@ -128,6 +117,27 @@ enum TrackGraphSource {
             }
         }
         return data
+    }
+
+    // MARK: Laps
+
+    /// The start x of every lap: its first trackpoint. A lap with no trackpoint starts where
+    /// the next one does (`end` if none follows), so its band is empty and its neighbours
+    /// keep their ranges. Indices stay lap indices.
+    static func lapStarts(lapIndices: [Int], trackX: [Double], lapCount: Int, end: Double) -> [Double] {
+        var starts: [Double?] = Array(repeating: nil, count: max(lapCount, 0))
+        for (i, lap) in zip(lapIndices.indices, lapIndices) where lap >= 0 && lap < starts.count && starts[lap] == nil {
+            starts[lap] = trackX[i]
+        }
+        var next = end
+        for lap in starts.indices.reversed() {
+            if let start = starts[lap] {
+                next = start
+            } else {
+                starts[lap] = next
+            }
+        }
+        return starts.map { $0 ?? end }
     }
 
     // MARK: Series
