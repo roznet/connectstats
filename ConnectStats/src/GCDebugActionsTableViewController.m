@@ -94,15 +94,19 @@
 }
 
 -(void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath{
-    SEL selector = NSSelectorFromString([NSString stringWithFormat:@"action%@", self.availableActions[indexPath.row]]);
+    [self runAction:self.availableActions[indexPath.row]];
+    [tableView reloadData];
+}
+
+-(void)runAction:(NSString*)name{
+    SEL selector = NSSelectorFromString([NSString stringWithFormat:@"action%@", name]);
     if ([self respondsToSelector:selector]) {
         RZLog(RZLogInfo, @"Executing %@", NSStringFromSelector(selector));
         [self performSelector:selector withObject:nil afterDelay:0.0];
     }
-    [tableView reloadData];
 }
 
--(NSArray*)listActions{
+-(NSArray<NSString*>*)listActions{
     Class cls = [self class];
     NSMutableArray * rv = [NSMutableArray array];
     

@@ -55,6 +55,8 @@ struct FilterSettingsScreen: View {
     /// Bumped after every write so the bindings read the stored values again.
     @State private var version = 0
 
+    init() {}
+
     var body: some View {
         Form {
             Section {

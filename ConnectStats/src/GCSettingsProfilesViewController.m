@@ -284,7 +284,6 @@
                                                                     }];
 
 
-                                                [[GCAppGlobal organizer] deleteAllActivities];
                                             }]];
     if (self.tabBarController) {
         [self.tabBarController presentViewController:alert animated:YES completion:nil];

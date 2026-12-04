@@ -27,4 +27,9 @@
 
 @interface GCDebugActionsTableViewController : UITableViewController
 
+/// The `action...` methods, without the prefix (also listed by the modern debug screen).
+-(NSArray<NSString*>*)listActions;
+/// Runs `action<name>` on the next run loop, as a tap on its row.
+-(void)runAction:(NSString*)name;
+
 @end

@@ -47,6 +47,11 @@
 		F32288EFB7091E3C0045F558 /* ModernCalendarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D0E3746202600025DFA36D /* ModernCalendarViewController.swift */; };
 		C44EDC62DF8A9CD9A4225737 /* DayMarkersBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727CF931A3BAF47864CF1107 /* DayMarkersBuilder.swift */; };
 		E26616CF9EC855DEE9263408 /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */; };
+		817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
+		A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
+		BAC8465DA708AA511BD0BAC6 /* LogScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72299C7B669A6A7D43D04013 /* LogScreen.swift */; };
+		9F019664D99A22E64C26DC42 /* HealthZonesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */; };
+		42DD6133BA2AA3AF7ABB3533 /* ProfilesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF437FDF2725C066158B10C /* ProfilesScreen.swift */; };
 		9F22FCA47185EA24C3F0596D /* ModernSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */; };
 		46DDFB98615FD212BB14E470 /* FilterSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0050C30F43EB49B5505899BC /* FilterSettingsScreen.swift */; };
 		FB738A7D1EA4852D029FFD96 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891032C6C0619E9E74347045 /* SettingsScreen.swift */; };
@@ -58,6 +63,11 @@
 		78BDD419F2D881348D5BEF8A /* ModernCalendarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D0E3746202600025DFA36D /* ModernCalendarViewController.swift */; };
 		5235868D2AD6DC8D529FAB97 /* DayMarkersBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727CF931A3BAF47864CF1107 /* DayMarkersBuilder.swift */; };
 		DC95280AA5923FB0F626BE94 /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */; };
+		5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
+		4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
+		846653BF92CF7F742904CAC8 /* LogScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72299C7B669A6A7D43D04013 /* LogScreen.swift */; };
+		57D18193E505E4001CCD2DE8 /* HealthZonesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */; };
+		B7E388E608D6C4A891835319 /* ProfilesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF437FDF2725C066158B10C /* ProfilesScreen.swift */; };
 		B2556DCA799AF9C98AB42A71 /* ModernSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */; };
 		5FBA3103518E00F606F6CA4A /* FilterSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0050C30F43EB49B5505899BC /* FilterSettingsScreen.swift */; };
 		59E2120EF9494E8FFE917CDE /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891032C6C0619E9E74347045 /* SettingsScreen.swift */; };
@@ -1451,6 +1461,11 @@
 		A8D0E3746202600025DFA36D /* ModernCalendarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernCalendarViewController.swift; sourceTree = "<group>"; };
 		727CF931A3BAF47864CF1107 /* DayMarkersBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayMarkersBuilder.swift; sourceTree = "<group>"; };
 		2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsModel.swift; sourceTree = "<group>"; };
+		070B2B7D9D455CFB71219822 /* CacheScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheScreen.swift; sourceTree = "<group>"; };
+		DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugActionsScreen.swift; sourceTree = "<group>"; };
+		72299C7B669A6A7D43D04013 /* LogScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogScreen.swift; sourceTree = "<group>"; };
+		891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthZonesScreen.swift; sourceTree = "<group>"; };
+		CDF437FDF2725C066158B10C /* ProfilesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilesScreen.swift; sourceTree = "<group>"; };
 		174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernSettingsViewController.swift; sourceTree = "<group>"; };
 		0050C30F43EB49B5505899BC /* FilterSettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterSettingsScreen.swift; sourceTree = "<group>"; };
 		891032C6C0619E9E74347045 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
@@ -2546,6 +2561,11 @@
 			isa = PBXGroup;
 			children = (
 				2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */,
+				070B2B7D9D455CFB71219822 /* CacheScreen.swift */,
+				DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */,
+				72299C7B669A6A7D43D04013 /* LogScreen.swift */,
+				891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */,
+				CDF437FDF2725C066158B10C /* ProfilesScreen.swift */,
 				174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */,
 				0050C30F43EB49B5505899BC /* FilterSettingsScreen.swift */,
 				891032C6C0619E9E74347045 /* SettingsScreen.swift */,
@@ -5466,6 +5486,11 @@
 				970BAE4847A9796CE52D63FF /* PeriodSummary.swift in Sources */,
 				C44EDC62DF8A9CD9A4225737 /* DayMarkersBuilder.swift in Sources */,
 				E26616CF9EC855DEE9263408 /* SettingsModel.swift in Sources */,
+				817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */,
+				A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */,
+				BAC8465DA708AA511BD0BAC6 /* LogScreen.swift in Sources */,
+				9F019664D99A22E64C26DC42 /* HealthZonesScreen.swift in Sources */,
+				42DD6133BA2AA3AF7ABB3533 /* ProfilesScreen.swift in Sources */,
 				9F22FCA47185EA24C3F0596D /* ModernSettingsViewController.swift in Sources */,
 				46DDFB98615FD212BB14E470 /* FilterSettingsScreen.swift in Sources */,
 				FB738A7D1EA4852D029FFD96 /* SettingsScreen.swift in Sources */,
@@ -5847,6 +5872,11 @@
 				8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */,
 				5235868D2AD6DC8D529FAB97 /* DayMarkersBuilder.swift in Sources */,
 				DC95280AA5923FB0F626BE94 /* SettingsModel.swift in Sources */,
+				5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */,
+				4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */,
+				846653BF92CF7F742904CAC8 /* LogScreen.swift in Sources */,
+				57D18193E505E4001CCD2DE8 /* HealthZonesScreen.swift in Sources */,
+				B7E388E608D6C4A891835319 /* ProfilesScreen.swift in Sources */,
 				B2556DCA799AF9C98AB42A71 /* ModernSettingsViewController.swift in Sources */,
 				5FBA3103518E00F606F6CA4A /* FilterSettingsScreen.swift in Sources */,
 				59E2120EF9494E8FFE917CDE /* SettingsScreen.swift in Sources */,

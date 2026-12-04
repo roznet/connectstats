@@ -25,6 +25,8 @@
 
 #import <UIKit/UIKit.h>
 
+@class GCHealthZoneCalculator;
+
 NS_ASSUME_NONNULL_BEGIN
 
 /// One choice setting (units, first day of week, ...): its labels and the selected index.
@@ -86,13 +88,43 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
 +(BOOL)hasDiagnostics;
 +(BOOL)hasErrorFiles;
 
+// Profiles (same calls as GCSettingsProfilesViewController).
++(NSArray<NSString*>*)profileNames;
++(NSArray<NSNumber*>*)profileActivityCounts;
++(NSInteger)currentProfileIndex;
+/// Switches to the profile, or creates it when the name is new.
++(void)addOrSelectProfile:(NSString*)name NS_SWIFT_NAME(addOrSelectProfile(_:));
+/// False when the name is taken.
++(BOOL)renameCurrentProfile:(NSString*)name NS_SWIFT_NAME(renameCurrentProfile(_:));
++(void)deleteCurrentProfile;
+/// Activities from the most recent to the current one (`currentActivityIndex + 1`).
++(NSInteger)countOfRecentActivitiesToDelete;
++(void)deleteRecentActivities;
++(void)deleteAllActivities;
++(void)computeBestForOlderActivities;
++(void)downloadMissingDetails;
+
+// Health zones (same calls as GCHealthViewController).
++(NSArray<NSString*>*)zoneSourceKeys;
++(NSString*)zoneSourceDescription:(NSString*)sourceKey NS_SWIFT_NAME(zoneSourceDescription(_:));
++(NSString*)preferredZoneSourceKey;
++(void)setPreferredZoneSourceKey:(NSString*)sourceKey NS_SWIFT_NAME(setPreferredZoneSourceKey(_:));
++(NSArray<GCHealthZoneCalculator*>*)zoneCalculatorsForSourceKey:(NSString*)sourceKey NS_SWIFT_NAME(zoneCalculators(forSourceKey:));
+/// The field name ("Power" when the field has none) and the zone ceilings.
++(NSString*)zoneCalculatorTitle:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(zoneCalculatorTitle(_:));
++(NSString*)zoneCalculatorSummary:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(zoneCalculatorSummary(_:));
++(GCHealthZoneCalculator*)manualZoneCalculatorFrom:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(manualZoneCalculator(from:));
+/// Saves edited zones as the manual zones of their field.
++(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(saveManualZoneCalculator(_:));
++(void)refreshZones;
+
+// Debug actions (GCDebugActionsTableViewController's action methods).
++(NSArray<NSString*>*)debugActionNames;
++(NSString*)debugActionTitle:(NSString*)name NS_SWIFT_NAME(debugActionTitle(_:));
++(void)runDebugAction:(NSString*)name NS_SWIFT_NAME(runDebugAction(_:));
+
 // Legacy screens, pushed until they are rewritten.
 +(UIViewController*)servicesController;
-+(UIViewController*)profilesController;
-+(UIViewController*)healthController;
-+(UIViewController*)helpController;
-+(UIViewController*)logController;
-+(UIViewController*)debugActionsController;
 +(UIViewController*)bugReportControllerIncludingErrorFiles:(BOOL)includeErrors NS_SWIFT_NAME(bugReportController(includingErrorFiles:));
 
 @end
