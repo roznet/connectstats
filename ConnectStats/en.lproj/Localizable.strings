@@ -860,3 +860,33 @@
 "ui.settings.cache.delete" = "Delete files";
 "ui.settings.cache.delete.message" = "Delete these files from the cache?";
 "ui.settings.cache.delete.tracks" = "Deleting track files is strongly discouraged: the activities lose their graphs and maps until downloaded again. Delete anyway?";
+
+/* Modern services settings (#124) */
+"ui.services.garmin" = "Garmin";
+"ui.services.strava" = "Strava";
+"ui.services.healthkit" = "Apple Health";
+"ui.services.options" = "Import options";
+"ui.services.download" = "Download activities";
+"ui.services.source" = "Source";
+"ui.services.config" = "Server";
+"ui.services.debugKey" = "Debug key";
+"ui.services.notifications" = "Notifications";
+"ui.services.help" = "Garmin service setup help";
+"ui.services.healthkit.enable" = "Use Health data";
+"ui.services.healthkit.daily" = "Include daily steps";
+"ui.services.healthkit.workout" = "Include workouts";
+"ui.services.healthkit.unsupported" = "Not supported by this device";
+"ui.services.downloadDetails" = "Download details in advance";
+"ui.services.duplicateImport" = "Ignore duplicates from services";
+"ui.services.duplicateLoad" = "Ignore existing duplicates";
+"ui.services.forceReload" = "Reload all old activities";
+"ui.services.signout" = "Sign out";
+"ui.services.signout.title" = "Sign out?";
+"ui.services.signout.message" = "Do you want to sign out of %@?";
+"ui.services.reload.title" = "Reload everything?";
+"ui.services.reload.message" = "This downloads your full history of activities again from every service you are signed in to.";
+"ui.services.reload.confirm" = "Download all";
+"ui.services.garmin.name" = "Garmin login name";
+"ui.services.garmin.password" = "Password";
+"ui.services.garmin.password.saved" = "Password (saved)";
+"ui.services.garmin.signin" = "Save and sign in";

@@ -28,8 +28,10 @@
 		5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */; };
 		D9FB564E77BFEA50E9FE7C56 /* GCModernStatsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */; };
 		98CA29ECEAC41A2A2028864E /* GCModernSettingsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */; };
+		B214DD663BB30A077B70867A /* GCModernServicesBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */; };
 		45D6699EB4682D619247F91A /* GCModernStatsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */; };
 		EF7F8A27F27A4CE7FABC9EFF /* GCModernSettingsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */; };
+		05ECB4913E2DF9BAA32F2259 /* GCModernServicesBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */; };
 		E59D98B4BF3F69ABD5F39C85 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28B6D79659BDF0F9CF5783A /* Theme.swift */; };
 		184596A607F5AB591E157A24 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28B6D79659BDF0F9CF5783A /* Theme.swift */; };
 		8F958B7806C6525FE54A28F0 /* MetricFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D24E3CA179D8463F33D3FD6E /* MetricFormatter.swift */; };
@@ -47,6 +49,9 @@
 		F32288EFB7091E3C0045F558 /* ModernCalendarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D0E3746202600025DFA36D /* ModernCalendarViewController.swift */; };
 		C44EDC62DF8A9CD9A4225737 /* DayMarkersBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727CF931A3BAF47864CF1107 /* DayMarkersBuilder.swift */; };
 		E26616CF9EC855DEE9263408 /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */; };
+		7D2B56151523D550C2FB31FB /* ServicesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74AC61C6198F4A90E024958 /* ServicesScreen.swift */; };
+		AB3CED8984FB833909884EEF /* ServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2411C967935408227998CB65 /* ServicesStore.swift */; };
+		E93111B8677FF94E7E1E3F35 /* ServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */; };
 		817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
 		BAC8465DA708AA511BD0BAC6 /* LogScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72299C7B669A6A7D43D04013 /* LogScreen.swift */; };
@@ -63,6 +68,9 @@
 		78BDD419F2D881348D5BEF8A /* ModernCalendarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D0E3746202600025DFA36D /* ModernCalendarViewController.swift */; };
 		5235868D2AD6DC8D529FAB97 /* DayMarkersBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 727CF931A3BAF47864CF1107 /* DayMarkersBuilder.swift */; };
 		DC95280AA5923FB0F626BE94 /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */; };
+		C853A702801829E3D8180DC8 /* ServicesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74AC61C6198F4A90E024958 /* ServicesScreen.swift */; };
+		C2787C0AE755872B2D880BBE /* ServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2411C967935408227998CB65 /* ServicesStore.swift */; };
+		011C7807C0CBD393680BE201 /* ServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */; };
 		5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
 		846653BF92CF7F742904CAC8 /* LogScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72299C7B669A6A7D43D04013 /* LogScreen.swift */; };
@@ -74,6 +82,7 @@
 		BAEE5CF2F7ED6304939B0485 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4052523974637F5EF58624 /* SettingsStore.swift */; };
 		8563E2AC21E384BE3986F3EB /* GCTestModernCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25BE10E488B54D11BF3A712C /* GCTestModernCalendar.swift */; };
 		0A30D7569F9758433442C184 /* GCTestSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04440D7C6A4ECC83FEE6DA9 /* GCTestSettingsModel.swift */; };
+		5938D05F6FFC8F401D5CDD88 /* GCTestServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35F95F7120DA0440F8DAF6DE /* GCTestServicesModel.swift */; };
 		DE367FD92163F869D3C5ADBB /* GCTestDayMarkersBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B108F41B9CE4047603D6FB /* GCTestDayMarkersBuilder.swift */; };
 		4714948B0920FE73460415CC /* ActivityRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */; };
 		970BAE4847A9796CE52D63FF /* PeriodSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */; };
@@ -1449,6 +1458,8 @@
 		07876FB9FB04589329E31839 /* GCModernSettingsBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCModernSettingsBridge.h; path = src/GCModernSettingsBridge.h; sourceTree = "<group>"; };
 		772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernStatsBridge.m; path = src/GCModernStatsBridge.m; sourceTree = "<group>"; };
 		6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernSettingsBridge.m; path = src/GCModernSettingsBridge.m; sourceTree = "<group>"; };
+		9BCD2F655981E7F5B40C611F /* GCModernServicesBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCModernServicesBridge.h; path = src/GCModernServicesBridge.h; sourceTree = "<group>"; };
+		63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernServicesBridge.m; path = src/GCModernServicesBridge.m; sourceTree = "<group>"; };
 		B28B6D79659BDF0F9CF5783A /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		D24E3CA179D8463F33D3FD6E /* MetricFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricFormatter.swift; sourceTree = "<group>"; };
 		424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelObserver.swift; sourceTree = "<group>"; };
@@ -1461,6 +1472,9 @@
 		A8D0E3746202600025DFA36D /* ModernCalendarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernCalendarViewController.swift; sourceTree = "<group>"; };
 		727CF931A3BAF47864CF1107 /* DayMarkersBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayMarkersBuilder.swift; sourceTree = "<group>"; };
 		2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsModel.swift; sourceTree = "<group>"; };
+		E74AC61C6198F4A90E024958 /* ServicesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesScreen.swift; sourceTree = "<group>"; };
+		2411C967935408227998CB65 /* ServicesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesStore.swift; sourceTree = "<group>"; };
+		D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesModel.swift; sourceTree = "<group>"; };
 		070B2B7D9D455CFB71219822 /* CacheScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheScreen.swift; sourceTree = "<group>"; };
 		DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugActionsScreen.swift; sourceTree = "<group>"; };
 		72299C7B669A6A7D43D04013 /* LogScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogScreen.swift; sourceTree = "<group>"; };
@@ -1472,6 +1486,7 @@
 		7D4052523974637F5EF58624 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		25BE10E488B54D11BF3A712C /* GCTestModernCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernCalendar.swift; sourceTree = "<group>"; };
 		F04440D7C6A4ECC83FEE6DA9 /* GCTestSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestSettingsModel.swift; sourceTree = "<group>"; };
+		35F95F7120DA0440F8DAF6DE /* GCTestServicesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestServicesModel.swift; sourceTree = "<group>"; };
 		26B108F41B9CE4047603D6FB /* GCTestDayMarkersBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestDayMarkersBuilder.swift; sourceTree = "<group>"; };
 		06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodSummary.swift; sourceTree = "<group>"; };
 		F0B208CF5B11C055A52B38A2 /* ActivityRowBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRowBuilder.swift; sourceTree = "<group>"; };
@@ -2561,6 +2576,9 @@
 			isa = PBXGroup;
 			children = (
 				2EEA896506F3D7CB6817FF16 /* SettingsModel.swift */,
+				E74AC61C6198F4A90E024958 /* ServicesScreen.swift */,
+				2411C967935408227998CB65 /* ServicesStore.swift */,
+				D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */,
 				070B2B7D9D455CFB71219822 /* CacheScreen.swift */,
 				DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */,
 				72299C7B669A6A7D43D04013 /* LogScreen.swift */,
@@ -3735,6 +3753,7 @@
 				26B108F41B9CE4047603D6FB /* GCTestDayMarkersBuilder.swift */,
 				25BE10E488B54D11BF3A712C /* GCTestModernCalendar.swift */,
 				F04440D7C6A4ECC83FEE6DA9 /* GCTestSettingsModel.swift */,
+				35F95F7120DA0440F8DAF6DE /* GCTestServicesModel.swift */,
 				378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */,
 				34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */,
 				256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */,
@@ -4343,6 +4362,8 @@
 				07876FB9FB04589329E31839 /* GCModernSettingsBridge.h */,
 				772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */,
 				6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */,
+				9BCD2F655981E7F5B40C611F /* GCModernServicesBridge.h */,
+				63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */,
 				42D8BEE5256FED0F0051903E /* GCActivityDetailViewController.swift */,
 			);
 			name = ActivityDetail;
@@ -5474,6 +5495,7 @@
 				9AF2FE1B9D477AC31082A0C4 /* ModernStatsViewController.swift in Sources */,
 				D9FB564E77BFEA50E9FE7C56 /* GCModernStatsBridge.m in Sources */,
 				98CA29ECEAC41A2A2028864E /* GCModernSettingsBridge.m in Sources */,
+				B214DD663BB30A077B70867A /* GCModernServicesBridge.m in Sources */,
 				14C122B489369FA5C697CFB2 /* ActivityDetailView.swift in Sources */,
 				22C926FA92D8C3077F4893BA /* ActivityFullMapView.swift in Sources */,
 				AC8E817AF1E8F7E1B7CBA31B /* ModernActivityDetailViewController.swift in Sources */,
@@ -5486,6 +5508,9 @@
 				970BAE4847A9796CE52D63FF /* PeriodSummary.swift in Sources */,
 				C44EDC62DF8A9CD9A4225737 /* DayMarkersBuilder.swift in Sources */,
 				E26616CF9EC855DEE9263408 /* SettingsModel.swift in Sources */,
+				7D2B56151523D550C2FB31FB /* ServicesScreen.swift in Sources */,
+				AB3CED8984FB833909884EEF /* ServicesStore.swift in Sources */,
+				E93111B8677FF94E7E1E3F35 /* ServicesModel.swift in Sources */,
 				817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */,
 				A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */,
 				BAC8465DA708AA511BD0BAC6 /* LogScreen.swift in Sources */,
@@ -5860,6 +5885,7 @@
 				5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */,
 				45D6699EB4682D619247F91A /* GCModernStatsBridge.m in Sources */,
 				EF7F8A27F27A4CE7FABC9EFF /* GCModernSettingsBridge.m in Sources */,
+				05ECB4913E2DF9BAA32F2259 /* GCModernServicesBridge.m in Sources */,
 				C88F9BFF4FD7B7CFEB3E7A20 /* ActivityDetailView.swift in Sources */,
 				1A6663787BFB84633E1BC856 /* ActivityFullMapView.swift in Sources */,
 				6979A4A4C03DB852CCED48CA /* ModernActivityDetailViewController.swift in Sources */,
@@ -5872,6 +5898,9 @@
 				8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */,
 				5235868D2AD6DC8D529FAB97 /* DayMarkersBuilder.swift in Sources */,
 				DC95280AA5923FB0F626BE94 /* SettingsModel.swift in Sources */,
+				C853A702801829E3D8180DC8 /* ServicesScreen.swift in Sources */,
+				C2787C0AE755872B2D880BBE /* ServicesStore.swift in Sources */,
+				011C7807C0CBD393680BE201 /* ServicesModel.swift in Sources */,
 				5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */,
 				4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */,
 				846653BF92CF7F742904CAC8 /* LogScreen.swift in Sources */,
@@ -6147,6 +6176,7 @@
 				DE367FD92163F869D3C5ADBB /* GCTestDayMarkersBuilder.swift in Sources */,
 				8563E2AC21E384BE3986F3EB /* GCTestModernCalendar.swift in Sources */,
 				0A30D7569F9758433442C184 /* GCTestSettingsModel.swift in Sources */,
+				5938D05F6FFC8F401D5CDD88 /* GCTestServicesModel.swift in Sources */,
 				899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */,
 				1DC49077E89BC3862BA96B2C /* GCTestModernSnapshots.swift in Sources */,
 				43C03CCE10F8969C50628225 /* GCTestModernListParity.swift in Sources */,
