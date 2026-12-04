@@ -123,8 +123,7 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
 +(NSString*)debugActionTitle:(NSString*)name NS_SWIFT_NAME(debugActionTitle(_:));
 +(void)runDebugAction:(NSString*)name NS_SWIFT_NAME(runDebugAction(_:));
 
-// Legacy screens, pushed until they are rewritten.
-+(UIViewController*)servicesController;
+// The bug report form is a web page: the legacy controller that hosts it is kept.
 +(UIViewController*)bugReportControllerIncludingErrorFiles:(BOOL)includeErrors NS_SWIFT_NAME(bugReportController(includingErrorFiles:));
 
 @end
