@@ -82,6 +82,24 @@ final class ModernSettingsViewController: UIViewController {
         open(.services)
     }
 
+    /// Edits a manual copy of the zones; saving pops back to the list.
+    private func editZones(_ calculator: GCHealthZoneCalculator) {
+        let manual = GCModernSettingsBridge.manualZoneCalculator(from: calculator)
+        let screen = ZoneEditorScreen(calculator: manual, onSaved: { [weak self] in
+            self?.navigationController?.popViewController(animated: true)
+        })
+        pushHosted(screen, title: "ui.settings.zones.title")
+    }
+
+    /// Same page as the legacy help screen.
+    static let helpURL = URL(string: "https://ro-z.net/blog/connectstats/documentation/")!
+
+    private func pushHosted<Content: View>(_ view: Content, title key: String) {
+        let controller = UIHostingController(rootView: view)
+        controller.title = L10n.string(key)
+        push(controller)
+    }
+
     private func push(_ controller: UIViewController) {
         navigationController?.pushViewController(controller, animated: true)
     }
@@ -89,15 +107,20 @@ final class ModernSettingsViewController: UIViewController {
     private func open(_ row: SettingsRow) {
         switch row {
         case .services: push(GCModernSettingsBridge.servicesController())
-        case .profiles: push(GCModernSettingsBridge.profilesController())
-        case .health: push(GCModernSettingsBridge.healthController())
-        case .help: push(GCModernSettingsBridge.helpController())
-        case .log: push(GCModernSettingsBridge.logController())
-        case .debugActions: push(GCModernSettingsBridge.debugActionsController())
+        case .profiles:
+            let screen = ProfilesScreen(openCache: { [weak self] in
+                self?.pushHosted(CacheScreen(), title: "ui.settings.profiles.cache")
+            })
+            pushHosted(screen, title: "ui.settings.row.profiles")
+        case .health:
+            let screen = HealthZonesScreen(editZones: { [weak self] calculator in self?.editZones(calculator) })
+            pushHosted(screen, title: "ui.settings.row.health")
+        case .help:
+            present(SFSafariViewController(url: Self.helpURL), animated: true)
+        case .log: pushHosted(LogScreen(), title: "ui.settings.row.log")
+        case .debugActions: pushHosted(DebugActionsScreen(), title: "ui.settings.row.debugActions")
         case .filter:
-            let controller = UIHostingController(rootView: FilterSettingsScreen())
-            controller.title = L10n.string("ui.settings.row.filter")
-            push(controller)
+            pushHosted(FilterSettingsScreen(), title: "ui.settings.row.filter")
         case .blog:
             present(SFSafariViewController(url: store.openBlog()), animated: true)
         case .bugReport:
