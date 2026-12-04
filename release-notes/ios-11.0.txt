@@ -1,1 +1,3 @@
-- Redesigned, modern user interface
+- Fixed a crash that could happen while activities were loading or syncing
+- Improved reliability of best efforts and derived statistics
+- Groundwork for a redesigned interface coming in a future update
