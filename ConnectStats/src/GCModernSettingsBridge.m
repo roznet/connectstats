@@ -32,10 +32,13 @@
 #import "GCActivityType.h"
 #import "GCActivitiesCacheManagement.h"
 #import "GCSettingsServicesViewController.h"
-#import "GCSettingsProfilesViewController.h"
 #import "GCSettingsBugReportViewController.h"
-#import "GCHealthViewController.h"
-#import "GCSettingsHelpViewController.h"
+#import "GCHealthOrganizer.h"
+#import "GCHealthZoneCalculator.h"
+#import "GCHealthZone.h"
+#import "GCAppProfiles.h"
+#import "GCActivitiesOrganizer.h"
+#import "GCWebConnect+Requests.h"
 #import "GCDebugActionsTableViewController.h"
 #import "ConnectStats-Swift.h"
 @import RZUtils;
@@ -341,30 +344,155 @@
     return [GCActivitiesCacheManagement errorFiles].count > 0;
 }
 
+#pragma mark - Profiles
+
++(NSArray<NSString*>*)profileNames{
+    GCAppProfiles * profile = [GCAppGlobal profile];
+    NSMutableArray * rv = [NSMutableArray arrayWithCapacity:profile.countOfProfiles];
+    for (NSUInteger idx = 0; idx < profile.countOfProfiles; idx++) {
+        [rv addObject:[profile profileNameForIdx:idx] ?: @""];
+    }
+    return rv;
+}
+
++(NSArray<NSNumber*>*)profileActivityCounts{
+    GCAppProfiles * profile = [GCAppGlobal profile];
+    NSMutableArray * rv = [NSMutableArray arrayWithCapacity:profile.countOfProfiles];
+    for (NSUInteger idx = 0; idx < profile.countOfProfiles; idx++) {
+        [rv addObject:@([profile activitiesCountForIdx:idx])];
+    }
+    return rv;
+}
+
++(NSInteger)currentProfileIndex{
+    return (NSInteger)[GCAppGlobal profile].currentProfile;
+}
+
++(void)addOrSelectProfile:(NSString*)name{
+    if (name.length == 0) {
+        return;
+    }
+    [GCAppGlobal addOrSelectProfile:name];
+}
+
++(BOOL)renameCurrentProfile:(NSString*)name{
+    if (name.length == 0) {
+        return false;
+    }
+    BOOL success = [[GCAppGlobal profile] setProfileName:name];
+    if (success) {
+        [GCAppGlobal saveSettings];
+    }
+    return success;
+}
+
++(void)deleteCurrentProfile{
+    [[GCAppGlobal profile] deleteProfile:[[GCAppGlobal profile] currentProfileName]];
+    [GCAppGlobal saveSettings];
+}
+
++(NSInteger)countOfRecentActivitiesToDelete{
+    return (NSInteger)[GCAppGlobal organizer].currentActivityIndex + 1;
+}
+
++(void)deleteRecentActivities{
+    [[GCAppGlobal organizer] deleteActivityUpToIndex:[GCAppGlobal organizer].currentActivityIndex];
+}
+
++(void)deleteAllActivities{
+    [[GCAppGlobal organizer] deleteAllActivities];
+}
+
++(void)computeBestForOlderActivities{
+    [[GCAppGlobal web] derivedComputations:16];
+    [GCAppGlobal beginRefreshing];
+}
+
++(void)downloadMissingDetails{
+    [[GCAppGlobal web] downloadMissingActivityDetails:30];
+}
+
+#pragma mark - Health zones
+
++(NSArray<NSString*>*)zoneSourceKeys{
+    return [[GCAppGlobal health] availableZoneCalculatorsSources] ?: @[];
+}
+
++(NSString*)zoneSourceDescription:(NSString*)sourceKey{
+    return [GCHealthZone zoneSourceDescription:[GCHealthZone zoneSourceFromKey:sourceKey]] ?: sourceKey;
+}
+
++(NSString*)preferredZoneSourceKey{
+    return [[GCAppGlobal profile] configGetString:CONFIG_ZONE_PREFERRED_SOURCE defaultValue:@"garmin"];
+}
+
++(void)setPreferredZoneSourceKey:(NSString*)sourceKey{
+    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:sourceKey];
+    [GCAppGlobal saveSettings];
+}
+
++(NSArray<GCHealthZoneCalculator*>*)zoneCalculatorsForSourceKey:(NSString*)sourceKey{
+    return [[GCAppGlobal health] availableZoneCalculatorsForSource:[GCHealthZone zoneSourceFromKey:sourceKey]] ?: @[];
+}
+
++(NSString*)zoneCalculatorTitle:(GCHealthZoneCalculator*)calc{
+    NSString * desc = calc.field.displayName;
+    if (desc==nil && calc.field.fieldFlag == gcFieldFlagPower) {
+        desc = NSLocalizedString(@"Power", @"Health View Controller");
+    }
+    GCActivityType * type = [GCActivityType activityTypeForKey:calc.activityType];
+    NSString * typeName = type.displayName ?: calc.activityType;
+    return typeName.length > 0 ? [NSString stringWithFormat:@"%@ · %@", desc ?: @"", typeName] : (desc ?: @"");
+}
+
++(NSString*)zoneCalculatorSummary:(GCHealthZoneCalculator*)calc{
+    NSMutableArray * z = [NSMutableArray arrayWithCapacity:(calc.zones).count];
+    BOOL first = true;
+    for (GCHealthZone * zone in calc.zones) {
+        [z addObject:first ? [zone ceilingLabel] : [zone ceilingLabelNoUnits]];
+        first = false;
+    }
+    return [z componentsJoinedByString:@", "];
+}
+
++(GCHealthZoneCalculator*)manualZoneCalculatorFrom:(GCHealthZoneCalculator*)calculator{
+    return [GCHealthZoneCalculator manualZoneCalculatorFrom:calculator];
+}
+
++(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator{
+    NSString * key = calculator.key;
+    if (key) {
+        [[GCAppGlobal health] registerZoneCalculators:@{ key : calculator }];
+        [GCAppGlobal saveSettings];
+    }
+}
+
++(void)refreshZones{
+    [[GCAppGlobal health] forceZoneRefresh];
+    [[GCAppGlobal web] servicesSearchRecentActivities];
+}
+
+#pragma mark - Debug actions
+
++(NSArray<NSString*>*)debugActionNames{
+    GCDebugActionsTableViewController * actions = RZReturnAutorelease([[GCDebugActionsTableViewController alloc] initWithStyle:UITableViewStylePlain]);
+    return [[actions listActions] sortedArrayUsingSelector:@selector(compare:)];
+}
+
++(NSString*)debugActionTitle:(NSString*)name{
+    return [name fromCamelCaseToSeparatedByString:@" "];
+}
+
++(void)runDebugAction:(NSString*)name{
+    // performSelector:afterDelay: retains the controller until the action has run.
+    GCDebugActionsTableViewController * actions = RZReturnAutorelease([[GCDebugActionsTableViewController alloc] initWithStyle:UITableViewStylePlain]);
+    [actions runAction:name];
+}
+
 #pragma mark - Legacy screens
 
 +(UIViewController*)servicesController{
     return RZReturnAutorelease([[GCSettingsServicesViewController alloc] initWithStyle:UITableViewStyleGrouped]);
-}
-
-+(UIViewController*)profilesController{
-    return RZReturnAutorelease([[GCSettingsProfilesViewController alloc] initWithStyle:UITableViewStyleGrouped]);
-}
-
-+(UIViewController*)healthController{
-    return RZReturnAutorelease([[GCHealthViewController alloc] initWithStyle:UITableViewStyleGrouped]);
-}
-
-+(UIViewController*)helpController{
-    return [GCSettingsHelpViewController helpViewControllerFor:nil];
-}
-
-+(UIViewController*)logController{
-    return RZReturnAutorelease([[GCSettingsLogTableViewController alloc] initWithNibName:nil bundle:nil]);
-}
-
-+(UIViewController*)debugActionsController{
-    return RZReturnAutorelease([[GCDebugActionsTableViewController alloc] initWithStyle:UITableViewStyleGrouped]);
 }
 
 +(UIViewController*)bugReportControllerIncludingErrorFiles:(BOOL)includeErrors{

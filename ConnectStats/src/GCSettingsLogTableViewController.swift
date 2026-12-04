@@ -52,7 +52,8 @@ class GCSettingsLogTableViewController: UITableViewController {
     
     //
     
-    func parseLog() -> [LogEntry] {
+    /// Also read by the modern log screen (`LogScreen`).
+    static func parseLog() -> [LogEntry] {
         var rv : [ LogEntry ] = []
         let pattern = "([0-9]+-[0-9]+-[0-9]+ [:.0-9]+) ([:0-9a-f]+) [-EW] (INFO|ERR |WARN):([A-Za-z0-9.+]+):([0-9]+):([^;]+); (.*)"
 
@@ -92,7 +93,7 @@ class GCSettingsLogTableViewController: UITableViewController {
         
         self.tableView.register(UINib(nibName: "GCLogEntryTableViewCell", bundle: Bundle.main), forCellReuseIdentifier: "GCLogEntryTableViewCell")
 
-        self.logEntries = self.parseLog()
+        self.logEntries = Self.parseLog()
         
         // Uncomment the following line to preserve selection between presentations
         // self.clearsSelectionOnViewWillAppear = false
