@@ -60,6 +60,17 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Stats/StatsScreen.swift` | SwiftUI stats screen: control bar, options sheet, Dashboard, Fields, Calendar |
 | `Stats/ModernStatsViewController.swift` | Stats tab host, pushes the legacy drill-downs |
 | `../GCModernStatsBridge.{h,m}` | Obj-C: legacy drill-down controllers, best rolling curves without creating one, the summary analyses as data (`GCModernStatsAnalysis`), list filter of a period |
+| `Calendar/DayMarkersBuilder.swift` | Dots per day for the month view (max 3, overflow flag), month interval with padding |
+| `Calendar/CalendarStats.swift` | Day / week / month buckets of a day and the stats cards with their comparison cycle |
+| `Calendar/CalendarStore.swift` | `@MainActor @Observable` calendar store: month, day, sport, segment, comparison; builds on the worker |
+| `Calendar/MonthCalendarView.swift` | `UICalendarView` wrapped for SwiftUI, reloads only the days whose dots changed |
+| `Calendar/CalendarScreen.swift`, `Calendar/ModernCalendarViewController.swift` | Calendar tab screen and host |
+| `Settings/SettingsModel.swift` | Sections and rows of the settings form (full, reduced, debug), `DebugTapCounter` |
+| `Settings/SettingsStore.swift`, `Settings/SettingsScreen.swift` | Settings form and its store |
+| `Settings/ServicesModel.swift`, `ServicesStore.swift`, `ServicesScreen.swift` | Services and accounts form, HealthKit source picker |
+| `Settings/ProfilesScreen.swift`, `HealthZonesScreen.swift`, `LogScreen.swift`, `DebugActionsScreen.swift`, `CacheScreen.swift`, `FilterSettingsScreen.swift` | Settings sub-screens |
+| `Settings/ModernSettingsViewController.swift` | Settings tab host: pushes the sub-screens, help and blog in Safari, bug report flow |
+| `../GCModernSettingsBridge.{h,m}`, `../GCModernServicesBridge.{h,m}` | Obj-C: every settings / services read and write with the legacy side effects, sign in and out through the unchanged request classes |
 
 Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.ColorToken`.
 
@@ -195,9 +206,9 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 - Search bar applies after a 0.3 s pause, Return applies at once. A search the legacy list
   left in `lastSearchString` is picked up on start. `focusOnListWithFilter` sets the
   search. `kNotifyLocationRequestComplete` re-runs the search (`near me`).
-- Debug mode is no longer toggled by typing the token in search: Settings > Advanced >
-  Debug mode, shown in tester builds or when debug is on. The legacy list still takes
-  the token.
+- Debug mode is no longer toggled by typing the token in search: tap the version in the
+  modern settings 5 times (works in App Store builds), or Settings > Advanced > Debug mode
+  once it is on. The legacy list still takes the token.
 
 ## Actions, refresh, errors (issue #121)
 
@@ -457,3 +468,17 @@ PR before #124 deletes a legacy screen or makes a modern one the default.
 
 SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, the
 three-column iPad shell, the modern stats full screens (#123 part 2 step 2).
+
+## Calendar and settings (issue #124)
+
+- iPhone only; iPad keeps the legacy calendar and settings until the iPad pass.
+- `GCTabBarController` swaps the calendar (index 3) and settings (index 4) roots on the
+  switch like the list. First-run flows open the services screen through
+  `showSettingsServices`, which works with either root.
+- The calendar reads `organizer.activities` directly (not the list filter), keeps its own
+  sport choice, and opens an activity with `focusOnActivityId`.
+- Settings stores have no write path of their own: every value goes through the two Obj-C
+  bridges, so a change made in one UI shows in the other.
+- Sign in: Strava's OAuth page is presented by the request from
+  `GCAppGlobal.currentNavigationController` (the selected tab), so it works from a hosted
+  SwiftUI screen unchanged.

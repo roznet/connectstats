@@ -63,111 +63,161 @@ struct ProfilesScreen: View {
     @State private var confirm: Confirm?
 
     var body: some View {
+        withDialogs(form)
+    }
+
+    private var form: some View {
         Form {
-            Section(L10n.string("ui.settings.profiles.section")) {
-                ForEach(profiles) { profile in
-                    Button {
-                        if profile.id == current {
-                            renameText = profile.name
-                            showRename = true
-                        } else {
-                            GCModernSettingsBridge.addOrSelectProfile(profile.name)
-                            reload()
-                        }
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(profile.name)
-                                    .fontWeight(profile.id == current ? .semibold : .regular)
-                                    .foregroundStyle(Theme.Color.textPrimary)
-                                Text(String(format: L10n.string("ui.settings.profiles.activities"), profile.activities))
-                                    .font(.footnote)
-                                    .foregroundStyle(Theme.Color.textSecondary)
-                            }
-                            Spacer()
-                            if profile.id == current {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(Theme.Color.accentInk)
-                                    .accessibilityLabel(L10n.string("ui.settings.profiles.current"))
-                            }
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            } footer: {
-                Text(L10n.string("ui.settings.profiles.footer"))
-            }
-            Section {
-                Button(L10n.string("ui.settings.profiles.new")) {
-                    newName = ""
-                    showNew = true
-                }
-                Button(L10n.string("ui.settings.profiles.best")) {
-                    GCModernSettingsBridge.computeBestForOlderActivities()
-                }
-                Button(L10n.string("ui.settings.profiles.details")) {
-                    GCModernSettingsBridge.downloadMissingDetails()
-                }
-                Button(L10n.string("ui.settings.profiles.cache"), action: openCache)
-            }
-            Section {
-                Button(L10n.string("ui.settings.profiles.delete"), role: .destructive) {
-                    showDeleteMenu = true
-                }
-            } footer: {
-                Text(L10n.string("ui.settings.profiles.delete.footer"))
-            }
+            profilesSection
+            actionsSection
+            deleteSection
         }
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)
         .tint(Theme.Color.accentInk)
         .onAppear(perform: reload)
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name(kNotifySettingsChange))) { _ in reload() }
-        .alert(L10n.string("ui.settings.profiles.rename"), isPresented: $showRename) {
-            TextField(L10n.string("ui.settings.profiles.name"), text: $renameText)
-            Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
-            Button(L10n.string("ui.settings.profiles.rename.action")) {
-                if GCModernSettingsBridge.renameCurrentProfile(renameText) {
-                    reload()
-                } else {
-                    showNameTaken = true
+    }
+
+    private var profilesSection: some View {
+        Section {
+            ForEach(profiles) { profile in
+                profileRow(profile)
+            }
+        } header: {
+            Text(L10n.string("ui.settings.profiles.section"))
+        } footer: {
+            Text(L10n.string("ui.settings.profiles.footer"))
+        }
+    }
+
+    private func profileRow(_ profile: Profile) -> some View {
+        let isCurrent = profile.id == current
+        let countText = String(format: L10n.string("ui.settings.profiles.activities"), profile.activities)
+        return Button {
+            tap(profile)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(profile.name)
+                        .fontWeight(isCurrent ? .semibold : .regular)
+                        .foregroundStyle(Theme.Color.textPrimary)
+                    Text(countText)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.Color.textSecondary)
+                }
+                Spacer()
+                if isCurrent {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(Theme.Color.accentInk)
+                        .accessibilityLabel(L10n.string("ui.settings.profiles.current"))
                 }
             }
+            .contentShape(Rectangle())
         }
-        .alert(L10n.string("ui.settings.profiles.new"), isPresented: $showNew) {
-            TextField(L10n.string("ui.settings.profiles.name"), text: $newName)
-            Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
-            Button(L10n.string("ui.settings.profiles.create")) {
-                GCModernSettingsBridge.addOrSelectProfile(newName)
-                reload()
-            }
+        .buttonStyle(.plain)
+    }
+
+    private func tap(_ profile: Profile) {
+        if profile.id == current {
+            renameText = profile.name
+            showRename = true
+        } else {
+            GCModernSettingsBridge.addOrSelectProfile(profile.name)
+            reload()
         }
-        .alert(L10n.string("ui.settings.profiles.taken"), isPresented: $showNameTaken) {
-            Button(L10n.string("ui.stats.done"), role: .cancel) {}
+    }
+
+    private var actionsSection: some View {
+        Section {
+            Button(L10n.string("ui.settings.profiles.new")) {
+                newName = ""
+                showNew = true
+            }
+            Button(L10n.string("ui.settings.profiles.best")) {
+                GCModernSettingsBridge.computeBestForOlderActivities()
+            }
+            Button(L10n.string("ui.settings.profiles.details")) {
+                GCModernSettingsBridge.downloadMissingDetails()
+            }
+            Button(L10n.string("ui.settings.profiles.cache"), action: openCache)
         }
-        .confirmationDialog(L10n.string("ui.settings.profiles.delete"), isPresented: $showDeleteMenu,
-                            titleVisibility: .visible) {
-            Button(L10n.string("ui.settings.profiles.delete.recent"), role: .destructive) {
-                confirm = .deleteRecent(GCModernSettingsBridge.countOfRecentActivitiesToDelete())
+    }
+
+    private var deleteSection: some View {
+        Section {
+            Button(L10n.string("ui.settings.profiles.delete"), role: .destructive) {
+                showDeleteMenu = true
             }
-            Button(L10n.string("ui.settings.profiles.delete.all"), role: .destructive) {
-                confirm = .deleteAll
-            }
-            Button(L10n.string("ui.settings.profiles.delete.profile"), role: .destructive) {
-                confirm = .deleteProfile
-            }
-            Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
-        } message: {
+        } footer: {
             Text(L10n.string("ui.settings.profiles.delete.footer"))
         }
-        // Every delete is confirmed a second time, and nothing is deleted before.
-        .alert(item: $confirm) { item in
-            Alert(title: Text(L10n.string("ui.settings.profiles.delete")),
-                  message: Text(message(item)),
-                  primaryButton: .destructive(Text(L10n.string("ui.settings.profiles.delete.confirm"))) { run(item) },
-                  secondaryButton: .cancel())
+    }
+
+    private func withDialogs<Content: View>(_ content: Content) -> some View {
+        withDeleteDialogs(withNameAlerts(content))
+    }
+
+    private func withNameAlerts<Content: View>(_ content: Content) -> some View {
+        content
+            .alert(L10n.string("ui.settings.profiles.rename"), isPresented: $showRename) {
+                TextField(L10n.string("ui.settings.profiles.name"), text: $renameText)
+                Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
+                Button(L10n.string("ui.settings.profiles.rename.action")) { rename() }
+            }
+            .alert(L10n.string("ui.settings.profiles.new"), isPresented: $showNew) {
+                TextField(L10n.string("ui.settings.profiles.name"), text: $newName)
+                Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
+                Button(L10n.string("ui.settings.profiles.create")) {
+                    GCModernSettingsBridge.addOrSelectProfile(newName)
+                    reload()
+                }
+            }
+            .alert(L10n.string("ui.settings.profiles.taken"), isPresented: $showNameTaken) {
+                Button(L10n.string("ui.stats.done"), role: .cancel) {}
+            }
+    }
+
+    private func rename() {
+        if GCModernSettingsBridge.renameCurrentProfile(renameText) {
+            reload()
+        } else {
+            showNameTaken = true
         }
+    }
+
+    private func withDeleteDialogs<Content: View>(_ content: Content) -> some View {
+        content
+            .confirmationDialog(L10n.string("ui.settings.profiles.delete"), isPresented: $showDeleteMenu,
+                                titleVisibility: .visible) {
+                deleteMenuButtons
+            } message: {
+                Text(L10n.string("ui.settings.profiles.delete.footer"))
+            }
+            // Every delete is confirmed a second time, and nothing is deleted before.
+            .alert(item: $confirm) { item in
+                confirmAlert(item)
+            }
+    }
+
+    @ViewBuilder private var deleteMenuButtons: some View {
+        Button(L10n.string("ui.settings.profiles.delete.recent"), role: .destructive) {
+            confirm = .deleteRecent(GCModernSettingsBridge.countOfRecentActivitiesToDelete())
+        }
+        Button(L10n.string("ui.settings.profiles.delete.all"), role: .destructive) {
+            confirm = .deleteAll
+        }
+        Button(L10n.string("ui.settings.profiles.delete.profile"), role: .destructive) {
+            confirm = .deleteProfile
+        }
+        Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
+    }
+
+    private func confirmAlert(_ item: Confirm) -> Alert {
+        Alert(title: Text(L10n.string("ui.settings.profiles.delete")),
+              message: Text(message(item)),
+              primaryButton: .destructive(Text(L10n.string("ui.settings.profiles.delete.confirm"))) { run(item) },
+              secondaryButton: .cancel())
     }
 
     private func message(_ item: Confirm) -> String {
