@@ -166,7 +166,7 @@ final class StatsStore {
         guard controls.view == .dashboard else { return }
         analysesGeneration += 1
         let gen = analysesGeneration
-        let scope = "\(controls.typeKey)|\(controls.matchPrimaryType)|\(controls.useFilter)"
+        let scope = "\(controls.typeKey)|\(controls.matchPrimaryType)|\(controls.useFilter ? (organizer.lastSearchString ?? "") : "")"
         if scope != analysesScope {
             analyses = nil
             analysesScope = scope
