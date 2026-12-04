@@ -160,34 +160,70 @@ struct MonthCalendarView: UIViewRepresentable {
 }
 
 /// Up to `DayMarkersBuilder.maxDots` dots in a row, then a "+".
-enum DayDotsView {
+///
+/// `UICalendarView` lays a custom decoration out from its frame and intrinsic size, not
+/// from Auto Layout: a constraint-sized `UIStackView` came out zero-sized, so days with
+/// more than one activity showed nothing. This view sizes itself and draws its dots.
+final class DayDotsView: UIView {
     static let dotSize: CGFloat = 6
+    static let spacing: CGFloat = 2
+    static let plusFont = UIFont.systemFont(ofSize: 9, weight: .bold)
+
+    private let dots: [Theme.Sport]
+    private let overflow: Bool
 
     @MainActor
     static func make(dots: [Theme.Sport], overflow: Bool) -> UIView {
-        let stack = UIStackView()
-        stack.axis = .horizontal
-        stack.spacing = 2
-        stack.alignment = .center
+        DayDotsView(dots: dots, overflow: overflow)
+    }
+
+    init(dots: [Theme.Sport], overflow: Bool) {
+        self.dots = dots
+        self.overflow = overflow
+        super.init(frame: .zero)
+        isOpaque = false
+        backgroundColor = .clear
+        isAccessibilityElement = false
+        frame = CGRect(origin: .zero, size: intrinsicContentSize)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    private static var plusSize: CGSize {
+        ("+" as NSString).size(withAttributes: [.font: plusFont])
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let n = CGFloat(dots.count)
+        var width = n * Self.dotSize + max(n - 1, 0) * Self.spacing
+        var height = Self.dotSize
+        if overflow {
+            let plus = Self.plusSize
+            width += Self.spacing + ceil(plus.width)
+            height = max(height, ceil(plus.height))
+        }
+        return CGSize(width: width, height: height)
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        intrinsicContentSize
+    }
+
+    override func draw(_ rect: CGRect) {
+        let size = intrinsicContentSize
+        var x = (bounds.width - size.width) / 2
+        let y = (bounds.height - Self.dotSize) / 2
         for sport in dots {
-            let dot = UIView()
-            dot.backgroundColor = Theme.uiColor(sport.colorToken)
-            dot.layer.cornerRadius = dotSize / 2
-            dot.translatesAutoresizingMaskIntoConstraints = false
-            NSLayoutConstraint.activate([
-                dot.widthAnchor.constraint(equalToConstant: dotSize),
-                dot.heightAnchor.constraint(equalToConstant: dotSize),
-            ])
-            stack.addArrangedSubview(dot)
+            Theme.uiColor(sport.colorToken).setFill()
+            UIBezierPath(ovalIn: CGRect(x: x, y: y, width: Self.dotSize, height: Self.dotSize)).fill()
+            x += Self.dotSize + Self.spacing
         }
         if overflow {
-            let plus = UILabel()
-            plus.text = "+"
-            plus.font = .systemFont(ofSize: 9, weight: .bold)
-            plus.textColor = Theme.uiColor(.textSecondary)
-            stack.addArrangedSubview(plus)
+            let plus = Self.plusSize
+            ("+" as NSString).draw(at: CGPoint(x: x, y: (bounds.height - plus.height) / 2),
+                                   withAttributes: [.font: Self.plusFont, .foregroundColor: Theme.uiColor(.textSecondary)])
         }
-        stack.isAccessibilityElement = false
-        return stack
     }
 }
