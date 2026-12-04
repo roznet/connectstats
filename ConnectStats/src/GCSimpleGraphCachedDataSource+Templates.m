@@ -636,92 +636,32 @@
                                        field:(GCField*)field
                                       series:(GCStatsSerieOfSerieWithUnits*)serieOfSeries
                                        width:(CGFloat)width{
-    
-    NSArray<GCNumberWithUnit*>*points = config.pointsForGraphs;
-    NSTimeInterval unitForLongTerm = config.longTermPeriod.timeInterval;
-    NSTimeInterval unitForShortTerm = config.shortTermPeriod.timeInterval;
-    
-    BOOL adjustShortTerm = (config.shortTermPeriod.numberOfDays != 0);
-    
+
     NSArray<UIColor*>*colors = [GCViewConfig arrayOfColorsForMultiplots];
     GCSimpleGraphCachedDataSource * rv = [GCSimpleGraphCachedDataSource dataSourceWithStandardColors];
 
-    GCStatsDataSerie * firstLongTerm = nil;
-    GCStatsDataSerie * firstShortTerm = nil;
-    
-    double (^sampleMax)(NSArray<GCStatsDataPoint*>*) = ^(NSArray<GCStatsDataPoint*>*samples){
-        double max = samples.firstObject.y_data;
-        for (GCStatsDataPoint * point in samples) {
-            if( point.y_data > max){
-                max = point.y_data;
-            }
-        }
-        return max;
-    };
-    
-    NSUInteger i=0;
-    for (GCNumberWithUnit * point in points) {
-        if( i < colors.count){
-            UIColor * color = colors[i];
-            
-            GCStatsDataSerieWithUnit * one = [serieOfSeries serieForX:point];
-            GCStatsDataSerie * longTerm = one.serie;
-            GCStatsDataSerie * shortTerm = one.serie;
-                        
-            if( firstLongTerm == nil){
-                firstLongTerm = longTerm;
-                firstShortTerm = shortTerm;
-            }else{
-                GCStatsDataSerie * longTermFinalSerie = longTerm;
-                GCStatsDataSerie * shortTermFinalSerie = shortTerm;
-                if( config.mode == gcDerivedHistModeDrop ){
-                    shortTermFinalSerie = [shortTerm operate:gcStatsOperandMinus with:firstShortTerm];
-                    longTermFinalSerie = [longTerm operate:gcStatsOperandMinus with:firstLongTerm];
-                }
-                
-                if (config.longTermSmoothing == gcDerivedHistSmoothingMax){
-                    longTermFinalSerie = [longTermFinalSerie movingFunctionForUnit:unitForLongTerm function:sampleMax];
-                }else{
-                    longTermFinalSerie = [longTermFinalSerie movingAverageForUnit:unitForLongTerm];
-                }
-                if( adjustShortTerm ){
-                    if( config.shortTermSmoothing == gcDerivedHistSmoothingMax){
-                        shortTermFinalSerie = [shortTermFinalSerie movingFunctionForUnit:unitForShortTerm function:sampleMax];
-                    }else{
-                        shortTermFinalSerie = [shortTermFinalSerie movingAverageForUnit:unitForShortTerm];
-                    }
-                }
+    // The first point is the reference, not plotted: the line of point i has colour i.
+    NSUInteger i = 1;
+    for (GCStatsDerivedHistoryLine * line in [config linesFor:serieOfSeries maxPoints:colors.count]) {
+        UIColor * color = colors[i];
+        GCSimpleGraphDataHolder * holderLongTerm = [GCSimpleGraphDataHolder dataHolder:line.longTerm
+                                                                                  type:gcGraphBezier
+                                                                                 color:color
+                                                                               andUnit:line.unit];
+        GCSimpleGraphDataHolder * holderShortTerm = [GCSimpleGraphDataHolder dataHolder:line.shortTerm
+                                                                                   type:gcGraphBezier
+                                                                                  color:[color colorWithAlphaComponent:0.5]
+                                                                                andUnit:line.unit];
+        holderLongTerm.lineWidth = 2.0;
+        holderLongTerm.legend = line.legend;
+        [rv addDataHolder:holderLongTerm];
+        [rv addDataHolder:holderShortTerm];
+        i++;
+    }
 
-                GCSimpleGraphDataHolder * holderLongTerm = [GCSimpleGraphDataHolder dataHolder:longTermFinalSerie
-                                                                                          type:gcGraphBezier
-                                                                                         color:color
-                                                                                       andUnit:one.unit];
-                GCSimpleGraphDataHolder * holderShortTerm = [GCSimpleGraphDataHolder dataHolder:shortTermFinalSerie
-                                                                                           type:gcGraphBezier
-                                                                                          color:[color colorWithAlphaComponent:0.5]
-                                                                                        andUnit:one.unit];
-                holderLongTerm.lineWidth = 2.0;
-                
-                if( config.mode == gcDerivedHistModeDrop){
-                    holderLongTerm.legend = [NSString stringWithFormat:@"%@ dCP", point];
-                }
-                else{
-                    holderLongTerm.legend = [NSString stringWithFormat:@"CP %@", point];
-                }
-                [rv addDataHolder:holderLongTerm];
-                [rv addDataHolder:holderShortTerm];
-            }
-            i++;
-        }
-    }
-    
-    if( config.longTermSmoothing == gcDerivedHistSmoothingMax ){
-        rv.title = [NSString stringWithFormat:@"%@ Max %@", config.longTermPeriod.displayName, field.correspondingBestRollingField.displayName];
-    }else{
-        rv.title = [NSString stringWithFormat:@"%@ %@ Trend ", field.correspondingBestRollingField.displayName, config.longTermPeriod.displayName];
-    }
+    rv.title = [config titleForField:field];
     rv.xUnit = [GCUnit unitForKey:@"datemonth"];
-    
+
     return rv;
 }
 

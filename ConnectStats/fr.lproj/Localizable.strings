@@ -752,8 +752,15 @@
 "ui.stats.best.20min" = "Meilleure puissance 20 min";
 "ui.stats.best.60min" = "Meilleure puissance 60 min";
 "ui.stats.analyses" = "Analyses";
-"ui.stats.analyses.cumulative" = "Cumul sur les années";
-"ui.stats.analyses.performance" = "Performance, meilleurs efforts et historique";
+"ui.stats.analysis.cumulative.distance" = "Distance cumulée";
+"ui.stats.analysis.cumulative.duration" = "Temps cumulé";
+"ui.stats.analysis.cumulative.elevation" = "Dénivelé cumulé";
+"ui.stats.analysis.performance" = "Forme et fatigue";
+"ui.stats.analysis.bestRolling" = "Meilleurs efforts";
+"ui.stats.analysis.derivedHistory" = "Meilleurs efforts dans le temps";
+"ui.stats.analysis.last" = "%@ (dernier)";
+"ui.stats.analysis.best" = "%@ (meilleur)";
+"ui.stats.analysis.field" = "Choisir la donnée";
 "ui.stats.count" = "%ld activités";
 "ui.stats.max" = "Max";
 "ui.stats.calendar.activities" = "Afficher les activités";

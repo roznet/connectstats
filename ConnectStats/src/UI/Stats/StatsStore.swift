@@ -35,6 +35,12 @@ final class StatsStore {
     private(set) var filterText: String?
     /// A best effort's activity is being looked up.
     private(set) var findingRecord: String?
+    /// The analysis cards under the dashboard; nil until built ("Pending...").
+    private(set) var analyses: StatsAnalysesModel?
+    /// The field of the cumulative card (distance, duration, elevation).
+    private(set) var cumulativeMetric: StatsMetric = .distance
+    /// The field of the best rolling and derived history cards; the first available if nil.
+    private(set) var bestRollingKey: String?
 
     @ObservationIgnored private(set) var config: GCStatsMultiFieldConfig
     @ObservationIgnored private(set) var allFields: [GCField] = []
@@ -43,6 +49,9 @@ final class StatsStore {
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private(set) var generation = 0
     @ObservationIgnored private var builtDay: Date?
+    @ObservationIgnored private(set) var analysesGeneration = 0
+    /// What the cards on screen were built for: other sports or searches clear them.
+    @ObservationIgnored private var analysesScope: String?
 
     init(organizer: GCActivitiesOrganizer, config: GCStatsMultiFieldConfig? = nil) {
         self.organizer = organizer
@@ -133,6 +142,57 @@ final class StatsStore {
                 self?.publish(built, generation: gen)
             }
         }
+        // Queued after the dashboard on the serial worker: the dashboard renders first.
+        rebuildAnalyses()
+    }
+
+    // MARK: - Analyses
+
+    func selectCumulative(_ metric: StatsMetric) {
+        guard metric != cumulativeMetric else { return }
+        cumulativeMetric = metric
+        rebuildAnalyses()
+    }
+
+    func selectBestRolling(_ key: String) {
+        guard key != (analyses?.bestRollingKey ?? bestRollingKey) else { return }
+        bestRollingKey = key
+        rebuildAnalyses()
+    }
+
+    /// The four analysis cards, read through the legacy engine on the worker. Only for
+    /// the dashboard, which shows them.
+    func rebuildAnalyses() {
+        guard controls.view == .dashboard else { return }
+        analysesGeneration += 1
+        let gen = analysesGeneration
+        let scope = "\(controls.typeKey)|\(controls.matchPrimaryType)|\(controls.useFilter)"
+        if scope != analysesScope {
+            analyses = nil
+            analysesScope = scope
+        }
+        let request = StatsAnalysesSource.Request(controls: controls, config: config, organizer: organizer,
+                                                  now: Date(), calendar: GCAppGlobal.calculationCalendar(),
+                                                  cumulative: cumulativeMetric, bestRollingKey: bestRollingKey)
+        let locale = Locale.autoupdatingCurrent
+        GCAppGlobal.worker().async { [weak self] in
+            let model = StatsStore.buildAnalyses(request, locale: locale)
+            Task { @MainActor [weak self] in
+                self?.publishAnalyses(model, generation: gen)
+            }
+        }
+    }
+
+    nonisolated static func buildAnalyses(_ request: StatsAnalysesSource.Request, locale: Locale) -> StatsAnalysesModel {
+        let input = StatsAnalysesSource.input(request)
+        return StatsAnalysesBuilder(locale: locale, calendar: request.calendar)
+            .model(input, now: request.now, bestRollingKey: request.bestRollingKey)
+    }
+
+    /// Not private for tests, which replay a build that finishes late.
+    func publishAnalyses(_ model: StatsAnalysesModel, generation gen: Int) {
+        guard gen == analysesGeneration else { return }
+        analyses = model
     }
 
     /// What one build produced: only the view on screen is filled.
