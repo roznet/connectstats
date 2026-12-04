@@ -400,6 +400,17 @@ final class GCTestModernStats: XCTestCase {
         XCTAssertEqual(model.bestRollingKey, "WeightedMeanSpeed")
     }
 
+    func testBestRollingPowerIsOnALogX() throws {
+        let watt = try XCTUnwrap(GCUnit(forKey: "watt"))
+        let input = StatsBestRollingInput(field: StatsAnalysisFieldChoice(key: "WeightedMeanPower", name: "Power"),
+                                          isPower: true, xUnit: GCUnit.second(), unit: watt,
+                                          month: date(2026, 12, 1, hour: 0),
+                                          curves: [.month: line([(5, 600), (300, 300), (3_600, 220)])])
+        let built = try XCTUnwrap(StatsAnalysesBuilder(locale: en, calendar: calendar).bestRollingSpec(input))
+        XCTAssertEqual(built.spec.x.scale, .log)
+        XCTAssertEqual(built.spec.x.format, .duration(secondsPerUnit: 1))
+    }
+
     func testDerivedHistoryLegendHasTheLongTermsOnly() throws {
         let watt = try XCTUnwrap(GCUnit(forKey: "watt"))
         let input = StatsDerivedHistoryInput(title: "2 Weeks Max Power", unit: watt, lines: [
