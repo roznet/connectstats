@@ -14,7 +14,7 @@ import RZCharts
 struct StatsActions {
     /// The legacy summary page: performance, best rolling and derived history graphs.
     var openAnalyses: () -> Void = {}
-    /// The cumulative graph of the distance (or duration) over history.
+    /// The legacy cumulative graph of the cumulative card's field over history.
     var openCumulative: () -> Void = {}
     /// The legacy one-field screen.
     var openField: (String) -> Void = { _ in }
@@ -123,22 +123,87 @@ struct StatsScreen: View {
                         store.openRecord(record)
                     }
                 }
-                analysesCard
+                analysesCards
             }
         } else {
             placeholder
         }
     }
 
-    private var analysesCard: some View {
-        DetailCard {
-            CardTitle(text: L10n.string("ui.stats.analyses"), symbol: "chart.xyaxis.line")
-            StatsLinkRow(title: L10n.string("ui.stats.analyses.cumulative"), symbol: "chart.line.uptrend.xyaxis",
-                         action: actions.openCumulative)
-            Divider()
-            StatsLinkRow(title: L10n.string("ui.stats.analyses.performance"), symbol: "speedometer",
-                         action: actions.openAnalyses)
+    /// The legacy summary's analyses, in its order. Tap opens the full screen (legacy).
+    @ViewBuilder private var analysesCards: some View {
+        if let model = store.analyses {
+            ForEach(model.cards) { card in
+                StatsAnalysisCardView(card: card) {
+                    analysisMenu(card.kind, model: model)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { open(card.kind) }
+                .accessibilityAddTraits(.isButton)
+            }
+        } else {
+            DetailCard {
+                CardTitle(text: L10n.string("ui.stats.analyses"), symbol: "chart.xyaxis.line")
+                Text(L10n.string("Pending..."))
+                    .font(Theme.Font.secondary)
+                    .foregroundStyle(Theme.Color.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 120)
+            }
         }
+    }
+
+    private func open(_ kind: StatsAnalysisKind) {
+        switch kind {
+        case .cumulative: actions.openCumulative()
+        case .performance, .bestRolling, .derivedHistory: actions.openAnalyses()
+        }
+    }
+
+    /// The field cycle of the legacy cards (tap and swipe there), as a menu.
+    @ViewBuilder private func analysisMenu(_ kind: StatsAnalysisKind, model: StatsAnalysesModel) -> some View {
+        switch kind {
+        case .cumulative:
+            Menu {
+                ForEach(StatsCumulativeChoice.metrics, id: \.self) { metric in
+                    Button {
+                        store.selectCumulative(metric)
+                    } label: {
+                        if metric == store.cumulativeMetric {
+                            Label(L10n.string("ui.metric.\(metric.rawValue)"), systemImage: "checkmark")
+                        } else {
+                            Text(L10n.string("ui.metric.\(metric.rawValue)"))
+                        }
+                    }
+                }
+            } label: {
+                menuLabel
+            }
+        case .bestRolling where model.bestRollingFields.count > 1:
+            Menu {
+                ForEach(model.bestRollingFields) { field in
+                    Button {
+                        store.selectBestRolling(field.key)
+                    } label: {
+                        if field.key == model.bestRollingKey {
+                            Label(field.name, systemImage: "checkmark")
+                        } else {
+                            Text(field.name)
+                        }
+                    }
+                }
+            } label: {
+                menuLabel
+            }
+        default:
+            EmptyView()
+        }
+    }
+
+    private var menuLabel: some View {
+        Image(systemName: "line.3.horizontal.decrease.circle")
+            .font(.body)
+            .foregroundStyle(Theme.Color.accentInk)
+            .accessibilityLabel(L10n.string("ui.stats.analysis.field"))
     }
 
     private var placeholder: some View {
@@ -456,28 +521,64 @@ private struct StatsRecordsCard: View {
     }
 }
 
-private struct StatsLinkRow: View {
-    let title: String
-    let symbol: String
-    let action: () -> Void
+/// One analysis of the summary: a still chart with its legend, or the legacy empty text.
+private struct StatsAnalysisCardView<Accessory: View>: View {
+    let card: StatsAnalysisCard
+    @ViewBuilder let menu: Accessory
 
     var body: some View {
-        Button(action: action) {
-            HStack {
-                Image(systemName: symbol)
-                    .foregroundStyle(Theme.Color.accentInk)
-                    .frame(width: 24)
-                Text(title)
-                    .font(Theme.Font.cardTitle)
-                    .foregroundStyle(Theme.Color.textPrimary)
+        DetailCard {
+            HStack(alignment: .firstTextBaseline) {
+                CardTitle(text: card.title, symbol: symbol)
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.Color.textSecondary)
+                menu
             }
-            .contentShape(Rectangle())
+            if let spec = card.spec {
+                ChartView(spec: spec, style: StatsStyle.style, interactive: false,
+                          calendar: GCAppGlobal.calculationCalendar())
+                    .frame(height: 180)
+                    .accessibilityLabel(card.title)
+                StatsLegendView(items: card.legend)
+            } else {
+                Text(card.empty)
+                    .font(Theme.Font.secondary)
+                    .foregroundStyle(Theme.Color.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 80)
+            }
         }
-        .buttonStyle(.plain)
+    }
+
+    private var symbol: String {
+        switch card.kind {
+        case .cumulative: return "chart.line.uptrend.xyaxis"
+        case .performance: return "speedometer"
+        case .bestRolling: return "bolt.heart"
+        case .derivedHistory: return "clock.arrow.circlepath"
+        }
+    }
+}
+
+private struct StatsLegendView: View {
+    let items: [StatsLegendItem]
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), alignment: .leading)], alignment: .leading,
+                  spacing: Theme.Spacing.xs) {
+            ForEach(items) { item in
+                HStack(spacing: 4) {
+                    Capsule().fill(color(item)).frame(width: 14, height: 3)
+                    Text(item.name).lineLimit(1)
+                }
+            }
+        }
+        .font(Theme.Font.secondary)
+        .foregroundStyle(Theme.Color.textSecondary)
+    }
+
+    private func color(_ item: StatsLegendItem) -> Color {
+        let palette = StatsStyle.style.palette
+        guard !item.dimmed, !palette.isEmpty else { return Theme.Color.textSecondary }
+        return palette[item.colorIndex % palette.count]
     }
 }
 

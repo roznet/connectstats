@@ -30,6 +30,17 @@
 #import "GCSimpleGraphCachedDataSource+Templates.h"
 #import "GCStatsDerivedHistoryConfig.h"
 
+@implementation GCStatsDerivedHistoryLine
+-(void)dealloc{
+    [_point release];
+    [_longTerm release];
+    [_shortTerm release];
+    [_unit release];
+    [_legend release];
+    [super dealloc];
+}
+@end
+
 @implementation GCStatsDerivedHistory
 
 +(GCStatsDerivedHistory*)analysisWith:(GCStatsDerivedHistoryConfig*)derivedConfig{
@@ -142,6 +153,83 @@
 
 -(GCStatsSerieOfSerieWithUnits*)serieOfSeries:(GCDerivedOrganizer*)derived{
     return [self serieOfSeries:derived matching:self.currentDerivedDataSerie];
+}
+
+-(NSArray<GCStatsDerivedHistoryLine*>*)linesFor:(GCStatsSerieOfSerieWithUnits*)serieOfSeries maxPoints:(NSUInteger)maxPoints{
+    NSArray<GCNumberWithUnit*>*points = self.pointsForGraphs;
+    NSTimeInterval unitForLongTerm = self.longTermPeriod.timeInterval;
+    NSTimeInterval unitForShortTerm = self.shortTermPeriod.timeInterval;
+
+    BOOL adjustShortTerm = (self.shortTermPeriod.numberOfDays != 0);
+
+    GCStatsDataSerie * firstLongTerm = nil;
+    GCStatsDataSerie * firstShortTerm = nil;
+
+    double (^sampleMax)(NSArray<GCStatsDataPoint*>*) = ^(NSArray<GCStatsDataPoint*>*samples){
+        double max = samples.firstObject.y_data;
+        for (GCStatsDataPoint * point in samples) {
+            if( point.y_data > max){
+                max = point.y_data;
+            }
+        }
+        return max;
+    };
+
+    NSMutableArray<GCStatsDerivedHistoryLine*>*rv = [NSMutableArray array];
+    NSUInteger i=0;
+    for (GCNumberWithUnit * point in points) {
+        if( i < maxPoints){
+            GCStatsDataSerieWithUnit * one = [serieOfSeries serieForX:point];
+            GCStatsDataSerie * longTerm = one.serie;
+            GCStatsDataSerie * shortTerm = one.serie;
+
+            if( firstLongTerm == nil){
+                firstLongTerm = longTerm;
+                firstShortTerm = shortTerm;
+            }else{
+                GCStatsDataSerie * longTermFinalSerie = longTerm;
+                GCStatsDataSerie * shortTermFinalSerie = shortTerm;
+                if( self.mode == gcDerivedHistModeDrop ){
+                    shortTermFinalSerie = [shortTerm operate:gcStatsOperandMinus with:firstShortTerm];
+                    longTermFinalSerie = [longTerm operate:gcStatsOperandMinus with:firstLongTerm];
+                }
+
+                if (self.longTermSmoothing == gcDerivedHistSmoothingMax){
+                    longTermFinalSerie = [longTermFinalSerie movingFunctionForUnit:unitForLongTerm function:sampleMax];
+                }else{
+                    longTermFinalSerie = [longTermFinalSerie movingAverageForUnit:unitForLongTerm];
+                }
+                if( adjustShortTerm ){
+                    if( self.shortTermSmoothing == gcDerivedHistSmoothingMax){
+                        shortTermFinalSerie = [shortTermFinalSerie movingFunctionForUnit:unitForShortTerm function:sampleMax];
+                    }else{
+                        shortTermFinalSerie = [shortTermFinalSerie movingAverageForUnit:unitForShortTerm];
+                    }
+                }
+                GCStatsDerivedHistoryLine * line = RZReturnAutorelease([[GCStatsDerivedHistoryLine alloc] init]);
+                line.point = point;
+                line.longTerm = longTermFinalSerie;
+                line.shortTerm = shortTermFinalSerie;
+                line.unit = one.unit;
+                if( self.mode == gcDerivedHistModeDrop){
+                    line.legend = [NSString stringWithFormat:@"%@ dCP", point];
+                }else{
+                    line.legend = [NSString stringWithFormat:@"CP %@", point];
+                }
+                [rv addObject:line];
+            }
+            i++;
+        }
+    }
+    return rv;
+}
+
+-(NSString*)titleForField:(GCField*)field{
+    if( self.longTermSmoothing == gcDerivedHistSmoothingMax ){
+        return [NSString stringWithFormat:@"%@ Max %@", self.longTermPeriod.displayName, field.correspondingBestRollingField.displayName];
+    }else{
+        return [NSString stringWithFormat:@"%@ %@ Trend ", field.correspondingBestRollingField.displayName, self.longTermPeriod.displayName];
+    }
 }
 
 -(GCCellSimpleGraph*)tableView:(UITableView *)tableView derivedHistCellForRowAtIndexPath:(NSIndexPath *)indexPath with:(nonnull GCDerivedOrganizer *)derived{

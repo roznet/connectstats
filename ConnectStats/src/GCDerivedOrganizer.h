@@ -57,6 +57,8 @@ typedef void (^GCDerivedDidCompleteBestMatchingSeriesBlock)(NSArray<GCDerivedDat
                                         inActivities:(NSArray<GCActivity*>*)activities;
 
 -(NSDictionary<NSString*,NSArray<NSString*>*>*)availableActivitiesAndFieldsForTimeSeries;
+/// The registered serie with this key (`GCDerivedDataSerie.key`), nil if none: never creates one.
+-(GCDerivedDataSerie*)derivedDataSerieForKey:(NSString*)key;
 -(GCDerivedDataSerie*)derivedDataSerie:(gcDerivedType)type
                                  field:(GCField*)field
                                 period:(gcDerivedPeriod)period
