@@ -1,1 +1,3 @@
-- Interface utilisateur repensée et modernisée
+- Correction d'un plantage pouvant survenir pendant le chargement ou la synchronisation des activités
+- Fiabilité améliorée des meilleures performances et des statistiques dérivées
+- Préparation d'une nouvelle interface, à venir dans une prochaine mise à jour
