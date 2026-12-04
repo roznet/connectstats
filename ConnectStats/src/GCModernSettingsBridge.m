@@ -485,6 +485,11 @@
 +(void)runDebugAction:(NSString*)name{
     // performSelector:afterDelay: retains the controller until the action has run.
     GCDebugActionsTableViewController * actions = RZReturnAutorelease([[GCDebugActionsTableViewController alloc] initWithStyle:UITableViewStylePlain]);
+    // Only the listed actions: the name becomes a selector.
+    if (![[actions listActions] containsObject:name]) {
+        RZLog(RZLogWarning, @"Unknown debug action %@", name);
+        return;
+    }
     [actions runAction:name];
 }
 

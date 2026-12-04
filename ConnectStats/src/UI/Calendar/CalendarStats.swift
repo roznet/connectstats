@@ -132,7 +132,8 @@ struct CalendarStatsBuilder {
                                         isEmpty: true, values: [])
             }
             // The stats tab's rows compare each period with the one after it in the list.
-            let built = periods.rows([current] + [before].compactMap { $0 }, period: .week,
+            // The period only picks the row label, which the card replaces with `title`.
+            let built = periods.rows([current] + [before].compactMap { $0 }, period: kind == .month ? .month : .week,
                                      comparison: comparison)
             let first = built.first { $0.start == current.start } ?? built.first
             return CalendarStatsRow(kind: kind, title: title, countText: first?.countText ?? "",

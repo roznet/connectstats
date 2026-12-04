@@ -233,6 +233,11 @@ only), so it is hosted with `UIViewRepresentable`. It provides:
 - Per-day **decorations**. The built-in `.default(color:size:)` draws a single dot, which is
   enough for one activity. Days with several activities use `.customView` to draw one dot per
   activity (capped at 3 or 4, then a "+"), each in its sport colour from the theme.
+  The custom view must size itself (frame and `intrinsicContentSize`): `UICalendarView` does
+  not lay it out with Auto Layout, and a constraint-sized `UIStackView` came out zero-sized,
+  so multi-activity days showed nothing (`DayDotsView` draws its dots). Day keys are plain
+  `DateComponents(year:month:day:)`: `Calendar.dateComponents` also sets `isLeapMonth`, which
+  keeps `==` but changes the hash, so dictionary lookups missed.
 - `calendar.firstWeekday` set from the app's first-day-of-week setting.
 - `calendarView(_:didChangeVisibleDateComponentsFrom:)` to load the markers of the newly
   visible month, and `reloadDecorations(forDateComponents:animated:)` to refresh only the days
