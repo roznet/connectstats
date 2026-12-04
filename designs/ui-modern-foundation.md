@@ -53,11 +53,13 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `ViewModels/StatsControls.swift` | `StatsControls`: every slicing control of the stats screen as one value, to and from `GCStatsMultiFieldConfig` |
 | `ViewModels/StatsSource.swift` | Reads the stats inputs through the legacy engine: buckets, current and previous period, trend, records, Fields |
 | `ViewModels/StatsDashboard.swift` | Dashboard inputs, `StatsDashboardModel`, `StatsDashboardBuilder` (tiles, bars, trend, records) |
+| `ViewModels/StatsAnalyses.swift` | Analysis card inputs, `StatsAnalysesModel`, `StatsAnalysesBuilder` (cumulative, performance, best rolling, derived history specs and legends) |
+| `ViewModels/StatsAnalysesSource.swift` | Reads the four summary analyses through `GCModernStatsBridge`, in display units |
 | `ViewModels/StatsLists.swift` | Fields and Calendar view rows and their builders (comparison rules of the legacy cells) |
 | `Stats/StatsStore.swift` | `@MainActor @Observable` store: controls, builds the view on screen on the worker |
 | `Stats/StatsScreen.swift` | SwiftUI stats screen: control bar, options sheet, Dashboard, Fields, Calendar |
 | `Stats/ModernStatsViewController.swift` | Stats tab host, pushes the legacy drill-downs |
-| `../GCModernStatsBridge.{h,m}` | Obj-C: legacy drill-down controllers, best rolling curves without creating one, list filter of a period |
+| `../GCModernStatsBridge.{h,m}` | Obj-C: legacy drill-down controllers, best rolling curves without creating one, the summary analyses as data (`GCModernStatsAnalysis`), list filter of a period |
 
 Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.ColorToken`.
 
@@ -395,9 +397,28 @@ tab index 2). The iPad split view keeps the legacy stats.
 - **Drill-downs.** Legacy for now: the summary page pushed with a back button
   (`GCStatsMultiFieldViewController startPushedWithConfig:`: performance, best rolling,
   derived history and their long-press screens), the one-field screen, and the cumulative
-  graph, from two links in an "Analyses" card. The summary shows none of the analysis graphs
-  yet: the second PR (spec in `ui-modernization.md` §5.3) adds them as inline cards first,
-  then the modern drill-downs.
+  graph. The modern full screens are part 2 step 2 (`ui-modernization.md` §5.3).
+- **Analysis cards (part 2 step 1).** Under the dashboard, in the legacy summary's order:
+  cumulative, performance, best rolling, derived history. Each is a still `ChartView` with a
+  legend, or the legacy "Not enough points"; "Pending..." until the first build. They are
+  built after the dashboard on the same serial worker (`StatsStore.rebuildAnalyses`, own
+  generation), and cleared only when the sport or the search changes.
+  - Data: `GCModernStatsBridge` runs the legacy code and returns lines
+    (`GCModernStatsAnalysis`): `cumulativeForField:` (the card's `rescaleWithinCalendarUnit`
+    and `running:`), `performanceForActivityType:` (`GCHistoryPerformanceAnalysis`, six months
+    to the last activity), `bestRollingForField:year:date:` and `derivedHistoryForField:`.
+    None calls `derivedDataSerie:`: a curve is looked up by key
+    (`GCDerivedOrganizer derivedDataSerieForKey:`). The derived history lines come from
+    `GCStatsDerivedHistory linesFor:maxPoints:`, which the legacy graph now uses too.
+  - Cumulative: years (months under a year of data) laid over the current one, the newest six
+    plus the best older one when it ends above them. Field menu: distance, time, elevation.
+  - Performance: legacy scale, 0 to 100 over the short term's range (a relative index).
+  - Best rolling: this month, last month, this year, last year; the field menu lists the
+    type's best rolling fields and also drives the derived history card (legacy shares one
+    config). Speed is in the field's display unit (pace for running), from 400 m. Power is
+    on a log x (`AxisSpec.scale`, rzutils PR 5), as the legacy default.
+  - Tap: cumulative opens the legacy cumulative graph of the card's field, the others the
+    legacy summary page.
 - **Charts.** rzutils `ChartView` with `interactive: false` (no zoom or ruler on a dashboard
   card) and the calculation calendar for the date ticks. Bars use `SeriesSpec.barWidth`, the
   y axis `AxisSpec.includesZero`, the x axis `.date(unit:)` (rzutils PR 4).
@@ -435,4 +456,4 @@ PR before #124 deletes a legacy screen or makes a modern one the default.
 ## Not here yet
 
 SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, the
-three-column iPad shell, the modern stats drill-downs (#123 second PR).
+three-column iPad shell, the modern stats full screens (#123 part 2 step 2).

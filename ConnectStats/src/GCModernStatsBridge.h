@@ -32,8 +32,37 @@
 @class GCStatsMultiFieldConfig;
 @class GCHistoryFieldDataSerie;
 @class GCStatsDataSerieWithUnit;
+@class GCStatsDataSerie;
+@class GCActivitiesOrganizer;
+@class GCUnit;
+@class GCNumberWithUnit;
 
 NS_ASSUME_NONNULL_BEGIN
+
+/// One line of a summary analysis, read from the legacy engine for the modern cards.
+@interface GCModernStatsLine : NSObject
+/// The calendar bucket of a cumulative line (its year or month).
+@property (nonatomic,retain,nullable) NSDate * start;
+/// The legacy legend: "Fitness", "CP 01:00".
+@property (nonatomic,retain,nullable) NSString * label;
+/// The x of a derived history line (a duration, or a distance for speed).
+@property (nonatomic,retain,nullable) GCNumberWithUnit * point;
+/// The short term companion of a derived history line, drawn lighter.
+@property (nonatomic,assign) BOOL secondary;
+/// Dates are seconds since the reference date (`GCStatsDataPoint`).
+@property (nonatomic,retain) GCStatsDataSerie * serie;
+@property (nonatomic,retain) GCUnit * unit;
+@end
+
+/// A summary analysis of the legacy stats screen, as data.
+@interface GCModernStatsAnalysis : NSObject
+/// The legacy title (derived history, performance).
+@property (nonatomic,retain,nullable) NSString * title;
+@property (nonatomic,retain) NSArray<GCModernStatsLine*>* lines;
+/// Cumulative: the calendar unit of each line (year, or month under a year of data).
+@property (nonatomic,assign) NSCalendarUnit calendarUnit;
+@end
+
 
 /// Obj-C side of the modern stats screen (`designs/ui-modern-foundation.md`, stats): the
 /// legacy drill-down screens it pushes, and the derived best rolling curves it reads.
@@ -54,6 +83,40 @@ NS_ASSUME_NONNULL_BEGIN
                                                    atX:(double)x
                                                 within:(NSArray<GCActivity*>*)activities
     NS_SWIFT_NAME(bestRollingActivity(flag:activityType:x:within:));
+
+/// The fields with best rolling curves by month for an activity type, in the order the
+/// legacy summary cycles them (power, heart rate, speed). Never creates a curve.
++(NSArray<GCField*>*)bestRollingFieldsForActivityType:(NSString*)activityType
+    NS_SWIFT_NAME(bestRollingFields(activityType:));
+
+/// The best rolling curve of a field for the month (or the year) holding date, if one was
+/// computed. Never creates one, unlike `derivedDataSerie:field:period:forDate:`. Loads the
+/// curve from its file: worker only.
++(nullable GCStatsDataSerieWithUnit*)bestRollingForField:(GCField*)field
+                                                   year:(BOOL)year
+                                                   date:(NSDate*)date
+    NS_SWIFT_NAME(bestRolling(field:year:date:));
+
+/// The legacy summary's cumulative graph of a field: one line per year (per month under a
+/// year of data), newest first, values accumulated as the legacy graph does (sum, max, min
+/// or average by field). Reads every activity of the type: worker only.
++(GCModernStatsAnalysis*)cumulativeForField:(GCField*)field
+                                     config:(GCStatsMultiFieldConfig*)config
+                                  organizer:(GCActivitiesOrganizer*)organizer
+    NS_SWIFT_NAME(cumulative(field:config:organizer:));
+
+/// The legacy summary's performance analysis: distance over the six months to the last
+/// activity, long term ("Fitness") and short term ("Fatigue"). Empty when not enough
+/// points. Worker.
++(GCModernStatsAnalysis*)performanceForActivityType:(NSString*)activityType
+                                          organizer:(GCActivitiesOrganizer*)organizer
+    NS_SWIFT_NAME(performance(activityType:organizer:));
+
+/// The legacy summary's derived history of a field: the best at two points of its best
+/// rolling curve over six months, smoothed as the legacy default (max over two weeks).
+/// Reads the derived curves of the activities: worker only.
++(GCModernStatsAnalysis*)derivedHistoryForField:(GCField*)field
+    NS_SWIFT_NAME(derivedHistory(field:));
 
 /// One field over history, loaded from the organizer as the legacy stats screen does. Worker.
 +(GCHistoryFieldDataSerie*)historyFieldDataSerieForConfig:(GCStatsMultiFieldConfig*)config

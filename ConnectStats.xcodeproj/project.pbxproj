@@ -14,7 +14,11 @@
 		4772459B6E00BE30005DB8F2 /* StatsDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */; };
 		A9B39EFF53337318470CE640 /* StatsLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */; };
 		2C69E22EA7661690F8542F74 /* StatsLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */; };
+		677C118BFCBACCDE9699279B /* StatsAnalyses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */; };
+		B82AB2715D5599564277F737 /* StatsAnalysesSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */; };
 		FE474A00F408572E06C0E5C4 /* StatsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9BCADE778E8F31B3A0899F /* StatsSource.swift */; };
+		40879B89758AA646D6E25CD7 /* StatsAnalyses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */; };
+		7EEA9E0E4209AF6B06F73091 /* StatsAnalysesSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */; };
 		CD68D5F161D1527F90552CC1 /* StatsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9BCADE778E8F31B3A0899F /* StatsSource.swift */; };
 		1F58B296AC06CD5F8C854D08 /* StatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF92FA6214E226085D87B071 /* StatsStore.swift */; };
 		4B9F603EFA2F0B06DF955882 /* StatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF92FA6214E226085D87B071 /* StatsStore.swift */; };
@@ -1398,6 +1402,8 @@
 		92534DCC18F7B8AEA00D169A /* StatsControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsControls.swift; sourceTree = "<group>"; };
 		8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDashboard.swift; sourceTree = "<group>"; };
 		BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsLists.swift; sourceTree = "<group>"; };
+		2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsAnalyses.swift; sourceTree = "<group>"; };
+		A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsAnalysesSource.swift; sourceTree = "<group>"; };
 		CC9BCADE778E8F31B3A0899F /* StatsSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsSource.swift; sourceTree = "<group>"; };
 		BF92FA6214E226085D87B071 /* StatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsStore.swift; sourceTree = "<group>"; };
 		D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsScreen.swift; sourceTree = "<group>"; };
@@ -2513,6 +2519,8 @@
 				8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */,
 				BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */,
 				CC9BCADE778E8F31B3A0899F /* StatsSource.swift */,
+				A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */,
+				2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -5364,6 +5372,8 @@
 				983503BB613F869D81767494 /* StatsDashboard.swift in Sources */,
 				A9B39EFF53337318470CE640 /* StatsLists.swift in Sources */,
 				FE474A00F408572E06C0E5C4 /* StatsSource.swift in Sources */,
+				B82AB2715D5599564277F737 /* StatsAnalysesSource.swift in Sources */,
+				677C118BFCBACCDE9699279B /* StatsAnalyses.swift in Sources */,
 				1F58B296AC06CD5F8C854D08 /* StatsStore.swift in Sources */,
 				12C8318398A274712E8004DD /* StatsScreen.swift in Sources */,
 				9AF2FE1B9D477AC31082A0C4 /* ModernStatsViewController.swift in Sources */,
@@ -5731,6 +5741,8 @@
 				4772459B6E00BE30005DB8F2 /* StatsDashboard.swift in Sources */,
 				2C69E22EA7661690F8542F74 /* StatsLists.swift in Sources */,
 				CD68D5F161D1527F90552CC1 /* StatsSource.swift in Sources */,
+				7EEA9E0E4209AF6B06F73091 /* StatsAnalysesSource.swift in Sources */,
+				40879B89758AA646D6E25CD7 /* StatsAnalyses.swift in Sources */,
 				4B9F603EFA2F0B06DF955882 /* StatsStore.swift in Sources */,
 				220FCEA5992FA39D64956DE9 /* StatsScreen.swift in Sources */,
 				5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */,
@@ -7243,7 +7255,7 @@
 			repositoryURL = "https://github.com/roznet/rzutils.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.1.0;
+				minimumVersion = 2.2.0;
 			};
 		};
 		422DCB84258A27EF000DEE4B /* XCRemoteSwiftPackageReference "fmdb" */ = {

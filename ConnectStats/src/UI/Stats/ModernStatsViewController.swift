@@ -12,8 +12,9 @@ import RZUtils
 /// The modern stats tab (`designs/ui-modernization.md` §5.3): hosts `StatsScreen`.
 /// iPhone tab bar only; the iPad split view keeps the legacy stats.
 ///
-/// The drill-downs are the legacy screens for now (summary graphs, one-field screen,
-/// cumulative graph), pushed with the screen's `GCStatsMultiFieldConfig`.
+/// The drill-downs are the legacy screens for now (summary page, one-field screen,
+/// cumulative graph), pushed with the screen's `GCStatsMultiFieldConfig` from the
+/// analysis cards and the Fields view.
 @objc(GCModernStatsViewController)
 final class ModernStatsViewController: UIViewController {
 
@@ -70,12 +71,12 @@ final class ModernStatsViewController: UIViewController {
         navigationController?.pushViewController(controller, animated: true)
     }
 
-    /// The legacy cumulative graph of the dashboard's bars metric. Loading the history
+    /// The legacy cumulative graph of the cumulative card's field. Loading the history
     /// reads every activity of the type: on the worker, as the legacy screen.
     private func openCumulative() {
-        let metric = store.dashboard?.barsMetric ?? .distance
+        let metric = store.cumulativeMetric
         let config = store.config
-        let typeKey = store.controls.typeKey
+        let typeKey = StatsSource.fieldTypeKey(store.controls)
         guard let field = GCField(for: metric.flag, andActivityType: typeKey) else { return }
         GCAppGlobal.worker().async { [weak self] in
             let serie = GCModernStatsBridge.historyFieldDataSerie(config: config, field: field)

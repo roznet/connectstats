@@ -4,7 +4,7 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (first PR); the analyses (inline cards, then modern drill-downs) are the second PR, §5.3. No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
+**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (#137) and the analysis cards on the summary (#139, part 2 step 1); the modern analysis screens (part 2 step 2, §5.3) are next. No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
 **Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
@@ -366,11 +366,11 @@ No cut-over in #122 (decided 2026-12-03): default and legacy deletion move to ph
 
 ### 5.3 Stats
 
-**Status:** first PR of issue #123 merged (#137; iPhone, behind the switch): dashboard,
-persistent control bar, options sheet, Fields and Calendar views, and two links to the legacy
-summary page and cumulative graph. The analyses are not shown on the summary yet: the second PR
-(spec below) adds them as inline cards, then modern drill-downs. Details in
-`ui-modern-foundation.md`.
+**Status:** issue #123 (iPhone, behind the switch). #137: dashboard, persistent control bar,
+options sheet, Fields and Calendar views. #139 (part 2 step 1, spec below): the four analysis
+cards on the summary (cumulative, performance, best rolling, derived history), each opening
+its legacy screen. Next: part 2 step 2, the modern analysis screens and the one-field screen.
+Details in `ui-modern-foundation.md`.
 
 **Current features (parity checklist)**
 - Three view choices: Summary, Fields, Calendar (calendar unit week, month, year).
@@ -427,7 +427,7 @@ then rebuilds their screens.
 | Best rolling | `GCDerivedOrganizer` best rolling, `gcDerivedPeriodMonth` and `Year`: this month, previous month, this year, previous year; power on a log x (`CONFIG_POWER_CURVE_LOG_SCALE`), speed shown as pace | tap: next derived serie (month); swipe: next field; long-press: derived analysis screen |
 | Derived history | `GCStatsDerivedHistory` on `GCStatsDerivedHistoryConfig`: best value at chosen x (`pointsForGraphs`) over time, LT/ST smoothing, absolute or drop mode | long-press: derived history screen |
 
-*Step 1: inline analysis cards on the summary* (ship first, small).
+*Step 1: inline analysis cards on the summary* (done, #139).
 - Replace the `analysesCard` links with four chart cards under the dashboard, in the legacy
   order: cumulative, performance, best rolling, derived history. Each card is a non-interactive
   rzutils `ChartView` (as the dashboard charts) with a legend and title, and an empty state

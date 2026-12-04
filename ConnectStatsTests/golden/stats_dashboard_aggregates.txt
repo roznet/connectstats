@@ -1,0 +1,297 @@
+running week 2011-07-23T23:00:00Z n=4 distance=26.7233 kilometer duration=9803.3380 second elevation=2543.8400 meterelevation speed=6.1141 minperkm heartRate=174.7500 bpm cadence=81.0000 stepsPerMinute
+running week 2011-07-30T23:00:00Z n=5 distance=35.6853 kilometer duration=13794.2620 second elevation=1183.5200 meterelevation speed=6.4425 minperkm heartRate=168.4000 bpm cadence=77.6000 stepsPerMinute
+running week 2011-08-06T23:00:00Z n=6 distance=38.1222 kilometer duration=13033.8190 second elevation=829.0300 meterelevation speed=5.6983 minperkm heartRate=157.4000 bpm cadence=76.4000 stepsPerMinute
+running week 2011-08-13T23:00:00Z n=4 distance=26.2279 kilometer duration=10595.6350 second elevation=1662.0000 meterelevation speed=6.7331 minperkm heartRate=165.2500 bpm cadence=77.5000 stepsPerMinute
+running week 2011-08-20T23:00:00Z n=5 distance=34.2407 kilometer duration=12111.9640 second elevation=1775.0000 meterelevation speed=5.8955 minperkm heartRate=166.8000 bpm cadence=81.4000 stepsPerMinute
+running week 2011-08-27T23:00:00Z n=2 distance=14.8213 kilometer duration=4784.2600 second elevation=758.0000 meterelevation speed=5.3799 minperkm heartRate=164.0000 bpm cadence=83.0000 stepsPerMinute
+running week 2011-09-03T23:00:00Z n=3 distance=25.6792 kilometer duration=8043.9050 second elevation=848.0000 meterelevation speed=5.2208 minperkm heartRate=170.6667 bpm cadence=82.3333 stepsPerMinute
+running week 2011-09-10T23:00:00Z n=2 distance=13.0992 kilometer duration=4043.2290 second elevation=528.0000 meterelevation speed=5.1444 minperkm heartRate=175.5000 bpm cadence=82.5000 stepsPerMinute
+running week 2011-09-17T23:00:00Z n=3 distance=21.5096 kilometer duration=7004.6860 second elevation=904.0000 meterelevation speed=5.4276 minperkm heartRate=164.0000 bpm cadence=81.6667 stepsPerMinute
+running week 2011-09-24T23:00:00Z n=2 distance=15.0433 kilometer duration=4959.0960 second elevation=647.0000 meterelevation speed=5.4942 minperkm heartRate=167.5000 bpm cadence=82.0000 stepsPerMinute
+running week 2011-10-01T23:00:00Z n=2 distance=15.5383 kilometer duration=4891.4610 second elevation=506.0000 meterelevation speed=5.2467 minperkm heartRate=169.5000 bpm cadence=82.0000 stepsPerMinute
+running week 2011-10-08T23:00:00Z n=1 distance=7.0476 kilometer duration=2501.0500 second elevation=302.0000 meterelevation speed=5.9147 minperkm heartRate=158.0000 bpm cadence=80.0000 stepsPerMinute
+running week 2011-10-15T23:00:00Z n=1 distance=9.0494 kilometer duration=2927.0670 second elevation=403.0000 meterelevation speed=5.3909 minperkm heartRate=178.0000 bpm cadence=82.0000 stepsPerMinute
+running week 2011-10-22T23:00:00Z n=4 distance=32.7304 kilometer duration=10663.1440 second elevation=1461.0000 meterelevation speed=5.4298 minperkm heartRate=170.5000 bpm cadence=81.7500 stepsPerMinute
+running week 2011-10-29T23:00:00Z n=4 distance=36.0763 kilometer duration=11519.3330 second elevation=1252.0000 meterelevation speed=5.3217 minperkm heartRate=172.2500 bpm cadence=83.0000 stepsPerMinute
+running week 2011-11-06T00:00:00Z n=5 distance=43.5921 kilometer duration=13866.1150 second elevation=1617.0000 meterelevation speed=5.3015 minperkm heartRate=169.8000 bpm cadence=82.8000 stepsPerMinute
+running week 2011-11-13T00:00:00Z n=2 distance=19.9061 kilometer duration=6155.2090 second elevation=589.0000 meterelevation speed=5.1535 minperkm heartRate=177.0000 bpm cadence=83.5000 stepsPerMinute
+running week 2011-11-20T00:00:00Z n=4 distance=34.6130 kilometer duration=10984.2500 second elevation=1344.0000 meterelevation speed=5.2891 minperkm heartRate=173.0000 bpm cadence=83.0000 stepsPerMinute
+running week 2011-11-27T00:00:00Z n=5 distance=45.0833 kilometer duration=14574.1280 second elevation=1886.0000 meterelevation speed=5.3879 minperkm heartRate=167.0000 bpm cadence=82.8000 stepsPerMinute
+running week 2011-12-04T00:00:00Z n=5 distance=44.8282 kilometer duration=14005.0130 second elevation=1877.0000 meterelevation speed=5.2069 minperkm heartRate=173.2000 bpm cadence=83.8000 stepsPerMinute
+running week 2011-12-11T00:00:00Z n=4 distance=31.7477 kilometer duration=10751.0880 second elevation=1444.0000 meterelevation speed=5.6440 minperkm heartRate=156.7500 bpm cadence=80.0000 stepsPerMinute
+running week 2012-01-01T00:00:00Z n=6 distance=39.1336 kilometer duration=12535.4340 second elevation=1202.0000 meterelevation speed=5.3387 minperkm heartRate=159.1667 bpm cadence=82.3333 stepsPerMinute
+running week 2012-01-08T00:00:00Z n=4 distance=36.1988 kilometer duration=11737.6350 second elevation=1224.0000 meterelevation speed=5.4042 minperkm heartRate=168.0000 bpm cadence=82.0000 stepsPerMinute
+running week 2012-01-15T00:00:00Z n=5 distance=36.6697 kilometer duration=11724.4950 second elevation=1275.0000 meterelevation speed=5.3289 minperkm heartRate=168.0000 bpm cadence=82.7500 stepsPerMinute
+running week 2012-01-22T00:00:00Z n=3 distance=26.7329 kilometer duration=8403.7950 second elevation=185.7000 meterelevation speed=5.2394 minperkm heartRate=172.0000 bpm cadence=82.3333 stepsPerMinute
+running week 2012-01-29T00:00:00Z n=3 distance=26.9738 kilometer duration=8401.5610 second elevation=220.6500 meterelevation speed=5.1912 minperkm heartRate=171.0000 bpm cadence=84.3333 stepsPerMinute
+running week 2012-02-05T00:00:00Z n=3 distance=24.8215 kilometer duration=7240.4550 second elevation=203.4800 meterelevation speed=4.8617 minperkm heartRate=171.3333 bpm cadence=84.3333 stepsPerMinute
+running week 2012-02-12T00:00:00Z n=2 distance=17.8921 kilometer duration=5673.2230 second elevation=135.5900 meterelevation speed=5.2847 minperkm heartRate=169.0000 bpm cadence=83.0000 stepsPerMinute
+running week 2012-02-19T00:00:00Z n=4 distance=30.3366 kilometer duration=9161.2800 second elevation=446.4200 meterelevation speed=5.0331 minperkm heartRate=176.2500 bpm cadence=82.2500 stepsPerMinute
+running week 2012-02-26T00:00:00Z n=4 distance=27.0137 kilometer duration=8366.9730 second elevation=206.9200 meterelevation speed=5.1622 minperkm heartRate=173.3333 bpm cadence=83.3333 stepsPerMinute
+running week 2012-03-04T00:00:00Z n=4 distance=37.2114 kilometer duration=10827.9490 second elevation=1453.0000 meterelevation speed=4.8497 minperkm heartRate=177.0000 bpm cadence=84.2500 stepsPerMinute
+running week 2012-03-11T00:00:00Z n=5 distance=45.8194 kilometer duration=13958.1220 second elevation=743.8700 meterelevation speed=5.0772 minperkm heartRate=168.6000 bpm cadence=84.2000 stepsPerMinute
+running week 2012-03-18T00:00:00Z n=4 distance=36.1848 kilometer duration=10820.4680 second elevation=286.8300 meterelevation speed=4.9839 minperkm heartRate=169.7500 bpm cadence=84.0000 stepsPerMinute
+running week 2012-03-25T00:00:00Z n=6 distance=38.2690 kilometer duration=11973.6160 second elevation=377.3700 meterelevation speed=5.2147 minperkm heartRate=167.2500 bpm cadence=83.7500 stepsPerMinute
+running week 2012-03-31T23:00:00Z n=5 distance=40.8217 kilometer duration=12413.9040 second elevation=425.7800 meterelevation speed=5.0683 minperkm heartRate=163.0000 bpm cadence=82.6000 stepsPerMinute
+running week 2012-04-07T23:00:00Z n=4 distance=33.1693 kilometer duration=10335.3760 second elevation=628.2900 meterelevation speed=5.1932 minperkm heartRate=165.0000 bpm cadence=85.7500 stepsPerMinute
+running week 2012-04-14T23:00:00Z n=2 distance=16.5255 kilometer duration=5123.2380 second elevation=153.8300 meterelevation speed=5.1670 minperkm heartRate=172.5000 bpm cadence=83.0000 stepsPerMinute
+running week 2012-04-21T23:00:00Z n=4 distance=35.8779 kilometer duration=11065.0260 second elevation=777.8800 meterelevation speed=5.1401 minperkm heartRate=170.5000 bpm cadence=83.2500 stepsPerMinute
+running week 2012-04-28T23:00:00Z n=3 distance=26.8712 kilometer duration=8614.3560 second elevation=210.7000 meterelevation speed=5.3430 minperkm heartRate=171.6667 bpm cadence=83.6667 stepsPerMinute
+running week 2012-05-05T23:00:00Z n=4 distance=39.2282 kilometer duration=12175.8520 second elevation=640.6200 meterelevation speed=5.1731 minperkm heartRate=168.5000 bpm cadence=87.2500 stepsPerMinute
+running week 2012-05-12T23:00:00Z n=3 distance=26.9494 kilometer duration=8216.1000 second elevation=213.6500 meterelevation speed=5.0812 minperkm heartRate=166.6667 bpm cadence=83.0000 stepsPerMinute
+running week 2012-05-19T23:00:00Z n=5 distance=39.2416 kilometer duration=12270.8550 second elevation=396.8000 meterelevation speed=5.2117 minperkm heartRate=169.2000 bpm cadence=81.8000 stepsPerMinute
+running week 2012-05-26T23:00:00Z n=5 distance=39.0938 kilometer duration=12488.6600 second elevation=1375.0000 meterelevation speed=5.3242 minperkm heartRate=162.0000 bpm cadence=82.0000 stepsPerMinute
+running week 2012-06-02T23:00:00Z n=4 distance=38.8235 kilometer duration=13167.9070 second elevation=1223.8200 meterelevation speed=5.6529 minperkm heartRate=164.2500 bpm cadence=80.5000 stepsPerMinute
+running week 2012-06-16T23:00:00Z n=4 distance=33.8837 kilometer duration=11267.4660 second elevation=466.9000 meterelevation speed=5.5422 minperkm heartRate=173.6667 bpm cadence=81.0000 stepsPerMinute
+running week 2012-06-23T23:00:00Z n=1 distance=8.7428 kilometer duration=2814.3000 second elevation=89.0500 meterelevation speed=5.3650 minperkm heartRate=171.0000 bpm cadence=84.0000 stepsPerMinute
+running week 2012-06-30T23:00:00Z n=3 distance=27.1455 kilometer duration=8838.9260 second elevation=1012.8600 meterelevation speed=5.4269 minperkm heartRate=168.3333 bpm cadence=82.3333 stepsPerMinute
+running week 2012-07-07T23:00:00Z n=1 distance=9.1715 kilometer duration=3092.2780 second elevation=358.0000 meterelevation speed=5.6193 minperkm heartRate=181.0000 bpm cadence=82.0000 stepsPerMinute
+running week 2012-07-14T23:00:00Z n=4 distance=36.1634 kilometer duration=11592.8220 second elevation=270.7200 meterelevation speed=5.3428 minperkm heartRate=169.7500 bpm cadence=82.7500 stepsPerMinute
+running week 2012-07-21T23:00:00Z n=4 distance=39.3247 kilometer duration=12933.3940 second elevation=312.2100 meterelevation speed=5.4815 minperkm heartRate=169.5000 bpm cadence=82.2500 stepsPerMinute
+running week 2012-07-28T23:00:00Z n=1 distance=9.4382 kilometer duration=3324.0570 second elevation=192.3500 meterelevation speed=5.8699 minperkm heartRate=178.0000 bpm cadence=79.0000 stepsPerMinute
+running week 2012-08-04T23:00:00Z n=4 distance=38.8578 kilometer duration=12804.7340 second elevation=490.0300 meterelevation speed=5.4921 minperkm heartRate=168.0000 bpm cadence=82.2500 stepsPerMinute
+running week 2012-08-11T23:00:00Z n=3 distance=25.3976 kilometer duration=8391.8630 second elevation=201.9300 meterelevation speed=5.5070 minperkm heartRate=165.3333 bpm cadence=82.5000 stepsPerMinute
+running week 2012-08-18T23:00:00Z n=2 distance=19.6929 kilometer duration=6044.8850 second elevation=150.7700 meterelevation speed=5.1160 minperkm heartRate=174.0000 bpm cadence=84.5000 stepsPerMinute
+running week 2012-08-25T23:00:00Z n=5 distance=45.0477 kilometer duration=14986.5530 second elevation=1097.9600 meterelevation speed=5.5447 minperkm heartRate=162.4000 bpm cadence=80.7500 stepsPerMinute
+running week 2012-09-01T23:00:00Z n=4 distance=33.7628 kilometer duration=10463.2550 second elevation=254.6900 meterelevation speed=5.1651 minperkm heartRate=171.2500 bpm cadence=84.2500 stepsPerMinute
+running week 2012-09-08T23:00:00Z n=2 distance=19.5853 kilometer duration=6220.4290 second elevation=362.9300 meterelevation speed=5.2934 minperkm heartRate=159.5000 bpm
+running week 2012-09-15T23:00:00Z n=5 distance=32.0309 kilometer duration=9835.6020 second elevation=348.4900 meterelevation speed=5.1178 minperkm heartRate=167.4000 bpm cadence=83.5000 stepsPerMinute
+running week 2012-09-22T23:00:00Z n=1 distance=9.8606 kilometer duration=3147.2460 second elevation=383.0000 meterelevation speed=5.3196 minperkm heartRate=162.0000 bpm cadence=84.0000 stepsPerMinute
+running week 2012-09-29T23:00:00Z n=3 distance=29.2968 kilometer duration=9304.6420 second elevation=233.6300 meterelevation speed=5.2933 minperkm heartRate=169.0000 bpm cadence=84.3333 stepsPerMinute
+running week 2012-10-13T23:00:00Z n=4 distance=37.9026 kilometer duration=12478.3810 second elevation=309.4000 meterelevation speed=5.4870 minperkm heartRate=170.5000 bpm cadence=82.7500 stepsPerMinute
+running week 2012-10-20T23:00:00Z n=1 distance=9.8573 kilometer duration=3059.7070 second elevation=42.0300 meterelevation speed=5.1733 minperkm heartRate=174.0000 bpm cadence=83.0000 stepsPerMinute
+running week 2012-11-04T00:00:00Z n=3 distance=30.1522 kilometer duration=9710.3050 second elevation=268.1300 meterelevation speed=5.3674 minperkm heartRate=174.3333 bpm cadence=83.3333 stepsPerMinute
+running week 2012-11-11T00:00:00Z n=3 distance=29.1800 kilometer duration=9526.1490 second elevation=278.5300 meterelevation speed=5.4410 minperkm heartRate=167.0000 bpm cadence=83.3333 stepsPerMinute
+running week 2012-11-18T00:00:00Z n=2 distance=19.4808 kilometer duration=6477.3380 second elevation=152.5100 meterelevation speed=5.5416 minperkm heartRate=170.0000 bpm cadence=82.0000 stepsPerMinute
+running week 2012-12-02T00:00:00Z n=3 distance=27.3893 kilometer duration=8863.6990 second elevation=264.6500 meterelevation speed=5.3936 minperkm heartRate=176.5000 bpm cadence=84.0000 stepsPerMinute
+running week 2012-12-09T00:00:00Z n=3 distance=29.1918 kilometer duration=9365.0880 second elevation=314.7100 meterelevation speed=5.3469 minperkm heartRate=165.3333 bpm cadence=85.0000 stepsPerMinute
+running week 2012-12-16T00:00:00Z n=3 distance=29.5705 kilometer duration=9612.1850 second elevation=204.7300 meterelevation speed=5.4177 minperkm heartRate=165.0000 bpm cadence=84.0000 stepsPerMinute
+running week 2012-12-23T00:00:00Z n=1 distance=4.7969 kilometer duration=1743.4870 second elevation=123.0300 meterelevation speed=6.0577 minperkm heartRate=163.0000 bpm cadence=80.0000 stepsPerMinute
+running week 2012-12-30T00:00:00Z n=2 distance=19.7254 kilometer duration=6440.2290 second elevation=165.0500 meterelevation speed=5.4416 minperkm heartRate=166.5000 bpm cadence=82.0000 stepsPerMinute
+running week 2013-01-06T00:00:00Z n=3 distance=27.4785 kilometer duration=8781.2420 second elevation=100.4700 meterelevation speed=5.3261 minperkm heartRate=163.0000 bpm cadence=83.5000 stepsPerMinute
+running week 2013-01-13T00:00:00Z n=4 distance=29.8224 kilometer duration=9860.3260 second elevation=236.8500 meterelevation speed=5.5106 minperkm heartRate=168.5000 bpm cadence=83.2500 stepsPerMinute
+running week 2013-01-20T00:00:00Z n=3 distance=28.9892 kilometer duration=9411.4960 second elevation=180.6900 meterelevation speed=5.4109 minperkm heartRate=169.6667 bpm cadence=83.3333 stepsPerMinute
+running week 2013-01-27T00:00:00Z n=4 distance=37.3796 kilometer duration=11924.2630 second elevation=273.6200 meterelevation speed=5.3167 minperkm heartRate=166.5000 bpm cadence=83.5000 stepsPerMinute
+running week 2013-02-03T00:00:00Z n=3 distance=23.7367 kilometer duration=7648.5300 second elevation=143.9800 meterelevation speed=5.3704 minperkm heartRate=167.6667 bpm cadence=83.0000 stepsPerMinute
+running week 2013-02-10T00:00:00Z n=2 distance=17.3024 kilometer duration=5316.2410 second elevation=87.3300 meterelevation speed=5.1209 minperkm heartRate=171.0000 bpm cadence=84.0000 stepsPerMinute
+running month 2011-06-30T23:00:00Z n=5 distance=34.5576 kilometer duration=12528.0570 second elevation=2960.8400 meterelevation speed=6.0421 minperkm heartRate=175.4000 bpm cadence=80.8000 stepsPerMinute
+running month 2011-07-31T23:00:00Z n=20 distance=134.0415 kilometer duration=49236.8910 second elevation=5268.5500 meterelevation speed=6.1221 minperkm heartRate=163.6842 bpm cadence=78.3684 stepsPerMinute
+running month 2011-08-31T23:00:00Z n=10 distance=73.1160 kilometer duration=23332.3230 second elevation=3123.0000 meterelevation speed=5.3186 minperkm heartRate=168.0000 bpm cadence=82.4000 stepsPerMinute
+running month 2011-09-30T23:00:00Z n=11 distance=91.0101 kilometer duration=29385.6860 second elevation=3522.0000 meterelevation speed=5.3814 minperkm heartRate=170.4545 bpm cadence=82.0000 stepsPerMinute
+running month 2011-11-01T00:00:00Z n=15 distance=135.0926 kilometer duration=42979.6430 second elevation=5020.0000 meterelevation speed=5.3025 minperkm heartRate=171.6000 bpm cadence=82.9333 stepsPerMinute
+running month 2011-12-01T00:00:00Z n=12 distance=103.5468 kilometer duration=33549.4520 second elevation=4465.0000 meterelevation speed=5.4000 minperkm heartRate=166.1667 bpm cadence=82.1667 stepsPerMinute
+running month 2012-01-01T00:00:00Z n=19 distance=147.6715 kilometer duration=47173.0260 second elevation=3962.4300 meterelevation speed=5.3241 minperkm heartRate=165.8889 bpm cadence=82.5625 stepsPerMinute
+running month 2012-02-01T00:00:00Z n=13 distance=100.0606 kilometer duration=30519.6250 second elevation=986.9400 meterelevation speed=5.0835 minperkm heartRate=172.6667 bpm cadence=83.3333 stepsPerMinute
+running month 2012-03-01T00:00:00Z n=21 distance=175.5251 kilometer duration=53132.3550 second elevation=3011.4600 meterelevation speed=5.0451 minperkm heartRate=170.8421 bpm cadence=83.9474 stepsPerMinute
+running month 2012-03-31T23:00:00Z n=15 distance=126.3945 kilometer duration=38937.5440 second elevation=1985.7800 meterelevation speed=5.1344 minperkm heartRate=166.8000 bpm cadence=83.6667 stepsPerMinute
+running month 2012-04-30T23:00:00Z n=20 distance=171.3842 kilometer duration=53765.8230 second elevation=2836.7700 meterelevation speed=5.2286 minperkm heartRate=167.2500 bpm cadence=83.4000 stepsPerMinute
+running month 2012-05-31T23:00:00Z n=9 distance=81.4499 kilometer duration=27249.6730 second elevation=1779.7700 meterelevation speed=5.5760 minperkm heartRate=168.6250 bpm cadence=81.1111 stepsPerMinute
+running month 2012-06-30T23:00:00Z n=12 distance=111.8051 kilometer duration=36457.4200 second elevation=1953.7900 meterelevation speed=5.4347 minperkm heartRate=170.2500 bpm cadence=82.4167 stepsPerMinute
+running month 2012-07-31T23:00:00Z n=14 distance=129.6756 kilometer duration=42704.9350 second elevation=1874.0400 meterelevation speed=5.4887 minperkm heartRate=168.0714 bpm cadence=81.9231 stepsPerMinute
+running month 2012-08-31T23:00:00Z n=13 distance=103.9983 kilometer duration=32513.6890 second elevation=1608.1100 meterelevation speed=5.2106 minperkm heartRate=165.8462 bpm cadence=83.8889 stepsPerMinute
+running month 2012-09-30T23:00:00Z n=8 distance=77.0567 kilometer duration=24842.7300 second elevation=585.0600 meterelevation speed=5.3733 minperkm heartRate=170.3750 bpm cadence=83.3750 stepsPerMinute
+running month 2012-11-01T00:00:00Z n=8 distance=78.8129 kilometer duration=25713.7920 second elevation=699.1700 meterelevation speed=5.4377 minperkm heartRate=170.5000 bpm cadence=83.0000 stepsPerMinute
+running month 2012-12-01T00:00:00Z n=10 distance=90.9485 kilometer duration=29584.4590 second elevation=907.1200 meterelevation speed=5.4215 minperkm heartRate=167.4444 bpm cadence=83.8889 stepsPerMinute
+running month 2013-01-01T00:00:00Z n=14 distance=124.5103 kilometer duration=40383.2410 second elevation=822.5400 meterelevation speed=5.4056 minperkm heartRate=167.7143 bpm cadence=83.2308 stepsPerMinute
+running month 2013-02-01T00:00:00Z n=7 distance=59.9239 kilometer duration=18999.0860 second elevation=365.4500 meterelevation speed=5.2842 minperkm heartRate=166.8571 bpm cadence=83.3333 stepsPerMinute
+running year 2011-01-01T00:00:00Z n=73 distance=571.3645 kilometer duration=191012.0520 second elevation=24359.3900 meterelevation speed=5.5718 minperkm heartRate=168.1944 bpm cadence=81.2361 stepsPerMinute
+running year 2012-01-01T00:00:00Z n=162 distance=1394.7831 kilometer duration=442595.0710 second elevation=22190.4400 meterelevation speed=5.2887 minperkm heartRate=168.5000 bpm cadence=83.0933 stepsPerMinute
+running year 2013-01-01T00:00:00Z n=21 distance=184.4343 kilometer duration=59382.3270 second elevation=1187.9900 meterelevation speed=5.3662 minperkm heartRate=167.4286 bpm cadence=83.2632 stepsPerMinute
+cycling week 2011-08-06T23:00:00Z n=2 distance=18.9453 kilometer duration=3519.3240 second elevation=469.0000 meterelevation speed=19.3796 kph
+cycling week 2011-08-13T23:00:00Z n=6 distance=56.8760 kilometer duration=10247.8750 second elevation=1442.0000 meterelevation speed=19.9801 kph
+cycling week 2011-08-20T23:00:00Z n=2 distance=18.9348 kilometer duration=3277.7660 second elevation=386.0000 meterelevation speed=20.7963 kph
+cycling week 2011-08-27T23:00:00Z n=6 distance=56.4264 kilometer duration=10114.8000 second elevation=1059.0000 meterelevation speed=20.0829 kph heartRate=153.0000 bpm
+cycling week 2011-09-03T23:00:00Z n=9 distance=85.1107 kilometer duration=16740.6660 second elevation=2069.0000 meterelevation speed=18.3026 kph heartRate=142.5000 bpm
+cycling week 2011-09-10T23:00:00Z n=10 distance=93.6082 kilometer duration=17442.6570 second elevation=2137.0000 meterelevation speed=19.3199 kph
+cycling week 2011-09-17T23:00:00Z n=10 distance=92.4561 kilometer duration=17391.7290 second elevation=2147.0000 meterelevation speed=19.1379 kph
+cycling week 2011-09-24T23:00:00Z n=6 distance=55.8945 kilometer duration=10889.9320 second elevation=1247.0000 meterelevation speed=18.4776 kph
+cycling week 2011-10-01T23:00:00Z n=10 distance=93.9785 kilometer duration=18523.1130 second elevation=2500.0000 meterelevation speed=18.2649 kph
+cycling week 2011-10-08T23:00:00Z n=4 distance=37.0360 kilometer duration=7659.3860 second elevation=1090.0000 meterelevation speed=17.4073 kph
+cycling week 2011-10-15T23:00:00Z n=7 distance=75.5447 kilometer duration=15684.3460 second elevation=2410.0000 meterelevation speed=17.3396 kph
+cycling week 2011-10-22T23:00:00Z n=4 distance=33.1072 kilometer duration=6690.4140 second elevation=892.0000 meterelevation speed=17.8144 kph
+cycling week 2011-10-29T23:00:00Z n=3 distance=18.8726 kilometer duration=4120.5960 second elevation=396.0000 meterelevation speed=16.4882 kph
+cycling week 2011-11-06T00:00:00Z n=6 distance=53.6181 kilometer duration=10486.7420 second elevation=1192.0000 meterelevation speed=18.4066 kph heartRate=133.0000 bpm
+cycling week 2011-11-20T00:00:00Z n=4 distance=37.1380 kilometer duration=7338.8160 second elevation=851.0000 meterelevation speed=18.2177 kph
+cycling week 2011-11-27T00:00:00Z n=4 distance=37.2945 kilometer duration=7101.3340 second elevation=916.0000 meterelevation speed=18.9063 kph heartRate=137.5000 bpm
+cycling week 2011-12-04T00:00:00Z n=4 distance=37.3221 kilometer duration=7955.3110 second elevation=1305.0000 meterelevation speed=16.8893 kph heartRate=130.0000 bpm
+cycling week 2011-12-11T00:00:00Z n=4 distance=36.5658 kilometer duration=7934.4790 second elevation=947.0000 meterelevation speed=16.5905 kph heartRate=133.0000 bpm
+cycling week 2011-12-18T00:00:00Z n=2 distance=18.6172 kilometer duration=4176.2180 second elevation=457.0000 meterelevation speed=16.0485 kph
+cycling week 2012-01-01T00:00:00Z n=4 distance=37.4088 kilometer duration=7441.5710 second elevation=974.0000 meterelevation speed=18.0972 kph heartRate=133.5000 bpm
+cycling week 2012-01-08T00:00:00Z n=5 distance=47.5107 kilometer duration=8705.5740 second elevation=1260.0000 meterelevation speed=19.6470 kph heartRate=143.0000 bpm
+cycling week 2012-01-15T00:00:00Z n=6 distance=47.8152 kilometer duration=11722.9090 second elevation=1400.0000 meterelevation speed=14.6836 kph
+cycling week 2012-01-22T00:00:00Z n=6 distance=55.0842 kilometer duration=11934.0770 second elevation=226.1800 meterelevation speed=16.6166 kph
+cycling week 2012-01-29T00:00:00Z n=6 distance=55.7359 kilometer duration=11845.4140 second elevation=251.5100 meterelevation speed=16.9390 kph
+cycling week 2012-02-05T00:00:00Z n=2 distance=18.4692 kilometer duration=4087.0910 second elevation=67.5100 meterelevation speed=16.2681 kph
+cycling week 2012-02-12T00:00:00Z n=2 distance=18.4978 kilometer duration=3732.5230 second elevation=84.9100 meterelevation speed=17.8410 kph
+cycling week 2012-02-19T00:00:00Z n=6 distance=55.0292 kilometer duration=11553.5240 second elevation=226.8400 meterelevation speed=17.1467 kph
+cycling week 2012-02-26T00:00:00Z n=6 distance=54.9155 kilometer duration=10364.6650 second elevation=229.7800 meterelevation speed=19.0740 kph heartRate=136.0000 bpm
+cycling week 2012-03-11T00:00:00Z n=7 distance=56.9973 kilometer duration=10812.9450 second elevation=270.5000 meterelevation speed=18.9764 kph heartRate=139.0000 bpm cadence=81.4000 rpm
+cycling week 2012-03-18T00:00:00Z n=6 distance=51.7719 kilometer duration=10150.2940 second elevation=298.9900 meterelevation speed=18.3619 kph heartRate=144.8333 bpm cadence=87.8333 rpm
+cycling week 2012-03-25T00:00:00Z n=4 distance=34.2311 kilometer duration=6538.7740 second elevation=179.3500 meterelevation speed=18.8463 kph heartRate=143.5000 bpm cadence=88.0000 rpm
+cycling week 2012-03-31T23:00:00Z n=4 distance=33.1585 kilometer duration=6542.0020 second elevation=363.1800 meterelevation speed=18.2468 kph heartRate=136.5000 bpm cadence=90.5000 rpm
+cycling week 2012-04-07T23:00:00Z n=2 distance=16.4888 kilometer duration=3319.2430 second elevation=104.6100 meterelevation speed=17.8835 kph heartRate=139.5000 bpm cadence=89.0000 rpm
+cycling week 2012-04-14T23:00:00Z n=6 distance=49.4925 kilometer duration=11329.2180 second elevation=257.4100 meterelevation speed=15.7269 kph cadence=82.6667 rpm
+cycling week 2012-04-21T23:00:00Z n=6 distance=55.6623 kilometer duration=10432.2530 second elevation=236.3900 meterelevation speed=19.2081 kph heartRate=135.6667 bpm cadence=84.3333 rpm
+cycling week 2012-04-28T23:00:00Z n=6 distance=55.5619 kilometer duration=10590.1960 second elevation=247.1000 meterelevation speed=18.8875 kph heartRate=137.5000 bpm cadence=82.5000 rpm
+cycling week 2012-05-05T23:00:00Z n=4 distance=37.5317 kilometer duration=7658.8540 second elevation=190.2800 meterelevation speed=17.6416 kph heartRate=132.2500 bpm cadence=83.2500 rpm
+cycling week 2012-05-12T23:00:00Z n=6 distance=55.4423 kilometer duration=10255.1980 second elevation=235.3300 meterelevation speed=19.4626 kph heartRate=138.2500 bpm cadence=85.1667 rpm
+cycling week 2012-05-19T23:00:00Z n=5 distance=40.5206 kilometer duration=7469.3170 second elevation=202.2800 meterelevation speed=19.5298 kph heartRate=135.0000 bpm cadence=84.0000 rpm
+cycling week 2012-05-26T23:00:00Z n=6 distance=51.7218 kilometer duration=9560.8650 second elevation=969.2200 meterelevation speed=19.4751 kph heartRate=132.8333 bpm cadence=79.5000 rpm
+cycling week 2012-06-02T23:00:00Z n=2 distance=18.6168 kilometer duration=3752.4770 second elevation=90.4500 meterelevation speed=17.8604 kph heartRate=128.5000 bpm
+cycling week 2012-06-09T23:00:00Z n=10 distance=92.0641 kilometer duration=16631.2440 second elevation=583.3200 meterelevation speed=19.9282 kph heartRate=137.7500 bpm cadence=77.5000 rpm
+cycling week 2012-06-16T23:00:00Z n=6 distance=55.1901 kilometer duration=10384.7930 second elevation=223.3200 meterelevation speed=19.1322 kph heartRate=135.0000 bpm cadence=74.8333 rpm
+cycling week 2012-06-23T23:00:00Z n=6 distance=54.2999 kilometer duration=10743.4920 second elevation=295.8300 meterelevation speed=18.1952 kph cadence=76.3333 rpm
+cycling week 2012-06-30T23:00:00Z n=4 distance=36.1525 kilometer duration=6579.3580 second elevation=132.9700 meterelevation speed=19.7814 kph
+cycling week 2012-07-14T23:00:00Z n=6 distance=54.4322 kilometer duration=10407.5500 second elevation=698.1800 meterelevation speed=18.8283 kph heartRate=136.0000 bpm
+cycling week 2012-07-21T23:00:00Z n=6 distance=59.9291 kilometer duration=10983.4370 second elevation=232.0300 meterelevation speed=19.6427 kph heartRate=128.7500 bpm cadence=76.8000 rpm
+cycling week 2012-08-04T23:00:00Z n=4 distance=40.2557 kilometer duration=7530.7790 second elevation=190.4500 meterelevation speed=19.2438 kph heartRate=127.7500 bpm cadence=79.5000 rpm
+cycling week 2012-08-11T23:00:00Z n=7 distance=64.7802 kilometer duration=12298.6660 second elevation=529.6200 meterelevation speed=18.9621 kph heartRate=132.4000 bpm cadence=75.5000 rpm
+cycling week 2012-08-18T23:00:00Z n=8 distance=80.0894 kilometer duration=15481.5900 second elevation=301.7400 meterelevation speed=18.6235 kph cadence=70.6250 rpm
+cycling week 2012-08-25T23:00:00Z n=2 distance=17.6236 kilometer duration=3237.8910 second elevation=230.0000 meterelevation speed=19.5945 kph heartRate=137.0000 bpm cadence=78.5000 rpm
+cycling week 2012-09-01T23:00:00Z n=6 distance=59.8239 kilometer duration=10978.7070 second elevation=287.1900 meterelevation speed=19.6167 kph heartRate=126.8333 bpm cadence=76.5000 rpm
+cycling week 2012-09-08T23:00:00Z n=7 distance=64.8103 kilometer duration=12833.0600 second elevation=925.4900 meterelevation speed=18.1809 kph cadence=73.7143 rpm
+cycling week 2012-09-15T23:00:00Z n=6 distance=59.8709 kilometer duration=11734.8860 second elevation=741.6900 meterelevation speed=18.3671 kph cadence=72.0000 rpm
+cycling week 2012-09-22T23:00:00Z n=8 distance=80.0385 kilometer duration=16329.9320 second elevation=380.0100 meterelevation speed=17.6448 kph heartRate=126.0000 bpm
+cycling week 2012-09-29T23:00:00Z n=6 distance=59.8836 kilometer duration=11680.9060 second elevation=258.6700 meterelevation speed=18.4559 kph heartRate=136.0000 bpm
+cycling week 2012-10-06T23:00:00Z n=8 distance=80.5740 kilometer duration=16388.7160 second elevation=376.1300 meterelevation speed=17.6992 kph
+cycling week 2012-10-13T23:00:00Z n=6 distance=60.0986 kilometer duration=11396.6390 second elevation=299.6200 meterelevation speed=18.9841 kph heartRate=139.0000 bpm
+cycling week 2012-10-27T23:00:00Z n=6 distance=59.5606 kilometer duration=11478.2970 second elevation=226.4400 meterelevation speed=18.6803 kph heartRate=136.0000 bpm
+cycling week 2012-11-04T00:00:00Z n=6 distance=59.4942 kilometer duration=11726.5340 second elevation=257.1400 meterelevation speed=18.2645 kph heartRate=144.5000 bpm
+cycling week 2012-11-11T00:00:00Z n=6 distance=59.3123 kilometer duration=11877.2320 second elevation=250.0700 meterelevation speed=17.9776 kph heartRate=129.0000 bpm
+cycling week 2012-11-18T00:00:00Z n=8 distance=79.4699 kilometer duration=16237.6830 second elevation=381.5800 meterelevation speed=17.6190 kph heartRate=117.7500 bpm cadence=71.3750 rpm
+cycling week 2012-11-25T00:00:00Z n=7 distance=69.6950 kilometer duration=13332.0490 second elevation=300.9500 meterelevation speed=18.8195 kph cadence=70.3333 rpm
+cycling week 2012-12-02T00:00:00Z n=6 distance=56.2596 kilometer duration=11488.7060 second elevation=218.4200 meterelevation speed=17.6290 kph heartRate=140.0000 bpm cadence=73.5000 rpm
+cycling week 2012-12-09T00:00:00Z n=3 distance=20.0437 kilometer duration=4321.4160 second elevation=122.9600 meterelevation speed=16.6976 kph cadence=69.0000 rpm
+cycling week 2012-12-16T00:00:00Z n=7 distance=61.7789 kilometer duration=13006.9480 second elevation=256.8800 meterelevation speed=17.0989 kph heartRate=132.2500 bpm cadence=74.8571 rpm
+cycling week 2013-01-06T00:00:00Z n=2 distance=19.3053 kilometer duration=3983.5230 second elevation=100.1200 meterelevation speed=17.4467 kph heartRate=144.5000 bpm cadence=80.0000 rpm
+cycling week 2013-01-13T00:00:00Z n=4 distance=39.9572 kilometer duration=8372.4810 second elevation=194.8100 meterelevation speed=17.1808 kph heartRate=131.2500 bpm cadence=72.2500 rpm
+cycling week 2013-01-20T00:00:00Z n=4 distance=39.4461 kilometer duration=8543.5700 second elevation=159.5500 meterelevation speed=16.6214 kph heartRate=137.0000 bpm cadence=77.0000 rpm
+cycling week 2013-01-27T00:00:00Z n=4 distance=39.9609 kilometer duration=8290.0580 second elevation=239.2100 meterelevation speed=17.3532 kph heartRate=134.5000 bpm cadence=74.0000 rpm
+cycling week 2013-02-03T00:00:00Z n=6 distance=59.6305 kilometer duration=11816.6370 second elevation=322.7200 meterelevation speed=18.1667 kph heartRate=135.0000 bpm cadence=76.0000 rpm
+cycling week 2013-02-10T00:00:00Z n=4 distance=39.8477 kilometer duration=8045.3740 second elevation=190.1500 meterelevation speed=17.8303 kph heartRate=130.0000 bpm cadence=71.0000 rpm
+cycling month 2011-07-31T23:00:00Z n=14 distance=132.2604 kilometer duration=23804.6270 second elevation=3004.0000 meterelevation speed=20.0019 kph heartRate=153.0000 bpm
+cycling month 2011-08-31T23:00:00Z n=37 distance=345.9917 kilometer duration=65820.1220 second elevation=7952.0000 meterelevation speed=18.9239 kph heartRate=142.5000 bpm
+cycling month 2011-09-30T23:00:00Z n=25 distance=239.6664 kilometer duration=48557.2590 second elevation=6892.0000 meterelevation speed=17.7687 kph
+cycling month 2011-11-01T00:00:00Z n=17 distance=146.9231 kilometer duration=29047.4880 second elevation=3355.0000 meterelevation speed=18.2089 kph heartRate=135.2500 bpm
+cycling month 2011-12-01T00:00:00Z n=10 distance=92.5052 kilometer duration=20066.0080 second elevation=2709.0000 meterelevation speed=16.5962 kph heartRate=131.5000 bpm
+cycling month 2012-01-01T00:00:00Z n=23 distance=206.7886 kilometer duration=43558.7510 second elevation=3946.4000 meterelevation speed=17.0905 kph heartRate=138.2500 bpm
+cycling month 2012-02-01T00:00:00Z n=18 distance=165.1768 kilometer duration=34354.9540 second elevation=710.7800 meterelevation speed=17.3086 kph heartRate=136.0000 bpm
+cycling month 2012-03-01T00:00:00Z n=19 distance=161.5015 kilometer duration=30975.6560 second elevation=812.3900 meterelevation speed=18.7698 kph heartRate=142.7857 bpm cadence=85.7333 rpm
+cycling month 2012-03-31T23:00:00Z n=20 distance=173.4135 kilometer duration=35013.2140 second elevation=1040.2000 meterelevation speed=17.8301 kph heartRate=136.5833 bpm cadence=85.4000 rpm
+cycling month 2012-04-30T23:00:00Z n=23 distance=203.6399 kilometer duration=38861.8920 second elevation=1487.4200 meterelevation speed=18.8643 kph heartRate=134.7647 bpm cadence=83.4000 rpm
+cycling month 2012-05-31T23:00:00Z n=26 distance=238.6980 kilometer duration=44794.0460 second elevation=1471.1000 meterelevation speed=19.1836 kph heartRate=135.5000 bpm cadence=76.4737 rpm
+cycling month 2012-06-30T23:00:00Z n=16 distance=150.5138 kilometer duration=27970.3450 second elevation=1063.1800 meterelevation speed=19.3723 kph heartRate=132.3750 bpm cadence=76.8000 rpm
+cycling month 2012-07-31T23:00:00Z n=21 distance=202.7488 kilometer duration=38548.9260 second elevation=1251.8100 meterelevation speed=18.9343 kph heartRate=131.5455 bpm cadence=74.6500 rpm
+cycling month 2012-08-31T23:00:00Z n=27 distance=264.5436 kilometer duration=51876.5850 second elevation=2334.3800 meterelevation speed=18.3581 kph heartRate=126.7143 bpm cadence=74.1667 rpm
+cycling month 2012-09-30T23:00:00Z n=26 distance=260.1169 kilometer duration=50944.5580 second elevation=1160.8600 meterelevation speed=18.3812 kph heartRate=136.8571 bpm
+cycling month 2012-11-01T00:00:00Z n=27 distance=267.9714 kilometer duration=53173.4980 second elevation=1189.7400 meterelevation speed=18.1424 kph heartRate=127.2500 bpm cadence=70.9286 rpm
+cycling month 2012-12-01T00:00:00Z n=16 distance=138.0821 kilometer duration=28817.0700 second elevation=598.2600 meterelevation speed=17.2500 kph heartRate=133.8000 bpm cadence=73.8571 rpm
+cycling month 2013-01-01T00:00:00Z n=14 distance=138.6696 kilometer duration=29189.6320 second elevation=693.6900 meterelevation speed=17.1023 kph heartRate=135.3636 bpm cadence=74.7273 rpm
+cycling month 2013-02-01T00:00:00Z n=10 distance=99.4782 kilometer duration=19862.0110 second elevation=512.8700 meterelevation speed=18.0305 kph heartRate=133.0000 bpm cadence=73.5000 rpm
+cycling year 2011-01-01T00:00:00Z n=103 distance=957.3468 kilometer duration=187295.5040 second elevation=23912.0000 meterelevation speed=18.4011 kph heartRate=138.0000 bpm
+cycling year 2012-01-01T00:00:00Z n=262 distance=2433.1949 kilometer duration=478889.4950 second elevation=17066.5200 meterelevation speed=18.2913 kph heartRate=134.7615 bpm cadence=78.3034 rpm
+cycling year 2013-01-01T00:00:00Z n=24 distance=238.1478 kilometer duration=49051.6430 second elevation=1206.5600 meterelevation speed=17.4781 kph heartRate=134.2381 bpm cadence=74.5385 rpm
+all week 2011-07-23T23:00:00Z n=5 distance=34.7342 kilometer duration=16359.5420 second elevation=3074.8400 meterelevation speed=7.6434 kph heartRate=174.7500 bpm
+all week 2011-07-30T23:00:00Z n=5 distance=35.6853 kilometer duration=13794.2620 second elevation=1183.5200 meterelevation speed=9.3131 kph heartRate=168.4000 bpm
+all week 2011-08-06T23:00:00Z n=8 distance=57.0676 kilometer duration=16553.1430 second elevation=1298.0300 meterelevation speed=12.4111 kph heartRate=157.4000 bpm
+all week 2011-08-13T23:00:00Z n=10 distance=83.1039 kilometer duration=20843.5100 second elevation=3104.0000 meterelevation speed=14.3534 kph heartRate=165.2500 bpm
+all week 2011-08-20T23:00:00Z n=7 distance=53.1755 kilometer duration=15389.7300 second elevation=2161.0000 meterelevation speed=12.4389 kph heartRate=166.8000 bpm
+all week 2011-08-27T23:00:00Z n=8 distance=71.2477 kilometer duration=14899.0600 second elevation=1817.0000 meterelevation speed=17.2153 kph heartRate=160.3333 bpm
+all week 2011-09-03T23:00:00Z n=12 distance=110.7899 kilometer duration=24784.5710 second elevation=2917.0000 meterelevation speed=16.0924 kph heartRate=159.4000 bpm
+all week 2011-09-10T23:00:00Z n=12 distance=106.7075 kilometer duration=21485.8860 second elevation=2665.0000 meterelevation speed=17.8790 kph heartRate=175.5000 bpm
+all week 2011-09-17T23:00:00Z n=13 distance=113.9657 kilometer duration=24396.4150 second elevation=3051.0000 meterelevation speed=16.8171 kph heartRate=164.0000 bpm
+all week 2011-09-24T23:00:00Z n=8 distance=70.9379 kilometer duration=15849.0280 second elevation=1894.0000 meterelevation speed=16.1131 kph heartRate=167.5000 bpm
+all week 2011-10-01T23:00:00Z n=12 distance=109.5168 kilometer duration=23414.5740 second elevation=3006.0000 meterelevation speed=16.8383 kph heartRate=169.5000 bpm
+all week 2011-10-08T23:00:00Z n=5 distance=44.0836 kilometer duration=10160.4360 second elevation=1392.0000 meterelevation speed=15.6195 kph heartRate=158.0000 bpm
+all week 2011-10-15T23:00:00Z n=8 distance=84.5941 kilometer duration=18611.4130 second elevation=2813.0000 meterelevation speed=16.3630 kph heartRate=178.0000 bpm
+all week 2011-10-22T23:00:00Z n=8 distance=65.8376 kilometer duration=17353.5580 second elevation=2353.0000 meterelevation speed=13.6580 kph heartRate=170.5000 bpm
+all week 2011-10-29T23:00:00Z n=7 distance=54.9488 kilometer duration=15639.9290 second elevation=1648.0000 meterelevation speed=12.6481 kph heartRate=172.2500 bpm
+all week 2011-11-06T00:00:00Z n=11 distance=97.2102 kilometer duration=24352.8570 second elevation=2809.0000 meterelevation speed=14.3703 kph heartRate=159.2857 bpm
+all week 2011-11-13T00:00:00Z n=2 distance=19.9061 kilometer duration=6155.2090 second elevation=589.0000 meterelevation speed=11.6425 kph heartRate=177.0000 bpm
+all week 2011-11-20T00:00:00Z n=8 distance=71.7510 kilometer duration=18323.0660 second elevation=2195.0000 meterelevation speed=14.0972 kph heartRate=173.0000 bpm
+all week 2011-11-27T00:00:00Z n=9 distance=82.3777 kilometer duration=21675.4620 second elevation=2802.0000 meterelevation speed=13.6818 kph heartRate=158.5714 bpm
+all week 2011-12-04T00:00:00Z n=9 distance=82.1504 kilometer duration=21960.3240 second elevation=3182.0000 meterelevation speed=13.4671 kph heartRate=166.0000 bpm
+all week 2011-12-11T00:00:00Z n=8 distance=68.3135 kilometer duration=18685.5670 second elevation=2391.0000 meterelevation speed=13.1614 kph heartRate=152.0000 bpm
+all week 2011-12-18T00:00:00Z n=2 distance=18.6172 kilometer duration=4176.2180 second elevation=457.0000 meterelevation speed=16.0485 kph
+all week 2012-01-01T00:00:00Z n=10 distance=76.5424 kilometer duration=19977.0050 second elevation=2176.0000 meterelevation speed=13.7935 kph heartRate=152.7500 bpm
+all week 2012-01-08T00:00:00Z n=9 distance=83.7095 kilometer duration=20443.2090 second elevation=2484.0000 meterelevation speed=14.7410 kph heartRate=159.6667 bpm
+all week 2012-01-15T00:00:00Z n=11 distance=84.4849 kilometer duration=23447.4040 second elevation=2675.0000 meterelevation speed=12.9714 kph heartRate=168.0000 bpm
+all week 2012-01-22T00:00:00Z n=9 distance=81.8171 kilometer duration=20337.8720 second elevation=411.8800 meterelevation speed=14.4824 kph heartRate=172.0000 bpm
+all week 2012-01-29T00:00:00Z n=9 distance=82.7096 kilometer duration=20246.9750 second elevation=472.1600 meterelevation speed=14.7061 kph heartRate=171.0000 bpm
+all week 2012-02-05T00:00:00Z n=5 distance=43.2908 kilometer duration=11327.5460 second elevation=270.9900 meterelevation speed=13.7582 kph heartRate=171.3333 bpm
+all week 2012-02-12T00:00:00Z n=4 distance=36.3899 kilometer duration=9405.7460 second elevation=220.5000 meterelevation speed=13.9281 kph heartRate=169.0000 bpm
+all week 2012-02-19T00:00:00Z n=10 distance=85.3658 kilometer duration=20714.8040 second elevation=673.2600 meterelevation speed=14.8356 kph heartRate=176.2500 bpm
+all week 2012-02-26T00:00:00Z n=10 distance=81.9292 kilometer duration=18731.6380 second elevation=436.7000 meterelevation speed=15.7458 kph heartRate=158.4000 bpm
+all week 2012-03-04T00:00:00Z n=4 distance=37.2114 kilometer duration=10827.9490 second elevation=1453.0000 meterelevation speed=12.3718 kph heartRate=177.0000 bpm
+all week 2012-03-11T00:00:00Z n=12 distance=102.8168 kilometer duration=24771.0670 second elevation=1014.3700 meterelevation speed=14.9424 kph heartRate=155.4444 bpm
+all week 2012-03-18T00:00:00Z n=10 distance=87.9567 kilometer duration=20970.7620 second elevation=585.8200 meterelevation speed=15.0993 kph heartRate=154.8000 bpm
+all week 2012-03-25T00:00:00Z n=10 distance=72.5000 kilometer duration=18512.3900 second elevation=556.7200 meterelevation speed=14.0987 kph heartRate=155.3750 bpm
+all week 2012-03-31T23:00:00Z n=9 distance=73.9802 kilometer duration=18955.9060 second elevation=788.9600 meterelevation speed=14.0499 kph heartRate=151.2222 bpm
+all week 2012-04-07T23:00:00Z n=6 distance=49.6581 kilometer duration=13654.6190 second elevation=732.9000 meterelevation speed=13.0922 kph heartRate=156.5000 bpm
+all week 2012-04-14T23:00:00Z n=8 distance=66.0180 kilometer duration=16452.4560 second elevation=411.2400 meterelevation speed=14.4456 kph heartRate=172.5000 bpm
+all week 2012-04-21T23:00:00Z n=10 distance=91.5402 kilometer duration=21497.2790 second elevation=1014.2700 meterelevation speed=15.3296 kph heartRate=149.6000 bpm
+all week 2012-04-28T23:00:00Z n=9 distance=82.4331 kilometer duration=19204.5520 second elevation=457.8000 meterelevation speed=15.4525 kph heartRate=158.0000 bpm
+all week 2012-05-05T23:00:00Z n=8 distance=76.7599 kilometer duration=19834.7060 second elevation=830.9000 meterelevation speed=13.9319 kph heartRate=150.3750 bpm
+all week 2012-05-12T23:00:00Z n=9 distance=82.3917 kilometer duration=18471.2980 second elevation=448.9800 meterelevation speed=16.0579 kph heartRate=150.4286 bpm
+all week 2012-05-19T23:00:00Z n=10 distance=79.7621 kilometer duration=19740.1720 second elevation=599.0800 meterelevation speed=14.5462 kph heartRate=156.3750 bpm
+all week 2012-05-26T23:00:00Z n=11 distance=90.8156 kilometer duration=22049.5250 second elevation=2344.2200 meterelevation speed=14.8274 kph heartRate=146.0909 bpm
+all week 2012-06-02T23:00:00Z n=6 distance=57.4403 kilometer duration=16920.3840 second elevation=1314.2700 meterelevation speed=12.2211 kph heartRate=152.3333 bpm
+all week 2012-06-09T23:00:00Z n=10 distance=92.0641 kilometer duration=16631.2440 second elevation=583.3200 meterelevation speed=19.9282 kph heartRate=137.7500 bpm
+all week 2012-06-16T23:00:00Z n=10 distance=89.0738 kilometer duration=21652.2590 second elevation=690.2200 meterelevation speed=14.8098 kph heartRate=158.2000 bpm
+all week 2012-06-23T23:00:00Z n=7 distance=63.0426 kilometer duration=13557.7920 second elevation=384.8800 meterelevation speed=16.7397 kph heartRate=171.0000 bpm
+all week 2012-06-30T23:00:00Z n=7 distance=63.2980 kilometer duration=15418.2840 second elevation=1145.8300 meterelevation speed=14.7794 kph heartRate=168.3333 bpm
+all week 2012-07-07T23:00:00Z n=1 distance=9.1715 kilometer duration=3092.2780 second elevation=358.0000 meterelevation speed=10.6774 kph heartRate=181.0000 bpm
+all week 2012-07-14T23:00:00Z n=10 distance=90.5956 kilometer duration=22000.3720 second elevation=968.9000 meterelevation speed=14.8245 kph heartRate=152.8750 bpm
+all week 2012-07-21T23:00:00Z n=10 distance=99.2538 kilometer duration=23916.8310 second elevation=544.2400 meterelevation speed=14.9398 kph heartRate=149.1250 bpm
+all week 2012-07-28T23:00:00Z n=1 distance=9.4382 kilometer duration=3324.0570 second elevation=192.3500 meterelevation speed=10.2217 kph heartRate=178.0000 bpm
+all week 2012-08-04T23:00:00Z n=8 distance=79.1135 kilometer duration=20335.5130 second elevation=680.4800 meterelevation speed=14.0055 kph heartRate=147.8750 bpm
+all week 2012-08-11T23:00:00Z n=10 distance=90.1778 kilometer duration=20690.5290 second elevation=731.5500 meterelevation speed=15.6903 kph heartRate=144.7500 bpm
+all week 2012-08-18T23:00:00Z n=10 distance=99.7823 kilometer duration=21526.4750 second elevation=452.5100 meterelevation speed=16.6872 kph heartRate=174.0000 bpm
+all week 2012-08-25T23:00:00Z n=8 distance=63.1963 kilometer duration=18980.5140 second elevation=1327.9600 meterelevation speed=11.9863 kph heartRate=155.1429 bpm
+all week 2012-09-01T23:00:00Z n=11 distance=94.4367 kilometer duration=23254.9620 second elevation=541.8800 meterelevation speed=14.6193 kph heartRate=144.6000 bpm
+all week 2012-09-08T23:00:00Z n=9 distance=84.3957 kilometer duration=19053.4890 second elevation=1288.4200 meterelevation speed=15.9459 kph heartRate=159.5000 bpm
+all week 2012-09-15T23:00:00Z n=12 distance=92.8518 kilometer duration=23376.4880 second elevation=1090.1800 meterelevation speed=14.2993 kph heartRate=167.4000 bpm
+all week 2012-09-22T23:00:00Z n=10 distance=90.5741 kilometer duration=20704.3340 second elevation=763.0100 meterelevation speed=15.7487 kph heartRate=144.0000 bpm
+all week 2012-09-29T23:00:00Z n=9 distance=89.1804 kilometer duration=20985.5480 second elevation=492.3000 meterelevation speed=15.2986 kph heartRate=160.7500 bpm
+all week 2012-10-06T23:00:00Z n=8 distance=80.5740 kilometer duration=16388.7160 second elevation=376.1300 meterelevation speed=17.6992 kph
+all week 2012-10-13T23:00:00Z n=10 distance=98.0012 kilometer duration=23875.0200 second elevation=609.0200 meterelevation speed=14.7771 kph heartRate=160.0000 bpm
+all week 2012-10-20T23:00:00Z n=2 distance=10.9073 kilometer duration=4941.5980 second elevation=42.0300 meterelevation speed=7.9461 kph heartRate=174.0000 bpm
+all week 2012-10-27T23:00:00Z n=6 distance=59.5606 kilometer duration=11478.2970 second elevation=226.4400 meterelevation speed=18.6803 kph heartRate=136.0000 bpm
+all week 2012-11-04T00:00:00Z n=11 distance=90.3714 kilometer duration=22598.6280 second elevation=525.2700 meterelevation speed=14.3963 kph heartRate=162.4000 bpm
+all week 2012-11-11T00:00:00Z n=10 distance=89.3173 kilometer duration=22784.3260 second elevation=528.6000 meterelevation speed=14.1124 kph heartRate=151.8000 bpm
+all week 2012-11-18T00:00:00Z n=11 distance=99.7257 kilometer duration=24275.9190 second elevation=534.0900 meterelevation speed=14.7888 kph heartRate=135.1667 bpm
+all week 2012-11-25T00:00:00Z n=8 distance=70.5950 kilometer duration=15011.6660 second elevation=300.9500 meterelevation speed=16.9296 kph
+all week 2012-12-02T00:00:00Z n=10 distance=83.9739 kilometer duration=20753.2330 second elevation=483.0700 meterelevation speed=14.5667 kph heartRate=164.3333 bpm
+all week 2012-12-09T00:00:00Z n=6 distance=49.2355 kilometer duration=13686.5040 second elevation=437.6700 meterelevation speed=12.9505 kph heartRate=165.3333 bpm
+all week 2012-12-16T00:00:00Z n=11 distance=92.0994 kilometer duration=24148.9850 second elevation=461.6100 meterelevation speed=13.7297 kph heartRate=146.2857 bpm
+all week 2012-12-23T00:00:00Z n=7 distance=46.7522 kilometer duration=19698.0960 second elevation=5777.2800 meterelevation speed=8.5444 kph heartRate=130.1429 bpm
+all week 2012-12-30T00:00:00Z n=2 distance=19.7254 kilometer duration=6440.2290 second elevation=165.0500 meterelevation speed=11.0262 kph heartRate=166.5000 bpm
+all week 2013-01-06T00:00:00Z n=5 distance=46.7838 kilometer duration=12764.7650 second elevation=200.5900 meterelevation speed=13.1943 kph heartRate=155.6000 bpm
+all week 2013-01-13T00:00:00Z n=9 distance=70.5047 kilometer duration=19626.0020 second elevation=431.6600 meterelevation speed=12.9327 kph heartRate=149.8750 bpm
+all week 2013-01-20T00:00:00Z n=7 distance=68.4353 kilometer duration=17955.0660 second elevation=340.2400 meterelevation speed=13.7213 kph heartRate=161.5000 bpm
+all week 2013-01-27T00:00:00Z n=9 distance=78.5156 kilometer duration=22048.0010 second elevation=512.8300 meterelevation speed=12.8200 kph heartRate=150.5000 bpm
+all week 2013-02-03T00:00:00Z n=11 distance=87.5743 kilometer duration=24432.2170 second elevation=467.0800 meterelevation speed=12.9038 kph heartRate=146.6000 bpm
+all week 2013-02-10T00:00:00Z n=8 distance=57.1501 kilometer duration=20194.5100 second elevation=277.4800 meterelevation speed=10.1879 kph heartRate=145.0000 bpm
+all month 2011-06-30T23:00:00Z n=6 distance=42.5684 kilometer duration=19084.2610 second elevation=3491.8400 meterelevation speed=8.0300 kph heartRate=175.4000 bpm
+all month 2011-07-31T23:00:00Z n=34 distance=266.3018 kilometer duration=73041.5180 second elevation=8272.5500 meterelevation speed=13.1252 kph heartRate=163.1500 bpm
+all month 2011-08-31T23:00:00Z n=47 distance=419.1078 kilometer duration=89152.4450 second elevation=11075.0000 meterelevation speed=16.9237 kph heartRate=163.7500 bpm
+all month 2011-09-30T23:00:00Z n=36 distance=330.6764 kilometer duration=77942.9450 second elevation=10414.0000 meterelevation speed=15.2732 kph heartRate=170.4545 bpm
+all month 2011-11-01T00:00:00Z n=32 distance=282.0157 kilometer duration=72027.1310 second elevation=8375.0000 meterelevation speed=14.0955 kph heartRate=163.9474 bpm
+all month 2011-12-01T00:00:00Z n=22 distance=196.0520 kilometer duration=53615.4600 second elevation=7174.0000 meterelevation speed=13.1639 kph heartRate=161.2143 bpm
+all month 2012-01-01T00:00:00Z n=42 distance=354.4601 kilometer duration=90731.7770 second elevation=7908.8300 meterelevation speed=14.0641 kph heartRate=160.8636 bpm
+all month 2012-02-01T00:00:00Z n=31 distance=265.2374 kilometer duration=64874.5790 second elevation=1697.7200 meterelevation speed=14.7185 kph heartRate=167.4286 bpm
+all month 2012-03-01T00:00:00Z n=40 distance=337.0266 kilometer duration=84108.0110 second elevation=3823.8500 meterelevation speed=14.4254 kph heartRate=158.9394 bpm
+all month 2012-03-31T23:00:00Z n=35 distance=299.8080 kilometer duration=73950.7580 second elevation=3025.9800 meterelevation speed=14.5950 kph heartRate=153.3704 bpm
+all month 2012-04-30T23:00:00Z n=43 distance=375.0241 kilometer duration=92627.7150 second elevation=4324.1900 meterelevation speed=14.5754 kph heartRate=152.3243 bpm
+all month 2012-05-31T23:00:00Z n=35 distance=320.1479 kilometer duration=72043.7190 second elevation=3250.8700 meterelevation speed=15.9977 kph heartRate=147.5455 bpm
+all month 2012-06-30T23:00:00Z n=28 distance=262.3189 kilometer duration=64427.7650 second elevation=3016.9700 meterelevation speed=14.6575 kph heartRate=155.1000 bpm
+all month 2012-07-31T23:00:00Z n=35 distance=332.4245 kilometer duration=81253.8610 second elevation=3125.8500 meterelevation speed=14.7283 kph heartRate=152.0000 bpm
+all month 2012-08-31T23:00:00Z n=44 distance=371.5420 kilometer duration=89992.5000 second elevation=3942.4900 meterelevation speed=14.8629 kph heartRate=152.1500 bpm
+all month 2012-09-30T23:00:00Z n=35 distance=338.2236 kilometer duration=77669.1790 second elevation=1745.9200 meterelevation speed=15.6768 kph heartRate=154.7333 bpm
+all month 2012-11-01T00:00:00Z n=40 distance=350.0094 kilometer duration=84670.5390 second elevation=1888.9100 meterelevation speed=14.8816 kph heartRate=148.8750 bpm
+all month 2012-12-01T00:00:00Z n=34 distance=272.0610 kilometer duration=78286.8180 second elevation=7159.6300 meterelevation speed=12.5107 kph heartRate=146.2000 bpm
+all month 2013-01-01T00:00:00Z n=30 distance=265.0799 kilometer duration=72799.7480 second elevation=1516.2300 meterelevation speed=13.1084 kph heartRate=153.4800 bpm
+all month 2013-02-01T00:00:00Z n=21 distance=163.6092 kilometer duration=50661.0420 second elevation=878.7000 meterelevation speed=11.6262 kph heartRate=147.4500 bpm
+all year 2011-01-01T00:00:00Z n=177 distance=1536.7221 kilometer duration=384863.7600 second elevation=48802.3900 meterelevation speed=14.3744 kph heartRate=164.8395 bpm
+all year 2012-01-01T00:00:00Z n=442 distance=3878.2833 kilometer duration=954637.2210 second elevation=44911.2100 meterelevation speed=14.6253 kph heartRate=153.9594 bpm
+all year 2013-01-01T00:00:00Z n=51 distance=428.6891 kilometer duration=123460.7900 second elevation=2394.9300 meterelevation speed=12.5002 kph heartRate=150.8000 bpm
