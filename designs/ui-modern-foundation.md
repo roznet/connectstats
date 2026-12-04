@@ -395,7 +395,9 @@ tab index 2). The iPad split view keeps the legacy stats.
 - **Drill-downs.** Legacy for now: the summary page pushed with a back button
   (`GCStatsMultiFieldViewController startPushedWithConfig:`: performance, best rolling,
   derived history and their long-press screens), the one-field screen, and the cumulative
-  graph. The modern ones are the second PR, charts agreed with the owner first.
+  graph, from two links in an "Analyses" card. The summary shows none of the analysis graphs
+  yet: the second PR (spec in `ui-modernization.md` §5.3) adds them as inline cards first,
+  then the modern drill-downs.
 - **Charts.** rzutils `ChartView` with `interactive: false` (no zoom or ruler on a dashboard
   card) and the calculation calendar for the date ticks. Bars use `SeriesSpec.barWidth`, the
   y axis `AxisSpec.includesZero`, the x axis `.date(unit:)` (rzutils PR 4).

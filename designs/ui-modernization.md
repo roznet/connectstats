@@ -4,7 +4,7 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
+**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (first PR); the analyses (inline cards, then modern drill-downs) are the second PR, §5.3. No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
 **Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
@@ -366,9 +366,11 @@ No cut-over in #122 (decided 2026-12-03): default and legacy deletion move to ph
 
 ### 5.3 Stats
 
-**Status:** first PR of issue #123 (iPhone, behind the switch): dashboard, persistent control
-bar, options sheet, Fields and Calendar views, analysis cards opening the legacy drill-downs.
-Modern drill-downs follow in a second PR. Details in `ui-modern-foundation.md`.
+**Status:** first PR of issue #123 merged (#137; iPhone, behind the switch): dashboard,
+persistent control bar, options sheet, Fields and Calendar views, and two links to the legacy
+summary page and cumulative graph. The analyses are not shown on the summary yet: the second PR
+(spec below) adds them as inline cards, then modern drill-downs. Details in
+`ui-modern-foundation.md`.
 
 **Current features (parity checklist)**
 - Three view choices: Summary, Fields, Calendar (calendar unit week, month, year).
@@ -408,6 +410,62 @@ presented and organised, not what is available.
   state (`GCStatsMultiFieldConfig`), more discoverable.
 - Gap: there is no explicit all-time records list with the source activity. Build it as a
   `RecordsBuilder` on `GCHistoryFieldSummaryStats` (All) and derived series, and test it.
+
+**Second PR (#123 part 2): the analyses, modern** (agreed with the owner 2026-12-04)
+
+The first PR replaced the legacy summary's four inline graphs with two plain links to the
+legacy summary page, so the summary lost what is distinctive about ConnectStats (best
+rolling, fitness vs fatigue, best rolling over time). Part 2 puts them back on the summary,
+then rebuilds their screens.
+
+*Legacy reference* (`GCStatsMultiFieldViewController`, summary rows `GC_SUMMARY_*`):
+
+| Row | Engine | Interactions |
+|---|---|---|
+| Cumulative | `GCHistoryFieldDataSerie` of `currentCumulativeSummaryField`, `gcGraphChoiceCumulative` per year (per month under a year of data) | tap / swipe: next field (distance, duration, elevation) |
+| Performance | `GCHistoryPerformanceAnalysis` from last activity - 6 months, distance; long-term ("Fitness") vs short-term ("Fatigue") | none |
+| Best rolling | `GCDerivedOrganizer` best rolling, `gcDerivedPeriodMonth` and `Year`: this month, previous month, this year, previous year; power on a log x (`CONFIG_POWER_CURVE_LOG_SCALE`), speed shown as pace | tap: next derived serie (month); swipe: next field; long-press: derived analysis screen |
+| Derived history | `GCStatsDerivedHistory` on `GCStatsDerivedHistoryConfig`: best value at chosen x (`pointsForGraphs`) over time, LT/ST smoothing, absolute or drop mode | long-press: derived history screen |
+
+*Step 1: inline analysis cards on the summary* (ship first, small).
+- Replace the `analysesCard` links with four chart cards under the dashboard, in the legacy
+  order: cumulative, performance, best rolling, derived history. Each card is a non-interactive
+  rzutils `ChartView` (as the dashboard charts) with a legend and title, and an empty state
+  with the legacy wording ("Not enough points", "Pending...").
+- Data through the legacy engine only, via a `StatsAnalysesSource` (or `StatsSource`
+  extension) on the store's worker, returning `ChartSpec`s from a tested
+  `StatsAnalysesBuilder`. Never call `derivedDataSerie:` from the summary (it creates and
+  saves a serie); read existing ones as `bestRollingAllTime` does, through
+  `GCModernStatsBridge`.
+- The cards follow the control bar's activity type. Cumulative and best rolling keep a field
+  cycle as a small menu in the card header (replacing tap / swipe). The month shown by best
+  rolling is the period of the dashboard (current month by default).
+- Tap a card opens its full screen: legacy for now (`analysesController`, the cumulative
+  graph), modern after step 2.
+- Card build stays off main and the dashboard renders first; the cards fill in after.
+
+*Step 2: modern full screens*, one PR each or together, each pushed from its card:
+- **Best rolling** (replaces `GCStatsDerivedAnalysisViewController`): interactive curve, ruler
+  with value and the activity that set the point (`bestRollingActivity`, on tap), choice of
+  field, month and which curves are overlaid (month, previous month, year, previous year,
+  all time), log x for power, "Rebuild analysis" with a confirmation and progress.
+- **Derived history** (replaces `GCStatsDerivedHistoryViewController`): every option of
+  `GCStatsDerivedHistory` in a sheet (method, long/short x, LT/ST lag periods and smoothing,
+  absolute or drop, lookback); interactive chart.
+- **Performance**: field (summable) and scaling field, lookback, LT/ST periods as in
+  `GCHistoryPerformanceAnalysis`; interactive chart.
+- **Cumulative**: field, calendar unit, years overlaid, current period highlighted.
+- **One-field screen** (replaces `GCStatsOneFieldViewController`, opened from Fields):
+  history, histogram, performance and scatter Y vs X with regression, per-period rows, X field
+  picker.
+
+*Tests.* Golden fixtures of the legacy output on `test_activities_stats.db` for each analysis
+before it moves (`stats-graphs-modernization.md` step 1); builder tests for the specs (series,
+legend, units incl. pace and imperial, log x for power, empty states). `testStatsConfig` stays
+green.
+
+*Out of scope:* iPad stats (phase 5, #124), the engine swap (`stats-graphs-modernization.md`
+steps 2 to 5).
 
 ### 5.4 Calendar
 
