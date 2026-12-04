@@ -355,7 +355,9 @@ final class GCTestModernStats: XCTestCase {
         XCTAssertEqual(built.spec.y.first?.includesZero, true)
         XCTAssertEqual(built.spec.x.format, .date(unit: .month))
 
-        // The best older year is left out when a shown one ends above it.
+        // The best older year is left out when a shown one ends above it: both older years
+        // (2020 at index 6, 2019 at index 7) end below the shown ones (1,000 to 1,050).
+        lines[6] = line([(0, 10), (86_400, 600)], start: date(2020, 1, 1, hour: 0))
         lines[7] = line([(0, 10), (86_400, 500)], start: date(2019, 1, 1, hour: 0))
         let without = try XCTUnwrap(builder.cumulativeSpec(StatsCumulativeInput(metric: .distance, unit: km,
                                                                                 component: .year, lines: lines),
