@@ -416,7 +416,7 @@ tab index 2). The iPad split view keeps the legacy stats.
   - Best rolling: this month, last month, this year, last year; the field menu lists the
     type's best rolling fields and also drives the derived history card (legacy shares one
     config). Speed is in the field's display unit (pace for running), from 400 m. Power is
-    on a linear x until rzutils has a log axis.
+    on a log x (`AxisSpec.scale`, rzutils PR 5), as the legacy default.
   - Tap: cumulative opens the legacy cumulative graph of the card's field, the others the
     legacy summary page.
 - **Charts.** rzutils `ChartView` with `interactive: false` (no zoom or ruler on a dashboard
