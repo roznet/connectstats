@@ -36,6 +36,7 @@ static const NSUInteger kTabIndexList = 0;
 static const NSUInteger kTabIndexDetail = 1;
 static const NSUInteger kTabIndexStats = 2;
 static const NSUInteger kTabIndexCalendar = 3;
+static const NSUInteger kTabIndexSettings = 4;
 
 @interface GCTabBarController ()
 @property (nonatomic,retain)  GCActivityListViewController * activityListViewController;
@@ -83,11 +84,11 @@ static const NSUInteger kTabIndexCalendar = 3;
         [[GCAppGlobal web] healthStoreCheckSource];
         [GCAppGlobal saveSettings];
         self.selectedIndex = 4;
-        [self.settingsViewController showServices];
+        [self showSettingsServices];
     }else{
         if ([[GCAppGlobal profile] profileRequireSetup]) {
             self.selectedIndex = 4;
-            [self.settingsViewController showServices];
+            [self showSettingsServices];
         }else{
             self.selectedIndex = 2;
         }
@@ -105,7 +106,7 @@ static const NSUInteger kTabIndexCalendar = 3;
         [GCAppGlobal configSet:CONFIG_LAST_USED_VERSION intVal:1];
         [GCAppGlobal saveSettings];
         self.selectedIndex = 4;
-        [self.settingsViewController showServices];
+        [self showSettingsServices];
 
     }else{
         if ([[GCAppGlobal profile] profileRequireSetup]) {
@@ -119,7 +120,7 @@ static const NSUInteger kTabIndexCalendar = 3;
             RZLog(RZLogInfo,@"Garmin: %@", [[GCAppGlobal profile] serviceIncomplete:gcServiceGarmin] ? @"Incomplete" : @"Complete");
 
             self.selectedIndex = 4;
-            [self.settingsViewController showServices];
+            [self showSettingsServices];
         }
     }
 }
@@ -162,7 +163,7 @@ static const NSUInteger kTabIndexCalendar = 3;
     UINavigationController *detailNav	= [[UINavigationController alloc] initWithRootViewController:[self activityDetailRootViewController]];
     UINavigationController *calendarNav	= [[UINavigationController alloc] initWithRootViewController:[self calendarRootViewController]];
     UINavigationController *statsNav	= [[UINavigationController alloc] initWithRootViewController:[self statsRootViewController]];
-    UINavigationController *settingsNav	= [[UINavigationController alloc] initWithRootViewController:_settingsViewController];
+    UINavigationController *settingsNav	= [[UINavigationController alloc] initWithRootViewController:[self settingsRootViewController]];
 
     (statsNav.navigationBar).titleTextAttributes = @{NSFontAttributeName:[GCViewConfig boldSystemFontOfSize:16.]};
 
@@ -251,7 +252,28 @@ static const NSUInteger kTabIndexCalendar = 3;
     return self.calendarViewController;
 }
 
-/// Swap the list, detail, stats and calendar tabs when the modern UI switch in Settings > Advanced changed,
+/// The settings tab's root: the modern settings when the modern UI is on (tester builds
+/// only, iPhone tab bar). The legacy controller is still created: iPad and the first-run
+/// flow use it.
+-(UIViewController*)settingsRootViewController{
+    if (GCModernUI.isEnabled) {
+        return RZReturnAutorelease([[GCModernSettingsViewController alloc] init]);
+    }
+    return self.settingsViewController;
+}
+
+/// First run or incomplete profile: the services screen, from the settings tab on screen.
+-(void)showSettingsServices{
+    UINavigationController * nav = self.viewControllers.count > kTabIndexSettings ? self.viewControllers[kTabIndexSettings] : nil;
+    UIViewController * root = [nav isKindOfClass:[UINavigationController class]] ? nav.viewControllers.firstObject : nil;
+    if ([root isKindOfClass:[GCModernSettingsViewController class]]) {
+        [(GCModernSettingsViewController*)root showServices];
+    }else{
+        [self.settingsViewController showServices];
+    }
+}
+
+/// Swap the list, detail, stats, calendar and settings tabs when the modern UI switch in Settings > Advanced changed,
 /// without a restart.
 -(void)modernUISettingMayHaveChanged{
     [self swapTabAtIndex:kTabIndexList
@@ -270,6 +292,10 @@ static const NSUInteger kTabIndexCalendar = 3;
               wantModern:GCModernUI.isEnabled
              modernClass:[GCModernCalendarViewController class]
                     root:^UIViewController *{ return [self calendarRootViewController]; }];
+    [self swapTabAtIndex:kTabIndexSettings
+              wantModern:GCModernUI.isEnabled
+             modernClass:[GCModernSettingsViewController class]
+                    root:^UIViewController *{ return [self settingsRootViewController]; }];
 }
 
 -(void)swapTabAtIndex:(NSUInteger)index wantModern:(BOOL)wantModern modernClass:(Class)modernClass root:(UIViewController*(^)(void))root{
