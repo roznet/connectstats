@@ -489,6 +489,20 @@ steps 2 to 5).
   later). No placeholder ratios.
 - Not carried over: the distance %, duration % and numeric day-tile modes.
 
+**Built (#124, iPhone, behind the switch)** in `UI/Calendar/`:
+- `DayMarkersBuilder`: up to 3 dots per day (sport colours, `+` when more), one month plus a week
+  of padding each side; skips day (health) activities.
+- `CalendarStatsBuilder` / `CalendarSource.periodBuckets`: day, week and month cards through
+  the same `GCHistoryAggregatedStats` path as the stats tab. The date buckets have no day unit,
+  so the day card aggregates a week bucket built from that day's activities only. The day is
+  never compared; week and month compare with the previous period, and a tap on any card cycles
+  percent / difference / value for all of them (saved in `CONFIG_CALENDAR_COMPARISON`).
+- The Activities / Stats choice is saved (`CONFIG_CALENDAR_SEGMENT`). The sport menu only offers
+  the types present in the visible month and filters both the dots and the list.
+- Week and month cards have "Show the activities", which opens the list filtered to that period
+  (`GCModernStatsBridge.listFilter(calendarUnit:date:activityType:)`).
+- Re-selecting the tab jumps back to today, like the legacy calendar.
+
 ### 5.5 Settings
 
 **Current features (parity checklist)**
@@ -513,6 +527,25 @@ steps 2 to 5).
 - Dead rows today (NEWAPI, RELOAD, not in the remap): delete.
 - Sub-screens (services, profiles, bug report, logs, health zones) are wrapped first and rewritten
   later. They are low traffic and the services screens touch auth flows (`service-integrations.md`).
+
+**Built (#124, iPhone, behind the switch)** in `UI/Settings/`. Brice chose (2026-12-04) to
+rewrite every sub-screen in SwiftUI rather than wrap them:
+- Reads and writes go through `GCModernSettingsBridge` and `GCModernServicesBridge` (Obj-C), which
+  copy the legacy screens' exact config keys, defaults and side effects (unit system, calendar,
+  field cache, notification registration), so both UIs stay interchangeable.
+- Dropped rows: skin, font style, extended display, show download, map provider (the modern map
+  is Apple only) and inline gradient (the modern graphs always use it).
+- Debug mode: tapping the version footer 5 times toggles it, so App Store users can reach the log
+  and debug actions when support asks. Turning the modern UI off from its own switch clears the
+  modern list filter as the legacy switch does.
+- Services: one Form with all services expanded (the legacy screen collapsed each behind its
+  name). Sign in and sign out call the unchanged `GCConnectStatsRequest` / `GCStravaRequestBase`
+  methods; the Strava OAuth page is presented from the current tab's navigation controller as
+  before. The Garmin direct login form only shows while the kill switch is off.
+- Profiles (switch, rename, new, delete with a second confirmation), health zones (preferred
+  source, manual zone editor that checks increasing floors), log, debug actions and cache
+  cleanup are SwiftUI. The bug report form stays the legacy web page.
+- Fixed in passing: the legacy profiles screen deleted all activities before the user confirmed.
 
 ---
 

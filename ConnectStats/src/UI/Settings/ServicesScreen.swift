@@ -49,6 +49,10 @@ struct ServicesScreen: View {
     }
 
     var body: some View {
+        withAlerts(form)
+    }
+
+    private var form: some View {
         Form {
             ForEach(store.sections) { section in
                 Section {
@@ -68,20 +72,30 @@ struct ServicesScreen: View {
             store.reload()
             garminName = store.garminLoginName
         }
-        .alert(L10n.string("ui.services.signout.title"),
-               isPresented: Binding(get: { confirmSignOut != nil }, set: { if !$0 { confirmSignOut = nil } }),
-               presenting: confirmSignOut) { row in
-            Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
-            Button(L10n.string("ui.services.signout")) { store.signOut(row) }
-        } message: { row in
-            Text(String(format: L10n.string("ui.services.signout.message"), store.accountName(row)))
-        }
-        .alert(L10n.string("ui.services.reload.title"), isPresented: $confirmReload) {
-            Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
-            Button(L10n.string("ui.services.reload.confirm")) { store.forceReloadOldActivities() }
-        } message: {
-            Text(L10n.string("ui.services.reload.message"))
-        }
+    }
+
+    private var signOutShown: Binding<Bool> {
+        Binding(get: { confirmSignOut != nil }, set: { if !$0 { confirmSignOut = nil } })
+    }
+
+    private func signOutMessage(_ row: ServicesRow) -> String {
+        String(format: L10n.string("ui.services.signout.message"), store.accountName(row))
+    }
+
+    private func withAlerts<Content: View>(_ content: Content) -> some View {
+        content
+            .alert(L10n.string("ui.services.signout.title"), isPresented: signOutShown, presenting: confirmSignOut) { row in
+                Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
+                Button(L10n.string("ui.services.signout")) { store.signOut(row) }
+            } message: { row in
+                Text(signOutMessage(row))
+            }
+            .alert(L10n.string("ui.services.reload.title"), isPresented: $confirmReload) {
+                Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
+                Button(L10n.string("ui.services.reload.confirm")) { store.forceReloadOldActivities() }
+            } message: {
+                Text(L10n.string("ui.services.reload.message"))
+            }
     }
 
     private func header(_ kind: ServicesSection.Kind) -> some View {
