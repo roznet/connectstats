@@ -38,8 +38,40 @@
 #import "GCStatsOneFieldConfig.h"
 #import "GCStatsOneFieldViewController.h"
 #import "GCStatsOneFieldGraphViewController.h"
+#import "GCStatsCalendarAggregationConfig.h"
+#import "GCHistoryPerformanceAnalysis.h"
+#import "GCStatsDerivedHistory.h"
+#import "GCStatsDerivedHistoryConfig.h"
+#import "GCActivitiesOrganizer.h"
 @import RZUtils;
 @import RZUtilsTouch;
+
+@implementation GCModernStatsLine
+-(void)dealloc{
+    [_start release];
+    [_label release];
+    [_point release];
+    [_serie release];
+    [_unit release];
+    [super dealloc];
+}
+@end
+
+@implementation GCModernStatsAnalysis
+-(instancetype)init{
+    self = [super init];
+    if( self ){
+        _lines = [@[] retain];
+        _calendarUnit = NSCalendarUnitYear;
+    }
+    return self;
+}
+-(void)dealloc{
+    [_title release];
+    [_lines release];
+    [super dealloc];
+}
+@end
 
 @implementation GCModernStatsBridge
 
@@ -112,6 +144,153 @@
         return nil;
     }
     return best[monthIndex];
+}
+
+#pragma mark - Summary analyses
+
++(NSArray<GCField*>*)bestRollingFieldsForActivityType:(NSString*)activityType{
+    // As GCStatsDerivedHistoryConfig availableDataSeries, which the legacy summary cycles.
+    NSArray<GCDerivedGroupedSeries*>* grouped = [[GCAppGlobal derived] groupedSeriesMatching:^(GCDerivedDataSerie * serie){
+        return (BOOL)(serie.derivedType == gcDerivedTypeBestRolling &&
+                      serie.derivedPeriod == gcDerivedPeriodMonth &&
+                      [serie.activityType isEqualToString:activityType]);
+    }];
+    NSMutableArray<GCField*>* rv = [NSMutableArray arrayWithCapacity:grouped.count];
+    for (GCDerivedGroupedSeries * one in grouped) {
+        if( one.field ){
+            [rv addObject:one.field];
+        }
+    }
+    return rv;
+}
+
++(GCStatsDataSerieWithUnit*)bestRollingForField:(GCField*)field year:(BOOL)year date:(NSDate*)date{
+    // A serie that is not registered gives its key only: the organizer's is the one with data.
+    GCDerivedDataSerie * probe = [GCDerivedDataSerie derivedDataSerie:gcDerivedTypeBestRolling
+                                                                field:field
+                                                               period:year ? gcDerivedPeriodYear : gcDerivedPeriodMonth
+                                                              forDate:date];
+    GCDerivedDataSerie * serie = [[GCAppGlobal derived] derivedDataSerieForKey:probe.key];
+    if (serie == nil || serie.isEmpty) {
+        return nil;
+    }
+    GCStatsDataSerieWithUnit * rv = serie.serieWithUnit;
+    return rv.serie.count > 0 ? rv : nil;
+}
+
++(GCModernStatsAnalysis*)cumulativeForField:(GCField*)field config:(GCStatsMultiFieldConfig*)config organizer:(GCActivitiesOrganizer*)organizer{
+    GCModernStatsAnalysis * rv = RZReturnAutorelease([[GCModernStatsAnalysis alloc] init]);
+    GCHistoryFieldDataSerieConfig * serieConfig = [GCHistoryFieldDataSerieConfig configWithFilter:config.useFilter field:field];
+    GCHistoryFieldDataSerie * fieldserie = [GCHistoryFieldDataSerie historyFieldDataSerieLoadedFromConfig:serieConfig andOrganizer:organizer];
+    if (fieldserie == nil || [fieldserie isEmpty]) {
+        return rv;
+    }
+    // As the legacy summary card (GCStatsMultiFieldViewController): per year, per month
+    // under a year of data, then GCSimpleGraphCachedDataSource calendarView:.
+    NSCalendarUnit unit = NSCalendarUnitYear;
+    gcStatsRange range = [fieldserie.history.serie range];
+    if (range.x_max - range.x_min < 3600.*24.*365.) {
+        unit = NSCalendarUnitMonth;
+    }
+    GCStatsCalendarAggregationConfig * calendarConfig = [config.calendarConfig equivalentConfigFor:unit];
+    NSDictionary<NSDate*,GCStatsDataSerie*>* dict = [fieldserie.history.serie rescaleWithinCalendarUnit:unit
+                                                                                                  merged:NO
+                                                                                           referenceDate:calendarConfig.referenceDate
+                                                                                             andCalendar:calendarConfig.calendar];
+    gcStatsRunning which = gcStatsRunningAvg;
+    if( [fieldserie.field canSum] ){
+        which = gcStatsRunningSum;
+    }else if( [fieldserie.field isMax] ){
+        which = gcStatsRunningMax;
+    }else if( [fieldserie.field isMin] ){
+        which = gcStatsRunningMin;
+    }
+    NSArray<NSDate*>* keys = [dict.allKeys sortedArrayUsingComparator:^(NSDate * a, NSDate * b){
+        return [b compare:a];
+    }];
+    NSMutableArray<GCModernStatsLine*>* lines = [NSMutableArray arrayWithCapacity:keys.count];
+    for (NSDate * key in keys) {
+        GCModernStatsLine * line = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
+        line.start = key;
+        line.serie = [dict[key] running:which];
+        line.unit = fieldserie.history.unit;
+        [lines addObject:line];
+    }
+    rv.lines = lines;
+    rv.calendarUnit = unit;
+    return rv;
+}
+
++(GCModernStatsAnalysis*)performanceForActivityType:(NSString*)activityType organizer:(GCActivitiesOrganizer*)organizer{
+    GCModernStatsAnalysis * rv = RZReturnAutorelease([[GCModernStatsAnalysis alloc] init]);
+    NSDate * last = [organizer lastActivity].date;
+    GCField * field = [GCField fieldForFlag:gcFieldFlagSumDistance andActivityType:activityType];
+    if (last == nil || field == nil) {
+        return rv;
+    }
+    // As the legacy summary card: six months to the last activity, distance.
+    NSDate * from = [last dateByAddingGregorianComponents:[NSDateComponents dateComponentsFromString:@"-6m"]];
+    GCHistoryPerformanceAnalysis * analysis = [GCHistoryPerformanceAnalysis performanceAnalysisFromDate:from forField:field];
+    [analysis useOrganizer:organizer];
+    [analysis calculate];
+    if ([analysis isEmpty]) {
+        return rv;
+    }
+    GCModernStatsLine * fitness = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
+    fitness.label = NSLocalizedString(@"Fitness", @"Performance");
+    fitness.serie = analysis.longTermSerie.serie;
+    fitness.unit = analysis.longTermSerie.unit;
+    GCModernStatsLine * fatigue = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
+    fatigue.label = NSLocalizedString(@"Fatigue", @"Performance");
+    fatigue.serie = analysis.shortTermSerie.serie;
+    fatigue.unit = analysis.shortTermSerie.unit;
+    fatigue.secondary = true;
+    rv.lines = @[ fitness, fatigue ];
+    rv.title = [NSString stringWithFormat:NSLocalizedString(@"Performance %@", @"Graph Title"), analysis.seriesDescription];
+    return rv;
+}
+
++(GCModernStatsAnalysis*)derivedHistoryForField:(GCField*)field{
+    GCModernStatsAnalysis * rv = RZReturnAutorelease([[GCModernStatsAnalysis alloc] init]);
+    GCStatsDerivedHistoryConfig * config = [GCStatsDerivedHistoryConfig configForActivityType:field.activityType];
+    // Select the field by cycling: setCurrentDerivedDataSerie: does not stop on a field it
+    // does not find.
+    NSUInteger available = [config availableDataSeries].count;
+    for (NSUInteger i = 0; i < available; i++) {
+        if ([config.currentDerivedDataSerie.field isEqualToField:field]) {
+            break;
+        }
+        [config nextDerivedSerieField];
+    }
+    GCDerivedDataSerie * current = config.currentDerivedDataSerie;
+    if (current == nil || ![current.field isEqualToField:field]) {
+        return rv;
+    }
+    GCStatsDerivedHistory * analysis = [GCStatsDerivedHistory analysisWith:config];
+    GCStatsSerieOfSerieWithUnits * serieOfSeries = [analysis serieOfSeries:[GCAppGlobal derived]];
+    if (serieOfSeries == nil) {
+        return rv;
+    }
+    // Same lines as the legacy card, which has one colour per point of pointsForGraphs.
+    NSMutableArray<GCModernStatsLine*>* lines = [NSMutableArray array];
+    for (GCStatsDerivedHistoryLine * one in [analysis linesFor:serieOfSeries maxPoints:analysis.pointsForGraphs.count]) {
+        GCModernStatsLine * longTerm = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
+        longTerm.label = one.legend;
+        longTerm.point = one.point;
+        longTerm.serie = one.longTerm;
+        longTerm.unit = one.unit;
+        GCModernStatsLine * shortTerm = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
+        shortTerm.label = one.legend;
+        shortTerm.point = one.point;
+        shortTerm.serie = one.shortTerm;
+        shortTerm.unit = one.unit;
+        shortTerm.secondary = true;
+        [lines addObject:longTerm];
+        [lines addObject:shortTerm];
+    }
+    rv.lines = lines;
+    rv.title = [analysis titleForField:field];
+    return rv;
 }
 
 +(GCHistoryFieldDataSerie*)historyFieldDataSerieForConfig:(GCStatsMultiFieldConfig*)config field:(GCField*)field{

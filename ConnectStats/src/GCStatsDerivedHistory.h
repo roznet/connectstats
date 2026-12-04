@@ -47,6 +47,18 @@ typedef NS_ENUM(NSUInteger,gcDerivedHistSmoothing){
     gcDerivedHistSmoothingMovingAverage,
 };
 
+/// One plotted point of the derived history: the best value at x over time, smoothed over the
+/// long term, and its short term companion. x of the series are dates.
+@interface GCStatsDerivedHistoryLine : NSObject
+/// The x of the best rolling curve (a duration, or a distance for speed).
+@property (nonatomic,retain) GCNumberWithUnit * point;
+@property (nonatomic,retain) GCStatsDataSerie * longTerm;
+@property (nonatomic,retain) GCStatsDataSerie * shortTerm;
+@property (nonatomic,retain) GCUnit * unit;
+/// "CP 01:00", or "01:00 dCP" in drop mode.
+@property (nonatomic,retain) NSString * legend;
+@end
+
 @interface GCStatsDerivedHistory : NSObject
 @property (nonatomic,retain) GCStatsDerivedHistoryConfig * derivedAnalysisConfig;
 
@@ -79,6 +91,12 @@ typedef NS_ENUM(NSUInteger,gcDerivedHistSmoothing){
 -(GCCellSimpleGraph*)tableView:(UITableView *)tableView derivedHistCellForRowAtIndexPath:(NSIndexPath *)indexPath with:(GCDerivedOrganizer*)derived;
 
 -(GCStatsSerieOfSerieWithUnits*)serieOfSeries:(GCDerivedOrganizer*)derived;
+
+/// The lines the graph plots, for the first `maxPoints` of `pointsForGraphs`. The first
+/// point is only the reference of the drop mode and is not plotted.
+-(NSArray<GCStatsDerivedHistoryLine*>*)linesFor:(GCStatsSerieOfSerieWithUnits*)serieOfSeries maxPoints:(NSUInteger)maxPoints;
+/// "Power 2 weeks Trend", "2 weeks Max Power".
+-(NSString*)titleForField:(GCField*)field;
 
 @end
 

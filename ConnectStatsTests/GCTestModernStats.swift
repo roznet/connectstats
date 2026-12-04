@@ -11,7 +11,8 @@ import RZUtils
 import RZChartSpec
 
 /// The modern stats screen (#123): the power weighting fix in the legacy engine, the
-/// controls, the builders, and golden aggregates of `test_activities_stats.db`.
+/// controls, the builders, the analysis cards, and golden aggregates and analyses of
+/// `test_activities_stats.db`.
 /// Activities are invented, except for the golden test.
 final class GCTestModernStats: XCTestCase {
 
@@ -307,6 +308,181 @@ final class GCTestModernStats: XCTestCase {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try text.write(to: url, atomically: true, encoding: .utf8)
             throw XCTSkip("Recorded \(lines.count) buckets to \(url.path)")
+        }
+        let golden = try String(contentsOf: url, encoding: .utf8)
+        let expected = golden.split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines.count, expected.count)
+        for (line, want) in zip(lines, expected) where line != want {
+            XCTFail("got  \(line)\nwant \(want)")
+        }
+    }
+
+    // MARK: - Analysis cards
+
+    func line(_ points: [(Double, Double)], start: Date? = nil, label: String? = nil,
+              secondary: Bool = false) -> StatsAnalysisLine {
+        StatsAnalysisLine(x: points.map(\.0), y: points.map(\.1), start: start, label: label, secondary: secondary)
+    }
+
+    func testAnalysesWithNothingShowTheLegacyEmptyText() {
+        let model = StatsAnalysesBuilder(locale: en, calendar: calendar)
+            .model(StatsAnalysesInput(), now: date(2026, 12, 4), bestRollingKey: nil)
+        XCTAssertEqual(model.cards.map(\.kind), StatsAnalysisKind.allCases, "the legacy order")
+        XCTAssertTrue(model.cards.allSatisfy { $0.spec == nil && $0.empty == "Not enough points" })
+        XCTAssertNil(model.bestRollingKey)
+    }
+
+    /// Eight years: the newest six on the current year, and the best older one behind
+    /// when it ends above them all, as the legacy graph.
+    func testCumulativeLaysYearsOverTheCurrentOne() throws {
+        let km = GCUnit.kilometer()
+        var lines: [StatsAnalysisLine] = []
+        for (i, year) in (2019...2026).reversed().enumerated() {
+            // 2019 ends highest, 2026 (the newest) is the shortest so far.
+            let total = year == 2019 ? 5_000.0 : 1_000.0 + Double(i) * 10
+            lines.append(line([(0, 10), (86_400 * 100, total)], start: date(year, 1, 1, hour: 0)))
+        }
+        let input = StatsCumulativeInput(metric: .distance, unit: km, component: .year, lines: lines)
+        let builder = StatsAnalysesBuilder(locale: en, calendar: calendar)
+        let built = try XCTUnwrap(builder.cumulativeSpec(input, now: date(2026, 12, 4)))
+        XCTAssertEqual(built.spec.series.count, 7, "six years and the best older one")
+        XCTAssertEqual(built.legend.first?.name, "2026 (last)")
+        XCTAssertEqual(built.legend.last?.name, "2019 (best)")
+        XCTAssertTrue(built.legend.last?.dimmed ?? false)
+        XCTAssertEqual(built.spec.series.last?.role, .highlight, "the newest is drawn on top")
+        let start = calendar.dateInterval(of: .year, for: date(2026, 12, 4))!.start.timeIntervalSince1970
+        XCTAssertEqual(built.spec.series.last?.x[0], start, "every year starts on this year's start")
+        XCTAssertEqual(built.spec.y.first?.includesZero, true)
+        XCTAssertEqual(built.spec.x.format, .date(unit: .month))
+
+        // The best older year is left out when a shown one ends above it.
+        lines[7] = line([(0, 10), (86_400, 500)], start: date(2019, 1, 1, hour: 0))
+        let without = try XCTUnwrap(builder.cumulativeSpec(StatsCumulativeInput(metric: .distance, unit: km,
+                                                                                component: .year, lines: lines),
+                                                           now: date(2026, 12, 4)))
+        XCTAssertEqual(without.spec.series.count, 6)
+    }
+
+    func testPerformanceIsOnTheLegacyScale() throws {
+        let builder = StatsAnalysesBuilder(locale: en, calendar: calendar)
+        let input = StatsPerformanceInput(fitness: line([(1, 15), (2, 20)], label: "Fitness"),
+                                          fatigue: line([(1, 10), (2, 30)], label: "Fatigue", secondary: true))
+        let built = try XCTUnwrap(builder.performanceSpec(input))
+        let fitness = try XCTUnwrap(built.spec.series.first { $0.id == "fitness" })
+        // 0 to 100 over the range of the short term (GCUnitPerformanceRange).
+        XCTAssertEqual(fitness.y[0] ?? -1, 25, accuracy: 1e-9)
+        XCTAssertEqual(fitness.y[1] ?? -1, 50, accuracy: 1e-9)
+        XCTAssertEqual(built.legend.map(\.name), ["Fitness", "Fatigue"])
+        let flat = StatsPerformanceInput(fitness: input.fitness, fatigue: line([(1, 10), (2, 10)]))
+        XCTAssertNil(builder.performanceSpec(flat), "no range: not enough points")
+    }
+
+    func testBestRollingSpeedAsPaceInMiles() throws {
+        let pace = try XCTUnwrap(GCUnit(forKey: "minpermile"))
+        let mile = try XCTUnwrap(GCUnit(forKey: "mile"))
+        let month = date(2026, 12, 1, hour: 0)
+        let curves: [StatsBestRollingPeriod: StatsAnalysisLine] = [
+            .month: line([(1, 7.5), (3, 8)]),
+            .year: line([(1, 7), (3, 7.6), (5, 0)]),
+            .previousMonth: line([]),
+        ]
+        let input = StatsBestRollingInput(field: StatsAnalysisFieldChoice(key: "WeightedMeanSpeed", name: "Pace"),
+                                          isPower: false, xUnit: mile, unit: pace, month: month, curves: curves)
+        let builder = StatsAnalysesBuilder(locale: en, calendar: calendar)
+        let built = try XCTUnwrap(builder.bestRollingSpec(input))
+        XCTAssertEqual(built.legend.map(\.name), ["Dec 2026", "2026"], "month first; no empty curve")
+        XCTAssertEqual(built.spec.series.last?.role, .highlight, "the month on top")
+        XCTAssertEqual(built.spec.series.first?.y.count, 2, "a pace of 0 is not a value")
+        XCTAssertEqual(built.spec.x.unitLabel, mile.abbr)
+        XCTAssertEqual(built.spec.y.first?.reversed, true, "a faster pace is higher")
+        let model = builder.model(StatsAnalysesInput(bestRolling: input), now: month, bestRollingKey: nil)
+        XCTAssertEqual(model.card(.bestRolling)?.title, "Best Pace")
+        XCTAssertEqual(model.bestRollingKey, "WeightedMeanSpeed")
+    }
+
+    func testDerivedHistoryLegendHasTheLongTermsOnly() throws {
+        let watt = try XCTUnwrap(GCUnit(forKey: "watt"))
+        let input = StatsDerivedHistoryInput(title: "2 Weeks Max Power", unit: watt, lines: [
+            line([(1, 300), (2, 310)], label: "CP 01:00"),
+            line([(1, 290), (2, 300)], label: "CP 01:00", secondary: true),
+            line([(1, 200), (2, 210)], label: "CP 30:00"),
+            line([(1, 190), (2, 205)], label: "CP 30:00", secondary: true),
+        ])
+        let built = try XCTUnwrap(StatsAnalysesBuilder(locale: en, calendar: calendar).derivedHistorySpec(input))
+        XCTAssertEqual(built.legend.map(\.name), ["CP 01:00", "CP 30:00"])
+        XCTAssertEqual(built.spec.series.count, 4)
+        let one = built.spec.series.filter { $0.name == "CP 01:00" }
+        XCTAssertEqual(Set(one.map(\.colorIndex)).count, 1, "a point's two lines share a colour")
+        XCTAssertEqual(built.spec.series.prefix(2).allSatisfy { $0.role == .main }, true, "short terms behind")
+    }
+
+    @MainActor
+    func testStaleAnalysesAreDropped() {
+        RZFileOrganizer.removeEditableFile("test_modern_stats_analyses.db")
+        let db = FMDatabase(path: RZFileOrganizer.writeableFilePath("test_modern_stats_analyses.db"))
+        db.open()
+        defer { db.close() }
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        let store = StatsStore(organizer: GCActivitiesOrganizer(testModeWithDb: db))
+        store.rebuildAnalyses()
+        let stale = store.analysesGeneration
+        store.rebuildAnalyses()
+        let model = StatsAnalysesModel(cards: [], bestRollingFields: [], bestRollingKey: "stale")
+        store.publishAnalyses(model, generation: stale)
+        XCTAssertNotEqual(store.analyses?.bestRollingKey, "stale")
+    }
+
+    /// The cumulative and performance analyses of `test_activities_stats.db`, read through
+    /// the legacy engine, recorded once (same rules as the dashboard golden file). The
+    /// best rolling cards need derived curves computed from tracks, which the sample
+    /// database does not have: their builders are covered above.
+    func testGoldenAnalyses() throws {
+        guard let db = GCTestsSamples.sampleActivityDatabase("test_activities_stats.db") else {
+            throw XCTSkip("test_activities_stats.db not available")
+        }
+        let organizer = GCActivitiesOrganizer(testModeWithDb: db)
+        let iso = ISO8601DateFormatter()
+        func number(_ value: Double?) -> String { value.map { String(format: "%.4f", $0) } ?? "-" }
+        var lines: [String] = []
+        for typeKey in [GC_TYPE_RUNNING, GC_TYPE_CYCLING, GC_TYPE_ALL] {
+            var controls = StatsControls()
+            controls.typeKey = typeKey
+            for metric in StatsCumulativeChoice.metrics {
+                let request = StatsAnalysesSource.Request(controls: controls, config: controls.config(from: nil),
+                                                          organizer: organizer, now: Date(), calendar: calendar,
+                                                          cumulative: metric, bestRollingKey: nil, readDerived: false)
+                guard let cumulative = StatsAnalysesSource.cumulative(request, typeKey: StatsSource.fieldTypeKey(controls)) else {
+                    lines.append("\(typeKey) cumulative \(metric.rawValue) none")
+                    continue
+                }
+                for one in cumulative.lines {
+                    lines.append(["\(typeKey)", "cumulative", metric.rawValue, "\(cumulative.component)",
+                                  one.start.map { iso.string(from: $0) } ?? "-", "n=\(one.x.count)",
+                                  "last=\(number(one.y.last)) \(cumulative.unit.key)"].joined(separator: " "))
+                }
+            }
+            let request = StatsAnalysesSource.Request(controls: controls, config: controls.config(from: nil),
+                                                      organizer: organizer, now: Date(), calendar: calendar,
+                                                      cumulative: .distance, bestRollingKey: nil, readDerived: false)
+            if let performance = StatsAnalysesSource.performance(request, typeKey: StatsSource.fieldTypeKey(controls)) {
+                for one in [performance.fitness, performance.fatigue] {
+                    lines.append(["\(typeKey)", "performance", one.label ?? "-", "n=\(one.x.count)",
+                                  "first=\(number(one.y.first))", "last=\(number(one.y.last))",
+                                  "max=\(number(one.y.max()))"].joined(separator: " "))
+                }
+            } else {
+                lines.append("\(typeKey) performance none")
+            }
+        }
+        let text = lines.joined(separator: "\n") + "\n"
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("golden", isDirectory: true)
+            .appendingPathComponent("stats_analyses.txt")
+        let record = ProcessInfo.processInfo.environment["GOLDEN_RECORD"] == "1"
+        if record || !FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            throw XCTSkip("Recorded \(lines.count) lines to \(url.path)")
         }
         let golden = try String(contentsOf: url, encoding: .utf8)
         let expected = golden.split(separator: "\n").map(String.init)

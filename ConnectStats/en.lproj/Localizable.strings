@@ -752,8 +752,15 @@
 "ui.stats.best.20min" = "Best 20 min power";
 "ui.stats.best.60min" = "Best 60 min power";
 "ui.stats.analyses" = "Analyses";
-"ui.stats.analyses.cumulative" = "Cumulative over the years";
-"ui.stats.analyses.performance" = "Performance, best efforts and history";
+"ui.stats.analysis.cumulative.distance" = "Cumulative distance";
+"ui.stats.analysis.cumulative.duration" = "Cumulative time";
+"ui.stats.analysis.cumulative.elevation" = "Cumulative elevation gain";
+"ui.stats.analysis.performance" = "Fitness and fatigue";
+"ui.stats.analysis.bestRolling" = "Best efforts";
+"ui.stats.analysis.derivedHistory" = "Best efforts over time";
+"ui.stats.analysis.last" = "%@ (last)";
+"ui.stats.analysis.best" = "%@ (best)";
+"ui.stats.analysis.field" = "Choose the field";
 "ui.stats.count" = "%ld activities";
 "ui.stats.max" = "Max";
 "ui.stats.calendar.activities" = "Show the activities";
