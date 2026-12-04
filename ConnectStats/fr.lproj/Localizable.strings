@@ -890,3 +890,6 @@
 "ui.services.garmin.password" = "Mot de passe";
 "ui.services.garmin.password.saved" = "Mot de passe (enregistré)";
 "ui.services.garmin.signin" = "Enregistrer et se connecter";
+"ui.services.account.count" = "%1$@ activités, dernière le %2$@";
+"ui.services.account.count.two" = "%1$@+%2$@ activités, dernière le %3$@";
+"ui.services.source.unknown" = "Source inconnue";

@@ -890,3 +890,6 @@
 "ui.services.garmin.password" = "Password";
 "ui.services.garmin.password.saved" = "Password (saved)";
 "ui.services.garmin.signin" = "Save and sign in";
+"ui.services.account.count" = "%1$@ activities, latest %2$@";
+"ui.services.account.count.two" = "%1$@+%2$@ activities, latest %3$@";
+"ui.services.source.unknown" = "Unknown source";

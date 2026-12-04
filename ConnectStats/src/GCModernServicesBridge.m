@@ -388,13 +388,14 @@
     }
     if( secondary != nil && summaryDict[ secondary.displayName ] ){
         NSDictionary * secondDetails = summaryDict[ secondary.displayName ];
-        return [NSString stringWithFormat:@"%@+%@ activities, latest %@", details[@"count"], secondDetails[@"count"], [details[@"latest"] dateShortFormat]];
+        return [NSString stringWithFormat:NSLocalizedString(@"ui.services.account.count.two", @"Service Summary"), details[@"count"], secondDetails[@"count"], [details[@"latest"] dateShortFormat]];
     }
-    return [NSString stringWithFormat:@"%@ activities, latest %@", details[@"count"], [details[@"latest"] dateShortFormat]];
+    return [NSString stringWithFormat:NSLocalizedString(@"ui.services.account.count", @"Service Summary"), details[@"count"], [details[@"latest"] dateShortFormat]];
 }
 
 // Same calls as -[GCSettingsServicesViewController toggleLoginLogout:reqClass:].
 +(void)signIn:(gcModernServicesAccount)account{
+    RZLog(RZLogInfo, @"Sign in to %@", [self accountDisplayName:account]);
     if( account == gcModernServicesAccountStrava ){
         [GCStravaRequestBase signout];
         [GCStravaRequestBase requestSignIn];
@@ -450,7 +451,7 @@
 }
 
 +(NSString*)healthKitSourceName:(NSString*)sourceId{
-    return [[GCAppGlobal profile] sourceName:sourceId] ?: @"Unknown Source";
+    return [[GCAppGlobal profile] sourceName:sourceId] ?: NSLocalizedString(@"ui.services.source.unknown", @"Source");
 }
 
 +(NSString*)currentHealthKitSourceId{
@@ -465,7 +466,7 @@
         }
         return NSLocalizedString(@"Analysing, please wait...", @"Source");
     }
-    return [[GCAppGlobal profile] sourceName:source] ?: @"Unknown Source";
+    return [[GCAppGlobal profile] sourceName:source] ?: NSLocalizedString(@"ui.services.source.unknown", @"Source");
 }
 
 +(void)selectHealthKitSource:(NSString*)sourceId{
