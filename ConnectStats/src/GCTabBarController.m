@@ -35,6 +35,7 @@
 static const NSUInteger kTabIndexList = 0;
 static const NSUInteger kTabIndexDetail = 1;
 static const NSUInteger kTabIndexStats = 2;
+static const NSUInteger kTabIndexCalendar = 3;
 
 @interface GCTabBarController ()
 @property (nonatomic,retain)  GCActivityListViewController * activityListViewController;
@@ -159,7 +160,7 @@ static const NSUInteger kTabIndexStats = 2;
     // controller is still created, since GCAppActionDelegate callers reach it directly.
     UINavigationController *activityNav	= [[UINavigationController alloc] initWithRootViewController:[self activityListRootViewController]];
     UINavigationController *detailNav	= [[UINavigationController alloc] initWithRootViewController:[self activityDetailRootViewController]];
-    UINavigationController *calendarNav	= [[UINavigationController alloc] initWithRootViewController:_calendarViewController];
+    UINavigationController *calendarNav	= [[UINavigationController alloc] initWithRootViewController:[self calendarRootViewController]];
     UINavigationController *statsNav	= [[UINavigationController alloc] initWithRootViewController:[self statsRootViewController]];
     UINavigationController *settingsNav	= [[UINavigationController alloc] initWithRootViewController:_settingsViewController];
 
@@ -241,7 +242,16 @@ static const NSUInteger kTabIndexStats = 2;
     return self.fieldListViewController;
 }
 
-/// Swap the list, detail and stats tabs when the modern UI switch in Settings > Advanced changed,
+/// The calendar tab's root: the modern calendar when the modern UI is on (tester builds
+/// only, iPhone tab bar). The legacy Kal controller is still created and set up.
+-(UIViewController*)calendarRootViewController{
+    if (GCModernUI.isEnabled) {
+        return RZReturnAutorelease([[GCModernCalendarViewController alloc] init]);
+    }
+    return self.calendarViewController;
+}
+
+/// Swap the list, detail, stats and calendar tabs when the modern UI switch in Settings > Advanced changed,
 /// without a restart.
 -(void)modernUISettingMayHaveChanged{
     [self swapTabAtIndex:kTabIndexList
@@ -256,6 +266,10 @@ static const NSUInteger kTabIndexStats = 2;
               wantModern:GCModernUI.isEnabled
              modernClass:[GCModernStatsViewController class]
                     root:^UIViewController *{ return [self statsRootViewController]; }];
+    [self swapTabAtIndex:kTabIndexCalendar
+              wantModern:GCModernUI.isEnabled
+             modernClass:[GCModernCalendarViewController class]
+                    root:^UIViewController *{ return [self calendarRootViewController]; }];
 }
 
 -(void)swapTabAtIndex:(NSUInteger)index wantModern:(BOOL)wantModern modernClass:(Class)modernClass root:(UIViewController*(^)(void))root{
@@ -434,6 +448,11 @@ static const NSUInteger kTabIndexStats = 2;
     if (viewController == self.calendarViewController.navigationController) {
         if ([[GCAppGlobal organizer] countOfActivities]) {
             [self.calendarViewController showAndSelectDate:[[GCAppGlobal organizer] currentActivity].date];
+        }
+    }else if ([viewController isKindOfClass:[UINavigationController class]]){
+        UIViewController * root = ((UINavigationController*)viewController).viewControllers.firstObject;
+        if ([root isKindOfClass:[GCModernCalendarViewController class]]) {
+            [(GCModernCalendarViewController*)root showCurrentActivity];
         }
     }
 }

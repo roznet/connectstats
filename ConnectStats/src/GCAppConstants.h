@@ -79,6 +79,8 @@ extern NSString * const  CONFIG_FEATURES_SEEN;
 extern NSString * const  CONFIG_CELL_EXTENDED_DISPLAY;
 /// Modern UI for the whole app, 0 = off (GCModernUI). Tester builds only.
 extern NSString * const  CONFIG_MODERN_UI;
+extern NSString * const  CONFIG_CALENDAR_SEGMENT;
+extern NSString * const  CONFIG_CALENDAR_COMPARISON;
 extern NSString * const  CONFIG_LAST_REMOTE_STATUS_ID;
 extern NSString * const  CONFIG_ENABLE_REMOTE_STATUS;
 extern NSString * const  CONFIG_DUPLICATE_CHECK_ON_IMPORT;
