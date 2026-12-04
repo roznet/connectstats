@@ -343,7 +343,11 @@ static BOOL kDerivedEnabled = true;
 }
 
 -(GCDerivedDataSerie*)derivedDataSerieForKey:(NSString*)key{
-    GCDerivedDataSerie * rv = self.derivedSeries[key];
+    // Read from the worker by the stats cards: same lock as groupedSeriesMatching:.
+    GCDerivedDataSerie * rv = nil;
+    @synchronized (self.derivedSeries) {
+        rv = RZReturnAutorelease(RZReturnRetain(self.derivedSeries[key]));
+    }
     return rv;
 }
 
