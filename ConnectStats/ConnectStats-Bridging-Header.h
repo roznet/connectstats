@@ -70,3 +70,4 @@
 #import "GCModernDetailBridge.h"
 #import "GCModernStatsBridge.h"
 #import "GCModernSettingsBridge.h"
+#import "GCModernServicesBridge.h"

@@ -1,0 +1,172 @@
+//  MIT License
+//
+//  Created on 04/12/2026 for ConnectStats
+//
+//  Copyright (c) 2026 Brice Rosenzweig
+//
+//  Permission is hereby granted, free of charge, to any person obtaining a copy
+//  of this software and associated documentation files (the "Software"), to deal
+//  in the Software without restriction, including without limitation the rights
+//  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+//  copies of the Software, and to permit persons to whom the Software is
+//  furnished to do so, subject to the following conditions:
+//
+//  The above copyright notice and this permission notice shall be included in all
+//  copies or substantial portions of the Software.
+//
+//  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+//  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+//  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+//  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+//  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+//  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+//  SOFTWARE.
+//
+
+import Foundation
+import Observation
+import RZUtils
+
+/// One account row: what it says and what a tap does.
+struct ServicesAccountState: Hashable {
+    var title = ""
+    var subtitle = ""
+    var signedIn = false
+    /// ConnectStats with Garmin direct credentials missing: a tap does nothing.
+    var blocked = false
+}
+
+/// State of the modern services screen, read through `GCModernServicesBridge`. Reloads on
+/// settings changes and on the web connection's progress, so an account row follows a sign in.
+@MainActor
+@Observable
+final class ServicesStore {
+
+    private(set) var sections: [ServicesSection] = []
+    private(set) var toggles: [ServicesRow: Bool] = [:]
+    private(set) var details: [ServicesRow: String] = [:]
+    private(set) var choiceLabels: [ServicesRow: [String]] = [:]
+    private(set) var choiceIndex: [ServicesRow: Int] = [:]
+    private(set) var choiceText: [ServicesRow: String] = [:]
+    private(set) var accounts: [ServicesRow: ServicesAccountState] = [:]
+    private(set) var statuses: [ServicesSection.Kind: String] = [:]
+    private(set) var healthKitSource = ""
+    private(set) var garminLoginName = ""
+    private(set) var garminPasswordSet = false
+
+    @ObservationIgnored private var observer: ModelObserver?
+    @ObservationIgnored private var changesTask: Task<Void, Never>?
+
+    init() {
+        reload()
+    }
+
+    deinit {
+        changesTask?.cancel()
+    }
+
+    func start() {
+        guard observer == nil else { return }
+        let observer = ModelObserver(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web())
+        self.observer = observer
+        let changes = observer.changes
+        changesTask = Task { [weak self] in
+            for await _ in changes {
+                guard let self = self else { return }
+                self.reload()
+            }
+        }
+    }
+
+    func reload() {
+        var flags = ServicesFlags()
+        flags.debugMode = GCModernServicesBridge.showsDebugRows()
+        flags.hasDebugKeys = GCModernServicesBridge.hasDebugKeys()
+        flags.garminDownload = GCModernServicesBridge.garminSourceEditable()
+        flags.garminCredentials = GCModernServicesBridge.showsGarminCredentials()
+        flags.connectStatsAccount = GCModernServicesBridge.showsConnectStatsAccount()
+        flags.healthKit = GCModernServicesBridge.showsHealthKit()
+        flags.healthKitSupported = GCModernServicesBridge.healthKitSupported()
+        sections = ServicesModel.sections(flags)
+
+        var toggles: [ServicesRow: Bool] = [:]
+        var details: [ServicesRow: String] = [:]
+        var labels: [ServicesRow: [String]] = [:]
+        var index: [ServicesRow: Int] = [:]
+        var text: [ServicesRow: String] = [:]
+        var accounts: [ServicesRow: ServicesAccountState] = [:]
+        for row in sections.flatMap(\.rows) {
+            if let toggle = ServicesModel.toggle(row) {
+                toggles[row] = GCModernServicesBridge.isOn(toggle)
+                details[row] = GCModernServicesBridge.detail(for: toggle)
+            }
+            if let choice = ServicesModel.choice(row) {
+                labels[row] = GCModernServicesBridge.choices(for: choice)
+                index[row] = GCModernServicesBridge.selectedIndex(for: choice)
+                text[row] = GCModernServicesBridge.selectedText(for: choice)
+            }
+            if let account = ServicesModel.account(row) {
+                accounts[row] = ServicesAccountState(
+                    title: GCModernServicesBridge.accountTitle(account),
+                    subtitle: GCModernServicesBridge.accountSubtitle(account),
+                    signedIn: GCModernServicesBridge.isSignedIn(account),
+                    blocked: account == .connectStats && GCModernServicesBridge.needsGarminCredentials())
+            }
+        }
+        self.toggles = toggles
+        self.details = details
+        self.choiceLabels = labels
+        self.choiceIndex = index
+        self.choiceText = text
+        self.accounts = accounts
+        statuses = [.garmin: GCModernServicesBridge.garminStatus(),
+                    .strava: GCModernServicesBridge.stravaStatus(),
+                    .healthKit: GCModernServicesBridge.healthKitStatus()]
+        healthKitSource = GCModernServicesBridge.healthKitSourceText()
+        garminLoginName = GCModernServicesBridge.garminLoginName()
+        garminPasswordSet = !GCModernServicesBridge.garminPassword().isEmpty
+    }
+
+    // MARK: - Writes
+
+    func set(_ row: ServicesRow, on: Bool) {
+        guard let toggle = ServicesModel.toggle(row) else { return }
+        GCModernServicesBridge.set(toggle, on: on)
+        reload()
+    }
+
+    func select(_ row: ServicesRow, index: Int) {
+        guard let choice = ServicesModel.choice(row) else { return }
+        GCModernServicesBridge.select(index, for: choice)
+        reload()
+    }
+
+    func signIn(_ row: ServicesRow) {
+        guard let account = ServicesModel.account(row) else { return }
+        GCModernServicesBridge.signIn(account)
+        reload()
+    }
+
+    func signOut(_ row: ServicesRow) {
+        guard let account = ServicesModel.account(row) else { return }
+        GCModernServicesBridge.signOut(account)
+        reload()
+    }
+
+    func accountName(_ row: ServicesRow) -> String {
+        guard let account = ServicesModel.account(row) else { return "" }
+        return GCModernServicesBridge.accountDisplayName(account)
+    }
+
+    /// An empty password keeps the saved one.
+    func saveGarminLogin(name: String, password: String) {
+        let password = password.isEmpty ? GCModernServicesBridge.garminPassword() : password
+        GCModernServicesBridge.setGarminLogin(name: name, password: password)
+        reload()
+    }
+
+    func forceReloadOldActivities() {
+        GCModernServicesBridge.forceReloadOldActivities()
+        reload()
+    }
+}

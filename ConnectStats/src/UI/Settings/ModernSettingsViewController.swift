@@ -106,7 +106,15 @@ final class ModernSettingsViewController: UIViewController {
 
     private func open(_ row: SettingsRow) {
         switch row {
-        case .services: push(GCModernSettingsBridge.servicesController())
+        case .services:
+            var actions = ServicesActions()
+            actions.openHelp = { [weak self] in
+                self?.present(SFSafariViewController(url: GCModernServicesBridge.helpURL()), animated: true)
+            }
+            actions.openHealthKitSource = { [weak self] in
+                self?.pushHosted(HealthKitSourceScreen(), title: "ui.services.source")
+            }
+            pushHosted(ServicesScreen(store: ServicesStore(), actions: actions), title: "ui.settings.row.services")
         case .profiles:
             let screen = ProfilesScreen(openCache: { [weak self] in
                 self?.pushHosted(CacheScreen(), title: "ui.settings.profiles.cache")

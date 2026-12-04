@@ -860,3 +860,33 @@
 "ui.settings.cache.delete" = "Supprimer les fichiers";
 "ui.settings.cache.delete.message" = "Supprimer ces fichiers du cache ?";
 "ui.settings.cache.delete.tracks" = "Il est fortement déconseillé de supprimer les traces : les activités perdent leurs graphiques et cartes jusqu'au prochain téléchargement. Supprimer quand même ?";
+
+/* Modern services settings (#124) */
+"ui.services.garmin" = "Garmin";
+"ui.services.strava" = "Strava";
+"ui.services.healthkit" = "Apple Santé";
+"ui.services.options" = "Options d'import";
+"ui.services.download" = "Télécharger les activités";
+"ui.services.source" = "Source";
+"ui.services.config" = "Serveur";
+"ui.services.debugKey" = "Clé de debug";
+"ui.services.notifications" = "Notifications";
+"ui.services.help" = "Aide pour configurer Garmin";
+"ui.services.healthkit.enable" = "Utiliser les données Santé";
+"ui.services.healthkit.daily" = "Inclure les pas quotidiens";
+"ui.services.healthkit.workout" = "Inclure les entraînements";
+"ui.services.healthkit.unsupported" = "Non disponible sur cet appareil";
+"ui.services.downloadDetails" = "Télécharger les détails à l'avance";
+"ui.services.duplicateImport" = "Ignorer les doublons des services";
+"ui.services.duplicateLoad" = "Ignorer les doublons existants";
+"ui.services.forceReload" = "Recharger toutes les anciennes activités";
+"ui.services.signout" = "Se déconnecter";
+"ui.services.signout.title" = "Se déconnecter ?";
+"ui.services.signout.message" = "Voulez-vous vous déconnecter de %@ ?";
+"ui.services.reload.title" = "Tout recharger ?";
+"ui.services.reload.message" = "Cela télécharge à nouveau tout l'historique de vos activités depuis chaque service connecté.";
+"ui.services.reload.confirm" = "Tout télécharger";
+"ui.services.garmin.name" = "Identifiant Garmin";
+"ui.services.garmin.password" = "Mot de passe";
+"ui.services.garmin.password.saved" = "Mot de passe (enregistré)";
+"ui.services.garmin.signin" = "Enregistrer et se connecter";

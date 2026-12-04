@@ -31,7 +31,6 @@
 #import "GCField.h"
 #import "GCActivityType.h"
 #import "GCActivitiesCacheManagement.h"
-#import "GCSettingsServicesViewController.h"
 #import "GCSettingsBugReportViewController.h"
 #import "GCHealthOrganizer.h"
 #import "GCHealthZoneCalculator.h"
@@ -489,11 +488,7 @@
     [actions runAction:name];
 }
 
-#pragma mark - Legacy screens
-
-+(UIViewController*)servicesController{
-    return RZReturnAutorelease([[GCSettingsServicesViewController alloc] initWithStyle:UITableViewStyleGrouped]);
-}
+#pragma mark - Bug report
 
 +(UIViewController*)bugReportControllerIncludingErrorFiles:(BOOL)includeErrors{
     GCSettingsBugReportViewController * bug = RZReturnAutorelease([[GCSettingsBugReportViewController alloc] initWithNibName:nil bundle:nil]);
