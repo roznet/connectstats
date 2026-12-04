@@ -330,4 +330,8 @@
     return [GCViewConfig filterFor:config.calendarConfig date:date andActivityType:config.activityType];
 }
 
++(NSString*)listFilterForCalendarUnit:(NSCalendarUnit)unit date:(NSDate*)date activityType:(NSString*)activityType{
+    return [GCViewConfig filterFor:[GCStatsCalendarAggregationConfig configFor:unit calendar:[GCAppGlobal calculationCalendar]] date:date andActivityType:activityType];
+}
+
 @end

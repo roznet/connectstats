@@ -764,3 +764,11 @@
 "ui.stats.count" = "%ld activités";
 "ui.stats.max" = "Max";
 "ui.stats.calendar.activities" = "Afficher les activités";
+"ui.calendar.show" = "Afficher";
+"ui.calendar.segment.activities" = "Activités";
+"ui.calendar.segment.stats" = "Statistiques";
+"ui.calendar.day.empty" = "Aucune activité ce jour-là";
+"ui.calendar.empty" = "Aucune activité";
+"ui.calendar.week" = "Semaine du %@";
+"ui.calendar.today" = "Aujourd'hui";
+"ui.calendar.comparison.hint" = "Alterne entre variation en %, différence et valeur précédente";
