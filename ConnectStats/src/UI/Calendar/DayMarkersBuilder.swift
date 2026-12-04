@@ -65,7 +65,10 @@ struct DayMarkersBuilder {
 
     /// The key the month view uses for a day: year, month and day in `calendar`.
     func dayKey(_ date: Date) -> DateComponents {
-        calendar.dateComponents([.year, .month, .day], from: date)
+        // Only year, month and day: `Calendar.dateComponents` also sets `isLeapMonth`, which
+        // keeps `==` but changes the hash, so lookups with a plain key would miss.
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return DateComponents(year: c.year, month: c.month, day: c.day)
     }
 
     /// Dots for every day of `interval` (usually the visible month) that has activities.
