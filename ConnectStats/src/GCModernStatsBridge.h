@@ -145,6 +145,11 @@ NS_ASSUME_NONNULL_BEGIN
 +(NSString*)listFilterForConfig:(GCStatsMultiFieldConfig*)config date:(NSDate*)date
     NS_SWIFT_NAME(listFilter(config:date:));
 
+/// The activity list search that selects the week or month containing `date` for one
+/// activity type (what the legacy calendar's summary rows used).
++(NSString*)listFilterForCalendarUnit:(NSCalendarUnit)unit date:(NSDate*)date activityType:(NSString*)activityType
+    NS_SWIFT_NAME(listFilter(calendarUnit:date:activityType:));
+
 @end
 
 NS_ASSUME_NONNULL_END
