@@ -114,7 +114,8 @@ enum StatsAnalysesSource {
             }
             var rv: StatsAnalysisLine
             if isSpeed, let meter = GCUnit(forKey: "meter") {
-                // Distances: shown in km or miles, from 400 m as the legacy graph.
+                // Distances: shown in km or miles, from 400 m as the legacy graph
+                // (`GCSimpleGraphCachedDataSource adjustedSerie:field:logScale:`).
                 let display = (GCUnit(forKey: "kilometer") ?? meter).forGlobalSystem()
                 xUnit = display
                 let scale = GCNumberWithUnit(unit: meter, andValue: 1).convert(to: display).value

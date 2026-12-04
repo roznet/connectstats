@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/roznet/rzutils.git",
       "state" : {
-        "revision" : "726ba6d96247af9ea50f3d33f7707e678641c346",
-        "version" : "2.1.0"
+        "branch" : "claude/project-thread-0e3qbg",
+        "revision" : "6f48a8b365d7c5c419aa59b0139f4ed62f95521d"
       }
     },
     {

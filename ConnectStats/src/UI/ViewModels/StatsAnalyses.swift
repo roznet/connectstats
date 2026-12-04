@@ -332,8 +332,9 @@ struct StatsAnalysesBuilder {
         guard !series.isEmpty else { return nil }
         let xAxis: AxisSpec
         if input.xUnit.canConvert(to: GCUnit.second()) {
+            // Power on a log x, as the legacy graph (`CONFIG_POWER_CURVE_LOG_SCALE`, default on).
             xAxis = AxisSpec(label: s("ui.metric.duration"), unit: input.xUnit.unitKey, unitLabel: "",
-                             format: .duration(secondsPerUnit: 1))
+                             format: .duration(secondsPerUnit: 1), scale: input.isPower ? .log : .linear)
         } else {
             xAxis = AxisSpec(label: s("ui.metric.distance"), unit: input.xUnit.unitKey, unitLabel: input.xUnit.abbr,
                              format: .number(decimals: 1))
