@@ -276,6 +276,75 @@ class GCTestModernListParity: XCTestCase {
         XCTAssertEqual(both.ids, ["run-2", "run-1", "run-0"], "skip-1 is a run but ignored")
     }
 
+    // MARK: - New activity after a refresh
+
+    @MainActor
+    func makeStore(_ name: String) -> (ActivityListStore, GCActivitiesOrganizer, FMDatabase) {
+        RZFileOrganizer.removeEditableFile(name)
+        let db = FMDatabase(path: RZFileOrganizer.writeableFilePath(name))
+        db.open()
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        let organizer = GCActivitiesOrganizer(testModeWithDb: db)
+        organizer.activities = weekActivities()
+        let env = environment()
+        let store = ActivityListStore(organizer: organizer, environment: { env })
+        return (store, organizer, db)
+    }
+
+    /// Waits for the next published build that shows `id`.
+    @MainActor
+    func expectList(_ store: ActivityListStore, toShow id: String) -> XCTestExpectation {
+        let shown = expectation(description: "list shows \(id)")
+        shown.assertForOverFulfill = false
+        store.onUpdate = { [weak store] update in
+            if update == .list, store?.ids.contains(id) == true {
+                shown.fulfill()
+            }
+        }
+        return shown
+    }
+
+    func newActivity() -> GCActivity {
+        let act = activity("run-new", GCActivityType.running(), now.addingTimeInterval(-600), name: "This morning")
+        act.location = ""
+        return act
+    }
+
+    /// The organizer adds a new activity before notifying with its id, which looks like
+    /// an update of a known one: the list must still rebuild (it used to drop it).
+    @MainActor
+    func testUpdateForUnknownIdRebuildsTheList() {
+        let (store, organizer, db) = makeStore("test_modern_list_new.db")
+        defer { db.close() }
+        let loaded = expectList(store, toShow: "run-2")
+        store.reload()
+        wait(for: [loaded], timeout: 5)
+
+        var activities = organizer.activities
+        activities.insert(newActivity(), at: 0)
+        organizer.activities = activities
+        let shown = expectList(store, toShow: "run-new")
+        store.handle(.activityUpdated("run-new"))
+        wait(for: [shown], timeout: 5)
+        XCTAssertEqual(store.ids.first, "run-new")
+        XCTAssertEqual(store.header.summary?.countText, "4 activities", "this week's card counts it")
+    }
+
+    /// End to end: registering a downloaded activity reaches the observing store.
+    @MainActor
+    func testRegisteredActivityReachesTheList() {
+        let (store, organizer, db) = makeStore("test_modern_list_register.db")
+        defer { db.close() }
+        let loaded = expectList(store, toShow: "run-2")
+        store.start()
+        wait(for: [loaded], timeout: 5)
+
+        let shown = expectList(store, toShow: "run-new")
+        organizer.registerTemporaryActivity(newActivity(), forActivityId: "run-new")
+        wait(for: [shown], timeout: 5)
+        store.stop()
+    }
+
     // MARK: - Refresh errors
 
     func testServiceErrorReport() {

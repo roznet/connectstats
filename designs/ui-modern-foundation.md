@@ -144,8 +144,12 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   use a bare one) and observes `kNotifyOrganizerLoadComplete`, `...ListChanged`,
   `...Reset` → `.activitiesChanged`, `kNotifySettingsChange` → `.settingsChanged`.
   Organizer `notifyForString:` with an activity id → `.activityUpdated(id)`; note the
-  organizer also sends the id when an activity is **added**, so the store treats an
-  unknown id as a list change.
+  organizer also sends the id when an activity is **added**, after it is already in
+  `activities`, so "found in the organizer" does not mean "known". Two guards: a new
+  activity in `registerActivity` also posts `kNotifyOrganizerListChanged` (only the
+  modern screens observe it, so stats and calendar rebuild too), and the list store
+  treats an id missing from its last build (`knownIds`) as a list change. Before both, a
+  downloaded activity stayed off the modern list until the screen was recreated.
 - Coalescing happens on main over `coalesceInterval` (0.1 s): `.activitiesChanged`
   absorbs row updates, duplicates dropped, last `.webStatus` kept.
 - It detaches in `deinit`. The dependency holders do not retain children.

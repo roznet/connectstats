@@ -585,6 +585,9 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
         
         [self recordActivityType:act];
         [self notifyOnMainThread:aId];
+        // The id alone reads like an update to an existing activity: the modern screens
+        // (ModelObserver) rebuild their list on this notification.
+        [self postNotificationListChanged];
         [_reverseGeocoder start];
     }
     return rv;
