@@ -252,10 +252,11 @@ class ActivitiesOrganizer {
         try data.write(to: url)
     }
     func json() throws -> JSON {
-        let list : JSON = try JSON(activityList.map {
+        // JSON(_: Any) throws on values that are already JSON, so build the cases directly
+        let list : JSON = .array(try activityList.map {
             try $0.json()
         })
-        return try JSON( ["activityList":list])
+        return .object(["activityList":list])
     }
     
     // MARK: - add/remove

@@ -129,13 +129,19 @@ class FitFileExplorerActivities: XCTestCase {
         XCTAssertTrue(reachedEnd)
     }
     
-    func testLoadBig() {
-        if let fp = RZFileOrganizer.writeableFilePathIfExists("test_save_big.db") {
-            let db = FMDatabase(path: fp)
-            db.open()
-            let organizer = ActivitiesOrganizer(db: db)
-            XCTAssertTrue(organizer.count > 1000)
+    func testLoadBig() throws {
+        // Needs the private last_modern_search_*.json set in the writeable dir, loaded by
+        // testParseAndSaveBig. Without it that test leaves an empty db behind: skip, don't fail.
+        guard let fp = RZFileOrganizer.writeableFilePathIfExists("test_save_big.db") else {
+            throw XCTSkip("no test_save_big.db: run testParseAndSaveBig with the big search set first")
         }
+        let db = FMDatabase(path: fp)
+        db.open()
+        guard db.tableExists("activities") else {
+            throw XCTSkip("test_save_big.db is empty: no last_modern_search_*.json in the writeable dir")
+        }
+        let organizer = ActivitiesOrganizer(db: db)
+        XCTAssertTrue(organizer.count > 1000)
     }
     
     func testLoadManyJson() {

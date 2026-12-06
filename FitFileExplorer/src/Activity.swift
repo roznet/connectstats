@@ -179,7 +179,8 @@ class Activity {
     }
     
     func json() throws -> JSON {
-        return try JSON(self.originalJson)
+        // JSON(_: Any) throws on values that are already JSON, so build the case directly
+        return .object(self.originalJson)
     }
     
     func merge(with:Activity) {
