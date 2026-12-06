@@ -469,10 +469,13 @@ final class ActivityListStore {
     /// (the organizer filter, which stats read, must follow), or one in this week (the
     /// "this week" card would show stale totals).
     private func updateRow(_ id: String) {
+        // The organizer registers a new activity before notifying with its id, so it is
+        // found below: what tells a new activity apart is the last build not knowing it.
+        guard knownIds.contains(id) else {
+            reload()
+            return
+        }
         guard let activity = organizer.activity(forId: id) else {
-            if !knownIds.contains(id) {
-                reload()
-            }
             return
         }
         let filter = currentFilter()
