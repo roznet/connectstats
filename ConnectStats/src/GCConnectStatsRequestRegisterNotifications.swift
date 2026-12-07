@@ -49,50 +49,86 @@ class GCConnectStatsRequestRegisterNotifications : GCConnectStatsRequest, @unche
         if self.isSignedIn(){
             let path = GCWebConnectStatsRegisterNotification(GCAppGlobal.webConnectsStatsConfig())
             let type : UInt = GCAppGlobal.profile().pushNotificationType.rawValue
-            let params : [AnyHashable: Any] = [
+            var params : [AnyHashable: Any] = [
                 "token_id": self.tokenId,
                 "notification_device_token": GCAppGlobal.profile().configGet(CONFIG_NOTIFICATION_DEVICE_TOKEN, defaultValue: "") ?? "",
                 "notification_enabled" :  GCAppGlobal.profile().pushNotificationEnabled,
                 "notification_push_type" : type,
             ]
+            for (key, value) in Self.extraParameters {
+                params[key] = value
+            }
             return self.preparedUrlRequest(path, params: params)
         }
         return nil
     }
     
-    @objc static func register(){
-        if( GCAppGlobal.profile().pushNotificationEnabled){
-            RZSLog.info("connectstats enabled requesting notification")
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert,.badge]){
-                granted, error in
-                if( granted ){
-                    UNUserNotificationCenter.current().getNotificationSettings() {
-                        setting in
-                        if setting.authorizationStatus == .authorized {
+    /// Sent with the device token (here and in validateuser): the APNs environment of this
+    /// build, so the server picks the right APNs host, and the units for the push text.
+    /// Servers before roznet/connectstats_server#13 ignore them.
+    @objc static var extraParameters : [String:String] {
+        #if GC_USE_SANDBOX_APN
+        let environment = "sandbox"
+        #else
+        let environment = "production"
+        #endif
+        let system = GCUnit.getGlobalSystem()
+        let imperial = system == .imperial || (system == .default && Locale.current.measurementSystem == .us)
+        return [
+            "notification_environment" : environment,
+            "notification_units" : imperial ? "imperial" : "metric",
+        ]
+    }
+
+    /// Get a device token if notifications are on in the app.
+    /// prompt: ask iOS for permission if never asked (when the user turns notifications on,
+    /// or signs in). At launch it is false: no permission prompt out of context.
+    @objc static func register(prompt : Bool){
+        guard GCAppGlobal.profile().pushNotificationEnabled else {
+            return
+        }
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings() {
+            setting in
+            switch setting.authorizationStatus {
+            case .authorized, .provisional, .ephemeral:
+                DispatchQueue.main.async {
+                    RZSLog.info("Push notification authorized, registering")
+                    // This will call didregister on app delegate and create a request if the token changed
+                    UIApplication.shared.registerForRemoteNotifications()
+                }
+            case .notDetermined:
+                if prompt {
+                    RZSLog.info("connectstats enabled requesting notification")
+                    center.requestAuthorization(options: [.alert,.badge,.sound]){
+                        granted, error in
+                        if granted {
                             DispatchQueue.main.async {
                                 RZSLog.info("Push notification granted, registering")
-                                // This will call didregister on app delegate and create a request if the token changed
                                 UIApplication.shared.registerForRemoteNotifications()
                             }
                         }else{
-                            RZSLog.info("Push notification not authorized, disabling")
-                            if GCAppGlobal.profile().pushNotificationType != .none {
-                                DispatchQueue.main.async {
-                                    GCAppGlobal.profile().pushNotificationType = .none
-                                    GCAppGlobal.saveSettings()
-                                }
-                            }
+                            RZSLog.info("Push notification not granted, disabling \(String(describing: error))")
+                            Self.disableInApp()
                         }
                     }
                 }else{
-                    RZSLog.info("Push notification not granted, disabling \(String(describing: error))")
-                    if GCAppGlobal.profile().pushNotificationType != .none {
-                        DispatchQueue.main.async {
-                            GCAppGlobal.profile().pushNotificationType = .none
-                            GCAppGlobal.saveSettings()
-                        }
-                    }
+                    RZSLog.info("Push notification permission not asked yet")
                 }
+            default:
+                RZSLog.info("Push notification not authorized, disabling")
+                Self.disableInApp()
+            }
+        }
+    }
+
+    /// iOS refused notifications: turn the setting off and tell the server
+    private static func disableInApp() {
+        DispatchQueue.main.async {
+            if GCAppGlobal.profile().pushNotificationType != .none {
+                GCAppGlobal.profile().pushNotificationType = .none
+                GCAppGlobal.saveSettings()
+                GCAppGlobal.web().add(GCConnectStatsRequestRegisterNotifications())
             }
         }
     }

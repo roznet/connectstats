@@ -323,7 +323,10 @@
             RZLog(RZLogInfo, @"ConnectStats: Changed Notification to %@ : %@", @(index), [self choicesFor:choice][index]);
             [GCAppGlobal saveSettings];
             if( [GCAppGlobal profile].pushNotificationEnabled){
-                [GCConnectStatsRequestRegisterNotifications register];
+                [GCConnectStatsRequestRegisterNotifications registerWithPrompt:YES];
+            }else{
+                // tell the server now, not at the next sync
+                [[GCAppGlobal web] addRequest:RZReturnAutorelease([[GCConnectStatsRequestRegisterNotifications alloc] init])];
             }
             break;
         }

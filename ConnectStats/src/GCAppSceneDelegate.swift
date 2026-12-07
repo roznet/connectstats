@@ -101,6 +101,8 @@ import UserNotifications
     func sceneDidEnterBackground(_ scene: UIScene) {
         RZSLog.info("scene background")
         GCAppGlobal.saveSettings()
+        // catch-up for missed pushes, when iOS gives the app time
+        GCBackgroundSync.shared.scheduleRefresh()
     }
     
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

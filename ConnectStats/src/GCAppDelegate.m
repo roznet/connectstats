@@ -204,6 +204,7 @@ void checkVersion(void){
     }else if (launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey]){
         RZLog(RZLogInfo, @"Remote Notification %@", launchOptions);
     }
+    [self setupBackgroundSync];
     [self registerForPushNotifications];
     [self remoteStatusCheck];
         

@@ -245,7 +245,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
     RZLog(RZLogInfo, @"Successfully logged in with OAuth2 userid=%@ tokenId=%@ activityExport=%@", @(self.userId), @(self.tokenId), @(credentials.activityExport));
 
     if( profile.pushNotificationEnabled ){
-        [GCConnectStatsRequestRegisterNotifications register];
+        [GCConnectStatsRequestRegisterNotifications registerWithPrompt:YES];
         [[GCAppGlobal web] addRequest:RZReturnAutorelease([[GCConnectStatsRequestRegisterNotifications alloc] init])];
     }
     if( !credentials.activityExport ){
@@ -372,7 +372,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
             });
             if( [GCAppGlobal profile].pushNotificationEnabled){
                 // if first time/new login and notification enabled, register
-                [GCConnectStatsRequestRegisterNotifications register];
+                [GCConnectStatsRequestRegisterNotifications registerWithPrompt:YES];
             }
             dispatch_async([GCAppGlobal worker], ^(){
                 [self signInConnectStatsStep];

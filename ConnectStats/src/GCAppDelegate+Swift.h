@@ -35,6 +35,8 @@
 -(BOOL)startInit;
 -(void)startSuccessful;
 -(void)registerForPushNotifications;
+/// Background refresh, background FIT downloads, notification taps: call before launch ends
+-(void)setupBackgroundSync;
 
 -(NSObject<GCAppActionDelegate>*)actionDelegate;
 -(void)ensureDbStructure:(FMDatabase*)db;
