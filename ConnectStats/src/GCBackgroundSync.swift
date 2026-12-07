@@ -157,6 +157,7 @@ import RZUtilsSwift
         let perf = RZPerformance.start()
 
         var finished = false
+        var installedHandler = false
         let finish: (UIBackgroundFetchResult) -> Void = { result in
             // main thread
             if finished {
@@ -164,7 +165,10 @@ import RZUtilsSwift
             }
             finished = true
             self.syncRunning = false
-            GCAppGlobal.web().notificationHandler = nil
+            // only remove the handler this sync installed, never one a foreground refresh set
+            if installedHandler {
+                GCAppGlobal.web().notificationHandler = nil
+            }
             RZSLog.info("background sync done \(result.rawValue) \(perf?.description ?? "")")
             completion(result)
         }
@@ -183,14 +187,20 @@ import RZUtilsSwift
                 return
             }
             let web = GCAppGlobal.web()
-            web.notificationHandler = { notification in
-                switch notification {
-                case .end:
-                    DispatchQueue.main.async { finish(self.syncFoundActivities ? .newData : .noData) }
-                case .error:
-                    DispatchQueue.main.async { finish(.failed) }
-                default:
-                    break
+            if web.notificationHandler != nil {
+                // a foreground refresh owns the handler: keep it, and end on the budget timer
+                RZSLog.info("background sync: notification handler in use, finishing on timer")
+            } else {
+                installedHandler = true
+                web.notificationHandler = { notification in
+                    switch notification {
+                    case .end:
+                        DispatchQueue.main.async { finish(self.syncFoundActivities ? .newData : .noData) }
+                    case .error:
+                        DispatchQueue.main.async { finish(.failed) }
+                    default:
+                        break
+                    }
                 }
             }
             if !web.servicesBackgroundUpdate() {
@@ -224,6 +234,8 @@ import RZUtilsSwift
         DispatchQueue.main.async {
             self.syncFoundActivities = true
         }
+        // Activities past this cap get no FIT in this sync: the search request already set
+        // loadTracks to 0, so they load their track when the user opens them (as before).
         for activity in activities.prefix(Self.maxFitDownloads) {
             let req = GCConnectStatsRequestBackgroundFitFile(activity: activity, requestMode: .downloadAndProcess, cacheDb: GCAppGlobal.db())
             guard let urlRequest = req.preparedUrlRequest() else {
@@ -276,6 +288,9 @@ import RZUtilsSwift
                     req.processParseData(data, filePath: path)
                     RZSLog.info("\(activityId): FIT imported in background (\(data.count) bytes)")
                     DispatchQueue.main.async {
+                        // processParseData updated the summary: tell an open list to refresh
+                        // (the track itself notifies through kGCActivityNotifyTrackpointReady)
+                        NotificationCenter.default.post(name: NSNotification.Name(kNotifyOrganizerListChanged as String), object: nil)
                         if taskId != .invalid { app.endBackgroundTask(taskId) }
                     }
                 }
@@ -292,7 +307,8 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
         let status = (downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0
         // the file at location is deleted when this returns: read it now
         guard status == 200, let data = try? Data(contentsOf: location), data.count > 13 else {
-            RZSLog.info("\(activityId): background FIT download failed status=\(status)")
+            // a 401 (expired sign-in) looks like "no FIT yet" otherwise: log the status loudly
+            RZSLog.warning("\(activityId): background FIT download failed status=\(status)")
             return
         }
         self.importFit(data: data, activityId: activityId)
@@ -300,7 +316,7 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         if let error = error {
-            RZSLog.info("\(task.taskDescription ?? "?"): background FIT download error \(error)")
+            RZSLog.warning("\(task.taskDescription ?? "?"): background FIT download error \(error)")
         }
     }
 
