@@ -38,6 +38,9 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
     
     // by default try to download up to 5 tracks/activities
     var loadTracks = 5
+    /// Downloads the FIT files of new activities on a background URLSession (set by
+    /// GCBackgroundSync in the app). When nil, they are queued as web requests.
+    nonisolated(unsafe) static var fitDownloader : (([GCActivity]) -> Void)? = nil
     var addedActivities : [GCActivity] = []
     
     @objc init(requestMode : gcRequestMode, cacheDb : FMDatabase) {
@@ -162,6 +165,10 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
         if let addedActivities = listRegister.addedActivities {
             self.addedActivities.append(contentsOf: addedActivities)
             RZSLog.info("Found new activities, background downloading trackpoints for \(addedActivities.count) activities")
+            if self.loadTracks > 0, self.requestMode == .downloadAndProcess, let downloader = Self.fitDownloader {
+                downloader( Array(addedActivities.prefix(self.loadTracks)) )
+                self.loadTracks = 0
+            }
             for act in addedActivities {
                 if self.loadTracks > 0 {
                     let req = GCConnectStatsRequestBackgroundFitFile(activity: act, requestMode: self.requestMode, cacheDb: organizer.db)

@@ -360,24 +360,37 @@ NSDate *lastSync = [GCService lastSync:activityId forService:gcServiceStrava];
 
 ## Background Sync
 
-### Background Fetch
+**Files:** `GCBackgroundSync.swift` (`GCBackgroundSync`, `GCNotificationRouter`), `GCConnectStatsRequestBackgroundSearch.swift`, `GCConnectStatsRequestRegisterNotifications.swift`, `GCAppDelegate+Swift.m`. Server side: `designs/notifications.md` in connectstats_server.
 
-**File:** `GCAppDelegate.m`
+The server pushes one alert per new activity once its FIT file is saved, with `content-available: 1` and the server `activity_id`. The alert always shows; the background import is best effort, and the refresh on open catches up whatever it missed.
 
-Background fetch triggers `GCConnectStatsRequestBackgroundSearch` which:
-1. Downloads new activities
-2. Caches to database if organizer not loaded
-3. Main app retrieves from cache on launch
+### Entry points
 
-### Cache System
+| Entry | When | What |
+|---|---|---|
+| `didReceiveRemoteNotification:fetchCompletionHandler:` | push, app suspended or terminated by the system (never after a force quit, nor with Background App Refresh or Low Power Mode off) | `GCBackgroundSync.handleRemoteNotification` |
+| `BGAppRefreshTask` `net.ro-z.connectstats.refresh` | scheduled when the scene goes to the background (earliest in 2 h), run when iOS decides | same sync |
+| `handleEventsForBackgroundURLSession` | a background FIT download finished while the app was not running | iOS relaunches the app, the session delegate imports the file |
+| refresh on open | every foreground | the usual `servicesSearch` (unchanged) |
 
-```swift
-// Store response
-GCWebRequestCache.cache(data, forClass: Self.self, page: page)
+### Sync
 
-// Retrieve cached
-GCWebRequestCache.cached(forClass: Self.self, page: page)
-```
+1. Only when ConnectStats is enabled, signed in and its first full sync is done (`canSync`).
+2. Wait for the organizer to load its summary from the database (polls `fullyLoaded`, at most 15 s): after a cold launch in the background it is still loading. Summary is enough, details are not needed (`GCTestsParsing` covers this case).
+3. `servicesBackgroundUpdate` queues `GCConnectStatsRequestBackgroundSearch` in download and process mode: it registers the new activities in the database.
+4. New activities get their FIT downloaded on a background `URLSession` (`GCConnectStatsRequestBackgroundSearch.fitDownloader`, at most 5), so the download continues after the app is suspended. On completion the file is saved as `track_cs_<id>.fit` and parsed with `processParseData` under a `beginBackgroundTask`.
+5. The completion handler is called once, when the web queue ends or after 25 s (iOS allows 30 s and throttles apps that overrun).
+
+The earlier cache mode (`downloadAndCache` / `processCache`, used when the organizer was not loaded) is no longer used by the app: its cached data was never read back outside a debug action. The code stays for the parsing tests.
+
+### Notifications in the app
+
+- Tap (`GCNotificationRouter`): opens the activity for `activity_id` (`GCService.activityIdFromServiceId`), as soon as it is in the organizer (waits up to 60 s for the load or the refresh to bring it).
+- In the foreground: banner, list and sound; the background sync runs as for any push.
+- Badge: set by the server, cleared when the scene becomes active.
+- Permission: asked when the user turns notifications on or signs in (`register(prompt: true)`), never at launch. At launch, an authorized app re-registers for its token.
+- Turning notifications off sends the disabled state to the server at once.
+- With the token, the app sends `notification_environment` (`sandbox` for builds with `GC_USE_SANDBOX_APN`, else `production`) and `notification_units` (`metric` / `imperial` from the unit setting, or the locale) on `notifications/register` and `validateuser`. Servers before connectstats_server PR 13 ignore them.
 
 ---
 

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DED463D78171C5183AA82033 /* GCTestNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8F1F4B7E86E4430B1F785D /* GCTestNotifications.swift */; };
+		A956FDD9EC959A1D33A800C0 /* GCBackgroundSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F182C5497493B4064C65BE4B /* GCBackgroundSync.swift */; };
 		C239B70CB8E34844546B0AD8 /* GCTestModernStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */; };
 		EBC6A867D30B2D93EEC1E9D4 /* StatsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92534DCC18F7B8AEA00D169A /* StatsControls.swift */; };
 		74C8B8E671963F565FB3A34E /* StatsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92534DCC18F7B8AEA00D169A /* StatsControls.swift */; };
@@ -1444,6 +1446,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		FA8F1F4B7E86E4430B1F785D /* GCTestNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestNotifications.swift; sourceTree = "<group>"; };
+		F182C5497493B4064C65BE4B /* GCBackgroundSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCBackgroundSync.swift; path = src/GCBackgroundSync.swift; sourceTree = "<group>"; };
 		A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernStats.swift; sourceTree = "<group>"; };
 		92534DCC18F7B8AEA00D169A /* StatsControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsControls.swift; sourceTree = "<group>"; };
 		8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDashboard.swift; sourceTree = "<group>"; };
@@ -3754,6 +3758,7 @@
 				25BE10E488B54D11BF3A712C /* GCTestModernCalendar.swift */,
 				F04440D7C6A4ECC83FEE6DA9 /* GCTestSettingsModel.swift */,
 				35F95F7120DA0440F8DAF6DE /* GCTestServicesModel.swift */,
+				FA8F1F4B7E86E4430B1F785D /* GCTestNotifications.swift */,
 				378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */,
 				34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */,
 				256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */,
@@ -4475,6 +4480,7 @@
 				4280C7CF2364FC7C00223709 /* GCConnectStatsRequestWeather.h */,
 				4280C7D02364FC7C00223709 /* GCConnectStatsRequestWeather.m */,
 				429E9A7C2625B11A0002820E /* GCConnectStatsRequestBackgroundSearch.swift */,
+				F182C5497493B4064C65BE4B /* GCBackgroundSync.swift */,
 				4289CD872668C09B003BC3EB /* GCConnectStatsRequestBackgroundFitFile.swift */,
 				42863D61264695B900A3FCB5 /* GCConnectStatsRequestRegisterNotifications.swift */,
 				42E231722AD36628009E9CDE /* GCConnectStatsRequestAPICheck.swift */,
@@ -5860,6 +5866,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A956FDD9EC959A1D33A800C0 /* GCBackgroundSync.swift in Sources */,
 				2BBF3CFFECDCBD6B0ACEE126 /* ActivityDetailModel.swift in Sources */,
 				67EE78D350DCD3CDEA24FF63 /* ActivityDetailBuilder.swift in Sources */,
 				5A7CA78B93E75F6FC7CB85D3 /* LapRowModel.swift in Sources */,
@@ -6177,6 +6184,7 @@
 				8563E2AC21E384BE3986F3EB /* GCTestModernCalendar.swift in Sources */,
 				0A30D7569F9758433442C184 /* GCTestSettingsModel.swift in Sources */,
 				5938D05F6FFC8F401D5CDD88 /* GCTestServicesModel.swift in Sources */,
+				DED463D78171C5183AA82033 /* GCTestNotifications.swift in Sources */,
 				899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */,
 				1DC49077E89BC3862BA96B2C /* GCTestModernSnapshots.swift in Sources */,
 				43C03CCE10F8969C50628225 /* GCTestModernListParity.swift in Sources */,

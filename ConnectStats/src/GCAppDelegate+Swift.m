@@ -42,48 +42,23 @@ BOOL kOpenTemporary = false;
 }
 
 -(void)registerForPushNotifications{
-    [GCConnectStatsRequestRegisterNotifications register];
+    [GCConnectStatsRequestRegisterNotifications registerWithPrompt:NO];
+}
+
+-(void)setupBackgroundSync{
+    [[GCBackgroundSync shared] setup];
+}
+
+-(void)application:(UIApplication *)application handleEventsForBackgroundURLSession:(NSString *)identifier completionHandler:(void (^)(void))completionHandler{
+    if( ![[GCBackgroundSync shared] handleEventsForBackgroundURLSession:identifier completion:completionHandler] ){
+        completionHandler();
+    }
 }
 
 -(void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))completionHandler{
-    if( userInfo[@"activity_id"] != nil){
-        RZLog(RZLogInfo,@"remote notification for activity %@",userInfo[@"activity_id"]);
-    }else{
-        RZLog(RZLogInfo,@"remote notification %@", userInfo);
-    }
-    [UNUserNotificationCenter.currentNotificationCenter setBadgeCount:1 withCompletionHandler:nil];
-    RZPerformance * notificationPerf = [RZPerformance start];
-    
-    [[GCAppGlobal organizer] ensureMinimumLoaded];
-    
-    self.web.notificationHandler = ^(gcWebNotification notification){
-        switch( notification ){
-            case gcWebNotificationEnd:
-            {
-                RZLog(RZLogInfo,@"web update completed successfully %@", notificationPerf);
-                self.web.notificationHandler = nil;
-                completionHandler(UIBackgroundFetchResultNewData);
-                break;
-            }
-            case gcWebNotificationError:
-            {
-                RZLog(RZLogInfo,@"web update completed with error %@", notificationPerf);
-                self.web.notificationHandler = nil;
-                completionHandler(UIBackgroundFetchResultFailed);
-                break;
-            }
-            default:
-                RZLog(RZLogInfo,@"still going %@", self.web.currentDebugDescription);
-                break;
-        }
-    };
-    
-    if( ! [self.web servicesBackgroundUpdate]){
-        self.web.notificationHandler = nil;
-        completionHandler(UIBackgroundFetchResultNoData);
-    }
+    // Import the new activity in the background (GCBackgroundSync), within the 30 s iOS gives
+    [[GCBackgroundSync shared] handleRemoteNotification:userInfo completion:completionHandler];
 }
-
 
 -(void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken{
     const uint8_t * data = deviceToken.bytes;
