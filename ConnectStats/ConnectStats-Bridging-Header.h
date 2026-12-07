@@ -58,6 +58,7 @@
 #import "GCConnectStatsRequest.h"
 #import "GCConnectStatsSearchJsonParser.h"
 #import "GCConnectStatsRequestFitFile.h"
+#import "GCWebConnect+Requests.h"
 
 #import "GCSettingsBugReportViewController.h"
 #import "GCActivitySearch.h"

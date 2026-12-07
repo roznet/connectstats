@@ -68,8 +68,10 @@
             @"notification_enabled" : @([GCAppGlobal profile].pushNotificationEnabled),
             @"notification_push_type" : @( type ),
         };
+        NSMutableDictionary * withExtra = [NSMutableDictionary dictionaryWithDictionary:parameters];
+        [withExtra addEntriesFromDictionary:[GCConnectStatsRequestRegisterNotifications extraParameters]];
         
-        return [self preparedUrlRequest:path params:parameters];
+        return [self preparedUrlRequest:path params:withExtra];
     }
     return nil;
 }
@@ -101,7 +103,7 @@
             NSDictionary * info = [NSJSONSerialization JSONObjectWithData:jsonData options:NSJSONReadingAllowFragments error:nil];
             if( [info isKindOfClass:[NSDictionary class]] && [info[@"cs_user_id"] respondsToSelector:@selector(integerValue)] && [info[@"cs_user_id"] integerValue] == self.userId){
                 RZLog(RZLogInfo, @"Validated user %@", info[@"cs_user_id"]);
-                [GCConnectStatsRequestRegisterNotifications register];
+                [GCConnectStatsRequestRegisterNotifications registerWithPrompt:NO];
             }else{
                 RZLog(RZLogWarning, @"Invalid user %@ != %@", info[@"cs_user_id"], @(self.userId));
             }
