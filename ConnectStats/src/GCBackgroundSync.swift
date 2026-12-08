@@ -303,8 +303,14 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
     /// A finished background download holds a FIT file worth importing.
     /// Anything else (401 after an expired sign-in, 404 before the FIT is in, an empty body)
     /// is left to the normal load when the activity is opened.
-    static func isImportableFit(status: Int, byteCount: Int) -> Bool {
-        return status == 200 && byteCount > 13
+    /// The body must look like a FIT file (".FIT" at bytes 8-11) or a TCX (XML), as
+    /// `processParseData` accepts: a 200 carrying a JSON error is not cached as the track.
+    static func isImportableFit(status: Int, data: Data) -> Bool {
+        guard status == 200, data.count > 13 else {
+            return false
+        }
+        let bytes = [UInt8](data.prefix(12))
+        return bytes[8..<12].elementsEqual(Array(".FIT".utf8)) || bytes[0..<5].elementsEqual(Array("<?xml".utf8))
     }
 
     /// Start the FIT downloads of newly registered activities on the background session
@@ -385,7 +391,7 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
         }
         let status = (downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0
         // the file at location is deleted when this returns: read it now
-        guard status == 200, let data = try? Data(contentsOf: location), Self.isImportableFit(status: status, byteCount: data.count) else {
+        guard let data = try? Data(contentsOf: location), Self.isImportableFit(status: status, data: data) else {
             // a 401 (expired sign-in) looks like "no FIT yet" otherwise: log the status loudly
             RZSLog.warning("\(activityId): background FIT download failed status=\(status)")
             return
