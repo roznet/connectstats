@@ -53,6 +53,8 @@ enum Theme {
         case sportSwimming = "ThemeSportSwimming"
         case sportHiking = "ThemeSportHiking"
         case sportFitness = "ThemeSportFitness"
+        case sportSkiBackcountry = "ThemeSportSkiBackcountry"
+        case sportSkiDownhill = "ThemeSportSkiDownhill"
         case sportOther = "ThemeSportOther"
         case chart1 = "ThemeChart1"
         case chart2 = "ThemeChart2"
@@ -174,7 +176,7 @@ enum Theme {
     /// Colour and symbol family of an activity type. Unknown types fall back to `.other`
     /// rather than failing: type strings change over time (`designs/activity-types.md`).
     enum Sport: String, CaseIterable, Hashable, Sendable {
-        case running, cycling, swimming, hiking, fitness, other
+        case running, cycling, swimming, hiking, fitness, skiBackcountry, skiDownhill, other
 
         var colorToken: ColorToken {
             switch self {
@@ -183,6 +185,8 @@ enum Theme {
             case .swimming: return .sportSwimming
             case .hiking: return .sportHiking
             case .fitness: return .sportFitness
+            case .skiBackcountry: return .sportSkiBackcountry
+            case .skiDownhill: return .sportSkiDownhill
             case .other: return .sportOther
             }
         }
@@ -199,18 +203,19 @@ enum Theme {
             }
         }
 
-        // Same mapping as the PR 116 skin (kGCSkinKeyTextColorForActivity).
+        // Only types with a colour of their own; everything else (walking, tennis,
+        // multisport, cross-country ski, ...) is `.other`. Hiking, fitness and the two
+        // ski colours are the legacy skin's (`GCViewConfigSkin` ios14Skin,
+        // kGCSkinKeyActivityCellDarkerBackgroundColor): exact in dark, darkened in light
+        // for 4.5:1 on the card.
         private static let byTypeKey: [String: Sport] = [
             GC_TYPE_RUNNING: .running,
-            GC_TYPE_TENNIS: .running,
             GC_TYPE_CYCLING: .cycling,
-            GC_TYPE_SKI_DOWN: .cycling,
             GC_TYPE_SWIMMING: .swimming,
-            GC_TYPE_MULTISPORT: .swimming,
-            GC_TYPE_SKI_BACK: .swimming,
             GC_TYPE_HIKING: .hiking,
-            GC_TYPE_WALKING: .hiking,
             GC_TYPE_FITNESS: .fitness,
+            GC_TYPE_SKI_BACK: .skiBackcountry,
+            GC_TYPE_SKI_DOWN: .skiDownhill,
         ]
     }
 

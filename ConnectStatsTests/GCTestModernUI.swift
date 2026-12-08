@@ -82,7 +82,13 @@ class GCTestModernUI: XCTestCase {
 
     func testSportMapping() {
         XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_RUNNING), .running)
-        XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_SKI_DOWN, primaryTypeKey: GC_TYPE_WINTER_SPORTS), .cycling)
+        XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_SKI_DOWN, primaryTypeKey: GC_TYPE_WINTER_SPORTS), .skiDownhill)
+        XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_SKI_BACK, primaryTypeKey: GC_TYPE_WINTER_SPORTS), .skiBackcountry)
+        // Types without a colour of their own use the other colour
+        XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_SKI_XC, primaryTypeKey: GC_TYPE_WINTER_SPORTS), .other)
+        XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_TENNIS), .other)
+        XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_WALKING), .other)
+        XCTAssertEqual(Theme.Sport(typeKey: GC_TYPE_MULTISPORT), .other)
         XCTAssertEqual(Theme.Sport(typeKey: "trail_running", primaryTypeKey: GC_TYPE_RUNNING), .running)
         // Unknown or renamed types fall back instead of failing
         XCTAssertEqual(Theme.Sport(typeKey: "some_new_garmin_type"), .other)
