@@ -37,15 +37,9 @@ class GCConnectStatsRequestRegisterNotifications : GCConnectStatsRequest, @unche
     }
         
     @objc override func preparedUrlRequest() -> URLRequest? {
-        #if GC_USE_SANDBOX_APN
-        // if using sandbox, skip registration in prod as can't use prod apn from debug build
-        // and it would be impossible to log in as password/token don't match prod/dev
-        if( GCAppGlobal.webConnectsStatsConfig() == gcWebConnectStatsConfig.productionConnectStatsApp){
-            RZSLog.info("Disabling notification register because DEBUG build")
-            return nil
-        }
-        #endif
-        
+        // A debug build registers like any other: it sends notification_environment=sandbox
+        // and the server (connectstats_server PR 13) pushes its token through the sandbox host.
+
         if self.isSignedIn(){
             let path = GCWebConnectStatsRegisterNotification(GCAppGlobal.webConnectsStatsConfig())
             let type : UInt = GCAppGlobal.profile().pushNotificationType.rawValue
