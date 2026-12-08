@@ -28,6 +28,52 @@ import BackgroundTasks
 import UserNotifications
 import RZUtilsSwift
 
+/// What the sync needs from the app: a seam so tests can drive the state machine
+/// with a fake clock and fake web queue (GCTestNotifications).
+protocol GCBackgroundSyncHost: AnyObject {
+    /// ConnectStats signed in and its first full sync done
+    var canSync: Bool { get }
+    /// The organizer has its summary loaded from the database
+    var organizerLoaded: Bool { get }
+    /// The web queue's handler (`GCWebConnect.notificationHandler`)
+    var webNotificationHandler: GCWebNotificationHandler? { get set }
+    /// Queue the background search; false when nothing was queued
+    func startBackgroundUpdate() -> Bool
+    /// Run block on the main queue after delay (0: next turn of the main queue)
+    func schedule(after delay: TimeInterval, _ block: @escaping () -> Void)
+    func now() -> Date
+}
+
+/// The real app: GCAppGlobal and the main queue
+final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
+    var canSync: Bool {
+        let profile = GCAppGlobal.profile()
+        return profile.configGetBool(CONFIG_CONNECTSTATS_ENABLE, defaultValue: false)
+            && profile.serviceCompletedFull(gcService.connectStats)
+            && profile.serviceSuccess(gcService.connectStats)
+    }
+    var organizerLoaded: Bool {
+        return GCAppGlobal.organizer().fullyLoaded
+    }
+    var webNotificationHandler: GCWebNotificationHandler? {
+        get { return GCAppGlobal.web().notificationHandler }
+        set { GCAppGlobal.web().notificationHandler = newValue }
+    }
+    func startBackgroundUpdate() -> Bool {
+        return GCAppGlobal.web().servicesBackgroundUpdate()
+    }
+    func schedule(after delay: TimeInterval, _ block: @escaping () -> Void) {
+        if delay <= 0 {
+            DispatchQueue.main.async(execute: block)
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: block)
+        }
+    }
+    func now() -> Date {
+        return Date()
+    }
+}
+
 /// Every background entry point that imports new ConnectStats activities:
 /// a push wake, a `BGAppRefreshTask`, and the background `URLSession` that
 /// downloads their FIT files. See designs/service-integrations.md, Background Sync.
@@ -40,7 +86,14 @@ import RZUtilsSwift
 /// - The completion handler of a wake is always called within `wakeBudget`.
 @objc final class GCBackgroundSync: NSObject, @unchecked Sendable {
 
-    @objc static let shared = GCBackgroundSync()
+    @objc static let shared = GCBackgroundSync(host: GCBackgroundSyncAppHost())
+
+    let host: GCBackgroundSyncHost
+
+    init(host: GCBackgroundSyncHost) {
+        self.host = host
+        super.init()
+    }
 
     /// Listed in Info.plist `BGTaskSchedulerPermittedIdentifiers`
     static let refreshTaskIdentifier = "net.ro-z.connectstats.refresh"
@@ -56,7 +109,7 @@ import RZUtilsSwift
     static let refreshInterval: TimeInterval = 2 * 3600
 
     // main thread only
-    private var syncRunning = false
+    private(set) var syncRunning = false
     private var syncFoundActivities = false
     // main thread only
     private var sessionCompletionHandler: (() -> Void)?
@@ -100,7 +153,7 @@ import RZUtilsSwift
 
     /// Ask iOS for a background refresh later. Call when the app goes to the background.
     @objc func scheduleRefresh() {
-        guard Self.canSync() else {
+        guard self.host.canSync else {
             return
         }
         let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskIdentifier)
@@ -130,15 +183,9 @@ import RZUtilsSwift
 
     // MARK: - Sync
 
-    /// Same conditions as `servicesBackgroundUpdate`: ConnectStats signed in and its first full sync done
-    static func canSync() -> Bool {
-        let profile = GCAppGlobal.profile()
-        return profile.configGetBool(CONFIG_CONNECTSTATS_ENABLE, defaultValue: false)
-            && profile.serviceCompletedFull(gcService.connectStats)
-            && profile.serviceSuccess(gcService.connectStats)
-    }
-
-    private func runSync(budget: TimeInterval, completion: @escaping (UIBackgroundFetchResult) -> Void) {
+    /// Import new activities, then call completion exactly once, within budget.
+    /// Main thread state machine: everything after the guards runs through `host.schedule`.
+    func runSync(budget: TimeInterval, completion: @escaping (UIBackgroundFetchResult) -> Void) {
         guard Thread.isMainThread else {
             DispatchQueue.main.async { self.runSync(budget: budget, completion: completion) }
             return
@@ -148,7 +195,7 @@ import RZUtilsSwift
             completion(.noData)
             return
         }
-        guard Self.canSync() else {
+        guard self.host.canSync else {
             completion(.noData)
             return
         }
@@ -156,10 +203,11 @@ import RZUtilsSwift
         self.syncFoundActivities = false
         let perf = RZPerformance.start()
 
+        // Captured state, only read and written on the main thread (host.schedule)
         var finished = false
         var installedHandler = false
+        let host = self.host
         let finish: (UIBackgroundFetchResult) -> Void = { result in
-            // main thread
             if finished {
                 return
             }
@@ -167,13 +215,13 @@ import RZUtilsSwift
             self.syncRunning = false
             // only remove the handler this sync installed, never one a foreground refresh set
             if installedHandler {
-                GCAppGlobal.web().notificationHandler = nil
+                host.webNotificationHandler = nil
             }
             RZSLog.info("background sync done \(result.rawValue) \(perf?.description ?? "")")
             completion(result)
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + budget) {
+        host.schedule(after: budget) {
             if !finished {
                 RZSLog.info("background sync out of time")
             }
@@ -186,24 +234,23 @@ import RZUtilsSwift
                 finish(.noData)
                 return
             }
-            let web = GCAppGlobal.web()
-            if web.notificationHandler != nil {
+            if host.webNotificationHandler != nil {
                 // a foreground refresh owns the handler: keep it, and end on the budget timer
                 RZSLog.info("background sync: notification handler in use, finishing on timer")
             } else {
                 installedHandler = true
-                web.notificationHandler = { notification in
+                host.webNotificationHandler = { notification in
                     switch notification {
                     case .end:
-                        DispatchQueue.main.async { finish(self.syncFoundActivities ? .newData : .noData) }
+                        host.schedule(after: 0) { finish(self.syncFoundActivities ? .newData : .noData) }
                     case .error:
-                        DispatchQueue.main.async { finish(.failed) }
+                        host.schedule(after: 0) { finish(.failed) }
                     default:
                         break
                     }
                 }
             }
-            if !web.servicesBackgroundUpdate() {
+            if !host.startBackgroundUpdate() {
                 finish(.noData)
             }
         }
@@ -211,29 +258,43 @@ import RZUtilsSwift
 
     /// Calls back on the main thread once the organizer has its summary loaded, or with false after timeout
     private func whenOrganizerLoaded(timeout: TimeInterval, _ block: @escaping (Bool) -> Void) {
-        let deadline = Date(timeIntervalSinceNow: timeout)
+        let host = self.host
+        let deadline = host.now().addingTimeInterval(timeout)
         func check() {
-            if GCAppGlobal.organizer().fullyLoaded {
+            if host.organizerLoaded {
                 block(true)
-            } else if Date() > deadline {
+            } else if host.now() > deadline {
                 block(false)
             } else {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { check() }
+                host.schedule(after: 0.25) { check() }
             }
         }
-        DispatchQueue.main.async { check() }
+        host.schedule(after: 0) { check() }
     }
 
     // MARK: - FIT files
+
+    /// New activities were registered: the running sync reports `.newData`.
+    /// Through host.schedule, so it lands before the `.end` that the same request posts later.
+    func noteFoundActivities() {
+        self.host.schedule(after: 0) {
+            self.syncFoundActivities = true
+        }
+    }
+
+    /// A finished background download holds a FIT file worth importing.
+    /// Anything else (401 after an expired sign-in, 404 before the FIT is in, an empty body)
+    /// is left to the normal load when the activity is opened.
+    static func isImportableFit(status: Int, byteCount: Int) -> Bool {
+        return status == 200 && byteCount > 13
+    }
 
     /// Start the FIT downloads of newly registered activities on the background session
     func downloadFitFiles(for activities: [GCActivity]) {
         guard !activities.isEmpty else {
             return
         }
-        DispatchQueue.main.async {
-            self.syncFoundActivities = true
-        }
+        self.noteFoundActivities()
         // Activities past this cap get no FIT in this sync: the search request already set
         // loadTracks to 0, so they load their track when the user opens them (as before).
         for activity in activities.prefix(Self.maxFitDownloads) {
@@ -306,7 +367,7 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
         }
         let status = (downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0
         // the file at location is deleted when this returns: read it now
-        guard status == 200, let data = try? Data(contentsOf: location), data.count > 13 else {
+        guard status == 200, let data = try? Data(contentsOf: location), Self.isImportableFit(status: status, byteCount: data.count) else {
             // a 401 (expired sign-in) looks like "no FIT yet" otherwise: log the status loudly
             RZSLog.warning("\(activityId): background FIT download failed status=\(status)")
             return
@@ -338,8 +399,13 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
     /// How long to keep trying to open a tapped activity that is not in the list yet
     static let focusTimeout: TimeInterval = 60
 
+    // Seams for tests (GCTestNotifications): where the activity is looked up and opened
+    var hasActivity: (String) -> Bool = { GCAppGlobal.organizer().activity(forId: $0) != nil }
+    var openActivity: (String) -> Void = { GCAppGlobal.focus(onActivityId: $0) }
+    var now: () -> Date = { Date() }
+
     // main thread only
-    private var pendingActivityId: String?
+    private(set) var pendingActivityId: String?
     private var pendingDeadline = Date.distantPast
     private var observers: [NSObjectProtocol] = []
 
@@ -376,9 +442,9 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
     }
 
     /// Open the activity now if it is in the list, else when it arrives (load or refresh)
-    private func focus(activityId: String) {
+    func focus(activityId: String) {
         self.pendingActivityId = activityId
-        self.pendingDeadline = Date(timeIntervalSinceNow: Self.focusTimeout)
+        self.pendingDeadline = self.now().addingTimeInterval(Self.focusTimeout)
         if !self.tryFocus() && self.observers.isEmpty {
             let center = NotificationCenter.default
             for name in [kNotifyOrganizerListChanged, kNotifyOrganizerLoadComplete] {
@@ -393,24 +459,25 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
         }
     }
 
-    private func tryFocus() -> Bool {
+    @discardableResult
+    func tryFocus() -> Bool {
         guard let activityId = self.pendingActivityId else {
             self.stopObserving()
             return true
         }
-        if Date() > self.pendingDeadline {
+        if self.now() > self.pendingDeadline {
             RZSLog.info("\(activityId): tapped activity never arrived")
             self.pendingActivityId = nil
             self.stopObserving()
             return true
         }
-        guard GCAppGlobal.organizer().activity(forId: activityId) != nil else {
+        guard self.hasActivity(activityId) else {
             return false
         }
         RZSLog.info("\(activityId): opening tapped activity")
         self.pendingActivityId = nil
         self.stopObserving()
-        GCAppGlobal.focus(onActivityId: activityId)
+        self.openActivity(activityId)
         return true
     }
 

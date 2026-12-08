@@ -18,3 +18,6 @@ jobs:
         ls
     - name: Build
       run: xcodebuild -sdk iphonesimulator -workspace ConnectStats.xcworkspace -scheme ConnectStats -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_REQUIRED=NO
+    - name: Build tests
+      # Compiles the unit tests too (they run on a Mac: CI has no signing for the keychain tests)
+      run: xcodebuild -sdk iphonesimulator -workspace ConnectStats.xcworkspace -scheme ConnectStats -destination 'generic/platform=iOS Simulator' build-for-testing CODE_SIGNING_REQUIRED=NO

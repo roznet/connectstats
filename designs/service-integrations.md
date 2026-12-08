@@ -380,6 +380,9 @@ The server pushes one alert per new activity once its FIT file is saved, with `c
 3. `servicesBackgroundUpdate` queues `GCConnectStatsRequestBackgroundSearch` in download and process mode: it registers the new activities in the database.
 4. New activities get their FIT downloaded on a background `URLSession` (`GCConnectStatsRequestBackgroundSearch.fitDownloader`, at most 5), so the download continues after the app is suspended. On completion the file is saved as `track_cs_<id>.fit` and parsed with `processParseData` under a `beginBackgroundTask`.
 5. The completion handler is called once, when the web queue ends or after 25 s (iOS allows 30 s and throttles apps that overrun).
+6. A foreground refresh that already set `GCWebConnect.notificationHandler` keeps it: the sync then ends on the 25 s timer. A FIT download answering anything but 200 with a real body (401 after an expired sign-in, 404 before the FIT is in) is logged as a warning and left to the normal load when the activity is opened. After an import the list is told (`kNotifyOrganizerListChanged`).
+
+The state machine talks to the app through `GCBackgroundSyncHost` (`canSync`, organizer loaded, web queue handler, scheduling on the main queue), so `GCTestNotifications` drives it with a fake clock: finish once on end, error or deadline, waiting for the organizer, keeping a foreground handler, one sync at a time. `GCNotificationRouter` has the same kind of seams (`hasActivity`, `openActivity`, `now`) for the tap tests. CI compiles the tests (`build-for-testing`); they run on a Mac.
 
 The earlier cache mode (`downloadAndCache` / `processCache`, used when the organizer was not loaded) is no longer used by the app: its cached data was never read back outside a debug action. The code stays for the parsing tests.
 
