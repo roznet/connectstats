@@ -79,6 +79,7 @@ class GCTestNotifications: XCTestCase {
         var results: [UIBackgroundFetchResult] = []
         sync.runSync(budget: 25) { results.append($0) }
         XCTAssertTrue(sync.syncRunning)
+        XCTAssertEqual(host.loadRequests, 0, "already loaded: no second load")
         host.advance(by: 0)
         XCTAssertEqual(host.startCount, 1, "search queued once the organizer is loaded")
         XCTAssertNotNil(host.webNotificationHandler, "sync listens to the web queue")
@@ -136,6 +137,7 @@ class GCTestNotifications: XCTestCase {
         host.organizerLoaded = false
         var results: [UIBackgroundFetchResult] = []
         sync.runSync(budget: 25) { results.append($0) }
+        XCTAssertEqual(host.loadRequests, 1, "after a launch in the background, the sync starts the load")
         host.advance(by: 3)
         XCTAssertEqual(host.startCount, 0, "no search before the summary is loaded")
         host.organizerLoaded = true
@@ -296,6 +298,7 @@ class GCTestNotifications: XCTestCase {
 final class FakeSyncHost: GCBackgroundSyncHost {
     var canSync = true
     var organizerLoaded = true
+    private(set) var loadRequests = 0
     var webNotificationHandler: GCWebNotificationHandler?
     var startResult = true
     var onStart: (() -> Void)?
@@ -304,6 +307,10 @@ final class FakeSyncHost: GCBackgroundSyncHost {
     private var clock = Date(timeIntervalSinceReferenceDate: 0)
     private var pending: [(time: Date, order: Int, block: () -> Void)] = []
     private var order = 0
+
+    func loadOrganizer() {
+        self.loadRequests += 1
+    }
 
     func startBackgroundUpdate() -> Bool {
         self.startCount += 1

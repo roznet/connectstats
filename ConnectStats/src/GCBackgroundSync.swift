@@ -35,6 +35,9 @@ protocol GCBackgroundSyncHost: AnyObject {
     var canSync: Bool { get }
     /// The organizer has its summary loaded from the database
     var organizerLoaded: Bool { get }
+    /// Start loading the summary: nothing else does after a launch in the background,
+    /// where no scene becomes active
+    func loadOrganizer()
     /// The web queue's handler (`GCWebConnect.notificationHandler`)
     var webNotificationHandler: GCWebNotificationHandler? { get set }
     /// Queue the background search; false when nothing was queued
@@ -54,6 +57,10 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
     }
     var organizerLoaded: Bool {
         return GCAppGlobal.organizer().fullyLoaded
+    }
+    func loadOrganizer() {
+        // on the worker queue, and a no-op when already loaded or loading
+        GCAppGlobal.organizer().ensureSummaryLoaded()
     }
     var webNotificationHandler: GCWebNotificationHandler? {
         get { return GCAppGlobal.web().notificationHandler }
@@ -168,14 +175,20 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
     }
 
     private func handle(refresh task: BGAppRefreshTask) {
-        self.scheduleRefresh()
         DispatchQueue.main.async {
+            self.scheduleRefresh()
+            // main thread only
             var expired = false
             task.expirationHandler = {
-                expired = true
-                task.setTaskCompleted(success: false)
-                // free the sync now, so the next wake is not answered by a dead one
-                DispatchQueue.main.async { self.cancelSync() }
+                DispatchQueue.main.async {
+                    guard !expired else {
+                        return
+                    }
+                    expired = true
+                    task.setTaskCompleted(success: false)
+                    // free the sync now, so the next wake is not answered by a dead one
+                    self.cancelSync()
+                }
             }
             self.runSync(budget: Self.wakeBudget) { result in
                 if !expired {
@@ -278,6 +291,9 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
     private func whenOrganizerLoaded(timeout: TimeInterval, _ block: @escaping (Bool) -> Void) {
         let host = self.host
         let deadline = host.now().addingTimeInterval(timeout)
+        if !host.organizerLoaded {
+            host.loadOrganizer()
+        }
         func check() {
             if host.organizerLoaded {
                 block(true)
