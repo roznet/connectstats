@@ -222,11 +222,18 @@ class GCTestNotifications: XCTestCase {
     }
 
     func testImportableFit() {
-        XCTAssertTrue(GCBackgroundSync.isImportableFit(status: 200, byteCount: 5000))
-        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 401, byteCount: 5000), "expired sign-in")
-        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 404, byteCount: 100), "FIT not in yet")
-        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 200, byteCount: 13), "too short to be a FIT")
-        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 200, byteCount: 0))
+        var fit = Data([14, 0x10, 0, 0, 0, 0, 0, 0])
+        fit.append(contentsOf: Array(".FIT".utf8))
+        fit.append(Data(count: 5000))
+        let tcx = Data("<?xml version=\"1.0\"?><TrainingCenterDatabase/>".utf8)
+        let json = Data("{\"error\":\"FIT not ready yet\"}".utf8)
+        XCTAssertTrue(GCBackgroundSync.isImportableFit(status: 200, data: fit))
+        XCTAssertTrue(GCBackgroundSync.isImportableFit(status: 200, data: tcx))
+        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 200, data: json), "a JSON error is not a FIT")
+        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 401, data: fit), "expired sign-in")
+        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 404, data: fit), "FIT not in yet")
+        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 200, data: fit.prefix(13)), "too short to be a FIT")
+        XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 200, data: Data()))
     }
 
     // MARK: - Tap on a notification
