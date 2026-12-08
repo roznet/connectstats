@@ -376,7 +376,7 @@ The server pushes one alert per new activity once its FIT file is saved, with `c
 ### Sync
 
 1. Only when ConnectStats is enabled, signed in and its first full sync is done (`canSync`).
-2. Wait for the organizer to load its summary from the database (polls `fullyLoaded`, at most 15 s): after a cold launch in the background it is still loading. Summary is enough, details are not needed (`GCTestsParsing` covers this case).
+2. Start the organizer's summary load if it has not started (`ensureSummaryLoaded`): after a launch in the background no scene becomes active, so nothing else loads it. Then wait for it (polls `fullyLoaded`, at most 15 s). Summary is enough, details are not needed (`GCTestsParsing` covers this case). The FIT import after a relaunch for the background session does the same.
 3. `servicesBackgroundUpdate` queues `GCConnectStatsRequestBackgroundSearch` in download and process mode: it registers the new activities in the database.
 4. New activities get their FIT downloaded on a background `URLSession` (`GCConnectStatsRequestBackgroundSearch.fitDownloader`, at most 5), so the download continues after the app is suspended. On completion the file is saved as `track_cs_<id>.fit` and parsed with `processParseData` under a `beginBackgroundTask`.
 5. The completion handler is called once, when the web queue ends or after 25 s (iOS allows 30 s and throttles apps that overrun).
