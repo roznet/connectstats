@@ -340,7 +340,7 @@ final class GCTestModernStats: XCTestCase {
         for (i, year) in (2019...2026).reversed().enumerated() {
             // 2019 ends highest, 2026 (the newest) is the shortest so far.
             let total = year == 2019 ? 5_000.0 : 1_000.0 + Double(i) * 10
-            lines.append(line([(0, 10), (86_400 * 100, total)], start: date(year, 1, 1, hour: 0)))
+            lines.append(line([(0, 10), (86_400.0 * 100, total)], start: date(year, 1, 1, hour: 0)))
         }
         let input = StatsCumulativeInput(metric: .distance, unit: km, component: .year, lines: lines)
         let builder = StatsAnalysesBuilder(locale: en, calendar: calendar)
