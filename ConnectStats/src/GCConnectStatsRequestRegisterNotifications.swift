@@ -80,6 +80,31 @@ class GCConnectStatsRequestRegisterNotifications : GCConnectStatsRequest, @unche
         ]
     }
 
+    /// What the server last confirmed: token, environment and units
+    static let registeredSignatureKey = "GCNotificationRegisteredSignature"
+
+    static func registrationSignature(token : String) -> String {
+        let extra = Self.extraParameters
+        return [token, extra["notification_environment"] ?? "", extra["notification_units"] ?? ""].joined(separator: "|")
+    }
+
+    /// Register again when the token is the same but what goes with it changed: the units
+    /// setting, or an app upgrade from a version that never sent environment and units.
+    /// Main thread.
+    @objc static func registerIfChanged() {
+        guard GCAppGlobal.profile().pushNotificationEnabled else {
+            return
+        }
+        let token = GCAppGlobal.profile().configGet(CONFIG_NOTIFICATION_DEVICE_TOKEN, defaultValue: "") ?? ""
+        guard !token.isEmpty else {
+            return
+        }
+        if UserDefaults.standard.string(forKey: Self.registeredSignatureKey) != Self.registrationSignature(token: token) {
+            RZSLog.info("Notification registration out of date, sending it again")
+            GCAppGlobal.web().add(GCConnectStatsRequestRegisterNotifications())
+        }
+    }
+
     /// Get a device token if notifications are on in the app.
     /// prompt: ask iOS for permission if never asked (when the user turns notifications on,
     /// or signs in). At launch it is false: no permission prompt out of context.
@@ -166,6 +191,10 @@ class GCConnectStatsRequestRegisterNotifications : GCConnectStatsRequest, @unche
         do {
             let confirmation = try JSONDecoder().decode(NotificationConfirmation.self, from: data)
             RZSLog.info("Notification confirmed push_type=\(confirmation.push_type) for device=\(confirmation.device_token)")
+            let token = GCAppGlobal.profile().configGet(CONFIG_NOTIFICATION_DEVICE_TOKEN, defaultValue: "") ?? ""
+            if !token.isEmpty {
+                UserDefaults.standard.set(Self.registrationSignature(token: token), forKey: Self.registeredSignatureKey)
+            }
         }catch{
             RZSLog.info("Notification not confirmed \(String(describing: self.theString)) \(error)")
         }

@@ -78,6 +78,8 @@ BOOL kOpenTemporary = false;
         });
     }else{
         RZLog(RZLogInfo,@"remote notification registered with same token: %@", token);
+        // units or environment may have changed, or the server never got them (older app)
+        [GCConnectStatsRequestRegisterNotifications registerIfChanged];
     }
 }
 
