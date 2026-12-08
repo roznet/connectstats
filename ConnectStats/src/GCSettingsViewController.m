@@ -787,6 +787,8 @@
             [GCAppGlobal configSet:CONFIG_UNIT_SYSTEM intVal:[cell selected]];
             [GCUnit setGlobalSystem:(gcUnitSystem)[cell selected]];
             [GCAppGlobal saveSettings];
+            // the push text uses the units: tell the server
+            [GCConnectStatsRequestRegisterNotifications registerIfChanged];
             break;
         case GC_IDENTIFIER(GC_SECTION_PARAMS, GC_SETTINGS_SKIN):
         {
