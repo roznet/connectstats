@@ -87,7 +87,8 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   | textPrimary / textSecondary | `12151C` / `596173` | `F5F7FA` / `8E95A9` |
   | accent (fill only) / onAccent | `E2FA48` / `0E1015` | same |
   | accentInk (text, lines) | `4A5A00` olive | `E2FA48` volt |
-  | sport run, bike, swim, hike, fitness, other | `4A5A00`, `2B59D1`, `00727F`, `855F00`, `5B45D6`, `596173` | `E2FA48`, `5B8CFF`, `38D9F5`, `FFD147`, `8B7CFF`, `8E95A9` |
+  | sport run, bike, swim, other | `4A5A00`, `2B59D1`, `00727F`, `596173` | `E2FA48`, `5B8CFF`, `38D9F5`, `8E95A9` |
+  | sport hike, fitness, ski back, ski down | `886532`, `BA11B7`, `007683`, `636D74` | `C8A26A`, `F169EF`, `00C9DF`, `BDC3C7` |
   | chart 1, 2, 3 | `2B59D1`, `00808F`, `C9471A` | `5B8CFF`, `38D9F5`, `FF8A5B` |
 
 - `Theme.contrastPairs` lists every fg/bg pair the UI uses; `testThemeContrast` checks
@@ -95,8 +96,11 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   using a new combination**, or the test proves nothing.
 - Type pill and icon badge tint is `Opacity.pillTint = 0.10`. PR 116 used 0.14, which put
   dark cobalt (4.45) and violet (4.32) text under 4.5:1.
-- Sport mapping copies the PR 116 skin (tennis = running colour, ski down = cycling, ...).
-  The detailed type key is tried before the primary key (ski types have primary
+- Hiking, fitness and the two ski colours are the legacy skin's
+  (`ios14Skin` `kGCSkinKeyActivityCellDarkerBackgroundColor`): exact in dark, same hue
+  darkened in light to pass 4.5:1 on the card. Only running, cycling, swimming, hiking,
+  fitness, backcountry and downhill ski have a colour; every other type (walking, tennis,
+  multisport, cross-country ski, ...) uses `.other`. The detailed type key is tried before the primary key (ski types have primary
   `winter_sports`). Unknown keys fall back to `.other`, never nil.
 
 ## MetricFormatter
