@@ -194,6 +194,21 @@ class GCTestNotifications: XCTestCase {
         XCTAssertEqual(first, [.noData])
     }
 
+    func testCancelFreesTheSync() {
+        let (sync, host) = makeSync()
+        var results: [UIBackgroundFetchResult] = []
+        sync.runSync(budget: 25) { results.append($0) }
+        host.advance(by: 0)
+        sync.cancelSync()
+        XCTAssertEqual(results, [.failed])
+        XCTAssertFalse(sync.syncRunning, "a new wake can sync again")
+        XCTAssertNil(host.webNotificationHandler)
+        host.advance(by: 30)
+        XCTAssertEqual(results, [.failed], "nothing called twice")
+        sync.cancelSync()
+        XCTAssertEqual(results.count, 1, "cancel with no sync running does nothing")
+    }
+
     func testImportableFit() {
         XCTAssertTrue(GCBackgroundSync.isImportableFit(status: 200, byteCount: 5000))
         XCTAssertFalse(GCBackgroundSync.isImportableFit(status: 401, byteCount: 5000), "expired sign-in")

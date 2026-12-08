@@ -110,6 +110,8 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
 
     // main thread only
     private(set) var syncRunning = false
+    /// Ends the running sync early (main thread), nil when none runs
+    private var finishRunningSync: ((UIBackgroundFetchResult) -> Void)?
     private var syncFoundActivities = false
     // main thread only
     private var sessionCompletionHandler: (() -> Void)?
@@ -172,6 +174,8 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
             task.expirationHandler = {
                 expired = true
                 task.setTaskCompleted(success: false)
+                // free the sync now, so the next wake is not answered by a dead one
+                DispatchQueue.main.async { self.cancelSync() }
             }
             self.runSync(budget: Self.wakeBudget) { result in
                 if !expired {
@@ -213,6 +217,7 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
             }
             finished = true
             self.syncRunning = false
+            self.finishRunningSync = nil
             // only remove the handler this sync installed, never one a foreground refresh set
             if installedHandler {
                 host.webNotificationHandler = nil
@@ -220,6 +225,8 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
             RZSLog.info("background sync done \(result.rawValue) \(perf?.description ?? "")")
             completion(result)
         }
+
+        self.finishRunningSync = finish
 
         host.schedule(after: budget) {
             if !finished {
@@ -229,7 +236,10 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
         }
 
         self.whenOrganizerLoaded(timeout: min(Self.organizerWait, budget - 5)) { loaded in
-            guard loaded, !finished else {
+            if finished {
+                return
+            }
+            guard loaded else {
                 RZSLog.info("background sync: organizer not loaded in time")
                 finish(.noData)
                 return
@@ -253,6 +263,14 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
             if !host.startBackgroundUpdate() {
                 finish(.noData)
             }
+        }
+    }
+
+    /// iOS took the time back (BGAppRefreshTask expiration): end the running sync as failed. Main thread.
+    func cancelSync() {
+        if let finish = self.finishRunningSync {
+            RZSLog.info("background sync cancelled")
+            finish(.failed)
         }
     }
 
