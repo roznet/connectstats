@@ -60,6 +60,18 @@ class GCTestNotifications: XCTestCase {
         XCTAssertEqual(GCConnectStatsRequestRegisterNotifications.extraParameters["notification_units"], "metric")
     }
 
+    func testRegistrationSignatureFollowsUnits() {
+        let saved = GCUnit.getGlobalSystem()
+        defer { GCUnit.setGlobalSystem(saved) }
+        GCUnit.setGlobalSystem(.metric)
+        let metric = GCConnectStatsRequestRegisterNotifications.registrationSignature(token: "ABC")
+        GCUnit.setGlobalSystem(.imperial)
+        let imperial = GCConnectStatsRequestRegisterNotifications.registrationSignature(token: "ABC")
+        XCTAssertNotEqual(metric, imperial, "a unit change sends the registration again")
+        XCTAssertNotEqual(imperial, GCConnectStatsRequestRegisterNotifications.registrationSignature(token: "DEF"), "so does a new token")
+        XCTAssertTrue(imperial.hasPrefix("ABC|"))
+    }
+
     // MARK: - Background sync state machine
 
     func testSyncFinishesWhenTheQueueEnds() {

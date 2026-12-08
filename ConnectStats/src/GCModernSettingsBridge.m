@@ -156,6 +156,8 @@
         case gcModernSettingsChoiceUnits:
             [GCAppGlobal configSet:CONFIG_UNIT_SYSTEM intVal:index];
             [GCUnit setGlobalSystem:(gcUnitSystem)index];
+            // the push text uses the units: tell the server
+            [GCConnectStatsRequestRegisterNotifications registerIfChanged];
             break;
         case gcModernSettingsChoiceFirstDay:
             [GCAppGlobal configSet:CONFIG_FIRST_DAY_WEEK intVal:[GCViewConfig weekDayValue:index]];

@@ -394,6 +394,7 @@ The earlier cache mode (`downloadAndCache` / `processCache`, used when the organ
 - Permission: asked when the user turns notifications on or signs in (`register(prompt: true)`), never at launch. At launch, an authorized app re-registers for its token.
 - Turning notifications off sends the disabled state to the server at once.
 - With the token, the app sends `notification_environment` (`sandbox` for builds with `GC_USE_SANDBOX_APN`, else `production`) and `notification_units` (`metric` / `imperial` from the unit setting, or the locale) on `notifications/register` and `validateuser`. Servers before connectstats_server PR 13 ignore them.
+- The app keeps the token, environment and units the server last confirmed (`GCNotificationRegisteredSignature` in user defaults) and registers again when they differ: after a unit change, and at launch after an upgrade from a version that never sent them (`registerIfChanged`).
 
 ---
 
