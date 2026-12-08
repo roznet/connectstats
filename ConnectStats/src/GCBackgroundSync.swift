@@ -135,6 +135,9 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
     /// Call from `application:didFinishLaunchingWithOptions:`, before it returns
     /// (BGTaskScheduler requires it).
     @objc func setup() {
+        // Only background syncs use GCConnectStatsRequestBackgroundSearch (queued by
+        // servicesBackgroundUpdate, called from runSync alone): foreground refreshes use
+        // GCConnectStatsRequestSearch and keep their FIT downloads on the web queue.
         GCConnectStatsRequestBackgroundSearch.fitDownloader = { activities in
             GCBackgroundSync.shared.downloadFitFiles(for: activities)
         }
@@ -365,9 +368,10 @@ final class GCBackgroundSyncAppHost: GCBackgroundSyncHost {
 
     /// Parse the downloaded FIT into the activity, on the worker queue, once the organizer is loaded
     private func importFit(data: Data, activityId: String) {
-        let app = UIApplication.shared
+        // called on the session's delegate queue: everything below, taskId included, is on main
         var taskId = UIBackgroundTaskIdentifier.invalid
         DispatchQueue.main.async {
+            let app = UIApplication.shared
             taskId = app.beginBackgroundTask(withName: "import FIT") {
                 app.endBackgroundTask(taskId)
                 taskId = .invalid
