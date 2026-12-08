@@ -204,8 +204,8 @@ enum Theme {
         }
 
         // Only types with a colour of their own; everything else (walking, tennis,
-        // multisport, cross-country ski, ...) is `.other`. Hiking, fitness and the two
-        // ski colours are the legacy skin's (`GCViewConfigSkin` ios14Skin,
+        // multisport, cross-country ski, ...) is `.other`. Every colour but other is the
+        // legacy skin's (`GCViewConfigSkin` ios14Skin,
         // kGCSkinKeyActivityCellDarkerBackgroundColor): exact in dark, darkened in light
         // for 4.5:1 on the card.
         private static let byTypeKey: [String: Sport] = [
