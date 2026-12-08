@@ -35,7 +35,7 @@ class GCTestNotifications: XCTestCase {
 
     func testActivityIdFromPayload() {
         let service = GCService(gcService.connectStats)
-        let expected = service.activityId(fromServiceId: "1234")
+        let expected = service?.activityId(fromServiceId: "1234")
         // the server sends a number
         XCTAssertEqual(GCNotificationRouter.activityId(from: ["activity_id": NSNumber(value: 1234)]), expected)
         // tolerate a string
