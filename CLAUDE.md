@@ -42,8 +42,9 @@ xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   to build. If it is missing, a build phase silently copies the sample in, so the
   app builds but can't sign in anywhere. `.worktreeinclude` copies it into
   Claude-created worktrees. For a manual `git worktree add`, copy it yourself.
-- CI (`.github/workflows/main.yml`) only builds the ConnectStats scheme, on every push to any
-  branch; it runs no tests. Cloud agents (no Xcode) use it as their compile check.
+- CI (`.github/workflows/main.yml`) builds the ConnectStats scheme and compiles its tests
+  (`build-for-testing`), on every push to any branch; it runs no tests. Cloud agents (no
+  Xcode) use it as their compile check, tests included.
   The review bot (`claude-code-review.yml`) runs on Ubuntu and only reads code.
 
 ## Objective-C memory management
