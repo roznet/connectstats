@@ -41,8 +41,9 @@
   Locations are set, so the reverse geocoder never runs. Device meta: "Pacer 9".
 - **Tracks only for the last 42 days** (~23 activities): older ones are summary only (no
   map). Keeps the fixture ~3 MB; the screenshots use recent activities.
-- **Settings**: one profile, no service, startup refresh off (profile), modern UI on, first
-  run done, metric (app level, top of `settings.plist`). Written through `GCAppProfiles`.
+- **Settings**: one profile, no service, startup refresh off (profile), modern UI
+  (`CONFIG_LEGACY_UI = 0`, the default, written so a fixture never opens the legacy UI),
+  first run done, metric (app level, top of `settings.plist`). Written through `GCAppProfiles`.
 - **Leak guard** (`FixtureLeakGuard`): fails if any fixture coordinate is within 50 km of a
   begin location or track point in the real sample dbs (`ConnectStatsTests/samples`,
   `connectstatstestapp/samples`), or if any activity name, place, username or device from
@@ -92,11 +93,13 @@ migration matters to a screen; the app migrates the fixture on open like any use
 - Launch: orientation pinned (iPhone portrait; iPad landscape, the iPad app is landscape
   only), `TZ=Australia/Sydney` (the fixture's zone, so times of day are
   as generated), `en-GB` language and locale (with the fixture's metric units).
-- `SmokeUITests`: list, detail + track graph + lap screen, full map; stats, calendar and
-  settings on iPhone only (iPad keeps the legacy screens until #124).
+- `SmokeUITests`: list, detail + track graph + lap screen, full map, stats, calendar,
+  settings. On iPhone through the tab bar, on iPad through the list's bar buttons in the
+  two-column split.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.
-  iPhone `01-list 02-detail 03-graph 04-map 05-stats 06-calendar`; iPad `01-list` (list and
-  detail side by side) `03-graph 04-map`. Keep `EXPECTED`/`IPAD_SKIPS` in the script in step.
+  iPhone `01-list 02-detail 03-graph 04-map 05-stats 06-calendar`; iPad the same without
+  `02-detail` (`01-list` shows the list and the detail side by side). Keep
+  `EXPECTED`/`IPAD_SKIPS` in the script in step.
   A 3 s settle before each capture, 6 s for maps (tiles).
 - Captures use `XCUIScreen.main.screenshot()`: on the iPad simulator `app.screenshot()` came
   out sideways and cropped. The screen capture is whole but in the panel's portrait buffer,

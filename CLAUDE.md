@@ -41,7 +41,6 @@ xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
 
 - UI tests and App Store screenshots run on an invented fixture, never real data
   (`designs/ui-testing.md`). Screenshots: `python3 scripts/ios_screenshots.py`.
-
 - Tests must run **signed**: the profile tests use the keychain and fail with
   `OSStatus -34018` when built with `CODE_SIGNING_ALLOWED=NO`.
 - `ConnectStats/credentials.json` (gitignored; template `credentials.sample.json`) is needed
