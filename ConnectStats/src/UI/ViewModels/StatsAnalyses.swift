@@ -34,7 +34,8 @@ struct StatsAnalysisLine {
 struct StatsCumulativeInput {
     var metric: StatsMetric
     var unit: GCUnit
-    /// `.year`, or `.month` under a year of data.
+    /// `.year`, or `.month` under a year of data; the full screen also offers
+    /// `.weekOfYear`.
     var component: Calendar.Component
     /// Newest first; x is seconds since the start of the line's bucket.
     var lines: [StatsAnalysisLine]
@@ -45,9 +46,10 @@ struct StatsPerformanceInput {
     var fatigue: StatsAnalysisLine
 }
 
-/// A best rolling curve of one period.
+/// A best rolling curve of one period. The card shows the first four; the full screen
+/// can add all time.
 enum StatsBestRollingPeriod: String, CaseIterable, Sendable {
-    case month, previousMonth, year, previousYear
+    case month, previousMonth, year, previousYear, allTime
 }
 
 /// A field with best rolling curves, for the card's menu.
@@ -67,6 +69,8 @@ struct StatsBestRollingInput {
     /// The month shown, its previous month, its year and the previous year.
     var month: Date
     var curves: [StatsBestRollingPeriod: StatsAnalysisLine]
+    /// x as shown per x as stored (meters or seconds): the km or mile of a meter.
+    var xScale: Double = 1
 }
 
 struct StatsDerivedHistoryInput {
@@ -136,6 +140,8 @@ struct StatsAnalysesBuilder {
         static let third = 2
         /// chart1, chart2, chart3, then the sport colours: lines of earlier years.
         static let lines = [0, 6, 7, 8, 9, 10]
+        /// The all-time best rolling curve of the full screen.
+        static let allTime = 8
     }
 
     /// Lines the cumulative card shows, as the legacy graph.
@@ -196,7 +202,8 @@ struct StatsAnalysesBuilder {
     /// Each year (or month) accumulated from its start, laid over the current one so they
     /// compare at the same date: the newest six, and the best older one when it ends above
     /// all of them, as the legacy graph.
-    func cumulativeSpec(_ input: StatsCumulativeInput, now: Date) -> (spec: ChartSpec, legend: [StatsLegendItem])? {
+    func cumulativeSpec(_ input: StatsCumulativeInput, now: Date,
+                        maxLines: Int = StatsAnalysesBuilder.cumulativeLines) -> (spec: ChartSpec, legend: [StatsLegendItem])? {
         let lines = input.lines.filter { !$0.x.isEmpty && $0.start != nil }
         guard !lines.isEmpty else { return nil }
         let origin = calendar.dateInterval(of: input.component, for: now)?.start ?? now
@@ -204,7 +211,7 @@ struct StatsAnalysesBuilder {
         let xSpec = FieldSpec(key: "date", unit: UnitKey(rawValue: "second"))
         let ySpec = FieldSpec(key: input.metric.rawValue, unit: input.unit.unitKey)
 
-        let shown = Array(lines.prefix(StatsAnalysesBuilder.cumulativeLines))
+        let shown = Array(lines.prefix(max(1, maxLines)))
         // The best of the older lines, if it ends above every one shown.
         let shownBest = shown.compactMap { $0.y.last }.max() ?? -.infinity
         let best = lines.dropFirst(shown.count).max { ($0.y.last ?? -.infinity) < ($1.y.last ?? -.infinity) }
@@ -241,19 +248,34 @@ struct StatsAnalysesBuilder {
         axis.includesZero = true
         let spec = ChartSpec(title: input.metric.rawValue,
                              x: AxisSpec(label: "", unit: UnitKey(rawValue: "second"), unitLabel: "",
-                                         format: .date(unit: input.component == .month ? .week : .month)),
+                                         format: .date(unit: cumulativeTicks(input.component))),
                              y: [axis], series: series)
         // Newest first in the legend.
         return (spec, legend.reversed())
     }
 
-    /// "2026", "Nov 2026".
+    /// Ticks of a cumulative x within one bucket: weeks of a month, days of a week.
+    func cumulativeTicks(_ component: Calendar.Component) -> AxisSpec.DateUnit {
+        switch component {
+        case .month: return .week
+        case .weekOfYear: return .day
+        default: return .month
+        }
+    }
+
+    /// "2026", "Nov 2026", and the first day of a week "3 Nov 2026".
     func bucketLabel(_ date: Date, _ component: Calendar.Component) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
-        formatter.setLocalizedDateFormatFromTemplate(component == .month ? "MMMy" : "y")
+        let template: String
+        switch component {
+        case .month: template = "MMMy"
+        case .weekOfYear: template = "dMMMy"
+        default: template = "y"
+        }
+        formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter.string(from: date)
     }
 
@@ -295,7 +317,11 @@ struct StatsAnalysesBuilder {
     /// The month, previous month, year and previous year curves, as the legacy graph: the
     /// year behind in the secondary colour, the month on top. Speed is in the field's
     /// display unit (pace for running), from 400 m.
-    func bestRollingSpec(_ input: StatsBestRollingInput) -> (spec: ChartSpec, legend: [StatsLegendItem])? {
+    /// - Parameters:
+    ///   - logX: power on a log x when nil (the legacy default); the full screen can set it.
+    ///   - shown: the curves drawn (all those in the input when nil).
+    func bestRollingSpec(_ input: StatsBestRollingInput, logX: Bool? = nil,
+                         shown: Set<StatsBestRollingPeriod>? = nil) -> (spec: ChartSpec, legend: [StatsLegendItem])? {
         let xSpec = FieldSpec(key: "x", unit: input.xUnit.unitKey)
         let ySpec = FieldSpec(key: input.field.key, unit: input.unit.unitKey, zeroIsMissing: input.unit.betterIsMin())
         let monthLabel = bucketLabel(input.month, .month)
@@ -307,8 +333,9 @@ struct StatsAnalysesBuilder {
             let color: Int
             let role: SeriesSpec.Role
         }
-        // Drawn first to last: the year behind, the month on top.
+        // Drawn first to last: all time and the year behind, the month on top.
         let styles = [
+            Style(period: .allTime, name: s("ui.stats.analysis.allTime"), color: Palette.allTime, role: .main),
             Style(period: .year, name: bucketLabel(input.month, .year), color: Palette.main, role: .compare),
             Style(period: .previousYear, name: bucketLabel(previousYear, .year), color: Palette.third, role: .main),
             Style(period: .previousMonth, name: bucketLabel(previousMonth, .month), color: Palette.second, role: .main),
@@ -316,7 +343,7 @@ struct StatsAnalysesBuilder {
         ]
         var series: [SeriesSpec] = []
         var legend: [StatsLegendItem] = []
-        for style in styles {
+        for style in styles where shown?.contains(style.period) ?? true {
             guard let line = input.curves[style.period] else { continue }
             var points = zip(line.x, line.y).filter { $0.0.isFinite && $0.1.isFinite && $0.0 > 0 }
             if input.unit.betterIsMin() {
@@ -334,7 +361,7 @@ struct StatsAnalysesBuilder {
         if input.xUnit.canConvert(to: GCUnit.second()) {
             // Power on a log x, as the legacy graph (`CONFIG_POWER_CURVE_LOG_SCALE`, default on).
             xAxis = AxisSpec(label: s("ui.metric.duration"), unit: input.xUnit.unitKey, unitLabel: "",
-                             format: .duration(secondsPerUnit: 1), scale: input.isPower ? .log : .linear)
+                             format: .duration(secondsPerUnit: 1), scale: (logX ?? input.isPower) ? .log : .linear)
         } else {
             xAxis = AxisSpec(label: s("ui.metric.distance"), unit: input.xUnit.unitKey, unitLabel: input.xUnit.abbr,
                              format: .number(decimals: 1))
