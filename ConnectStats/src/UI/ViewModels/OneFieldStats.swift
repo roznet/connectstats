@@ -313,7 +313,8 @@ struct OneFieldBuilder {
     }
 
     /// Each period accumulated from its start, laid over the current one: the newest six,
-    /// and the best older one when it ends above them all, as the legacy graph (and the
+    /// and the best older one when it ends better than them all (lower for a pace; legacy
+    /// took the highest for every field), as the legacy graph (and the
     /// summary card, `StatsAnalysesBuilder.cumulativeSpec`). To date: the full periods
     /// behind, without a legend.
     func cumulativeChart(_ input: OneFieldHistoryInput, now: Date) -> OneFieldChart? {
@@ -335,9 +336,17 @@ struct OneFieldBuilder {
         let lines = input.lines.filter { !$0.secondary && !$0.x.isEmpty && $0.start != nil }
         guard !lines.isEmpty else { return nil }
         let shown = Array(lines.prefix(OneFieldBuilder.cumulativeLines))
-        let shownBest = shown.compactMap { $0.y.last }.max() ?? -.infinity
-        let best = lines.dropFirst(shown.count).max { ($0.y.last ?? -.infinity) < ($1.y.last ?? -.infinity) }
-            .flatMap { ($0.y.last ?? -.infinity) > shownBest ? $0 : nil }
+        // Best is where the line ends, in the field's direction: lowest for a lower-is-better
+        // unit (pace). Legacy took the highest for every field, which for pace drew the
+        // slowest period as "(best)".
+        let lowerIsBetter = input.unit.betterIsMin()
+        func score(_ line: StatsAnalysisLine) -> Double {
+            guard let last = line.y.last, last.isFinite, !(lowerIsBetter && last <= 0) else { return -.infinity }
+            return lowerIsBetter ? -last : last
+        }
+        let shownBest = shown.map(score).max() ?? -.infinity
+        let best = lines.dropFirst(shown.count).max { score($0) < score($1) }
+            .flatMap { score($0) > shownBest ? $0 : nil }
 
         var series: [SeriesSpec] = []
         var legend: [StatsLegendItem] = []

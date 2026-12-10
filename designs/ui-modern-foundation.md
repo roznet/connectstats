@@ -485,7 +485,9 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
   `ChartView` colours lines, not points); bars of averages are a line broken where a period
   has no activity (legacy steps); histogram bars centred on their bucket; period comparison
   colour follows "better" by unit (legacy percent coloured any increase green, also for
-  pace).
+  pace); the cumulative "(best)" older period is the lowest for a pace (legacy took the
+  highest for every field, so the slowest period was called best). Period rows skip a statistic
+  that is missing or 0, as the legacy cell (a 0 is never shown as a value).
 - **To date.** The cut periods in colour, the full ones behind in grey (bars and lines).
   `cutOff` is read on main (`calendarConfig.cutOff` reads the app's organizer).
 
