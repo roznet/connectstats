@@ -376,8 +376,8 @@ No cut-over in #122 (decided 2026-12-03): default and legacy deletion move to ph
 **Status:** issue #123 (iPhone, behind the switch). #137: dashboard, persistent control bar,
 options sheet, Fields and Calendar views. #139 (part 2 step 1, spec below): the four analysis
 cards on the summary (cumulative, performance, best rolling, derived history). Part 2 step 2:
-each card now opens its modern full screen (issue-123-analysis-screens PR). Next: the
-one-field screen. Details in `ui-modern-foundation.md`.
+each card opens its modern full screen, and the one-field screen is modern (opened from
+Fields). Details in `ui-modern-foundation.md`.
 
 **Current features (parity checklist)**
 - Three view choices: Summary, Fields, Calendar (calendar unit week, month, year).
@@ -466,7 +466,7 @@ one-field screen is a separate PR.
 - **Cumulative**: field, calendar unit, years overlaid, current period highlighted.
 - **One-field screen** (replaces `GCStatsOneFieldViewController`, opened from Fields):
   history, histogram, performance and scatter Y vs X with regression, per-period rows, X field
-  picker.
+  picker. Done: `OneFieldScreen`, see `ui-modern-foundation.md`.
 
 *Tests.* Golden fixtures of the legacy output on `test_activities_stats.db` for each analysis
 before it moves (`stats-graphs-modernization.md` step 1); builder tests for the specs (series,

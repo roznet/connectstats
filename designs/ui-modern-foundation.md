@@ -17,7 +17,8 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
 `GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
 `GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`,
-`GCTestModernStatsAnalysisScreens.swift`.
+`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift` (with the Obj-C
+`GCTestOneFieldLegacy`, which records the legacy one-field screen).
 
 | File | Role |
 |---|---|
@@ -60,7 +61,11 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `ViewModels/StatsLists.swift` | Fields and Calendar view rows and their builders (comparison rules of the legacy cells) |
 | `Stats/StatsStore.swift` | `@MainActor @Observable` store: controls, builds the view on screen on the worker |
 | `Stats/StatsScreen.swift` | SwiftUI stats screen: control bar, options sheet, Dashboard, Fields, Calendar |
-| `Stats/ModernStatsViewController.swift` | Stats tab host, pushes the analysis screens and the legacy one-field screen |
+| `Stats/ModernStatsViewController.swift` | Stats tab host, pushes the analysis screens and the one-field screen |
+| `ViewModels/OneFieldStats.swift` | `OneFieldConfig`, one-field inputs, `OneFieldModel`, `OneFieldBuilder` (scatter, history, histogram, performance specs, period rows) |
+| `ViewModels/OneFieldSource.swift` | Reads the one-field inputs through `GCModernOneFieldBridge`, in the legacy history's units |
+| `Stats/OneFieldStore.swift`, `Stats/OneFieldScreen.swift` | One-field store and screen, `ModernOneFieldViewController` host (pushed from Fields) |
+| `../GCModernOneFieldBridge.{h,m}` | Obj-C: the calls of `GCStatsOneFieldViewController` as data (history, scatter + regression, history graph, histogram, performance, periods) |
 | `../GCModernStatsBridge.{h,m}` | Obj-C: legacy drill-down controllers, best rolling curves without creating one, the summary analyses as data (`GCModernStatsAnalysis`), list filter of a period |
 | `ViewModels/StatsAnalysisScreens.swift` | Options of the four analysis screens, their inputs, `StatsAnalysisScreenModel`, `StatsAnalysisScreenBuilder` (charts through `StatsAnalysesBuilder`, best rolling points) |
 | `ViewModels/StatsAnalysisScreensSource.swift` | Reads the analysis screens through `GCModernStatsAnalysesBridge`, with their options |
@@ -419,8 +424,8 @@ tab index 2); on iPad, the detail column (see "iPad").
   60 min on power. `bestRollingAllTime` uses `groupedSeriesMatching`, because
   `derivedDataSerie:` creates and saves a serie. The activity of a best effort is found on
   tap only (it loads the tracks of one month).
-- **Drill-downs.** The analysis cards open the modern screens (below, part 2 step 2); the
-  one-field screen is still the legacy one. The legacy summary page
+- **Drill-downs.** The analysis cards open the modern analysis screens and the Fields
+  rows the modern one-field screen (both below, part 2 step 2). The legacy summary page
   (`analysesController`) and cumulative graph stay in the bridge, unused by the modern tab.
 - **Analysis cards (part 2 step 1).** Under the dashboard, in the legacy summary's order:
   cumulative, performance, best rolling, derived history. Each is a still `ChartView` with a
@@ -504,6 +509,45 @@ its default options shows exactly its card** (tested against `test_activities_st
 - `GCStatsDerivedHistoryConfig setCurrentDerivedDataSerie:` with a field that has no
   curves keeps the current serie (it used to read past the end of the array);
   `availableDataSeries` reads the config's `derived` (the app's unless set, for tests).
+
+## One-field screen (issue #123 part 2, step 2)
+
+Replaces `GCStatsOneFieldViewController` (and its popover `GCStatsOneFieldConfigViewController`
+and the full screen scatter `GCStatsMultiFieldGraphViewController`), pushed from a row of
+the Fields view. The legacy controllers stay, unused by the modern UI.
+
+- **Layers.** `GCModernOneFieldBridge` (Obj-C, worker) repeats the legacy controller's calls
+  line for line → `OneFieldSource` → `OneFieldInput` → pure `OneFieldBuilder` →
+  `OneFieldModel` (`ChartSpec`s + rows) → `OneFieldScreen`. No statistic is computed in
+  Swift. Values stay in the unit the legacy history loads (global system; pace in min/km
+  or min/mile), dates move to seconds since 1970.
+- **State.** `OneFieldConfig`: `StatsControls` (calendar view: week/month/year, lookback,
+  period type, comparison, bars or cumulative) + y field, x field, second chart
+  (history / performance / histogram, legacy order). Opened from Fields as
+  `configFromMultiFieldConfig:` does: calendar view, "all" becomes years, comparison in
+  percent. Activity type, primary type and list search are inherited, not changeable here
+  (as legacy).
+- **Where each option is.** Period segments and the lookback menu on top; x picker in the
+  scatter card header; second chart segments and bars/cumulative menu in its card; period
+  type and comparison in the options sheet. Charts are interactive (zoom, ruler) in place,
+  so the legacy full screen scatter has no equivalent screen.
+- **Parity, kept on purpose** (recorded in `golden/stats_one_field.txt` from the legacy code,
+  `testGoldenOneFieldLegacy`, and matched by the modern source, `testGoldenOneFieldModern`):
+  regression on the values as loaded (a pace regression is on min/km, not on speed); bars
+  are the sum per period, or the plain mean of the activities' values for a field that
+  does not sum (so a pace bar is the mean of paces, while the period row's average is
+  total distance over total time); cumulative ignores the lookback; periods aggregate all
+  activities, not the list search; performance is six months to the last activity;
+  histogram 24 buckets (legacy drops the maximum value from the count).
+- **Presentation changes.** Scatter points are one colour (legacy coloured them by date:
+  `ChartView` colours lines, not points); bars of averages are a line broken where a period
+  has no activity (legacy steps); histogram bars centred on their bucket; period comparison
+  colour follows "better" by unit (legacy percent coloured any increase green, also for
+  pace); the cumulative "(best)" older period is the lowest for a pace (legacy took the
+  highest for every field, so the slowest period was called best). Period rows skip a statistic
+  that is missing or 0, as the legacy cell (a 0 is never shown as a value).
+- **To date.** The cut periods in colour, the full ones behind in grey (bars and lines).
+  `cutOff` is read on main (`calendarConfig.cutOff` reads the app's organizer).
 
 ## iPad (issue #122, third PR)
 
