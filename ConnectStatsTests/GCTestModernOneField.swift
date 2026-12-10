@@ -429,7 +429,7 @@ final class GCTestModernOneField: XCTestCase {
         let chart = try XCTUnwrap(builder.cumulativeChart(input, now: date(2026, 12, 10)))
         XCTAssertEqual(chart.legend.last?.name, "Apr 2026 (best)", "the fastest older month")
         let best = try XCTUnwrap(chart.spec.series.first { $0.id == "best" })
-        XCTAssertEqual(best.y.last ?? 0, 4.5, accuracy: 1e-9)
+        XCTAssertEqual(best.y[best.y.count - 1] ?? 0, 4.5, accuracy: 1e-9)
         XCTAssertEqual(chart.spec.y.first?.reversed, true)
 
         // No older month faster than the shown ones: no best line, even with a slow one.
