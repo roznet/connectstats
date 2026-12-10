@@ -493,9 +493,13 @@ its default options shows exactly its card** (tested against `test_activities_st
   error and `kNOTIFY_DERIVED_END`, with the stage shown. Unlike the legacy screen a
   notification moves only a running rebuild (legacy restarted one on any derived end while
   the screen was open), and the pause is lifted if the rebuild object goes away mid-download.
-- **Legacy quirk kept:** performance sums by day from the first activity read, so the
-  bucket times move with the lookback (hours), and a value can differ slightly between
-  lookbacks.
+- **Performance days are calendar days** (fixed in the legacy engine in this PR,
+  `stats-graphs-modernization.md` §8): they used to start at the first activity's time of
+  day and moved with the lookback. Now a lookback only adds or removes days, and the last
+  values do not depend on it (tested).
+- `GCStatsDerivedHistoryConfig setCurrentDerivedDataSerie:` with a field that has no
+  curves keeps the current serie (it used to read past the end of the array);
+  `availableDataSeries` reads the config's `derived` (the app's unless set, for tests).
 
 ## iPad (issue #122, third PR)
 

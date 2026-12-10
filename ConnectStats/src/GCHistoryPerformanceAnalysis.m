@@ -140,8 +140,47 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
     self.series = [NSArray arrayWithArray:seriesArray];
 }
 
++(GCStatsDataSerie*)dailySumsOf:(GCStatsDataSerie*)serie calendar:(NSCalendar*)calendar{
+    // As summedSerieByUnit:fillMethod: did (nil under two points), but by calendar day.
+    if (serie.count < 2 || calendar == nil) {
+        return nil;
+    }
+    [serie sortByX];
+    NSDate * firstDay = [calendar startOfDayForDate:[serie dataPointAtIndex:0].date];
+    NSDate * lastDay = [calendar startOfDayForDate:[serie dataPointAtIndex:serie.count-1].date];
+    NSInteger days = [calendar components:NSCalendarUnitDay fromDate:firstDay toDate:lastDay options:0].day;
+    if (days < 0) {
+        return nil;
+    }
+    size_t range = (size_t)days + 1;
+    double * values = calloc(range, sizeof(double));
+    for (GCStatsDataPoint * point in serie) {
+        NSDate * day = [calendar startOfDayForDate:point.date];
+        NSInteger index = [calendar components:NSCalendarUnitDay fromDate:firstDay toDate:day options:0].day;
+        if (index >= 0 && (size_t)index < range) {
+            values[index] += point.y_data;
+        }
+    }
+    GCStatsDataSerie * rv = RZReturnAutorelease([[GCStatsDataSerie alloc] init]);
+    double first_x = firstDay.timeIntervalSinceReferenceDate;
+    for (size_t i = 0; i < range; i++) {
+        // One point per day a day apart, so the moving averages see the same number of
+        // days on each side of a daylight saving change. A day with no activity is a
+        // load of 0 (no value point), as before.
+        double x = first_x + kOneDayTimeInterval * i;
+        if (values[i] != 0.) {
+            [rv addDataPointWithX:x andY:values[i]];
+        }else{
+            [rv addDataPointNoValueWithX:x];
+        }
+    }
+    free(values);
+    return rv;
+}
+
 -(GCStatsDataSerie*)adjustSerie:(GCStatsDataSerie*)serie shift:(GCLagPeriod*)period{
-    double from_x = self.fromDate ? (self.fromDate).timeIntervalSinceReferenceDate : 0.;
+    // From the start of the day of fromDate: the daily points are at the start of their day.
+    double from_x = self.fromDate ? [[GCAppGlobal calculationCalendar] startOfDayForDate:self.fromDate].timeIntervalSinceReferenceDate : 0.;
     double to_x = (serie.lastObject).x_data;
     NSUInteger shift = period ? period.numberOfDays : 0;
     GCStatsDataSerie * rv = [[[GCStatsDataSerie alloc] init] autorelease];
@@ -180,7 +219,9 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
         RZLog(RZLogError, @"Invalid number of series %lu", (unsigned long)self.series.count);
     }
     if (serie) {
-        serie.serie = [serie.serie summedSerieByUnit:kOneDayTimeInterval fillMethod:gcStatsZero];
+        // Daily load by calendar day of the stats calendar. Was bucketed from the first
+        // activity's time of day, so the days moved with the lookback.
+        serie.serie = [GCHistoryPerformanceAnalysis dailySumsOf:serie.serie calendar:[GCAppGlobal calculationCalendar]];
         self.serie = serie;
         
         self.longTermSerie = [GCStatsDataSerieWithUnit dataSerieWithUnit:serie.unit andSerie:[serie.serie movingAverageForUnit:self.longTermPeriod.timeInterval]];
