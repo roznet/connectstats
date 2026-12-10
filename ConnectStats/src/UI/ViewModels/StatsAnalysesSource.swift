@@ -40,7 +40,8 @@ enum StatsAnalysesSource {
             input.bestRollingFields = fields.map { StatsAnalysisFieldChoice(key: $0.key, name: $0.displayName()) }
             let chosen = fields.first { $0.key == request.bestRollingKey } ?? fields.first
             if let chosen {
-                input.bestRolling = bestRolling(chosen, request: request)
+                let month = request.calendar.dateInterval(of: .month, for: request.now)?.start ?? request.now
+                input.bestRolling = bestRolling(chosen, month: month, calendar: request.calendar)
                 input.derivedHistory = derivedHistory(chosen)
             }
         }
@@ -94,9 +95,10 @@ enum StatsAnalysesSource {
         return StatsPerformanceInput(fitness: convert(analysis.lines[0]), fatigue: convert(analysis.lines[1]))
     }
 
-    static func bestRolling(_ field: GCField, request: Request) -> StatsBestRollingInput? {
-        let calendar = request.calendar
-        let month = calendar.dateInterval(of: .month, for: request.now)?.start ?? request.now
+    /// The curves of the month (its start), its previous month, its year and the previous
+    /// year, and all time when asked (the full screen).
+    static func bestRolling(_ field: GCField, month: Date, calendar: Calendar,
+                            allTime: Bool = false) -> StatsBestRollingInput? {
         let dates: [StatsBestRollingPeriod: (date: Date, year: Bool)] = [
             .month: (month, false),
             .previousMonth: (calendar.date(byAdding: .month, value: -1, to: month) ?? month, false),
@@ -107,11 +109,15 @@ enum StatsAnalysesSource {
         let fieldUnit: GCUnit = field.unit() ?? GCUnit.dimensionless()
         let unit = fieldUnit.forGlobalSystem()
         var xUnit: GCUnit = GCUnit.second()
+        var xScale = 1.0
         var curves: [StatsBestRollingPeriod: StatsAnalysisLine] = [:]
-        for (period, at) in dates {
-            guard let serie = GCModernStatsBridge.bestRolling(field: field, year: at.year, date: at.date) else {
-                continue
-            }
+        var series: [(StatsBestRollingPeriod, GCStatsDataSerieWithUnit)] = dates.compactMap { period, at in
+            GCModernStatsBridge.bestRolling(field: field, year: at.year, date: at.date).map { (period, $0) }
+        }
+        if allTime, let all = GCModernStatsAnalysesBridge.bestRollingAllTime(field: field), all.serie.count() > 0 {
+            series.append((.allTime, all))
+        }
+        for (period, serie) in series {
             var rv: StatsAnalysisLine
             if isSpeed, let meter = GCUnit(forKey: "meter") {
                 // Distances: shown in km or miles, from 400 m as the legacy graph
@@ -119,6 +125,7 @@ enum StatsAnalysesSource {
                 let display = (GCUnit(forKey: "kilometer") ?? meter).forGlobalSystem()
                 xUnit = display
                 let scale = GCNumberWithUnit(unit: meter, andValue: 1).convert(to: display).value
+                xScale = scale
                 rv = line(serie.serie, from: serie.unit, to: unit, xScale: { $0 * scale })
                 let minimum = 400 * scale
                 let kept = rv.x.indices.filter { rv.x[$0] >= minimum }
@@ -131,7 +138,7 @@ enum StatsAnalysesSource {
         guard !curves.isEmpty else { return nil }
         return StatsBestRollingInput(field: StatsAnalysisFieldChoice(key: field.key, name: field.displayName()),
                                      isPower: field.fieldFlag == .power, xUnit: xUnit, unit: unit,
-                                     month: month, curves: curves)
+                                     month: month, curves: curves, xScale: xScale)
     }
 
     static func derivedHistory(_ field: GCField) -> StatsDerivedHistoryInput? {

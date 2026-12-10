@@ -16,7 +16,8 @@ targets (HealthStats compiles the shared tab bar and settings code that referenc
 Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI.swift`,
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
 `GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
-`GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`.
+`GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`,
+`GCTestModernStatsAnalysisScreens.swift`.
 
 | File | Role |
 |---|---|
@@ -58,8 +59,12 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `ViewModels/StatsLists.swift` | Fields and Calendar view rows and their builders (comparison rules of the legacy cells) |
 | `Stats/StatsStore.swift` | `@MainActor @Observable` store: controls, builds the view on screen on the worker |
 | `Stats/StatsScreen.swift` | SwiftUI stats screen: control bar, options sheet, Dashboard, Fields, Calendar |
-| `Stats/ModernStatsViewController.swift` | Stats tab host, pushes the legacy drill-downs |
+| `Stats/ModernStatsViewController.swift` | Stats tab host, pushes the analysis screens and the legacy one-field screen |
 | `../GCModernStatsBridge.{h,m}` | Obj-C: legacy drill-down controllers, best rolling curves without creating one, the summary analyses as data (`GCModernStatsAnalysis`), list filter of a period |
+| `ViewModels/StatsAnalysisScreens.swift` | Options of the four analysis screens, their inputs, `StatsAnalysisScreenModel`, `StatsAnalysisScreenBuilder` (charts through `StatsAnalysesBuilder`, best rolling points) |
+| `ViewModels/StatsAnalysisScreensSource.swift` | Reads the analysis screens through `GCModernStatsAnalysesBridge`, with their options |
+| `Stats/StatsAnalysisStore.swift`, `Stats/StatsAnalysisScreen.swift` | Store and SwiftUI screen of one analysis: chart, legend, options sheet, best rolling points and rebuild |
+| `../GCModernStatsAnalysesBridge.{h,m}` | Obj-C: the analyses with every legacy option (cumulative by unit, `GCHistoryPerformanceAnalysis`, `GCStatsDerivedHistory`), best rolling months and activity of a point, `GCModernBestRollingRebuild` |
 | `Calendar/DayMarkersBuilder.swift` | Dots per day for the month view (max 3, overflow flag), month interval with padding |
 | `Calendar/CalendarStats.swift` | Day / week / month buckets of a day and the stats cards with their comparison cycle |
 | `Calendar/CalendarStore.swift` | `@MainActor @Observable` calendar store: month, day, sport, segment, comparison; builds on the worker |
@@ -413,10 +418,9 @@ tab index 2). The iPad split view keeps the legacy stats.
   60 min on power. `bestRollingAllTime` uses `groupedSeriesMatching`, because
   `derivedDataSerie:` creates and saves a serie. The activity of a best effort is found on
   tap only (it loads the tracks of one month).
-- **Drill-downs.** Legacy for now: the summary page pushed with a back button
-  (`GCStatsMultiFieldViewController startPushedWithConfig:`: performance, best rolling,
-  derived history and their long-press screens), the one-field screen, and the cumulative
-  graph. The modern full screens are part 2 step 2 (`ui-modernization.md` §5.3).
+- **Drill-downs.** The analysis cards open the modern screens (below, part 2 step 2); the
+  one-field screen is still the legacy one. The legacy summary page
+  (`analysesController`) and cumulative graph stay in the bridge, unused by the modern tab.
 - **Analysis cards (part 2 step 1).** Under the dashboard, in the legacy summary's order:
   cumulative, performance, best rolling, derived history. Each is a still `ChartView` with a
   legend, or the legacy "Not enough points"; "Pending..." until the first build. They are
@@ -436,8 +440,7 @@ tab index 2). The iPad split view keeps the legacy stats.
     type's best rolling fields and also drives the derived history card (legacy shares one
     config). Speed is in the field's display unit (pace for running), from 400 m. Power is
     on a log x (`AxisSpec.scale`, rzutils PR 5), as the legacy default.
-  - Tap: cumulative opens the legacy cumulative graph of the card's field, the others the
-    legacy summary page.
+  - Tap: the card's modern full screen, on the card's field (below).
 - **Charts.** rzutils `ChartView` with `interactive: false` (no zoom or ruler on a dashboard
   card) and the calculation calendar for the date ticks. Bars use `SeriesSpec.barWidth`, the
   y axis `AxisSpec.includesZero`, the x axis `.date(unit:)` (rzutils PR 4).
@@ -445,6 +448,54 @@ tab index 2). The iPad split view keeps the legacy stats.
   legacy engine itself (see `stats-graphs-modernization.md` §8). Tests in
   `GCTestModernStats.swift`, with golden aggregates of `test_activities_stats.db` in
   `ConnectStatsTests/golden/` (recorded when missing or with `GOLDEN_RECORD=1`).
+
+## Analysis screens (issue #123 part 2, step 2)
+
+One SwiftUI screen (`StatsAnalysisScreen`) and store (`StatsAnalysisStore`) per kind,
+pushed from its card with the card's sport, `GCStatsMultiFieldConfig` and field. Same
+layers as the cards: `StatsAnalysisScreensSource` (worker, legacy engine) → inputs → pure
+`StatsAnalysisScreenBuilder`, which draws through `StatsAnalysesBuilder`, so **a screen with
+its default options shows exactly its card** (tested against `test_activities_stats.db`).
+
+- **Options** live in one value per kind (`Stats*ScreenConfig`), screen-local, not saved;
+  the defaults are the legacy ones. They are in a sheet (toolbar button) and summarised
+  under the chart title.
+  - Cumulative: field (distance, time, elevation), unit (automatic as the card, week,
+    month, year), periods shown (3, 6 + the best older one, all). The current one on top.
+  - Performance: summable field (distance, time), multiplied by heart rate, power or
+    nothing, lookback (3 m, 6 m, 1 y, all), long and short term. Still the legacy relative
+    scale (0 to 100 over the short term's range); the subtitle is the legacy description
+    ("Performance Distance x Avg HR"). A scaling field with no data falls back to the
+    summable alone, as legacy, and the subtitle says so.
+  - Best rolling: field, month (those with a curve, newest first), curves overlaid (month,
+    previous month, year, previous year, all time; the card's four by default, at least
+    one), log x for power (initial value from `CONFIG_POWER_CURVE_LOG_SCALE`, not written).
+  - Derived history: field, method (max/trend, max, trend), drop, short and long x (the xs
+    of the curves read, as the legacy pickers), lookback (1 to 12 months: "no lag" would
+    read nothing), long and short term.
+- **Bridge.** `GCModernStatsAnalysesBridge` holds the parameterised reads; the card
+  methods of `GCModernStatsBridge` now call it with the card's options (so the golden
+  analyses file guards both). Still never `derivedDataSerie:`: curves are looked up by key.
+- **Interactive chart.** `ChartView` with zoom, scroll and the ruler. The ruler tolerance
+  and narrowest zoom are per chart, in x units (`rulerTolerance`, `minimumSpan`): a day for
+  daily performance points, half a period's day for cumulative, 1% of the extent on a
+  linear best rolling x. The defaults (15, 30) are for seconds.
+- **Best rolling points ("Best at").** `ChartView` gives no callback for the ruler, so the
+  "value and activity" of the spec is a table: race distances (400 m to marathon) for
+  speed, 5 s to 2 h otherwise, one value per shown curve. A value is the curve's own point
+  within 1.5% (at least 15 m or 2 s) of the target, never interpolated; none is a dash.
+  Tap a value: `bestRollingActivity(field:period:date:x:within:)` finds the activity on the
+  worker (month curve directly, year and all time through `bestMatchingDerivedSerieFor:`;
+  reads one month of tracks), then `focusOnActivityId`.
+- **Rebuild analysis** (best rolling, the month shown): confirmation, then
+  `GCModernBestRollingRebuild`, the legacy two stages (download the month's missing tracks
+  with the derived calculation paused, then `rebuildDerivedDataSerie:`), driven by web end or
+  error and `kNOTIFY_DERIVED_END`, with the stage shown. Unlike the legacy screen a
+  notification moves only a running rebuild (legacy restarted one on any derived end while
+  the screen was open), and the pause is lifted if the rebuild object goes away mid-download.
+- **Legacy quirk kept:** performance sums by day from the first activity read, so the
+  bucket times move with the lookback (hours), and a value can differ slightly between
+  lookbacks.
 
 ## iPad (issue #122, third PR)
 
@@ -475,7 +526,7 @@ PR before #124 deletes a legacy screen or makes a modern one the default.
 ## Not here yet
 
 SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, the
-three-column iPad shell, the modern stats full screens (#123 part 2 step 2).
+three-column iPad shell, the modern one-field stats screen.
 
 ## Calendar and settings (issue #124)
 

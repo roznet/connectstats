@@ -10,12 +10,10 @@ import RZUtils
 import RZChartSpec
 import RZCharts
 
-/// What the stats screen asks its host to push (the legacy drill-downs, for now).
+/// What the stats screen asks its host to show.
 struct StatsActions {
-    /// The legacy summary page: performance, best rolling and derived history graphs.
-    var openAnalyses: () -> Void = {}
-    /// The legacy cumulative graph of the cumulative card's field over history.
-    var openCumulative: () -> Void = {}
+    /// The full screen of an analysis card (`StatsAnalysisScreen`).
+    var openAnalysis: (StatsAnalysisKind) -> Void = { _ in }
     /// The legacy one-field screen.
     var openField: (String) -> Void = { _ in }
     /// The activity list, searched on one period.
@@ -130,7 +128,7 @@ struct StatsScreen: View {
         }
     }
 
-    /// The legacy summary's analyses, in its order. Tap opens the full screen (legacy).
+    /// The legacy summary's analyses, in its order. Tap opens the full screen.
     @ViewBuilder private var analysesCards: some View {
         if let model = store.analyses {
             ForEach(model.cards) { card in
@@ -153,10 +151,7 @@ struct StatsScreen: View {
     }
 
     private func open(_ kind: StatsAnalysisKind) {
-        switch kind {
-        case .cumulative: actions.openCumulative()
-        case .performance, .bestRolling, .derivedHistory: actions.openAnalyses()
-        }
+        actions.openAnalysis(kind)
     }
 
     /// The field cycle of the legacy cards (tap and swipe there), as a menu.
@@ -558,7 +553,8 @@ private struct StatsAnalysisCardView<Accessory: View>: View {
     }
 }
 
-private struct StatsLegendView: View {
+/// The legend of an analysis chart, on its card and its full screen.
+struct StatsLegendView: View {
     let items: [StatsLegendItem]
 
     var body: some View {
