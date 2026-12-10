@@ -126,6 +126,7 @@
 		FD82C9A5AADF726772781F4C /* ListHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B567527C965879436EEB35DD /* ListHeaderView.swift */; };
 		A18C5D9BB000BA25391B7E77 /* GCTestActivityRowBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CB387A22367755425E6407 /* GCTestActivityRowBuilder.swift */; };
 		899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */; };
+		5A0B5A9D1E2F4C3D8E7F6A02 /* Snapshots in Resources */ = {isa = PBXBuildFile; fileRef = 5A0B5A9D1E2F4C3D8E7F6A01 /* Snapshots */; };
 		1DC49077E89BC3862BA96B2C /* GCTestModernSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */; };
 		43C03CCE10F8969C50628225 /* GCTestModernListParity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */; };
 		CC7B7EAAB8BC040F7274D95B /* GCTestModernUIPerformance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A147F00077728714729C260A /* GCTestModernUIPerformance.swift */; };
@@ -1541,6 +1542,7 @@
 		B567527C965879436EEB35DD /* ListHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListHeaderView.swift; sourceTree = "<group>"; };
 		27CB387A22367755425E6407 /* GCTestActivityRowBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityRowBuilder.swift; sourceTree = "<group>"; };
 		378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernUI.swift; sourceTree = "<group>"; };
+		5A0B5A9D1E2F4C3D8E7F6A01 /* Snapshots */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Snapshots; sourceTree = "<group>"; };
 		34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernSnapshots.swift; sourceTree = "<group>"; };
 		256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernListParity.swift; sourceTree = "<group>"; };
 		A147F00077728714729C260A /* GCTestModernUIPerformance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernUIPerformance.swift; sourceTree = "<group>"; };
@@ -3812,6 +3814,7 @@
 				FA8F1F4B7E86E4430B1F785D /* GCTestNotifications.swift */,
 				378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */,
 				34EB22EF53DDE79C98ED3AD0 /* GCTestModernSnapshots.swift */,
+				5A0B5A9D1E2F4C3D8E7F6A01 /* Snapshots */,
 				256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */,
 				BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */,
 				C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */,
@@ -5215,6 +5218,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A0B5A9D1E2F4C3D8E7F6A02 /* Snapshots in Resources */,
 				42A5D92D2328774700898FD5 /* activitytrack_1378220136.json in Resources */,
 				421A765E20275B4D00D12B6C /* activity_2477200414.json in Resources */,
 				421A7659202754DC00D12B6C /* activitytrack_2477200414.json in Resources */,
