@@ -12,9 +12,8 @@ import RZUtils
 /// The modern stats tab (`designs/ui-modernization.md` §5.3): hosts `StatsScreen`.
 /// iPhone stats tab; on iPad, pushed in the detail column (`GCSplitViewController`).
 ///
-/// The analysis cards push the legacy screens for now (summary page, cumulative graph)
-/// with the screen's `GCStatsMultiFieldConfig`; the Fields view pushes the modern one-field
-/// screen (`OneFieldScreen`).
+/// The analysis cards push their modern full screen (`StatsAnalysisScreen`); the Fields
+/// view pushes the modern one-field screen (`OneFieldScreen`).
 @objc(GCModernStatsViewController)
 final class ModernStatsViewController: UIViewController {
 
@@ -39,8 +38,7 @@ final class ModernStatsViewController: UIViewController {
         view.backgroundColor = Theme.uiColor(.background)
 
         var actions = StatsActions()
-        actions.openAnalyses = { [weak self] in self?.openAnalyses() }
-        actions.openCumulative = { [weak self] in self?.openCumulative() }
+        actions.openAnalysis = { [weak self] kind in self?.openAnalysis(kind) }
         actions.openField = { [weak self] key in self?.openField(key) }
         actions.filterList = { [weak self] date in self?.filterList(date) }
 
@@ -64,29 +62,16 @@ final class ModernStatsViewController: UIViewController {
         store.refreshIfDayChanged()
     }
 
-    // MARK: - Pushed screens (legacy)
+    // MARK: - Pushed screens
 
-    private func openAnalyses() {
-        let controller = GCModernStatsBridge.analysesController(config: store.config)
-        navigationController?.pushViewController(controller, animated: true)
-    }
-
-    /// The legacy cumulative graph of the cumulative card's field. Loading the history
-    /// reads every activity of the type: on the worker, as the legacy screen.
-    private func openCumulative() {
-        let metric = store.cumulativeMetric
-        let config = store.config
-        let typeKey = StatsSource.fieldTypeKey(store.controls)
-        guard let field = GCField(for: metric.flag, andActivityType: typeKey) else { return }
-        GCAppGlobal.worker().async { [weak self] in
-            let serie = GCModernStatsBridge.historyFieldDataSerie(config: config, field: field)
-            DispatchQueue.main.async {
-                guard let self else { return }
-                let controller = GCModernStatsBridge.historyGraphController(serie: serie, config: config,
-                                                                            graphChoice: .cumulative)
-                self.navigationController?.pushViewController(controller, animated: true)
-            }
-        }
+    /// The modern full screen of an analysis card, on the card's sport and field.
+    private func openAnalysis(_ kind: StatsAnalysisKind) {
+        let analysis = StatsAnalysisStore(kind: kind, controls: store.controls, config: store.config,
+                                          organizer: GCAppGlobal.organizer(),
+                                          cumulativeMetric: store.cumulativeMetric,
+                                          bestRollingKey: store.analyses?.bestRollingKey ?? store.bestRollingKey)
+        let host = UIHostingController(rootView: StatsAnalysisScreen(store: analysis))
+        navigationController?.pushViewController(host, animated: true)
     }
 
     /// The modern one-field screen, with the Fields view's slicing.

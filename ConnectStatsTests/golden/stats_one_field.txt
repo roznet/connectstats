@@ -80,8 +80,8 @@ period running distance week all bars: 2011-08-06T23:00:00Z sum=38.1222 kilomete
 period running distance week all bars: 2011-07-30T23:00:00Z sum=35.6853 kilometer max=8.0790 kilometer cnt=5.0000 dimensionless wvg=7.3461 kilometer min=4.9280 kilometer
 period running distance week all bars: 2011-07-23T23:00:00Z sum=26.7233 kilometer max=9.8636 kilometer cnt=4.0000 dimensionless wvg=7.2256 kilometer min=5.1916 kilometer
 histogram running distance week all bars: n=24 first=0.0000,2.0000 last=15.4391,0.0000 sum=254.0000
-performance running distance week all bars: n=182 first=2012-08-15T10:04:23Z,725.2113 last=2013-02-12T10:04:23Z,604.0805 sum=99634.8976
-performance running distance week all bars: n=182 first=2012-08-15T10:04:23Z,730.5341 last=2013-02-12T10:04:23Z,769.8529 sum=98428.5452
+performance running distance week all bars: n=184 first=2012-08-13T23:00:00Z,693.9250 last=2013-02-13T00:00:00Z,604.0805 sum=100875.9227
+performance running distance week all bars: n=184 first=2012-08-13T23:00:00Z,815.2073 last=2013-02-13T00:00:00Z,769.8529 sum=100373.5433
 history running distance week all cumulative: n=2 first=239479.0000,8.6620 last=285744.0000,17.3024 sum=25.9644
 history running distance week all cumulative: n=3 first=198796.0000,9.7998 last=458196.0000,28.9892 sum=59.1545
 history running distance week all cumulative: n=3 first=199433.0000,5.3351 last=458491.0000,23.7367 sum=44.1722
@@ -244,8 +244,8 @@ period running speed week all bars: 2011-08-06T23:00:00Z avg=5.6983 minperkm max
 period running speed week all bars: 2011-07-30T23:00:00Z avg=6.4425 minperkm max=5.7971 minperkm cnt=5.0000 dimensionless wvg=6.4427 minperkm min=7.1870 minperkm
 period running speed week all bars: 2011-07-23T23:00:00Z avg=6.1141 minperkm max=5.8214 minperkm cnt=4.0000 dimensionless wvg=6.1143 minperkm min=6.3323 minperkm
 histogram running speed week all bars: n=24 first=3.2508,1.0000 last=8.3601,1.0000 sum=254.0000
-performance running speed week all bars: n=182 first=2012-08-15T10:04:23Z,23.2099 last=2013-02-12T10:04:23Z,19.3347 sum=3237.1811
-performance running speed week all bars: n=182 first=2012-08-15T10:04:23Z,24.4862 last=2013-02-12T10:04:23Z,23.1636 sum=3191.7173
+performance running speed week all bars: n=184 first=2012-08-13T23:00:00Z,22.0975 last=2013-02-13T00:00:00Z,19.3347 sum=3276.7500
+performance running speed week all bars: n=184 first=2012-08-13T23:00:00Z,27.2604 last=2013-02-13T00:00:00Z,23.1636 sum=3255.3760
 history running speed week all cumulative: n=2 first=239479.0000,4.9870 last=285744.0000,5.1207 sum=10.1077
 history running speed week all cumulative: n=3 first=198796.0000,5.4448 last=458196.0000,5.4120 sum=16.2709
 history running speed week all cumulative: n=3 first=199433.0000,5.7650 last=458491.0000,5.4300 sum=16.6527
@@ -408,8 +408,8 @@ period running heartrate week all bars: 2011-08-06T23:00:00Z avg=157.4000 bpm ma
 period running heartrate week all bars: 2011-07-30T23:00:00Z avg=168.4000 bpm max=178.0000 bpm cnt=5.0000 dimensionless wvg=168.4810 bpm min=165.0000 bpm
 period running heartrate week all bars: 2011-07-23T23:00:00Z avg=174.7500 bpm max=182.0000 bpm cnt=4.0000 dimensionless wvg=175.7755 bpm min=163.0000 bpm
 histogram running heartrate week all bars: n=24 first=118.0000,1.0000 last=184.1250,0.0000 sum=247.0000
-performance running heartrate week all bars: n=182 first=2012-08-15T10:04:23Z,725.2113 last=2013-02-12T10:04:23Z,604.0805 sum=99634.8976
-performance running heartrate week all bars: n=182 first=2012-08-15T10:04:23Z,730.5341 last=2013-02-12T10:04:23Z,769.8529 sum=98428.5452
+performance running heartrate week all bars: n=184 first=2012-08-13T23:00:00Z,693.9250 last=2013-02-13T00:00:00Z,604.0805 sum=100875.9227
+performance running heartrate week all bars: n=184 first=2012-08-13T23:00:00Z,815.2073 last=2013-02-13T00:00:00Z,769.8529 sum=100373.5433
 history running heartrate week all cumulative: n=1 first=299063.0000,181.0000 last=299063.0000,181.0000 sum=181.0000
 history running heartrate week all cumulative: n=2 first=239479.0000,176.0000 last=285744.0000,171.0000 sum=347.0000
 history running heartrate week all cumulative: n=3 first=198796.0000,164.0000 last=458196.0000,169.6667 sum=499.6667
@@ -568,8 +568,8 @@ period cycling distance week all bars: 2011-08-20T23:00:00Z sum=18.9348 kilomete
 period cycling distance week all bars: 2011-08-13T23:00:00Z sum=56.8760 kilometer max=9.5662 kilometer cnt=6.0000 dimensionless wvg=9.4811 kilometer min=9.3555 kilometer
 period cycling distance week all bars: 2011-08-06T23:00:00Z sum=18.9453 kilometer max=9.4886 kilometer cnt=2.0000 dimensionless wvg=9.4738 kilometer min=9.4568 kilometer
 histogram cycling distance week all bars: n=24 first=0.0000,2.0000 last=18.2125,0.0000 sum=387.0000
-performance cycling distance week all bars: n=184 first=2012-08-15T06:25:51Z,578.0595 last=2013-02-14T06:25:51Z,698.6920 sum=62405.0656
-performance cycling distance week all bars: n=184 first=2012-08-15T06:25:51Z,899.1312 last=2013-02-14T06:25:51Z,973.7645 sum=67171.2151
+performance cycling distance week all bars: n=185 first=2012-08-13T23:00:00Z,546.3194 last=2013-02-14T00:00:00Z,698.6920 sum=63101.6134
+performance cycling distance week all bars: n=185 first=2012-08-13T23:00:00Z,975.1153 last=2013-02-14T00:00:00Z,973.7645 sum=68481.1911
 history cycling distance week all cumulative: n=10 first=112302.0000,8.9979 last=497603.0000,93.9785 sum=514.6531
 history cycling distance week all cumulative: n=2 first=464670.0000,10.1023 last=498120.0000,19.3054 sum=29.4076
 history cycling distance week all cumulative: n=4 first=112557.0000,10.0538 last=414701.0000,39.9572 sum=99.8966
@@ -727,8 +727,8 @@ period cycling speed week all bars: 2011-08-20T23:00:00Z avg=20.7963 kph max=21.
 period cycling speed week all bars: 2011-08-13T23:00:00Z avg=19.9801 kph max=22.7952 kph cnt=6.0000 dimensionless wvg=19.9801 kph min=18.5760 kph
 period cycling speed week all bars: 2011-08-06T23:00:00Z avg=19.3796 kph max=20.8044 kph cnt=2.0000 dimensionless wvg=19.3791 kph min=18.1404 kph
 histogram cycling speed week all bars: n=24 first=10.6452,1.0000 last=22.8168,0.0000 sum=385.0000
-performance cycling speed week all bars: n=184 first=2012-08-15T06:25:51Z,116.2723 last=2013-02-14T06:25:51Z,106.7955 sum=23282.4957
-performance cycling speed week all bars: n=184 first=2012-08-15T06:25:51Z,129.7995 last=2013-02-14T06:25:51Z,132.7030 sum=23658.4147
+performance cycling speed week all bars: n=185 first=2012-08-13T23:00:00Z,112.8040 last=2013-02-14T00:00:00Z,106.7955 sum=23424.8518
+performance cycling speed week all bars: n=185 first=2012-08-13T23:00:00Z,147.3271 last=2013-02-14T00:00:00Z,132.7030 sum=23855.2819
 history cycling speed week all cumulative: n=2 first=464670.0000,17.3340 last=498120.0000,17.4528 sum=34.7868
 history cycling speed week all cumulative: n=2 first=466608.0000,19.8972 last=498771.0000,20.8368 sum=40.7340
 history cycling speed week all cumulative: n=4 first=112557.0000,16.7112 last=414701.0000,17.2053 sum=67.7301
@@ -886,8 +886,8 @@ period cycling heartrate week all bars: 2011-08-20T23:00:00Z
 period cycling heartrate week all bars: 2011-08-13T23:00:00Z
 period cycling heartrate week all bars: 2011-08-06T23:00:00Z
 histogram cycling heartrate week all bars: n=24 first=89.0000,1.0000 last=164.7083,0.0000 sum=137.0000
-performance cycling heartrate week all bars: n=184 first=2012-08-15T06:25:51Z,578.0595 last=2013-02-14T06:25:51Z,698.6920 sum=62405.0656
-performance cycling heartrate week all bars: n=184 first=2012-08-15T06:25:51Z,899.1312 last=2013-02-14T06:25:51Z,973.7645 sum=67171.2151
+performance cycling heartrate week all bars: n=185 first=2012-08-13T23:00:00Z,546.3194 last=2013-02-14T00:00:00Z,698.6920 sum=63101.6134
+performance cycling heartrate week all bars: n=185 first=2012-08-13T23:00:00Z,975.1153 last=2013-02-14T00:00:00Z,973.7645 sum=68481.1911
 history cycling heartrate week all cumulative: n=1 first=285577.0000,137.0000 last=285577.0000,137.0000 sum=137.0000
 history cycling heartrate week all cumulative: n=1 first=329660.0000,153.0000 last=329660.0000,153.0000 sum=153.0000
 history cycling heartrate week all cumulative: n=2 first=464670.0000,138.0000 last=498120.0000,144.5000 sum=282.5000

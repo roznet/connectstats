@@ -22,6 +22,7 @@
 
 #import "GCHistoryFieldSummaryDataHolder.h"
 #import "GCHistoryFieldSummaryStats.h"
+#import "GCHistoryPerformanceAnalysis.h"
 
 #import "GCTestsSamples.h"
 #import "GCTestsHelper.h"
