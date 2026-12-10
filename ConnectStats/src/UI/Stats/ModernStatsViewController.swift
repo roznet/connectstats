@@ -12,9 +12,9 @@ import RZUtils
 /// The modern stats tab (`designs/ui-modernization.md` §5.3): hosts `StatsScreen`.
 /// iPhone tab bar only; the iPad split view keeps the legacy stats.
 ///
-/// The drill-downs are the legacy screens for now (summary page, one-field screen,
-/// cumulative graph), pushed with the screen's `GCStatsMultiFieldConfig` from the
-/// analysis cards and the Fields view.
+/// The analysis cards push the legacy screens for now (summary page, cumulative graph)
+/// with the screen's `GCStatsMultiFieldConfig`; the Fields view pushes the modern one-field
+/// screen (`OneFieldScreen`).
 @objc(GCModernStatsViewController)
 final class ModernStatsViewController: UIViewController {
 
@@ -89,11 +89,12 @@ final class ModernStatsViewController: UIViewController {
         }
     }
 
+    /// The modern one-field screen, with the Fields view's slicing.
     private func openField(_ key: String) {
         guard let field = store.field(forKey: key) else { return }
-        let controller = GCModernStatsBridge.fieldStatisticsController(config: store.config, field: field,
-                                                                       allFields: store.allFields)
-        navigationController?.pushViewController(controller, animated: true)
+        let oneField = OneFieldStore(field: field, allFields: store.allFields, controls: store.controls,
+                                     base: store.config, organizer: GCAppGlobal.organizer())
+        navigationController?.pushViewController(ModernOneFieldViewController(store: oneField), animated: true)
     }
 
     /// The activity list on one period, as a legacy calendar row does.
