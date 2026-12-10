@@ -28,7 +28,8 @@ import UIKit
 import SafariServices
 import RZUtils
 
-/// Root of the settings tab when the modern UI is on (`GCTabBarController`), iPhone only.
+/// Root of the settings tab when the modern UI is on (`GCTabBarController`); on iPad, pushed
+/// in the list column (`GCSplitViewController`).
 /// Hosts `SettingsScreen` and pushes the sub-screens.
 @objc(GCModernSettingsViewController)
 final class ModernSettingsViewController: UIViewController {
@@ -76,7 +77,7 @@ final class ModernSettingsViewController: UIViewController {
         store.reload()
     }
 
-    /// First run or incomplete profile (`GCTabBarController`): the services screen.
+    /// First run or incomplete profile (`showSettingsServices`): the services screen.
     @objc func showServices() {
         loadViewIfNeeded()
         open(.services)
