@@ -153,7 +153,11 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
         return nil;
     }
     size_t range = (size_t)days + 1;
-    double * values = calloc(range, sizeof(double));
+    NSMutableData * buffer = [NSMutableData dataWithLength:range * sizeof(double)];
+    if (buffer == nil) {
+        return nil;
+    }
+    double * values = (double*)buffer.mutableBytes;
     for (GCStatsDataPoint * point in serie) {
         NSDate * day = [calendar startOfDayForDate:point.date];
         NSInteger index = [calendar components:NSCalendarUnitDay fromDate:firstDay toDate:day options:0].day;
@@ -162,31 +166,43 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
         }
     }
     GCStatsDataSerie * rv = RZReturnAutorelease([[GCStatsDataSerie alloc] init]);
-    double first_x = firstDay.timeIntervalSinceReferenceDate;
     for (size_t i = 0; i < range; i++) {
-        // One point per day a day apart, so the moving averages see the same number of
-        // days on each side of a daylight saving change. A day with no activity is a
-        // load of 0 (no value point), as before.
-        double x = first_x + kOneDayTimeInterval * i;
+        // The start of each calendar day (23 or 25 h apart around a daylight saving
+        // change). A day with no activity is a load of 0 (no value point), as before.
+        NSDate * day = [calendar dateByAddingUnit:NSCalendarUnitDay value:(NSInteger)i toDate:firstDay options:0];
+        double x = day.timeIntervalSinceReferenceDate;
         if (values[i] != 0.) {
             [rv addDataPointWithX:x andY:values[i]];
         }else{
             [rv addDataPointNoValueWithX:x];
         }
     }
-    free(values);
     return rv;
 }
 
++(GCStatsDataSerie*)dailyMovingAverageOf:(GCStatsDataSerie*)serie days:(NSUInteger)days{
+    if (days == 0) {
+        return [serie movingAverageForUnit:0.];
+    }
+    // The window was days x 24 h on points exactly 24 h apart: each day and the `days`
+    // before it. Calendar days are 23 to 25 h long, so half a day of slack keeps exactly
+    // those days in the window on either side of a daylight saving change.
+    return [serie movingAverageForUnit:days * kOneDayTimeInterval + kOneDayTimeInterval / 2.];
+}
+
 -(GCStatsDataSerie*)adjustSerie:(GCStatsDataSerie*)serie shift:(GCLagPeriod*)period{
+    NSCalendar * calendar = [GCAppGlobal calculationCalendar];
     // From the start of the day of fromDate: the daily points are at the start of their day.
-    double from_x = self.fromDate ? [[GCAppGlobal calculationCalendar] startOfDayForDate:self.fromDate].timeIntervalSinceReferenceDate : 0.;
+    double from_x = self.fromDate ? [calendar startOfDayForDate:self.fromDate].timeIntervalSinceReferenceDate : 0.;
     double to_x = (serie.lastObject).x_data;
     NSUInteger shift = period ? period.numberOfDays : 0;
     GCStatsDataSerie * rv = [[[GCStatsDataSerie alloc] init] autorelease];
     for (GCStatsDataPoint * point in serie) {
-        //double x_data = [[point.date dateByAddingTimeInterval:(shift*GC_ONE_DAY)] timeIntervalSinceReferenceDate];
-        double x_data = point.x_data + (shift*kOneDayTimeInterval);
+        // Shifted by calendar days, so a shifted point is still the start of a day.
+        double x_data = point.x_data;
+        if (shift > 0) {
+            x_data = [calendar dateByAddingUnit:NSCalendarUnitDay value:(NSInteger)shift toDate:point.date options:0].timeIntervalSinceReferenceDate;
+        }
         if (x_data >= from_x && x_data <= to_x) {
             [rv addDataPointWithX:x_data andY:point.y_data];
         }
@@ -224,8 +240,8 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
         serie.serie = [GCHistoryPerformanceAnalysis dailySumsOf:serie.serie calendar:[GCAppGlobal calculationCalendar]];
         self.serie = serie;
         
-        self.longTermSerie = [GCStatsDataSerieWithUnit dataSerieWithUnit:serie.unit andSerie:[serie.serie movingAverageForUnit:self.longTermPeriod.timeInterval]];
-        self.shortTermSerie = [GCStatsDataSerieWithUnit dataSerieWithUnit:serie.unit andSerie:[serie.serie movingAverageForUnit:self.shortTermPeriod.timeInterval]];
+        self.longTermSerie = [GCStatsDataSerieWithUnit dataSerieWithUnit:serie.unit andSerie:[GCHistoryPerformanceAnalysis dailyMovingAverageOf:serie.serie days:self.longTermPeriod.numberOfDays]];
+        self.shortTermSerie = [GCStatsDataSerieWithUnit dataSerieWithUnit:serie.unit andSerie:[GCHistoryPerformanceAnalysis dailyMovingAverageOf:serie.serie days:self.shortTermPeriod.numberOfDays]];
         self.longTermSerie.serie = [self adjustSerie:self.longTermSerie.serie shift:self.shortTermPeriod];
         self.shortTermSerie.serie= [self adjustSerie:self.shortTermSerie.serie shift:nil];
     }

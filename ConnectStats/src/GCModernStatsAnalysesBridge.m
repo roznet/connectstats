@@ -89,6 +89,8 @@
 @property (nonatomic,retain) NSArray<GCActivity*>* activities;
 @property (nonatomic,readwrite) gcModernRebuildStage stage;
 @property (nonatomic,assign) BOOL attached;
+/// The month's activities whose tracks this rebuild asked to download.
+@property (nonatomic,retain) NSArray<GCActivity*>* downloading;
 @end
 
 @implementation GCModernBestRollingRebuild
@@ -114,6 +116,7 @@
     [_field release];
     [_month release];
     [_activities release];
+    [_downloading release];
     [super dealloc];
 }
 
@@ -160,15 +163,18 @@
     [GCAppGlobal derived].pauseCalculation = true;
     RZLog(RZLogInfo, @"rebuild %@: download stage", serie.key);
     NSArray<GCActivity*>*contained = [serie containedActivitiesIn:self.activities];
-    BOOL some = false;
+    NSMutableArray<GCActivity*>* downloading = [NSMutableArray array];
     for (GCActivity * act in contained) {
         if( [act trackPointsRequireDownload] ){
-            // Starts the download, as the legacy screen.
-            [act trackpoints];
-            some = true;
+            [downloading addObject:act];
         }
     }
-    if( ! some ){
+    self.downloading = downloading;
+    for (GCActivity * act in downloading) {
+        // Starts the download, as the legacy screen.
+        [act trackpoints];
+    }
+    if( downloading.count == 0 ){
         [self calculate];
     }
 }
@@ -206,16 +212,36 @@
         return;
     }
     // Retained until the block ran: the store may drop the rebuild once it is done.
-    [self retain];
+    RZRetain(self);
     dispatch_async(dispatch_get_main_queue(), ^(){
-        if( self.stage == gcModernRebuildStageDownload && webEnd ){
-            // Downloads are over (or failed): calculate with the tracks there are.
+        if( self.stage == gcModernRebuildStageDownload && webEnd && [self downloadsOver] ){
             [self calculate];
         }else if( self.stage == gcModernRebuildStageCalculate && derivedEnd ){
             [self finish];
         }
-        [self release];
+        RZRelease(self);
     });
+}
+
+/// The tracks this rebuild asked for are all there, or the web queue is idle so none
+/// still missing will arrive (a failed download): calculate with the tracks there are.
+/// Any other request ending while ours are queued leaves the rebuild downloading.
+-(BOOL)downloadsOver{
+    NSUInteger missing = 0;
+    for (GCActivity * act in self.downloading) {
+        if( [act trackPointsRequireDownload] ){
+            missing++;
+        }
+    }
+    if( missing == 0 ){
+        return true;
+    }
+    if( ! [[GCAppGlobal web] isProcessing] ){
+        RZLog(RZLogWarning, @"rebuild %@ %@: %@ of %@ tracks not downloaded, calculating without them",
+              self.field, self.month, @(missing), @(self.downloading.count));
+        return true;
+    }
+    return false;
 }
 
 @end

@@ -381,9 +381,35 @@ final class GCTestModernStatsAnalysisScreens: XCTestCase {
         let points = (0..<Int(sums.count())).compactMap { sums[UInt($0)] }
         XCTAssertEqual(points.map(\.y_data), [15, 7, 0, 3])
         XCTAssertEqual(points.map(\.hasValue), [true, true, false, true], "the rest day is no value, worth 0")
-        XCTAssertEqual(points[0].date(), london.startOfDay(for: at(27, 8)), "at the start of the calendar day")
+        // Every point at the start of its own calendar day, also after the clock change
+        // (the 29th lasts 23 h).
+        XCTAssertEqual(points.map { $0.date() }, [27, 28, 29, 30].map { london.startOfDay(for: at($0, 12)) })
         let gaps = zip(points.dropFirst(), points).map { $0.x_data - $1.x_data }
-        XCTAssertEqual(gaps, [86_400, 86_400, 86_400], "a day apart, across the clock change")
+        XCTAssertEqual(gaps, [86_400, 86_400, 82_800])
         XCTAssertNil(GCHistoryPerformanceAnalysis.dailySums(of: try XCTUnwrap(GCStatsDataSerie()), calendar: london))
+    }
+
+    /// A week's moving average holds the day and the 7 before it across the October clock
+    /// change (a 25 h day): a load on the 20th still counts on the 27th, not on the 28th.
+    func testPerformanceMovingAverageAcrossDaylightSaving() throws {
+        var london = Calendar(identifier: .gregorian)
+        london.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+        func at(_ day: Int) -> Date {
+            // October 2026: clocks go back on Sunday the 25th.
+            london.date(from: DateComponents(year: 2026, month: 10, day: day, hour: 9))!
+        }
+        let serie = try XCTUnwrap(GCStatsDataSerie())
+        serie.addDataPoint(with: at(13), andValue: 1)
+        serie.addDataPoint(with: at(20), andValue: 8)
+        serie.addDataPoint(with: at(30), andValue: 1)
+        let sums = try XCTUnwrap(GCHistoryPerformanceAnalysis.dailySums(of: serie, calendar: london))
+        let average = try XCTUnwrap(GCHistoryPerformanceAnalysis.dailyMovingAverage(of: sums, days: 7))
+        func value(_ day: Int) -> Double? {
+            let x = london.startOfDay(for: at(day)).timeIntervalSinceReferenceDate
+            return (0..<Int(average.count())).compactMap { average[UInt($0)] }.first { $0.x_data == x }?.y_data
+        }
+        XCTAssertEqual(try XCTUnwrap(value(27)), 1, accuracy: 1e-9, "8 over the 8 days 20 to 27")
+        XCTAssertEqual(try XCTUnwrap(value(28)), 0, accuracy: 1e-9, "the 20th is out of the window")
+        XCTAssertEqual(try XCTUnwrap(value(21)), 8.0 / 8, accuracy: 1e-9, "14 to 21, before the change")
     }
 }
