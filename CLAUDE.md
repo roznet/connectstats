@@ -12,10 +12,11 @@ Start with `designs/INDEX.md`. It maps the modules to their design docs.
 | `ConnectStats/src/` | App code (Obj-C + Swift), shared by the iOS targets |
 | `FitFileExplorer/` | macOS FIT file explorer |
 | `ConnectStatsTests/`, `FitFileExplorerTests/` | Unit tests |
+| `ConnectStatsUITests/` | UI tests (modern UI) and the invented showcase fixture they run on |
 | `HealthStats/` | Abandoned app: no shared scheme, don't build or fix it; to be removed |
 | `connectstatstestapp/` | Test-harness target, not shipped |
 | `designs/` | Design docs (architecture, data model, services, DB schema, types) |
-| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`) and `check_pbxproj.py` (checks a hand-edited project file without Xcode) |
+| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots) and `check_pbxproj.py` (checks a hand-edited project file without Xcode) |
 
 Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, GoogleMaps, …).
 Resolved versions are committed in
@@ -32,9 +33,14 @@ xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStats \
   -destination 'generic/platform=iOS Simulator' build
 xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStats \
   -destination 'platform=iOS Simulator,name=iPhone 17' test     # ~109 tests
+xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test     # UI journeys, minutes
 xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   -destination 'platform=macOS' test
 ```
+
+- UI tests and App Store screenshots run on an invented fixture, never real data
+  (`designs/ui-testing.md`). Screenshots: `python3 scripts/ios_screenshots.py`.
 
 - Tests must run **signed**: the profile tests use the keychain and fail with
   `OSStatus -34018` when built with `CODE_SIGNING_ALLOWED=NO`.

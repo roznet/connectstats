@@ -51,6 +51,7 @@ struct TrackGraphScreen: View {
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
         }
+        .accessibilityIdentifier("trackGraph")
         .background(Theme.Color.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

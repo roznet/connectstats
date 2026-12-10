@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>config_current_profile</key>
+	<integer>0</integer>
+	<key>config_last_used_version</key>
+	<integer>1</integer>
+	<key>config_modern_ui</key>
+	<integer>1</integer>
+	<key>config_profiles</key>
+	<array>
+		<dict>
+			<key>config_refresh_startup</key>
+			<false/>
+			<key>profile_db_path</key>
+			<string>activities.db</string>
+			<key>profile_login_name</key>
+			<string></string>
+			<key>profile_name</key>
+			<string>Default</string>
+		</dict>
+	</array>
+	<key>config_unit_system</key>
+	<integer>1</integer>
+</dict>
+</plist>

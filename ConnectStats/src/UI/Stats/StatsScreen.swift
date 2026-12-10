@@ -48,6 +48,7 @@ struct StatsScreen: View {
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
         }
+        .accessibilityIdentifier("statsScreen")
         .background(Theme.Color.background)
         .safeAreaInset(edge: .top, spacing: 0) {
             StatsControlBar(store: store, showOptions: $showOptions)

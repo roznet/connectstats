@@ -203,8 +203,8 @@ git diff {last_tag}..HEAD -- ConnectStats/src | grep -E '^\+.*(print\(|NSLog\(|T
 
 ### 2g — Unit tests (blocking)
 
-The `ConnectStats` scheme's test action runs `ConnectStatsXCTests` (there is no
-UI test suite): 109 tests, ~55 s on the MacBook with warm DerivedData
+The `ConnectStats` scheme's test action runs `ConnectStatsXCTests` (the UI tests are
+a separate scheme, 2g-bis): 109 tests, ~55 s on the MacBook with warm DerivedData
 (2026-11-21); a cold build takes several minutes, so run it with
 `run_in_background: true`:
 
@@ -227,6 +227,28 @@ build.
 (Pick another device from `xcrun simctl list devices available` if that name is
 gone; use a job/scratch dir if `$CLAUDE_JOB_DIR` is unset.) On failure, stop and
 show the failing tests. Retry once on a simulator-boot flake before calling it real.
+
+### 2g-bis — UI smoke tests (blocking)
+
+The `ConnectStatsUITests` scheme runs the modern UI journeys on the invented showcase
+fixture (`designs/ui-testing.md`): list, detail, map, track graph, laps, and on iPhone
+stats, calendar and settings. Several minutes, so `run_in_background: true`. Run it on
+one iPhone and the iPad (the iPad layout is the split view):
+
+```bash
+for D in 'iPhone 17' 'iPad Pro 13-inch (M5)'; do
+  R="$CLAUDE_JOB_DIR/tmp/release-ui-$(echo $D | tr -cd 'A-Za-z0-9').xcresult"; rm -rf "$R"
+  xcodebuild test -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
+    -destination "platform=iOS Simulator,name=$D" -resultBundlePath "$R" \
+    > "$R.log" 2>&1; echo "$D rc=$?"
+  xcrun xcresulttool get test-results summary --path "$R"
+done
+```
+
+The store journey (`ScreenshotUITests`) is skipped here; it runs only from
+`scripts/ios_screenshots.py`. iPad skips the stats, calendar and settings journeys
+(legacy there until #124). On failure, read the failing step's message and the
+screenshot in the result bundle before blaming a slow simulator.
 
 ### 2h — App Store Connect state (if `asc.py` is set up)
 
@@ -377,6 +399,22 @@ Ask before `git push origin master` and `git push origin {X.Y}` (add `--force`
 for a moved tag). Pushing the bump commit may trigger Xcode Cloud if a workflow
 is set to start on `master`.
 
+## Step 7b — App Store screenshots (opt-in)
+
+Ask: "Update the App Store screenshots? (recapture ~10 min, then uploaded with the
+staging)". Only for a release that shows the modern UI (the screenshots are of the
+modern UI only). On yes:
+
+```bash
+python3 scripts/ios_screenshots.py --if-changed --wait
+```
+
+It captures iPhone 6.3", iPhone 6.9" and iPad 13" from the showcase fixture into
+`build/appstore-screenshots/<device>/light/NN-screen.png`, or skips when nothing on
+screen changed since the last capture (`manifest.json`). Show the user two or three of
+the PNGs (Read them) before staging. A run missing a screen fails: fix the journey, don't
+upload a short set. Then add `--screenshots build/appstore-screenshots` to Step 8.
+
 ## Step 8 — Stage on App Store Connect
 
 Skip to the manual route in Step 9 if `asc.py` isn't set up.
@@ -388,7 +426,11 @@ python3 scripts/asc.py stage \
   --version {X.Y} --build {N} \
   --archive "$ARCHIVE_PATH" \
   --notes-file release-notes/ios-{X.Y}.txt
+  # + --screenshots build/appstore-screenshots   if Step 7b said yes
 ```
+
+With `--screenshots`, sets that already match are left alone, and the screenshots are
+checked before anything changes, so a bad capture can't block the build upload.
 
 Offer `--dry-run` first. For a brand-new version (the usual case) the dry run
 can't create the version, so it skips What's New / review notes and just prints
@@ -410,7 +452,8 @@ that `isGarminSimulatorAccount` accepts.
 ## Step 9 — Report
 
 - Pre-flight checklist (with any WARNs the user accepted)
-- Test result (count, duration)
+- Test result (count, duration), unit and UI
+- Screenshots: recaptured / unchanged / not asked, and uploaded or not
 - Archive path, version, build
 - Tag created / moved, and whether commits and tag were pushed
 - The approved release notes
