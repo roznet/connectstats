@@ -24,6 +24,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Theme/MetricFormatter.swift` | The only `GCNumberWithUnit` → text path (`FormattedMetric`) |
 | `Bridge/ModelObserver.swift` | `RZChildObject` + notifications → coalesced `AsyncStream<ModelChange>` |
 | `Bridge/ModernUI.swift` | `CONFIG_MODERN_UI` switch for the whole app (`@objc GCModernUI`) |
+| `Bridge/SplitPlacement.swift` | iPad: which split column each modern calendar, stats, settings screen goes in, and moving a controller between columns (`@objc GCSplitPlacement`) |
 | `ViewModels/ActivityRowModel.swift` | Row view model |
 | `ViewModels/ActivityRowBuilder.swift` | `ActivityRowInput` (read from `GCActivity`), `ActivityRowBuilder`, `L10n` |
 | `ViewModels/PeriodSummary.swift` | `PeriodTotals.week` (wraps `GCHistoryAggregatedStats`), `PeriodSummaryBuilder` |
@@ -388,8 +389,8 @@ lengths with their stroke, and the strokes colour the chart.
 
 ## Stats screen (issue #123, first PR)
 
-iPhone tab bar only, behind the same switch (`GCTabBarController.statsRootViewController`,
-tab index 2). The iPad split view keeps the legacy stats.
+Behind the same switch: iPhone stats tab (`GCTabBarController.statsRootViewController`,
+tab index 2); on iPad, the detail column (see "iPad").
 
 - **State.** `StatsControls` is a value copy of `GCStatsMultiFieldConfig` (type, exact or
   primary type, view, period, lookback, period type, comparison, graph, list search). The store
@@ -454,16 +455,44 @@ tab index 2). The iPad split view keeps the legacy stats.
   `kNotifySettingsChange` like the tab bar (new navigation controllers, old stacks emptied
   first), deferred to the next run loop, and pushes Settings back if it was showing: the
   switch lives in Settings, which sits in the list column on iPad.
-- Calendar, stats and settings stay the **legacy** screens: SF Symbol buttons on the modern
-  list's left bar push calendar and settings in the list column, stats in the detail column
-  (as the legacy iPad buttons). `focusOnStatsSummary` was a no-op on iPad; with the modern UI
-  it shows the stats (the list's "this week" card calls it).
-- `focusOn*`, `beginRefreshing`, `login`, `logout` and the first-run settings push reach the
-  modern screens; the legacy branches are unchanged. The detail's left button is the split
-  view's `displayModeButtonItem`. The two columns' navigation controllers are kept in
-  properties: a collapsed split (narrow window) lists only the primary in `viewControllers`.
-- The final iPad shell (three columns, sidebar with list, stats, calendar, settings,
-  `ui-modernization.md` §4.5) comes with phase 5 (#124).
+- **Modern calendar, stats and settings (issue #124, iPad PR).** SF Symbol buttons on the
+  modern list's left bar open `GCModernCalendarViewController`, `GCModernStatsViewController`
+  and `GCModernSettingsViewController`, created on first use and kept (state survives between
+  visits), dropped when the switch goes off. `focusOnStatsSummary` (stats button, "this
+  week" card) opens the modern stats; it stays a no-op on the legacy iPad.
+- **Where each goes (`GCSplitPlacement`, decided unattended, owner asked for no three-column
+  shell):** calendar and settings in the **list column**, stats in the **detail column**,
+  the same places as the legacy iPad buttons. Calendar and settings are phone-width screens
+  (month grid, form) and fit the list column; the calendar then sits beside the detail, so
+  a tapped activity opens next to it. The stats dashboard and its legacy drill-downs need
+  the width. Not full screen: a modal stats would hide the detail a record tap opens.
+- **Collapsed** (slide over, narrow split screen; checked with a compact trait override):
+  only the list column is on screen and the detail column's navigation controller sits in
+  its stack, so every screen goes in the list column, `showModernDetail` brings the detail
+  back on top (or shows it with `showDetailViewController:` if it was popped), and
+  `currentNavigationController` is the list column (requests present Strava's OAuth page
+  from it). The legacy branches are unchanged. `GCSplitPlacement.show` moves a controller
+  out of the other column's stack first (stats opened collapsed, then expanded); a stats
+  pushed in the list column while collapsed stays there until the button is pressed again.
+- **Orientation:** the app is landscape only on iPad (`UISupportedInterfaceOrientations~ipad`),
+  so there is no portrait layout to check; narrow widths come from multitasking.
+- The calendar's month view is capped at 420 pt wide (`CalendarScreen.maxMonthWidth`):
+  wider, `UICalendarView` shows the edges of the neighbouring months (500 pt already does).
+- A record or calendar activity tap goes through `focusOnActivityId`: it pops the detail
+  column to the detail, so stats close; the stats button brings them back as they were.
+  "Show the activities" (calendar card) and stats periods go through `focusOnListWithFilter`:
+  the list column pops back to the filtered list.
+- Switch turned off or on in Settings (legacy or modern): `swapColumns` pushes the settings
+  of the new mode back in the list column.
+- `focusOn*`, `beginRefreshing`, `login`, `logout` and the first-run services screen
+  (`showSettingsServices`, modern or legacy settings) reach the modern screens; the legacy
+  branches are unchanged. The detail's and stats' left button is the split view's
+  `displayModeButtonItem`. The two columns' navigation controllers are kept in properties:
+  a collapsed split lists only the primary in `viewControllers`.
+- None of the modern calendar, stats or settings code uses `tabBarController`; the tab
+  re-selection hook (`showCurrentActivity` on the calendar) is called by the calendar button.
+- The three-column shell (`ui-modernization.md` §4.5) is not built: two columns kept on the
+  owner's decision (2026-12-10).
 
 ## No cut-over yet (decided with Brice, 2026-12-03)
 
@@ -475,11 +504,12 @@ PR before #124 deletes a legacy screen or makes a modern one the default.
 ## Not here yet
 
 SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, the
-three-column iPad shell, the modern stats full screens (#123 part 2 step 2).
+three-column iPad shell (not planned for now, see "iPad"), the modern stats full screens
+(#123 part 2 step 2).
 
 ## Calendar and settings (issue #124)
 
-- iPhone only; iPad keeps the legacy calendar and settings until the iPad pass.
+- iPhone tab bar and iPad split view (list column, see "iPad").
 - `GCTabBarController` swaps the calendar (index 3) and settings (index 4) roots on the
   switch like the list. First-run flows open the services screen through
   `showSettingsServices`, which works with either root.

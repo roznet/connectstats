@@ -234,7 +234,7 @@ static const NSUInteger kTabIndexSettings = 4;
 }
 
 /// The stats tab's root: the modern stats screen when the modern UI is on (tester builds
-/// only, iPhone tab bar; the iPad split view keeps its own). The legacy controller is still
+/// only; the iPad split view opens its own from the list). The legacy controller is still
 /// created and set up, as for the list and the detail.
 -(UIViewController*)statsRootViewController{
     if (GCModernUI.isEnabled) {
@@ -244,7 +244,7 @@ static const NSUInteger kTabIndexSettings = 4;
 }
 
 /// The calendar tab's root: the modern calendar when the modern UI is on (tester builds
-/// only, iPhone tab bar). The legacy Kal controller is still created and set up.
+/// only). The legacy Kal controller is still created and set up.
 -(UIViewController*)calendarRootViewController{
     if (GCModernUI.isEnabled) {
         return RZReturnAutorelease([[GCModernCalendarViewController alloc] init]);
@@ -253,8 +253,7 @@ static const NSUInteger kTabIndexSettings = 4;
 }
 
 /// The settings tab's root: the modern settings when the modern UI is on (tester builds
-/// only, iPhone tab bar). The legacy controller is still created: iPad and the first-run
-/// flow use it.
+/// only). The legacy controller is still created: the first-run flow uses it in legacy mode.
 -(UIViewController*)settingsRootViewController{
     if (GCModernUI.isEnabled) {
         return RZReturnAutorelease([[GCModernSettingsViewController alloc] init]);

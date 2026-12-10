@@ -42,6 +42,8 @@
 		A4BB89761A1EEE9C7C6F521B /* ModelObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */; };
 		9B1BF507619E15E4D74E577D /* ModernUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B4F22C7A16601DDAF63043 /* ModernUI.swift */; };
 		B6EC5847691787DC65C22711 /* ModernUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B4F22C7A16601DDAF63043 /* ModernUI.swift */; };
+		BC06AE5860D1CCA2CB06935B /* SplitPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */; };
+		0644B38A25D2BEAEDD1814E8 /* SplitPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */; };
 		9726A3AA2F46364734DE042A /* ActivityRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */; };
 		8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */; };
 		29178B14774681641C337EF3 /* CalendarStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91C253B8E59290ADA3278B86 /* CalendarStats.swift */; };
@@ -1468,6 +1470,7 @@
 		D24E3CA179D8463F33D3FD6E /* MetricFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricFormatter.swift; sourceTree = "<group>"; };
 		424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelObserver.swift; sourceTree = "<group>"; };
 		B2B4F22C7A16601DDAF63043 /* ModernUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernUI.swift; sourceTree = "<group>"; };
+		8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPlacement.swift; sourceTree = "<group>"; };
 		C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRowModel.swift; sourceTree = "<group>"; };
 		91C253B8E59290ADA3278B86 /* CalendarStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStats.swift; sourceTree = "<group>"; };
 		FBF2C7135E2FEBCB58ACCC14 /* CalendarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStore.swift; sourceTree = "<group>"; };
@@ -2572,6 +2575,7 @@
 			children = (
 				424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */,
 				B2B4F22C7A16601DDAF63043 /* ModernUI.swift */,
+				8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */,
 			);
 			path = Bridge;
 			sourceTree = "<group>";
@@ -5510,6 +5514,7 @@
 				7EDE6A6F3604F473367ED540 /* MetricFormatter.swift in Sources */,
 				A4BB89761A1EEE9C7C6F521B /* ModelObserver.swift in Sources */,
 				B6EC5847691787DC65C22711 /* ModernUI.swift in Sources */,
+				BC06AE5860D1CCA2CB06935B /* SplitPlacement.swift in Sources */,
 				4714948B0920FE73460415CC /* ActivityRowModel.swift in Sources */,
 				970BAE4847A9796CE52D63FF /* PeriodSummary.swift in Sources */,
 				C44EDC62DF8A9CD9A4225737 /* DayMarkersBuilder.swift in Sources */,
@@ -5901,6 +5906,7 @@
 				8F958B7806C6525FE54A28F0 /* MetricFormatter.swift in Sources */,
 				9B1CE42570244B3BE195198F /* ModelObserver.swift in Sources */,
 				9B1BF507619E15E4D74E577D /* ModernUI.swift in Sources */,
+				0644B38A25D2BEAEDD1814E8 /* SplitPlacement.swift in Sources */,
 				9726A3AA2F46364734DE042A /* ActivityRowModel.swift in Sources */,
 				8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */,
 				5235868D2AD6DC8D529FAB97 /* DayMarkersBuilder.swift in Sources */,
