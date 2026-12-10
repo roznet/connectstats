@@ -500,6 +500,11 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                 _ = self?.tryFocus()
             }
+            // past the deadline tryFocus gives up and removes the observers, even if no
+            // organizer notification comes to trigger it
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.focusTimeout + 1.0) { [weak self] in
+                _ = self?.tryFocus()
+            }
         }
     }
 

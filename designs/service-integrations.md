@@ -389,7 +389,7 @@ The earlier cache mode (`downloadAndCache` / `processCache`, used when the organ
 ### Notifications in the app
 
 - Tap (`GCNotificationRouter`): opens the activity for `activity_id` (`GCService.activityIdFromServiceId`), as soon as it is in the organizer (waits up to 60 s for the load or the refresh to bring it).
-- In the foreground: banner, list and sound; the background sync runs as for any push.
+- In the foreground: banner, list and sound (only for users who granted sound: permission asked before this version was alert and badge only); the background sync runs as for any push.
 - Badge: set by the server, cleared when the scene becomes active.
 - Permission: asked when the user turns notifications on or signs in (`register(prompt: true)`), never at launch. At launch, an authorized app re-registers for its token.
 - Turning notifications off sends the disabled state to the server at once.
