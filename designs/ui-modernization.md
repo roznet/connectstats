@@ -597,7 +597,7 @@ Not caused by this plan, but worth fixing early because the new shell relies on 
 
 | # | Issue | Where |
 |---|---|---|
-| P1 | Scene delegate does not implement `windowScene(_:performActionFor:)` or `scene(_:continue:)`. With the scene lifecycle, quick actions and Spotlight continuation probably never reach the AppDelegate handlers. | `GCAppSceneDelegate.swift`, `GCAppDelegate.m:267-347` |
+| P1 | **Fixed (2026-12).** Scene delegate did not implement `windowScene(_:performActionFor:)` or `scene(_:continue:)`, so quick actions and Spotlight never reached the AppDelegate handlers. It now forwards both, and handles the item or activity that cold-launched the app (from the connection options) in `sceneDidBecomeActive`, after the summary is loaded. | `GCAppSceneDelegate.swift`, `GCAppDelegate.m:267-347` |
 | P2 | `ios13Skin` and `ios14Skin` set `skinName = kGCSkinNameDark`. | `GCViewConfigSkin.m:531, :718` |
 | P3 | Quick action "calendar" has an empty handler. | `GCAppDelegate.m:332-347` |
 | P4 | Search syntax comments promise `and`/`or`, `this`/`last`, `morning`/`evening`, which are not implemented. | `GCActivitySearch.m` |
