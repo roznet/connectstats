@@ -65,6 +65,7 @@ struct ActivityFullMapView: View {
             }
             .padding(Theme.Spacing.m)
         }
+        .accessibilityIdentifier("fullMap")
         .background(Theme.Color.background)
         .navigationTitle(L10n.string("ui.detail.map"))
         .navigationBarTitleDisplayMode(.inline)

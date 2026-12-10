@@ -38,6 +38,7 @@ extension GCAppDelegate {
     }
 
     @objc func startSuccessfulSwift() {
+        guard !UITestFixture.isActive else { return }
         Task { @MainActor in
             let prompt = GCAppDelegate.reviewPrompt
             guard prompt.shouldPrompt() else { return }

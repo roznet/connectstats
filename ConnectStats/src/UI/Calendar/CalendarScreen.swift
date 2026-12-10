@@ -66,6 +66,7 @@ struct CalendarScreen: View {
             case .stats: stats
             }
         }
+        .accessibilityIdentifier("calendarScreen")
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)

@@ -1,0 +1,159 @@
+//  MIT License
+//
+//  Created on 10/12/2026 for ConnectStats
+//
+//  Copyright (c) 2026 Brice Rosenzweig
+//
+//  Permission is hereby granted, free of charge, to any person obtaining a copy
+//  of this software and associated documentation files (the "Software"), to deal
+//  in the Software without restriction, including without limitation the rights
+//  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+//  copies of the Software, and to permit persons to whom the Software is
+//  furnished to do so, subject to the following conditions:
+//
+//  The above copyright notice and this permission notice shall be included in all
+//  copies or substantial portions of the Software.
+//
+//  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+//  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+//  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+//  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+//  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+//  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+//  SOFTWARE.
+//
+
+import Foundation
+import RZUtilsSwift
+
+/// Fixture mode for the UI tests and the App Store screenshots (issue #152,
+/// `designs/ui-testing.md`).
+///
+/// Launched with `CS_UITEST=1` and `CS_FIXTURE=<folder>`, a Debug build replaces its
+/// Documents folder with the fixture (an `activities.db`, its `track_<id>.db` files and a
+/// `settings.plist`) before anything reads it, and starts as if that data had always been
+/// there, with no service calls and no permission prompts. The folder is a path on the Mac:
+/// a simulator app can read it, so nothing is added to the app bundle.
+///
+/// A Release build never reads the environment: `isActive` is always false there.
+@objc(GCUITestFixture)
+final class UITestFixture: NSObject {
+
+    static let activeKey = "CS_UITEST"
+    static let folderKey = "CS_FIXTURE"
+
+    /// True only in a Debug build launched by a UI test. Gates every network, login,
+    /// notification and rating call made at startup.
+    @objc static let isActive: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment[activeKey] == "1"
+        #else
+        return false
+        #endif
+    }()
+
+    /// First thing in `didFinishLaunching`: install the fixture if the launch asks for it.
+    /// A fixture that can't be installed stops the app: a UI test must never run on
+    /// whatever data the simulator happened to have.
+    @objc static func installIfRequested() {
+        #if DEBUG
+        guard isActive else { return }
+        guard let path = ProcessInfo.processInfo.environment[folderKey], !path.isEmpty else {
+            fatalError("\(activeKey)=1 without \(folderKey)")
+        }
+        let documents = URL(fileURLWithPath: RZFileOrganizer.writeableFilePath(nil))
+        do {
+            let days = try install(from: URL(fileURLWithPath: path), into: documents, now: Date(), calendar: Calendar.current)
+            RZSLog.info("UI test fixture installed from \(path), dates moved by \(days) days")
+        } catch {
+            fatalError("UI test fixture \(path): \(error)")
+        }
+        #endif
+    }
+}
+
+#if DEBUG
+extension UITestFixture {
+
+    enum FixtureError: Error {
+        case missing(String)
+        case database(String)
+    }
+
+    /// Replace everything in `documents` with the fixture files, then move the dates so the
+    /// newest activity is today. Returns the number of days the dates moved.
+    @discardableResult
+    static func install(from source: URL, into documents: URL, now: Date, calendar: Calendar) throws -> Int {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: source.appendingPathComponent("activities.db").path) else {
+            throw FixtureError.missing(source.appendingPathComponent("activities.db").path)
+        }
+        try fm.createDirectory(at: documents, withIntermediateDirectories: true)
+        for item in try fm.contentsOfDirectory(at: documents, includingPropertiesForKeys: nil) {
+            try fm.removeItem(at: item)
+        }
+        for item in try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil)
+        where ["db", "plist"].contains(item.pathExtension) {
+            try fm.copyItem(at: item, to: documents.appendingPathComponent(item.lastPathComponent))
+        }
+        return try shiftDates(in: documents, now: now, calendar: calendar)
+    }
+
+    /// Every date the fixture stores, as `(table, column)`, in `activities.db` and in each
+    /// `track_<id>.db`. All are `REAL` seconds since 1970 (FMDB's date format).
+    static let activityDateColumns = [("gc_activities", "BeginTimestamp")]
+    static let trackDateColumns = [("gc_track", "Time"), ("gc_laps", "Time"), ("gc_track_extra", "Time")]
+
+    /// Number of whole days that moves the newest activity to the day of `now`, or to the
+    /// day before when its time of day is still to come (an activity is never in the future).
+    static func daysToShift(newest: Date, now: Date, calendar: Calendar) -> Int {
+        let from = calendar.startOfDay(for: newest)
+        let to = calendar.startOfDay(for: now)
+        var days = calendar.dateComponents([.day], from: from, to: to).day ?? 0
+        if let moved = calendar.date(byAdding: .day, value: days, to: newest), moved > now {
+            days -= 1
+        }
+        return days
+    }
+
+    /// Move every stored date by whole days (`daysToShift`), so the list, "this week", the
+    /// calendar and the stats always look current. Hours stay as recorded. Returns the days.
+    @discardableResult
+    static func shiftDates(in folder: URL, now: Date, calendar: Calendar) throws -> Int {
+        let db = FMDatabase(path: folder.appendingPathComponent("activities.db").path)
+        guard db.open() else { throw FixtureError.database("activities.db") }
+        defer { db.close() }
+        guard let res = db.executeQuery("SELECT MAX(BeginTimestamp) FROM gc_activities", withArgumentsIn: []) else {
+            throw FixtureError.database("activities.db: \(db.lastErrorMessage())")
+        }
+        let newestSeconds = res.next() ? res.double(forColumnIndex: 0) : 0
+        res.close()
+        guard newestSeconds > 0 else { throw FixtureError.database("no activity in activities.db") }
+        let newest = Date(timeIntervalSince1970: newestSeconds)
+        let days = daysToShift(newest: newest, now: now, calendar: calendar)
+        guard days != 0 else { return 0 }
+        // A whole number of calendar days, measured on the newest activity (a DST change in
+        // between moves older activities by an hour, which no screen shows).
+        guard let moved = calendar.date(byAdding: .day, value: days, to: newest) else { return 0 }
+        let delta = moved.timeIntervalSince(newest)
+
+        func shift(_ db: FMDatabase, _ columns: [(String, String)]) throws {
+            for (table, column) in columns where db.tableExists(table) {
+                if !db.executeUpdate("UPDATE \(table) SET \(column) = \(column) + ?", withArgumentsIn: [delta]) {
+                    throw FixtureError.database("\(table).\(column): \(db.lastErrorMessage())")
+                }
+            }
+        }
+        try shift(db, activityDateColumns)
+        let fm = FileManager.default
+        for item in try fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        where item.lastPathComponent.hasPrefix("track_") && item.pathExtension == "db" {
+            let trackdb = FMDatabase(path: item.path)
+            guard trackdb.open() else { throw FixtureError.database(item.lastPathComponent) }
+            defer { trackdb.close() }
+            try shift(trackdb, trackDateColumns)
+        }
+        return days
+    }
+}
+#endif

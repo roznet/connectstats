@@ -46,8 +46,9 @@ There is no inline/base64 form for the key. `xcodebuild` requires a real file
 path for `-authenticationKeyPath`, and this script only runs on a developer
 machine.
 
-Ported from flyfun-weather's scripts/asc.py; the screenshot subcommands are
-kept for parity but ConnectStats has no capture script, so they are unused.
+Ported from flyfun-weather's scripts/asc.py. The screenshot subcommands upload
+what `scripts/ios_screenshots.py` captures from the UI-test fixture (issue #152,
+designs/ui-testing.md).
 
 ## Usage
 
