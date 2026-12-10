@@ -493,7 +493,10 @@ its default options shows exactly its card** (tested against `test_activities_st
   with the derived calculation paused, then `rebuildDerivedDataSerie:`), driven by web end or
   error and `kNOTIFY_DERIVED_END`, with the stage shown. Unlike the legacy screen a
   notification moves only a running rebuild (legacy restarted one on any derived end while
-  the screen was open), and the pause is lifted if the rebuild object goes away mid-download.
+  the screen was open). A web end leaves the download stage only when the tracks the rebuild
+  asked for are there, or the web queue is idle (a failed download: it calculates without
+  them and logs how many), so another request ending does not cut it short. The pause is
+  lifted if the rebuild object goes away mid-download. No timeout.
 - **Performance days are calendar days** (fixed in the legacy engine in this PR,
   `stats-graphs-modernization.md` §8): they used to start at the first activity's time of
   day and moved with the lookback. Now a lookback only adds or removes days, and the last
