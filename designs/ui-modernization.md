@@ -4,7 +4,7 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (#137) and the analysis cards on the summary (#139, part 2 step 1); the modern analysis screens (part 2 step 2, §5.3) are next. Phase 5 (#124): modern calendar and settings on iPhone, then on iPad in the two-column split (calendar and settings in the list column, stats in the detail column; no three-column shell, owner's decision 2026-12-10). No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
+**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (#137), the analysis cards on the summary (#139, part 2 step 1) and their modern full screens (part 2 step 2, §5.3); the one-field screen is next. Phase 5 (#124): modern calendar and settings on iPhone, then on iPad in the two-column split (calendar and settings in the list column, stats in the detail column; no three-column shell, owner's decision 2026-12-10). No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
 **Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
@@ -375,10 +375,9 @@ No cut-over in #122 (decided 2026-12-03): default and legacy deletion move to ph
 
 **Status:** issue #123 (iPhone, behind the switch). #137: dashboard, persistent control bar,
 options sheet, Fields and Calendar views. #139 (part 2 step 1, spec below): the four analysis
-cards on the summary (cumulative, performance, best rolling, derived history), each opening
-its legacy screen. Part 2 step 2: the one-field screen is modern (opened from Fields);
-the analysis full screens are next.
-Details in `ui-modern-foundation.md`.
+cards on the summary (cumulative, performance, best rolling, derived history). Part 2 step 2:
+each card opens its modern full screen, and the one-field screen is modern (opened from
+Fields). Details in `ui-modern-foundation.md`.
 
 **Current features (parity checklist)**
 - Three view choices: Summary, Fields, Calendar (calendar unit week, month, year).
@@ -448,11 +447,13 @@ then rebuilds their screens.
 - The cards follow the control bar's activity type. Cumulative and best rolling keep a field
   cycle as a small menu in the card header (replacing tap / swipe). The month shown by best
   rolling is the period of the dashboard (current month by default).
-- Tap a card opens its full screen: legacy for now (`analysesController`, the cumulative
-  graph), modern after step 2.
+- Tap a card opens its full screen: legacy at first (`analysesController`, the cumulative
+  graph), modern since step 2.
 - Card build stays off main and the dashboard renders first; the cards fill in after.
 
-*Step 2: modern full screens*, one PR each or together, each pushed from its card:
+*Step 2: modern full screens*, one PR each or together, each pushed from its card. The four
+analysis screens are done (`StatsAnalysisScreen`, `ui-modern-foundation.md`); the
+one-field screen is a separate PR.
 - **Best rolling** (replaces `GCStatsDerivedAnalysisViewController`): interactive curve, ruler
   with value and the activity that set the point (`bestRollingActivity`, on tap), choice of
   field, month and which curves are overlaid (month, previous month, year, previous year,

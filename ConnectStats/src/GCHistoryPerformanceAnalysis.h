@@ -27,6 +27,7 @@
 #import "GCLagPeriod.h"
 
 @class  GCStatsDataSerieWithUnit;
+@class  GCStatsDataSerie;
 @class  GCActivitiesOrganizer;
 @class GCField;
 
@@ -53,6 +54,15 @@
                                                    forField:(GCField *)field;
 
 -(void)calculate;
+
+/// Sum of the values of each calendar day of `calendar`, every day from the first to the
+/// last: a day without a value is a no-value point (a load of 0 in the moving averages).
+/// Each point is at the start of its calendar day. nil under two points.
++(GCStatsDataSerie*)dailySumsOf:(GCStatsDataSerie*)serie calendar:(NSCalendar*)calendar;
+
+/// Moving average of daily points over each day and the `days` before it, whatever the
+/// length of the days in between (daylight saving). 0 days: the serie itself.
++(GCStatsDataSerie*)dailyMovingAverageOf:(GCStatsDataSerie*)serie days:(NSUInteger)days;
 -(BOOL)isEmpty;
 // For Test purpose
 -(void)useOrganizer:(GCActivitiesOrganizer*)organizer;

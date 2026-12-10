@@ -7,8 +7,8 @@ running cumulative duration year 2011-01-01T00:00:00Z n=73 last=191012.0520 seco
 running cumulative elevation year 2013-01-01T00:00:00Z n=21 last=1187.9900 meter
 running cumulative elevation year 2012-01-01T00:00:00Z n=161 last=22190.4400 meter
 running cumulative elevation year 2011-01-01T00:00:00Z n=73 last=24359.3900 meter
-running performance Fitness n=182 first=725.2113 last=604.0805 max=813.3984
-running performance Fatigue n=182 first=730.5341 last=769.8529 max=1109.9386
+running performance Fitness n=184 first=693.9250 last=604.0805 max=813.3984
+running performance Fatigue n=184 first=815.2073 last=769.8529 max=1109.9386
 cycling cumulative distance year 2013-01-01T00:00:00Z n=24 last=238.1478 kilometer
 cycling cumulative distance year 2012-01-01T00:00:00Z n=262 last=2433.1949 kilometer
 cycling cumulative distance year 2011-01-01T00:00:00Z n=103 last=957.3468 kilometer
@@ -18,8 +18,8 @@ cycling cumulative duration year 2011-01-01T00:00:00Z n=103 last=187295.5040 sec
 cycling cumulative elevation year 2013-01-01T00:00:00Z n=24 last=1206.5600 meter
 cycling cumulative elevation year 2012-01-01T00:00:00Z n=261 last=17066.5200 meter
 cycling cumulative elevation year 2011-01-01T00:00:00Z n=102 last=23912.0000 meter
-cycling performance Fitness n=184 first=578.0595 last=698.6920 max=698.6920
-cycling performance Fatigue n=184 first=899.1312 last=973.7645 max=1250.4551
+cycling performance Fitness n=185 first=546.3194 last=698.6920 max=698.6920
+cycling performance Fatigue n=185 first=975.1153 last=973.7645 max=1250.4551
 all cumulative distance year 2013-01-01T00:00:00Z n=51 last=428.6891 kilometer
 all cumulative distance year 2012-01-01T00:00:00Z n=442 last=3878.2833 kilometer
 all cumulative distance year 2011-01-01T00:00:00Z n=177 last=1536.7221 kilometer
@@ -29,5 +29,5 @@ all cumulative duration year 2011-01-01T00:00:00Z n=177 last=384863.7600 second
 all cumulative elevation year 2013-01-01T00:00:00Z n=46 last=2394.9300 meter
 all cumulative elevation year 2012-01-01T00:00:00Z n=428 last=44911.2100 meter
 all cumulative elevation year 2011-01-01T00:00:00Z n=176 last=48802.3900 meter
-all performance Fitness n=184 first=1203.6053 last=1420.8399 max=1420.8399
-all performance Fatigue n=184 first=1629.6653 last=1564.8713 max=2360.3936
+all performance Fitness n=185 first=1142.6874 last=1374.3154 max=1410.1470
+all performance Fatigue n=185 first=1790.3226 last=1743.6174 max=2360.3936
