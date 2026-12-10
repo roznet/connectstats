@@ -7,7 +7,7 @@
 (issue #121: search, chips, quick filter, actions, refresh, "this week" card), then the
 activity detail and full map (issue #122, first PR), then the track graph, lap and swim lap
 screens on `ChartSpec` (issue #122, second PR), behind one switch for the whole app.
-Nothing changes for users unless a tester turns it on.
+Since 2026-12-10 the modern UI is the default for everyone, with a switch back to legacy.
 
 ## Files
 
@@ -185,13 +185,16 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 - Header = the section's supplementary header (not pinned), a SwiftUI view that reads
   `store.header` through observation, so chips and card update without a list reload.
 - Tap → `GCAppGlobal.focusOnActivityId`, i.e. the legacy detail tab.
-- `GCModernUI` stores one on/off value in `CONFIG_MODERN_UI` (app config, not profile): one
-  switch for the whole app (owner, 2026-12). It was a bit mask of tabs, so any nonzero value
-  is on. It only has an effect when `isTesterBuild` (simulator, -Onone build, TestFlight sandbox receipt);
-  an App Store build ignores a stored value. The switch row is in Settings > Advanced,
-  tester builds only, full ConnectStats version only. A stored value survives an update
-  from a tester build to the App Store build (ignored there) and is listed in the
-  bug-report settings dump (`GCSettingsBugReport.m`) on purpose, to tell testers apart.
+- `GCModernUI` is one switch for the whole app, stored in the app config (not the profile)
+  as an opt-out: `CONFIG_LEGACY_UI` = 1 means legacy, absent or 0 means modern, for every
+  build including the App Store (default flipped 2026-12-10, first release with the modern
+  UI). The beta key `CONFIG_MODERN_UI` (tester builds only, where testers who turned the beta
+  off stored 0) is no longer read, so nobody is left on legacy by an old beta choice. The
+  switch row ("Modern UI") is in Settings > Advanced of both settings screens, for everyone,
+  full ConnectStats version only; it is the way back for this release and goes with the
+  legacy code in the next. Both keys are in the bug-report settings dump
+  (`GCSettingsBugReport.m`) on purpose, to see who switched back. `isTesterBuild` now only
+  decides whether the debug mode switch is shown (App Store users use the version taps).
 - `GCTabBarController` picks the root in `loadView` and swaps the list tab on
   `kNotifySettingsChange` with a **new** navigation controller, so bar appearances don't
   leak between the two screens (the legacy skin sets `UINavigationBar.appearance()`; the
@@ -598,7 +601,8 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
 
 ## No cut-over yet (decided with Brice, 2026-12-03)
 
-The modern screens stay behind `GCModernUI` (tester builds) until #123 and #124 are done.
+The modern screens stayed behind `GCModernUI` (tester builds) until #123 and #124 were done;
+the default flipped on 2026-12-10.
 The first release with them makes them the default **with a way back** to the legacy UI;
 the switch and the legacy code (§7 of `ui-modernization.md`) go in a later release. So no
 PR before #124 deletes a legacy screen or makes a modern one the default.

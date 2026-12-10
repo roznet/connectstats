@@ -577,7 +577,7 @@
 "ui.date.yesterday" = "Hier";
 "ui.list.empty" = "Aucune activité";
 "ui.list.empty.detail" = "Les activités apparaissent ici une fois téléchargées.";
-"ui.settings.modernui" = "Nouvelle interface (bêta)";
+"ui.settings.modernui" = "Nouvelle interface";
 "ui.chip.all" = "Tout";
 "ui.summary.thisweek" = "Cette semaine";
 "ui.summary.empty" = "Aucune activité cette semaine";

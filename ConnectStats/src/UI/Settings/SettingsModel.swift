@@ -56,7 +56,7 @@ enum SettingsModel {
 
     /// - Parameters:
     ///   - fullVersion: `GCAppGlobal.connectStatsVersion()`; the reduced set otherwise.
-    ///   - testerBuild: shows the modern UI switch.
+    ///   - testerBuild: shows the debug mode switch.
     ///   - debugMode: shows the debug section and keeps the switch to turn it off.
     ///
     /// Not carried over from the legacy screen (presentation of legacy screens only, or
@@ -77,9 +77,8 @@ enum SettingsModel {
         rv.append(SettingsSection(kind: .other, rows: [.help, .bugReport, .includeData]))
         if fullVersion {
             var advanced: [SettingsRow] = [.language, .inlineGraphs, .lapOverlay, .fastMap, .continueOnError, .derived]
-            if testerBuild {
-                advanced.append(.modernUI)
-            }
+            // The way back to the legacy UI, for everyone, in this first release.
+            advanced.append(.modernUI)
             if testerBuild || debugMode {
                 advanced.append(.debugMode)
             }

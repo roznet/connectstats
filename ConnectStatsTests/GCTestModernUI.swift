@@ -98,14 +98,14 @@ class GCTestModernUI: XCTestCase {
 
     // MARK: - ModernUI switch
 
-    func testModernUIIsOneSwitch() {
-        XCTAssertFalse(ModernUI.isEnabled(stored: 0, testerBuild: true))
-        // 1 today; 2 and 3 were stored by the per-tab switches and mean on
-        for stored in [1, 2, 3] {
-            XCTAssertTrue(ModernUI.isEnabled(stored: stored, testerBuild: true))
-            // Never on in an App Store build, whatever the stored value
-            XCTAssertFalse(ModernUI.isEnabled(stored: stored, testerBuild: false))
-        }
+    func testModernUIIsTheDefault() {
+        // Absent (0) is modern for everyone, App Store builds included.
+        XCTAssertTrue(ModernUI.isEnabled(legacyStored: 0))
+        // 1: the user switched back to the legacy UI.
+        XCTAssertFalse(ModernUI.isEnabled(legacyStored: 1))
+        // The old beta key is not read: a tester who turned the beta off gets the
+        // modern UI, as everyone else.
+        XCTAssertNotEqual(CONFIG_LEGACY_UI, CONFIG_MODERN_UI)
     }
 
     // MARK: - iPad split placement
