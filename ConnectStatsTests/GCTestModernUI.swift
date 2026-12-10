@@ -108,6 +108,49 @@ class GCTestModernUI: XCTestCase {
         }
     }
 
+    // MARK: - iPad split placement
+
+    func testSplitPlacementColumns() {
+        // Phone-width screens beside the detail; stats in the wide detail column.
+        XCTAssertEqual(SplitPlacement.column(for: .calendar, collapsed: false), .primary)
+        XCTAssertEqual(SplitPlacement.column(for: .settings, collapsed: false), .primary)
+        XCTAssertEqual(SplitPlacement.column(for: .stats, collapsed: false), .secondary)
+        // Collapsed: only the list column is on screen.
+        for screen in [SplitScreen.calendar, .stats, .settings] {
+            XCTAssertEqual(SplitPlacement.column(for: screen, collapsed: true), .primary)
+        }
+    }
+
+    func testSplitPlacementShowPushesPopsAndMoves() {
+        let primary = UINavigationController(rootViewController: UIViewController())
+        let secondary = UINavigationController(rootViewController: UIViewController())
+        let stats = UIViewController()
+        let drillDown = UIViewController()
+
+        SplitPlacement.show(stats, in: secondary, animated: false)
+        secondary.pushViewController(drillDown, animated: false)
+        XCTAssertEqual(secondary.viewControllers.count, 3)
+
+        // Already there: back to it, not pushed twice.
+        SplitPlacement.show(stats, in: secondary, animated: false)
+        XCTAssertEqual(secondary.viewControllers.count, 2)
+        XCTAssertTrue(secondary.topViewController === stats)
+
+        // To the other column: removed from the first stack, pushed on the second.
+        secondary.pushViewController(drillDown, animated: false)
+        SplitPlacement.show(stats, in: primary, animated: false)
+        XCTAssertEqual(secondary.viewControllers.count, 1)
+        XCTAssertEqual(primary.viewControllers.count, 2)
+        XCTAssertTrue(primary.topViewController === stats)
+        XCTAssertTrue(stats.navigationController === primary)
+
+        // A root is never moved.
+        let root = secondary.viewControllers[0]
+        SplitPlacement.show(root, in: primary, animated: false)
+        XCTAssertEqual(primary.viewControllers.count, 2)
+        XCTAssertTrue(secondary.viewControllers.first === root)
+    }
+
     // MARK: - ModelObserver
 
     func testCoalesce() {

@@ -10,7 +10,7 @@ import SwiftUI
 import RZUtils
 
 /// The modern stats tab (`designs/ui-modernization.md` §5.3): hosts `StatsScreen`.
-/// iPhone tab bar only; the iPad split view keeps the legacy stats.
+/// iPhone stats tab; on iPad, pushed in the detail column (`GCSplitViewController`).
 ///
 /// The drill-downs are the legacy screens for now (summary page, one-field screen,
 /// cumulative graph), pushed with the screen's `GCStatsMultiFieldConfig` from the
