@@ -466,7 +466,7 @@ final class ShowcaseFixtureGenerator {
 
     // MARK: - Settings
 
-    /// A profile with no service (nothing to sign in to), the modern UI on, no refresh at
+    /// A profile with no service (nothing to sign in to), the modern UI, no refresh at
     /// start, metric units, and the first-run flow already seen.
     func writeSettings() throws {
         let profiles = GCAppProfiles.singleProfile(withValues: [
@@ -475,7 +475,7 @@ final class ShowcaseFixtureGenerator {
         let settings = NSMutableDictionary()
         profiles.save(toSettings: settings)
         settings[CONFIG_LAST_USED_VERSION] = 1
-        settings[CONFIG_MODERN_UI] = 1
+        settings[CONFIG_LEGACY_UI] = 0   // modern UI (the default; explicit so a fixture never opens legacy)
         settings[CONFIG_UNIT_SYSTEM] = gcUnitSystem.metric.rawValue
         let url = output.appendingPathComponent("settings.plist")
         guard settings.write(to: url, atomically: true) else {

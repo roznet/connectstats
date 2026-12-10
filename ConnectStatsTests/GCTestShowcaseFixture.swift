@@ -114,7 +114,7 @@ class GCTestShowcaseFixture: XCTestCase {
         XCTAssertGreaterThan(run.laps()?.count ?? 0, 3)
 
         let settings = try XCTUnwrap(NSDictionary(contentsOf: folder.appendingPathComponent("settings.plist")))
-        XCTAssertEqual(settings[CONFIG_MODERN_UI] as? Int, 1)
+        XCTAssertEqual(settings[CONFIG_LEGACY_UI] as? Int, 0)
         XCTAssertEqual(settings[CONFIG_LAST_USED_VERSION] as? Int, 1)
         try? FileManager.default.removeItem(at: folder)
     }

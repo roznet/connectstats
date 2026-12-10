@@ -32,9 +32,8 @@ import XCTest
 /// a hard assertion: a store set missing a screen must fail, not ship short.
 ///
 /// iPhone: 01 list, 02 detail, 03 track graph, 04 full map, 05 stats, 06 calendar.
-/// iPad (landscape, the iPad app is landscape only): 01 list and detail side by side,
-/// 03 track graph, 04 full map (its stats and calendar are still the legacy screens, #124).
-/// Keep `EXPECTED` in the script in step.
+/// iPad (landscape, the iPad app is landscape only): 01 list and detail side by side, then
+/// 03 to 06 as on iPhone. Keep `EXPECTED` and `IPAD_SKIPS` in the script in step.
 final class ScreenshotUITests: ConnectStatsUITestCase {
 
     /// Let charts finish drawing before a capture.
@@ -74,7 +73,6 @@ final class ScreenshotUITests: ConnectStatsUITestCase {
         tap(app, element(app, "detailMap"), until: "fullMap", "the full map should open")
         capture(app, "04-map", settle: Self.mapSettle)
 
-        guard !isPad else { return }
         goBack(app)
         select(app, tab: "stats")
         waitFor(app, "statsScreen", "the stats should show")
