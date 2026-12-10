@@ -64,7 +64,8 @@ NSString * kBugNoCommonId = @"-1";
                    CONFIG_CONNECTSTATS_USE         ,
                    CONFIG_CONNECTSTATS_TOKEN_ID    ,
                    CONFIG_CONNECTSTATS_USER_ID     ,
-                   CONFIG_MODERN_UI
+                   CONFIG_MODERN_UI                ,
+                   CONFIG_LEGACY_UI
                    
                    ] sortedArrayUsingSelector:@selector(compare:)];
     for (NSString * key in keys) {

@@ -25,31 +25,34 @@
 
 import UIKit
 
-/// The "modern UI" switch for the whole app (`CONFIG_MODERN_UI`,
-/// `designs/ui-modernization.md` §6): every screen that has a modern version uses it.
+/// The "modern UI" switch for the whole app (`designs/ui-modernization.md` §6): every
+/// screen that has a modern version uses it.
 ///
-/// Only has an effect in tester builds (Debug, simulator, TestFlight): an App Store build
-/// stays legacy, even if a tester build left the setting on.
+/// The modern UI is the default for everyone. Settings > Advanced has a switch back to the
+/// legacy UI for this first release; the switch and the legacy code go in a later one.
+/// Stored as an opt-out (`CONFIG_LEGACY_UI`, absent means modern) rather than in the old
+/// `CONFIG_MODERN_UI`, where testers who had turned the beta off stored 0.
 @objc(GCModernUI)
 final class ModernUI: NSObject {
 
     // MARK: - Pure logic (tested)
 
-    /// `stored` used to be a bit mask of tabs (1 = list, 2 = detail): any of them is on.
-    static func isEnabled(stored: Int, testerBuild: Bool) -> Bool {
-        testerBuild && stored != 0
+    /// `legacyStored` is `CONFIG_LEGACY_UI`: 0 (or absent) is modern.
+    static func isEnabled(legacyStored: Int) -> Bool {
+        legacyStored == 0
     }
 
     // MARK: - App
 
-    /// Recorded in the app config. Whoever sets it saves settings; the tab bar swaps the screens.
+    /// Recorded in the app config. Whoever sets it saves settings; the tab bar and the
+    /// iPad split view swap the screens.
     @objc static var isEnabled: Bool {
-        get { isEnabled(stored: GCAppGlobal.configGetInt(CONFIG_MODERN_UI, defaultValue: 0), testerBuild: isTesterBuild) }
-        set { GCAppGlobal.configSet(CONFIG_MODERN_UI, intVal: newValue ? 1 : 0) }
+        get { isEnabled(legacyStored: GCAppGlobal.configGetInt(CONFIG_LEGACY_UI, defaultValue: 0)) }
+        set { GCAppGlobal.configSet(CONFIG_LEGACY_UI, intVal: newValue ? 0 : 1) }
     }
 
-    /// Debug build, simulator, or TestFlight. Decides whether the switch is shown in
-    /// Settings > Advanced and whether it has any effect.
+    /// Debug build, simulator, or TestFlight. Shows the debug mode switch in Settings >
+    /// Advanced (App Store users turn debug mode on with the version taps).
     @objc static let isTesterBuild: Bool = {
         #if targetEnvironment(simulator)
         return true

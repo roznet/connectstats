@@ -572,8 +572,9 @@ Each phase ends with the app shippable and tests green.
 | 5. Calendar, Settings, iPad | Calendar on `UICalendarView`, settings form, three-column iPad split. | Checklists §5.4 and §5.5 ticked. iPad has stats and calendar |
 | 6. Cut-over | After phases 3 to 5 are all done (decided 2026-12-03). The first release makes the modern UI the default with a way back to the legacy UI; a later release removes the switch and the legacy code (§7). | Legacy files deleted, `ui-architecture.md` rewritten |
 
-The switch (`CONFIG_MODERN_UI`, one for the whole app) is visible in Settings > Advanced for
-testers, hidden in release builds until phase 6.
+The switch is one for the whole app. Phase 6 started (2026-12-10): the modern UI is the default
+for everyone (`CONFIG_LEGACY_UI`, an opt-out), and the switch in Settings > Advanced, shown to
+everyone in both settings screens, is the way back to the legacy UI for this first release.
 
 ---
 

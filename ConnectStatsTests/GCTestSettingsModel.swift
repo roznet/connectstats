@@ -39,7 +39,7 @@ class GCTestSettingsModel: XCTestCase {
         let all = rows(sections)
         XCTAssertTrue(all.contains(.health))
         XCTAssertTrue(all.contains(.filter))
-        XCTAssertFalse(all.contains(.modernUI), "tester builds only")
+        XCTAssertTrue(all.contains(.modernUI), "the way back to legacy, for everyone")
         XCTAssertFalse(all.contains(.debugMode), "hidden until debug mode is on")
         XCTAssertFalse(all.contains(.log))
         XCTAssertEqual(Set(all).count, all.count, "no row twice")
@@ -63,6 +63,7 @@ class GCTestSettingsModel: XCTestCase {
     func testTesterBuild() {
         let all = rows(SettingsModel.sections(fullVersion: true, testerBuild: true, debugMode: false))
         XCTAssertTrue(all.contains(.modernUI))
+        XCTAssertEqual(all.filter { $0 == .modernUI }.count, 1)
         XCTAssertTrue(all.contains(.debugMode))
     }
 
