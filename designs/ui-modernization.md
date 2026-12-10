@@ -4,7 +4,7 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (#137), the analysis cards on the summary (#139, part 2 step 1) and their modern full screens (part 2 step 2, §5.3); the one-field screen is next. No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
+**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (#137), the analysis cards on the summary (#139, part 2 step 1) and their modern full screens (part 2 step 2, §5.3); the one-field screen is next. Phase 5 (#124): modern calendar and settings on iPhone, then on iPad in the two-column split (calendar and settings in the list column, stats in the detail column; no three-column shell, owner's decision 2026-12-10). No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
 **Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
@@ -182,6 +182,8 @@ Rules:
 - iPad: the modern UI uses a three-column `UISplitViewController` (sidebar: list, stats,
   calendar, settings; supplementary: activity list; secondary: detail). Today iPad has no stats or
   calendar tab and `focusOnStatsSummary` is a no-op there. Fixing that is in scope.
+  **Superseded (2026-12-10):** the owner kept the two-column split; the modern calendar,
+  settings and stats open from the list's bar buttons (`ui-modern-foundation.md`, "iPad").
 
 ### 4.6 Maps
 
@@ -598,7 +600,7 @@ Not caused by this plan, but worth fixing early because the new shell relies on 
 
 | # | Issue | Where |
 |---|---|---|
-| P1 | Scene delegate does not implement `windowScene(_:performActionFor:)` or `scene(_:continue:)`. With the scene lifecycle, quick actions and Spotlight continuation probably never reach the AppDelegate handlers. | `GCAppSceneDelegate.swift`, `GCAppDelegate.m:267-347` |
+| P1 | **Fixed (2026-12).** Scene delegate did not implement `windowScene(_:performActionFor:)` or `scene(_:continue:)`, so quick actions and Spotlight never reached the AppDelegate handlers. It now forwards both, and handles the item or activity that cold-launched the app (from the connection options) in `sceneDidBecomeActive`, after the summary is loaded. | `GCAppSceneDelegate.swift`, `GCAppDelegate.m:267-347` |
 | P2 | `ios13Skin` and `ios14Skin` set `skinName = kGCSkinNameDark`. | `GCViewConfigSkin.m:531, :718` |
 | P3 | Quick action "calendar" has an empty handler. | `GCAppDelegate.m:332-347` |
 | P4 | Search syntax comments promise `and`/`or`, `this`/`last`, `morning`/`evening`, which are not implemented. | `GCActivitySearch.m` |

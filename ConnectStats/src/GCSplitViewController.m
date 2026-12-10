@@ -37,6 +37,11 @@
 @property (nonatomic,retain) GCCalendarDataSource * calendarDataSource;
 @property (nonatomic,retain) GCStatsMultiFieldViewController * fieldListViewController;
 @property (nonatomic,retain) GCSettingsViewController * settingsViewController;
+/// The modern calendar, stats and settings, created on first use while the modern UI is
+/// on and dropped when it is turned off. Kept, so each keeps its state between visits.
+@property (nonatomic,retain) GCModernCalendarViewController * modernCalendarViewController;
+@property (nonatomic,retain) GCModernStatsViewController * modernStatsViewController;
+@property (nonatomic,retain) GCModernSettingsViewController * modernSettingsViewController;
 /// The two columns' navigation controllers, kept here: when the split collapses (narrow
 /// window) `viewControllers` holds only the primary one.
 @property (nonatomic,retain) UINavigationController * primaryNavigationController;
@@ -54,6 +59,9 @@
     [_calendarViewController release];
     [_fieldListViewController release];
     [_settingsViewController release];
+    [_modernCalendarViewController release];
+    [_modernStatsViewController release];
+    [_modernSettingsViewController release];
     [_primaryNavigationController release];
     [_secondaryNavigationController release];
 
@@ -64,8 +72,8 @@
 {
     self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
     if (self) {
-        // The legacy controllers are always created: calendar, stats and settings stay
-        // legacy in both modes, and GCAppActionDelegate callers reach them.
+        // The legacy controllers are always created: the legacy list reaches them through
+        // the split view, and GCAppActionDelegate callers use them in legacy mode.
         _activityListViewController = [[GCActivityListViewController		alloc] init];
         _activityDetailViewController = [[GCActivityDetailViewController alloc] init];
         _activityListViewController.detailController = _activityDetailViewController;
@@ -90,9 +98,8 @@
 #pragma mark - Modern UI switch
 
 /// The two columns: the modern list and detail when the modern UI is on (tester builds
-/// only, `ui-modern-foundation.md`), else the legacy ones. Calendar, stats and settings
-/// are the legacy screens in both modes; with the modern UI they open from the list's
-/// bar buttons.
+/// only, `ui-modern-foundation.md`), else the legacy ones. With the modern UI, the modern
+/// calendar, stats and settings open from the list's bar buttons (`GCSplitPlacement`).
 -(NSArray<UIViewController*>*)columnsModern:(BOOL)modern{
     UIViewController * listRoot = self.activityListViewController;
     UIViewController * detailRoot = self.activityDetailViewController;
@@ -165,15 +172,23 @@
     if (wantModern == [self isShowingModern]) {
         return;
     }
-    // The switch is in Settings, pushed in the list column: show it again after the swap.
-    BOOL settingsShown = [[self primaryNavigationController].viewControllers containsObject:self.settingsViewController];
+    // The switch is in Settings (legacy or modern), pushed in the list column: show the
+    // settings of the new mode again after the swap.
+    NSArray<UIViewController*> * primaryStack = [self primaryNavigationController].viewControllers;
+    BOOL settingsShown = [primaryStack containsObject:self.settingsViewController] ||
+        (self.modernSettingsViewController != nil && [primaryStack containsObject:self.modernSettingsViewController]);
     // Empty the old stacks first: a view controller can only sit in one navigation stack,
     // and the legacy list, detail and settings are reused.
     self.primaryNavigationController.viewControllers = @[ RZReturnAutorelease([[UIViewController alloc] init]) ];
     self.secondaryNavigationController.viewControllers = @[ RZReturnAutorelease([[UIViewController alloc] init]) ];
+    // Fresh modern screens next time the modern UI is on; none kept while it is off.
+    self.modernCalendarViewController = nil;
+    self.modernStatsViewController = nil;
+    self.modernSettingsViewController = nil;
     [self installColumnsModern:wantModern];
     if (settingsShown) {
-        [[self primaryNavigationController] pushViewController:self.settingsViewController animated:NO];
+        UIViewController * settings = wantModern ? [self modernSettings] : self.settingsViewController;
+        [[self primaryNavigationController] pushViewController:settings animated:NO];
     }
 }
 
@@ -199,13 +214,65 @@
     }
 }
 
+#pragma mark - Modern calendar, stats and settings
+
+-(GCModernCalendarViewController*)modernCalendar{
+    if (self.modernCalendarViewController == nil) {
+        self.modernCalendarViewController = RZReturnAutorelease([[GCModernCalendarViewController alloc] init]);
+    }
+    return self.modernCalendarViewController;
+}
+
+-(GCModernStatsViewController*)modernStats{
+    if (self.modernStatsViewController == nil) {
+        GCModernStatsViewController * stats = RZReturnAutorelease([[GCModernStatsViewController alloc] init]);
+        // In the detail column, with the button that shows or hides the list column.
+        stats.navigationItem.leftBarButtonItem = self.displayModeButtonItem;
+        stats.navigationItem.leftItemsSupplementBackButton = YES;
+        self.modernStatsViewController = stats;
+    }
+    return self.modernStatsViewController;
+}
+
+-(GCModernSettingsViewController*)modernSettings{
+    if (self.modernSettingsViewController == nil) {
+        self.modernSettingsViewController = RZReturnAutorelease([[GCModernSettingsViewController alloc] init]);
+    }
+    return self.modernSettingsViewController;
+}
+
+-(UINavigationController*)navigationControllerForColumn:(GCSplitColumn)column{
+    return column == GCSplitColumnPrimary ? [self primaryNavigationController] : [self secondaryNavigationController];
+}
+
+/// A modern screen in its column (`GCSplitPlacement`): calendar and settings in the list
+/// column, stats in the detail column, everything in the list column when collapsed.
+-(void)showModern:(UIViewController*)controller screen:(GCSplitScreen)screen animated:(BOOL)animated{
+    GCSplitColumn column = [GCSplitPlacement columnFor:screen collapsed:self.isCollapsed];
+    [GCSplitPlacement show:controller in:[self navigationControllerForColumn:column] animated:animated];
+}
+
 -(void)modernSelectCalendar{
-    [self.calendarViewController showAndSelectDate:[[[GCAppGlobal organizer] currentActivity] date] ?: [NSDate date]];
-    [self show:self.calendarViewController in:[self primaryNavigationController]];
+    GCModernCalendarViewController * calendar = [self modernCalendar];
+    // As the calendar tab on iPhone: open on the current activity's day.
+    [calendar showCurrentActivity];
+    [self showModern:calendar screen:GCSplitScreenCalendar animated:YES];
 }
 
 -(void)modernSelectSettings{
-    [self show:self.settingsViewController in:[self primaryNavigationController]];
+    [self showModern:[self modernSettings] screen:GCSplitScreenSettings animated:YES];
+}
+
+/// First run or incomplete profile: the services screen of the settings on screen.
+-(void)showSettingsServices{
+    if ([self isShowingModern]) {
+        GCModernSettingsViewController * settings = [self modernSettings];
+        [self showModern:settings screen:GCSplitScreenSettings animated:NO];
+        [settings showServices];
+    }else{
+        [self show:_settingsViewController in:[self primaryNavigationController]];
+        [_settingsViewController showServices];
+    }
 }
 
 #pragma mark - Life cycle
@@ -237,6 +304,17 @@
 /// The current activity in the modern detail: back to its root, then reload.
 -(void)showModernDetail:(GCModernActivityDetailViewController*)modern{
     UINavigationController * detailNav = [self secondaryNavigationController];
+    if (self.isCollapsed) {
+        // Collapsed, the detail column's navigation controller sits in the list column's
+        // stack when on screen. Bring it back on top (above a calendar or stats pushed over
+        // it), or show it again if it was popped.
+        UINavigationController * primary = [self primaryNavigationController];
+        if ([primary.viewControllers containsObject:detailNav]) {
+            [primary popToViewController:detailNav animated:YES];
+        }else{
+            [self showDetailViewController:detailNav sender:self];
+        }
+    }
     [detailNav popToRootViewControllerAnimated:YES];
     [detailNav setNavigationBarHidden:NO animated:YES];
     [modern showCurrentActivity];
@@ -284,11 +362,11 @@
 }
 
 /// A no-op on the legacy iPad (it has no stats summary entry). With the modern UI the
-/// list's stats button and "this week" card land here: the legacy stats, in the detail
+/// list's stats button and "this week" card land here: the modern stats, in the detail
 /// column as the legacy iPad stats button does.
 -(void)focusOnStatsSummary{
     if ([self isShowingModern]) {
-        [self show:self.fieldListViewController in:[self secondaryNavigationController]];
+        [self showModern:[self modernStats] screen:GCSplitScreenStats animated:YES];
     }
 }
 -(void)focusOnActivityList{
@@ -323,17 +401,21 @@
 
         [GCAppGlobal configSet:CONFIG_LAST_USED_VERSION intVal:1];
         [GCAppGlobal saveSettings];
-        [self show:_settingsViewController in:[self primaryNavigationController]];
-        [_settingsViewController showServices];
+        [self showSettingsServices];
     }else{
         if ([[GCAppGlobal profile] profileRequireSetup]) {
-            [self show:_settingsViewController in:[self primaryNavigationController]];
-            [_settingsViewController showServices];
+            [self showSettingsServices];
         }
     }
 }
 
+/// Where requests present (Strava's OAuth page) or push (sign-in web pages): the detail
+/// column. With the modern UI, a collapsed split (slide over) shows only the list column,
+/// so that one.
 -(UINavigationController*)currentNavigationController{
+    if (self.isCollapsed && [self isShowingModern]) {
+        return [self primaryNavigationController];
+    }
     return [self secondaryNavigationController];
 }
 - (UISplitViewControllerDisplayMode)targetDisplayModeForActionInSplitViewController:(UISplitViewController *)svc {

@@ -39,6 +39,11 @@ import UserNotifications
     private var appDelegate : GCAppDelegate { return UIApplication.shared.delegate as! GCAppDelegate }
     
     var window : UIWindow? = nil
+
+    /// A quick action or user activity (Spotlight, Handoff) that launched the app: handled
+    /// once the scene is active and the activities are loaded, so "Last Activity" finds one.
+    private var pendingShortcutItem : UIApplicationShortcutItem? = nil
+    private var pendingUserActivities : [NSUserActivity] = []
     @objc var actionDelegate : GCAppActionDelegate? { return tabBarController ?? splitViewController }
     
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
@@ -59,6 +64,8 @@ import UserNotifications
                 self.multipleFailureStart()
             }
             window?.makeKeyAndVisible()
+            pendingShortcutItem = connectionOptions.shortcutItem
+            pendingUserActivities = Array(connectionOptions.userActivities)
         }else{
             RZSLog.info("connect to non window scene \(scene)")
         }
@@ -85,8 +92,42 @@ import UserNotifications
             GCAppGlobal.health().ensureDetailsLoaded()
         }
         UNUserNotificationCenter.current().setBadgeCount(0)
-        
-        
+
+        handlePendingLaunchActions()
+    }
+
+    // MARK: - Quick actions and user activities
+
+    /// With the scene lifecycle, iOS sends these to the scene delegate, not to the app
+    /// delegate's `application(_:performActionFor:)` / `continueUserActivity`, so forward them.
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        RZSLog.info("shortcut \(shortcutItem.type)")
+        performShortcut(shortcutItem, completionHandler: completionHandler)
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        RZSLog.info("continue \(userActivity.activityType)")
+        appDelegate.handleUserActivity(userActivity)
+    }
+
+    private func performShortcut(_ shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        guard actionDelegate != nil else {
+            completionHandler(false)
+            return
+        }
+        (appDelegate as UIApplicationDelegate).application?(UIApplication.shared, performActionFor: shortcutItem, completionHandler: completionHandler)
+    }
+
+    private func handlePendingLaunchActions() {
+        if let item = pendingShortcutItem {
+            pendingShortcutItem = nil
+            performShortcut(item) { _ in }
+        }
+        let activities = pendingUserActivities
+        pendingUserActivities = []
+        for activity in activities {
+            appDelegate.handleUserActivity(activity)
+        }
     }
     
     func sceneWillResignActive(_ scene: UIScene) {
