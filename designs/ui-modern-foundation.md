@@ -272,7 +272,10 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 `GCTestModernSnapshots`: in-house, no package. Fixed view models rendered in a
 `UIHostingController` in a `UIWindow` (light/dark × small/AX3), compared with PNGs in
 `ConnectStatsTests/Snapshots/` through `#filePath`, tolerance 0.5% of pixels. A missing
-reference is recorded and fails once; `SNAPSHOT_RECORD=1` re-records.
+reference is recorded and fails once; `SNAPSHOT_RECORD=1` re-records. The folder is also
+copied into the test bundle (folder reference, Resources phase): Xcode Cloud runs the tests
+on a machine without the source tree, so there the references come from the bundle and
+nothing is recorded.
 `testAppearanceReachesRendering` checks the harness actually changes appearance and size.
 
 ## Performance

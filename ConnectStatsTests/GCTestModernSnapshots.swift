@@ -33,8 +33,9 @@ import UIKit
 /// Dynamic Type size.
 ///
 /// References are PNGs in `ConnectStatsTests/Snapshots/`, next to this file, read and written
-/// through `#filePath` (the simulator can write to the Mac's source tree). They are not in
-/// the test bundle.
+/// through `#filePath` (the simulator can write to the Mac's source tree). The folder is also
+/// copied into the test bundle, which is where the references come from when the source tree
+/// is not there (Xcode Cloud runs the tests on a separate machine).
 /// - A missing reference is recorded and the test **fails once**: look at the image, commit
 ///   it, run again.
 /// - To re-record after an intended change, set `SNAPSHOT_RECORD=1` in the scheme's test
@@ -151,7 +152,17 @@ class GCTestModernSnapshots: XCTestCase {
                 continue
             }
             let url = directory.appendingPathComponent(fileName)
-            if record || !FileManager.default.fileExists(atPath: url.path) {
+            let sourceTreeAvailable = FileManager.default.fileExists(atPath: directory.path)
+            // Xcode Cloud runs the tests on a machine without the source tree: there the
+            // references come from the copy in the test bundle.
+            let bundled = Bundle(for: Self.self).url(forResource: "Snapshots", withExtension: nil)?
+                .appendingPathComponent(fileName)
+            let referenceURL = sourceTreeAvailable ? url : bundled
+            if !sourceTreeAvailable && !FileManager.default.fileExists(atPath: referenceURL?.path ?? "") {
+                XCTFail("\(fileName): no reference in the source tree or the test bundle", file: file, line: line)
+                continue
+            }
+            if record || (sourceTreeAvailable && !FileManager.default.fileExists(atPath: url.path)) {
                 do {
                     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                     try png.write(to: url)
@@ -162,7 +173,7 @@ class GCTestModernSnapshots: XCTestCase {
                 }
                 continue
             }
-            guard let reference = UIImage(contentsOfFile: url.path) else {
+            guard let referenceURL, let reference = UIImage(contentsOfFile: referenceURL.path) else {
                 XCTFail("\(fileName): unreadable reference", file: file, line: line)
                 continue
             }
