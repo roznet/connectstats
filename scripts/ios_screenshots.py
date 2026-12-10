@@ -49,9 +49,8 @@ BUNDLE_ID = "net.ro-z.connectstats"
 # What ScreenshotUITests captures: a run missing any of them fails. Keep in step with
 # the journey's comment.
 EXPECTED = ["01-list", "02-detail", "03-graph", "04-map", "05-stats", "06-calendar"]
-# iPad: the list and the detail share 01; stats and calendar are still the legacy
-# screens there (#124), so they are left out until the iPad pass.
-IPAD_SKIPS = {"02-detail", "05-stats", "06-calendar"}
+# iPad: the list and the detail share 01 in the two-column split.
+IPAD_SKIPS = {"02-detail"}
 # What can change a screenshot: the modern UI, its colours and strings, the fixture
 # and how it is installed, the journey and this script. Force a capture by running
 # without --if-changed.

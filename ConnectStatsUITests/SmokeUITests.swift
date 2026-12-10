@@ -25,9 +25,8 @@
 
 import XCTest
 
-/// Smoke journeys through the modern UI on the showcase fixture. Every step is a hard
-/// assertion. iPad keeps the legacy stats, calendar and settings until its own pass (#124),
-/// so those journeys run on iPhone only.
+/// Smoke journeys through the modern UI on the showcase fixture, on iPhone (tab bar) and
+/// iPad (two-column split, the list's bar buttons). Every step is a hard assertion.
 final class SmokeUITests: ConnectStatsUITestCase {
 
     @MainActor
@@ -65,8 +64,7 @@ final class SmokeUITests: ConnectStatsUITestCase {
     }
 
     @MainActor
-    func testStats() throws {
-        try XCTSkipIf(isPad, "iPad keeps the legacy stats until #124")
+    func testStats() {
         let app = launchFixtureApp()
         waitForList(app)
         select(app, tab: "stats")
@@ -74,8 +72,7 @@ final class SmokeUITests: ConnectStatsUITestCase {
     }
 
     @MainActor
-    func testCalendar() throws {
-        try XCTSkipIf(isPad, "iPad keeps the legacy calendar until #124")
+    func testCalendar() {
         let app = launchFixtureApp()
         waitForList(app)
         select(app, tab: "calendar")
@@ -83,8 +80,7 @@ final class SmokeUITests: ConnectStatsUITestCase {
     }
 
     @MainActor
-    func testSettings() throws {
-        try XCTSkipIf(isPad, "iPad keeps the legacy settings until #124")
+    func testSettings() {
         let app = launchFixtureApp()
         waitForList(app)
         select(app, tab: "settings")

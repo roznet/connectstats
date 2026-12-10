@@ -231,8 +231,8 @@ show the failing tests. Retry once on a simulator-boot flake before calling it r
 ### 2g-bis — UI smoke tests (blocking)
 
 The `ConnectStatsUITests` scheme runs the modern UI journeys on the invented showcase
-fixture (`designs/ui-testing.md`): list, detail, map, track graph, laps, and on iPhone
-stats, calendar and settings. Several minutes, so `run_in_background: true`. Run it on
+fixture (`designs/ui-testing.md`): list, detail, map, track graph, laps, stats, calendar
+and settings. Several minutes, so `run_in_background: true`. Run it on
 one iPhone and the iPad (the iPad layout is the split view):
 
 ```bash
@@ -246,8 +246,7 @@ done
 ```
 
 The store journey (`ScreenshotUITests`) is skipped here; it runs only from
-`scripts/ios_screenshots.py`. iPad skips the stats, calendar and settings journeys
-(legacy there until #124). On failure, read the failing step's message and the
+`scripts/ios_screenshots.py`. On failure, read the failing step's message and the
 screenshot in the result bundle before blaming a slow simulator.
 
 ### 2h — App Store Connect state (if `asc.py` is set up)
@@ -402,14 +401,13 @@ is set to start on `master`.
 ## Step 7b — App Store screenshots (opt-in)
 
 Ask: "Update the App Store screenshots? (recapture ~10 min, then uploaded with the
-staging)". Only for a release that shows the modern UI (the screenshots are of the
-modern UI only). On yes:
+staging)". The screenshots are of the modern UI only. On yes:
 
 ```bash
 python3 scripts/ios_screenshots.py --if-changed --wait
 ```
 
-It captures iPhone 6.3", iPhone 6.9" and iPad 13" from the showcase fixture into
+It captures iPhone 6.3", iPhone 6.9" and iPad 13" (landscape) from the showcase fixture into
 `build/appstore-screenshots/<device>/light/NN-screen.png`, or skips when nothing on
 screen changed since the last capture (`manifest.json`). Show the user two or three of
 the PNGs (Read them) before staging. A run missing a screen fails: fix the journey, don't
