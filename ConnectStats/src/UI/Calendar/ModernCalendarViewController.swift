@@ -27,7 +27,8 @@ import SwiftUI
 import UIKit
 import RZUtils
 
-/// Root of the calendar tab when the modern UI is on (`GCTabBarController`), iPhone only.
+/// Root of the calendar tab when the modern UI is on (`GCTabBarController`); on iPad, pushed
+/// in the list column (`GCSplitViewController`).
 /// Hosts `CalendarScreen`; a tap on an activity goes through `GCAppGlobal` like the list.
 @objc(GCModernCalendarViewController)
 final class ModernCalendarViewController: UIViewController {

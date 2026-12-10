@@ -48,6 +48,10 @@ struct CalendarScreen: View {
                               markersGeneration: store.markersGeneration,
                               onSelect: { store.select(day: $0) },
                               onMonthChange: { store.showMonth(containing: $0) })
+                // Wider than a phone (iPad, collapsed split), UICalendarView shows the
+                // neighbouring months beside this one: keep it phone width, centred.
+                .frame(maxWidth: Self.maxMonthWidth)
+                .frame(maxWidth: .infinity)
                 .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.s, bottom: 0, trailing: Theme.Spacing.s))
                 .listRowBackground(Theme.Color.card)
                 .listRowSeparator(.hidden)
@@ -66,6 +70,10 @@ struct CalendarScreen: View {
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)
     }
+
+    /// Widest month view: a large phone. Wider (500 tried), it already shows the edges of the
+    /// next and previous months.
+    static let maxMonthWidth: CGFloat = 420
 
     private var rowInsets: EdgeInsets {
         EdgeInsets(top: Theme.Spacing.s, leading: Theme.Spacing.l, bottom: Theme.Spacing.s, trailing: Theme.Spacing.l)
