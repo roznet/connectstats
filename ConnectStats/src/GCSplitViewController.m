@@ -97,8 +97,8 @@
 
 #pragma mark - Modern UI switch
 
-/// The two columns: the modern list and detail when the modern UI is on (tester builds
-/// only, `ui-modern-foundation.md`), else the legacy ones. With the modern UI, the modern
+/// The two columns: the modern list and detail when the modern UI is on (the default,
+/// `ui-modern-foundation.md`), else the legacy ones. With the modern UI, the modern
 /// calendar, stats and settings open from the list's bar buttons (`GCSplitPlacement`).
 -(NSArray<UIViewController*>*)columnsModern:(BOOL)modern{
     UIViewController * listRoot = self.activityListViewController;

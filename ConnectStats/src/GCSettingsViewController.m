@@ -195,10 +195,9 @@
                                                               @( GC_SETTINGS_SHOW_DOWNLOAD   ),
                                                               @( GC_SETTINGS_MAP             ),
                                                               @( GC_SETTINGS_FONT_STYLE) ]];
-        if ([GCModernUI isTesterBuild]) {
-            // Modern UI switch: tester builds only (designs/ui-modernization.md §6)
-            [advancedRows addObject:@( GC_SETTINGS_MODERN_UI )];
-        }
+        // Modern UI switch, for everyone: the way back to the modern UI from here
+        // (designs/ui-modernization.md §6).
+        [advancedRows addObject:@( GC_SETTINGS_MODERN_UI )];
         // Debug mode used to be toggled by typing a token in the list search; the modern
         // list's search does not (designs/ui-modernization.md §5.1). Shown to testers, and
         // to anyone who has it on, so it can always be turned off.

@@ -157,7 +157,7 @@ static const NSUInteger kTabIndexSettings = 4;
     UITabBarItem * settingsItem	= [[UITabBarItem alloc] initWithTitle:NSLocalizedString(@"Config",      @"TabBar Title")	image:configImg tag:0];
     self.settingsItem = settingsItem;
     
-    // Tab factory: modern list when its switch is on (tester builds only). The legacy list
+    // Tab factory: modern list when the modern UI is on (the default). The legacy list
     // controller is still created, since GCAppActionDelegate callers reach it directly.
     UINavigationController *activityNav	= [[UINavigationController alloc] initWithRootViewController:[self activityListRootViewController]];
     UINavigationController *detailNav	= [[UINavigationController alloc] initWithRootViewController:[self activityDetailRootViewController]];
@@ -224,7 +224,7 @@ static const NSUInteger kTabIndexSettings = 4;
     return self.activityListViewController;
 }
 
-/// The detail tab's root: the modern detail when the modern UI is on (tester builds only).
+/// The detail tab's root: the modern detail when the modern UI is on (the default).
 /// The legacy detail controller is still created: the legacy list and iPad use it.
 -(UIViewController*)activityDetailRootViewController{
     if (GCModernUI.isEnabled) {
@@ -233,8 +233,8 @@ static const NSUInteger kTabIndexSettings = 4;
     return self.activityDetailViewController;
 }
 
-/// The stats tab's root: the modern stats screen when the modern UI is on (tester builds
-/// only; the iPad split view opens its own from the list). The legacy controller is still
+/// The stats tab's root: the modern stats screen when the modern UI is on (the
+/// default; the iPad split view opens its own from the list). The legacy controller is still
 /// created and set up, as for the list and the detail.
 -(UIViewController*)statsRootViewController{
     if (GCModernUI.isEnabled) {
@@ -243,8 +243,8 @@ static const NSUInteger kTabIndexSettings = 4;
     return self.fieldListViewController;
 }
 
-/// The calendar tab's root: the modern calendar when the modern UI is on (tester builds
-/// only). The legacy Kal controller is still created and set up.
+/// The calendar tab's root: the modern calendar when the modern UI is on (the
+/// default). The legacy Kal controller is still created and set up.
 -(UIViewController*)calendarRootViewController{
     if (GCModernUI.isEnabled) {
         return RZReturnAutorelease([[GCModernCalendarViewController alloc] init]);
@@ -252,8 +252,8 @@ static const NSUInteger kTabIndexSettings = 4;
     return self.calendarViewController;
 }
 
-/// The settings tab's root: the modern settings when the modern UI is on (tester builds
-/// only). The legacy controller is still created: the first-run flow uses it in legacy mode.
+/// The settings tab's root: the modern settings when the modern UI is on (the
+/// default). The legacy controller is still created: the first-run flow uses it in legacy mode.
 -(UIViewController*)settingsRootViewController{
     if (GCModernUI.isEnabled) {
         return RZReturnAutorelease([[GCModernSettingsViewController alloc] init]);
