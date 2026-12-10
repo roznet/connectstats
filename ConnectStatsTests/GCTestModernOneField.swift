@@ -414,6 +414,33 @@ final class GCTestModernOneField: XCTestCase {
         XCTAssertEqual(chart.spec.series.last?.x[0], start, "every week starts on this week's start")
     }
 
+    /// For a pace the best older period is the fastest (lowest), never the slowest.
+    func testCumulativeBestOfAPaceIsTheFastest() throws {
+        let pace = try XCTUnwrap(GCUnit(forKey: "minperkm"))
+        var lines: [StatsAnalysisLine] = []
+        for i in 0..<9 {
+            let start = calendar.date(byAdding: .month, value: -i, to: date(2026, 12, 1, hour: 0))!
+            // Shown months end at 5:00 to 5:05; older: one slow (7:00), one fast (4:30).
+            let last: Double = i == 7 ? 7.0 : (i == 8 ? 4.5 : 5.0 + Double(i) / 100)
+            lines.append(line([(0.0, 5.5), (86_400.0 * 10, last)], start: start))
+        }
+        let builder = OneFieldBuilder(system: .metric, locale: en, calendar: calendar)
+        let input = OneFieldHistoryInput(graph: .cumulative, period: .month, unit: pace, canSum: false, lines: lines)
+        let chart = try XCTUnwrap(builder.cumulativeChart(input, now: date(2026, 12, 10)))
+        XCTAssertEqual(chart.legend.last?.name, "Apr 2026 (best)", "the fastest older month")
+        let best = try XCTUnwrap(chart.spec.series.first { $0.id == "best" })
+        XCTAssertEqual(best.y.last ?? 0, 4.5, accuracy: 1e-9)
+        XCTAssertEqual(chart.spec.y.first?.reversed, true)
+
+        // No older month faster than the shown ones: no best line, even with a slow one.
+        lines[8] = line([(0.0, 5.5), (86_400.0 * 10, 6.0)], start: lines[8].start)
+        let none = try XCTUnwrap(builder.cumulativeChart(
+            OneFieldHistoryInput(graph: .cumulative, period: .month, unit: pace, canSum: false, lines: lines),
+            now: date(2026, 12, 10)))
+        XCTAssertNil(none.spec.series.first { $0.id == "best" })
+        XCTAssertEqual(none.spec.series.count, 6)
+    }
+
     func testHistogramBarsAreAsWideAsABucket() throws {
         let pace = try XCTUnwrap(GCUnit(forKey: "minperkm"))
         let input = OneFieldHistogramInput(unit: pace, x: [4.0, 4.5, 5.0, 5.5], y: [1, 3, 0, 2])
