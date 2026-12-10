@@ -10,6 +10,7 @@
 		DED463D78171C5183AA82033 /* GCTestNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8F1F4B7E86E4430B1F785D /* GCTestNotifications.swift */; };
 		A956FDD9EC959A1D33A800C0 /* GCBackgroundSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = F182C5497493B4064C65BE4B /* GCBackgroundSync.swift */; };
 		C239B70CB8E34844546B0AD8 /* GCTestModernStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */; };
+		7C14B333314916891CBF0308 /* GCTestModernOneField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CE5733B8CB6C58360FB3A41 /* GCTestModernOneField.swift */; };
 		EBC6A867D30B2D93EEC1E9D4 /* StatsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92534DCC18F7B8AEA00D169A /* StatsControls.swift */; };
 		74C8B8E671963F565FB3A34E /* StatsControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92534DCC18F7B8AEA00D169A /* StatsControls.swift */; };
 		983503BB613F869D81767494 /* StatsDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */; };
@@ -17,21 +18,31 @@
 		A9B39EFF53337318470CE640 /* StatsLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */; };
 		2C69E22EA7661690F8542F74 /* StatsLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */; };
 		677C118BFCBACCDE9699279B /* StatsAnalyses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */; };
+		F8FEBB0802036F7F2F707550 /* OneFieldStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152D3AB2B226BB151143B129 /* OneFieldStats.swift */; };
 		B82AB2715D5599564277F737 /* StatsAnalysesSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */; };
+		4ED58465B0FFAEDE20ACA0A5 /* OneFieldSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2C54FC97EA3E5E9A96B3E6 /* OneFieldSource.swift */; };
 		FE474A00F408572E06C0E5C4 /* StatsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9BCADE778E8F31B3A0899F /* StatsSource.swift */; };
 		40879B89758AA646D6E25CD7 /* StatsAnalyses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */; };
+		1F1A46C85A1055BF218FD799 /* OneFieldStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152D3AB2B226BB151143B129 /* OneFieldStats.swift */; };
 		7EEA9E0E4209AF6B06F73091 /* StatsAnalysesSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */; };
+		84E0A7957F2FBC42D4F75AAC /* OneFieldSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2C54FC97EA3E5E9A96B3E6 /* OneFieldSource.swift */; };
 		CD68D5F161D1527F90552CC1 /* StatsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9BCADE778E8F31B3A0899F /* StatsSource.swift */; };
 		1F58B296AC06CD5F8C854D08 /* StatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF92FA6214E226085D87B071 /* StatsStore.swift */; };
+		9E8B649BDF0905C968552383 /* OneFieldStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC4C054FE483C9C6B56AF1A /* OneFieldStore.swift */; };
 		4B9F603EFA2F0B06DF955882 /* StatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF92FA6214E226085D87B071 /* StatsStore.swift */; };
+		C96E01217637849208582AC7 /* OneFieldStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC4C054FE483C9C6B56AF1A /* OneFieldStore.swift */; };
 		12C8318398A274712E8004DD /* StatsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */; };
+		8ACB63D47D70F71E13B6F916 /* OneFieldScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531B2CDD5AA4833E485676E0 /* OneFieldScreen.swift */; };
 		220FCEA5992FA39D64956DE9 /* StatsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */; };
+		0213565D7012E95FA09DE3FE /* OneFieldScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531B2CDD5AA4833E485676E0 /* OneFieldScreen.swift */; };
 		9AF2FE1B9D477AC31082A0C4 /* ModernStatsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */; };
 		5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */; };
 		D9FB564E77BFEA50E9FE7C56 /* GCModernStatsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */; };
+		91D6BFA75723E0F1FC82B733 /* GCModernOneFieldBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 51E1816CB5C3269F0C5C63C7 /* GCModernOneFieldBridge.m */; };
 		98CA29ECEAC41A2A2028864E /* GCModernSettingsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */; };
 		B214DD663BB30A077B70867A /* GCModernServicesBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */; };
 		45D6699EB4682D619247F91A /* GCModernStatsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */; };
+		838F25FE67A0F98C3893B6A8 /* GCModernOneFieldBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 51E1816CB5C3269F0C5C63C7 /* GCModernOneFieldBridge.m */; };
 		EF7F8A27F27A4CE7FABC9EFF /* GCModernSettingsBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */; };
 		05ECB4913E2DF9BAA32F2259 /* GCModernServicesBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */; };
 		E59D98B4BF3F69ABD5F39C85 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28B6D79659BDF0F9CF5783A /* Theme.swift */; };
@@ -765,6 +776,7 @@
 		42939CEE23AAD7A900D2403A /* fit_developer.json in Resources */ = {isa = PBXBuildFile; fileRef = 42939CEC23AAD7A900D2403A /* fit_developer.json */; };
 		42939CEF23AAD7A900D2403A /* fit_developer.json in Resources */ = {isa = PBXBuildFile; fileRef = 42939CEC23AAD7A900D2403A /* fit_developer.json */; };
 		4294B86F2636E6BB00C92802 /* GCTestsStats.m in Sources */ = {isa = PBXBuildFile; fileRef = 4294B86E2636E6BB00C92802 /* GCTestsStats.m */; };
+		797032D3451D5DEEAFD98713 /* GCTestOneFieldLegacy.m in Sources */ = {isa = PBXBuildFile; fileRef = FC94B1B59B9E24257EFCE0E2 /* GCTestOneFieldLegacy.m */; };
 		4294B8782636EFAB00C92802 /* test_activities_large.db in Resources */ = {isa = PBXBuildFile; fileRef = 427F93071BEA9A5900C177F9 /* test_activities_large.db */; };
 		4294B89D2636F90F00C92802 /* stats_cycling_weekly.csv in Resources */ = {isa = PBXBuildFile; fileRef = 427F932A1BEA9A5900C177F9 /* stats_cycling_weekly.csv */; };
 		4294B89E2636F90F00C92802 /* stats_running_yearly.csv in Resources */ = {isa = PBXBuildFile; fileRef = 427F932E1BEA9A5900C177F9 /* stats_running_yearly.csv */; };
@@ -1451,18 +1463,25 @@
 		FA8F1F4B7E86E4430B1F785D /* GCTestNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestNotifications.swift; sourceTree = "<group>"; };
 		F182C5497493B4064C65BE4B /* GCBackgroundSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCBackgroundSync.swift; path = src/GCBackgroundSync.swift; sourceTree = "<group>"; };
 		A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernStats.swift; sourceTree = "<group>"; };
+		6CE5733B8CB6C58360FB3A41 /* GCTestModernOneField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernOneField.swift; sourceTree = "<group>"; };
 		92534DCC18F7B8AEA00D169A /* StatsControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsControls.swift; sourceTree = "<group>"; };
 		8BAF31B6FE2CFDD32ED15EAE /* StatsDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsDashboard.swift; sourceTree = "<group>"; };
 		BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsLists.swift; sourceTree = "<group>"; };
 		2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsAnalyses.swift; sourceTree = "<group>"; };
+		152D3AB2B226BB151143B129 /* OneFieldStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneFieldStats.swift; sourceTree = "<group>"; };
 		A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsAnalysesSource.swift; sourceTree = "<group>"; };
+		0F2C54FC97EA3E5E9A96B3E6 /* OneFieldSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneFieldSource.swift; sourceTree = "<group>"; };
 		CC9BCADE778E8F31B3A0899F /* StatsSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsSource.swift; sourceTree = "<group>"; };
 		BF92FA6214E226085D87B071 /* StatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsStore.swift; sourceTree = "<group>"; };
+		BCC4C054FE483C9C6B56AF1A /* OneFieldStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneFieldStore.swift; sourceTree = "<group>"; };
 		D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsScreen.swift; sourceTree = "<group>"; };
+		531B2CDD5AA4833E485676E0 /* OneFieldScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneFieldScreen.swift; sourceTree = "<group>"; };
 		A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernStatsViewController.swift; sourceTree = "<group>"; };
 		C1C71F0657C859F16B5CA6A9 /* GCModernStatsBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCModernStatsBridge.h; path = src/GCModernStatsBridge.h; sourceTree = "<group>"; };
+		DAC941D2995ED68A78DD64E0 /* GCModernOneFieldBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCModernOneFieldBridge.h; path = src/GCModernOneFieldBridge.h; sourceTree = "<group>"; };
 		07876FB9FB04589329E31839 /* GCModernSettingsBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCModernSettingsBridge.h; path = src/GCModernSettingsBridge.h; sourceTree = "<group>"; };
 		772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernStatsBridge.m; path = src/GCModernStatsBridge.m; sourceTree = "<group>"; };
+		51E1816CB5C3269F0C5C63C7 /* GCModernOneFieldBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernOneFieldBridge.m; path = src/GCModernOneFieldBridge.m; sourceTree = "<group>"; };
 		6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernSettingsBridge.m; path = src/GCModernSettingsBridge.m; sourceTree = "<group>"; };
 		9BCD2F655981E7F5B40C611F /* GCModernServicesBridge.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCModernServicesBridge.h; path = src/GCModernServicesBridge.h; sourceTree = "<group>"; };
 		63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernServicesBridge.m; path = src/GCModernServicesBridge.m; sourceTree = "<group>"; };
@@ -1808,6 +1827,7 @@
 		426E288B25C00B6C00A9DA6F /* last_modern_search_zerodistance.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = last_modern_search_zerodistance.json; sourceTree = "<group>"; };
 		426EC771246831CC00666068 /* GCStatsDerivedAnalysisViewControllerConsts.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = GCStatsDerivedAnalysisViewControllerConsts.h; path = src/GCStatsDerivedAnalysisViewControllerConsts.h; sourceTree = "<group>"; };
 		426F42441DB247FB00937DD8 /* GCTestsHelper.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GCTestsHelper.h; sourceTree = "<group>"; };
+		F080384C5B6617403239E4A4 /* GCTestOneFieldLegacy.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = GCTestOneFieldLegacy.h; sourceTree = "<group>"; };
 		426F42451DB247FB00937DD8 /* GCTestsHelper.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GCTestsHelper.m; sourceTree = "<group>"; };
 		427208611DE7A35300924C90 /* GCActivity+Import.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = "GCActivity+Import.swift"; path = "src/GCActivity+Import.swift"; sourceTree = "<group>"; };
 		42734B6716941D45003E2177 /* GCGarminActivityDetailJsonParser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCGarminActivityDetailJsonParser.h; path = src/GCGarminActivityDetailJsonParser.h; sourceTree = "<group>"; };
@@ -1959,6 +1979,7 @@
 		42939CE523AAD79500D2403A /* fit_map.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = fit_map.json; path = sqlite/out/fit_map.json; sourceTree = "<group>"; };
 		42939CEC23AAD7A900D2403A /* fit_developer.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = fit_developer.json; path = sqlite/edit/fit_developer.json; sourceTree = "<group>"; };
 		4294B86E2636E6BB00C92802 /* GCTestsStats.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GCTestsStats.m; sourceTree = "<group>"; };
+		FC94B1B59B9E24257EFCE0E2 /* GCTestOneFieldLegacy.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GCTestOneFieldLegacy.m; sourceTree = "<group>"; };
 		42959CCB18D4920900C0B841 /* GCStravaActivityListParser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCStravaActivityListParser.h; path = src/GCStravaActivityListParser.h; sourceTree = "<group>"; };
 		42959CCC18D4920900C0B841 /* GCStravaActivityListParser.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCStravaActivityListParser.m; path = src/GCStravaActivityListParser.m; sourceTree = "<group>"; };
 		42959CD318D5ECC500C0B841 /* GCService.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCService.h; path = src/GCService.h; sourceTree = "<group>"; };
@@ -2634,7 +2655,9 @@
 				BD1F945B7C6C121D0A1AFA45 /* StatsLists.swift */,
 				CC9BCADE778E8F31B3A0899F /* StatsSource.swift */,
 				A8E930BF8FCFFB5D72FB8B6A /* StatsAnalysesSource.swift */,
+				0F2C54FC97EA3E5E9A96B3E6 /* OneFieldSource.swift */,
 				2DDCD6E37629261675C3CF99 /* StatsAnalyses.swift */,
+				152D3AB2B226BB151143B129 /* OneFieldStats.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -2667,7 +2690,9 @@
 			isa = PBXGroup;
 			children = (
 				BF92FA6214E226085D87B071 /* StatsStore.swift */,
+				BCC4C054FE483C9C6B56AF1A /* OneFieldStore.swift */,
 				D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */,
+				531B2CDD5AA4833E485676E0 /* OneFieldScreen.swift */,
 				A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */,
 			);
 			path = Stats;
@@ -3771,6 +3796,7 @@
 				C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */,
 				7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */,
 				A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */,
+				6CE5733B8CB6C58360FB3A41 /* GCTestModernOneField.swift */,
 				A147F00077728714729C260A /* GCTestModernUIPerformance.swift */,
 				42C226172325AC0100F52A23 /* Common */,
 				42B088441C38894D00113306 /* GCTestFields.m */,
@@ -3788,6 +3814,7 @@
 				42C0113F1AB438050059B6CF /* GCTestsParsing.m */,
 				42D9081B20338582000BBE07 /* GCTestsPerformance.m */,
 				4294B86E2636E6BB00C92802 /* GCTestsStats.m */,
+				FC94B1B59B9E24257EFCE0E2 /* GCTestOneFieldLegacy.m */,
 				42B9555218186D0C00BC7AF9 /* GCTestsUtils.m */,
 				426D11A5249B639B00BA38E1 /* GCTestWebAsync.m */,
 				429184AD2319B0ED00FD6525 /* GCTestUserInterface.m */,
@@ -4368,8 +4395,10 @@
 				B36C446F7FCB8FDE5280598D /* GCModernDetailBridge.h */,
 				B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */,
 				C1C71F0657C859F16B5CA6A9 /* GCModernStatsBridge.h */,
+				DAC941D2995ED68A78DD64E0 /* GCModernOneFieldBridge.h */,
 				07876FB9FB04589329E31839 /* GCModernSettingsBridge.h */,
 				772F16B33BBBDADDCD2BB136 /* GCModernStatsBridge.m */,
+				51E1816CB5C3269F0C5C63C7 /* GCModernOneFieldBridge.m */,
 				6621D253648B4703E230DC90 /* GCModernSettingsBridge.m */,
 				9BCD2F655981E7F5B40C611F /* GCModernServicesBridge.h */,
 				63E546969EC203CB299EB0A2 /* GCModernServicesBridge.m */,
@@ -4439,6 +4468,7 @@
 			children = (
 				421844B51D75D268005B09BC /* ConnectStatsXCTests-Bridging-Header.h */,
 				426F42441DB247FB00937DD8 /* GCTestsHelper.h */,
+				F080384C5B6617403239E4A4 /* GCTestOneFieldLegacy.h */,
 				426F42451DB247FB00937DD8 /* GCTestsHelper.m */,
 				42D9081A2033843B000BBE07 /* GCTestCase.h */,
 				42D90811203383DB000BBE07 /* GCTestCase.m */,
@@ -5499,11 +5529,16 @@
 				A9B39EFF53337318470CE640 /* StatsLists.swift in Sources */,
 				FE474A00F408572E06C0E5C4 /* StatsSource.swift in Sources */,
 				B82AB2715D5599564277F737 /* StatsAnalysesSource.swift in Sources */,
+				4ED58465B0FFAEDE20ACA0A5 /* OneFieldSource.swift in Sources */,
 				677C118BFCBACCDE9699279B /* StatsAnalyses.swift in Sources */,
+				F8FEBB0802036F7F2F707550 /* OneFieldStats.swift in Sources */,
 				1F58B296AC06CD5F8C854D08 /* StatsStore.swift in Sources */,
+				9E8B649BDF0905C968552383 /* OneFieldStore.swift in Sources */,
 				12C8318398A274712E8004DD /* StatsScreen.swift in Sources */,
+				8ACB63D47D70F71E13B6F916 /* OneFieldScreen.swift in Sources */,
 				9AF2FE1B9D477AC31082A0C4 /* ModernStatsViewController.swift in Sources */,
 				D9FB564E77BFEA50E9FE7C56 /* GCModernStatsBridge.m in Sources */,
+				91D6BFA75723E0F1FC82B733 /* GCModernOneFieldBridge.m in Sources */,
 				98CA29ECEAC41A2A2028864E /* GCModernSettingsBridge.m in Sources */,
 				B214DD663BB30A077B70867A /* GCModernServicesBridge.m in Sources */,
 				14C122B489369FA5C697CFB2 /* ActivityDetailView.swift in Sources */,
@@ -5891,11 +5926,16 @@
 				2C69E22EA7661690F8542F74 /* StatsLists.swift in Sources */,
 				CD68D5F161D1527F90552CC1 /* StatsSource.swift in Sources */,
 				7EEA9E0E4209AF6B06F73091 /* StatsAnalysesSource.swift in Sources */,
+				84E0A7957F2FBC42D4F75AAC /* OneFieldSource.swift in Sources */,
 				40879B89758AA646D6E25CD7 /* StatsAnalyses.swift in Sources */,
+				1F1A46C85A1055BF218FD799 /* OneFieldStats.swift in Sources */,
 				4B9F603EFA2F0B06DF955882 /* StatsStore.swift in Sources */,
+				C96E01217637849208582AC7 /* OneFieldStore.swift in Sources */,
 				220FCEA5992FA39D64956DE9 /* StatsScreen.swift in Sources */,
+				0213565D7012E95FA09DE3FE /* OneFieldScreen.swift in Sources */,
 				5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */,
 				45D6699EB4682D619247F91A /* GCModernStatsBridge.m in Sources */,
+				838F25FE67A0F98C3893B6A8 /* GCModernOneFieldBridge.m in Sources */,
 				EF7F8A27F27A4CE7FABC9EFF /* GCModernSettingsBridge.m in Sources */,
 				05ECB4913E2DF9BAA32F2259 /* GCModernServicesBridge.m in Sources */,
 				C88F9BFF4FD7B7CFEB3E7A20 /* ActivityDetailView.swift in Sources */,
@@ -6185,6 +6225,7 @@
 				C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */,
 				C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */,
 				C239B70CB8E34844546B0AD8 /* GCTestModernStats.swift in Sources */,
+				7C14B333314916891CBF0308 /* GCTestModernOneField.swift in Sources */,
 				A18C5D9BB000BA25391B7E77 /* GCTestActivityRowBuilder.swift in Sources */,
 				DE367FD92163F869D3C5ADBB /* GCTestDayMarkersBuilder.swift in Sources */,
 				8563E2AC21E384BE3986F3EB /* GCTestModernCalendar.swift in Sources */,
@@ -6211,6 +6252,7 @@
 				42096753189CF33500D32CA7 /* GCTestsDerived.m in Sources */,
 				429184AE2319B0ED00FD6525 /* GCTestUserInterface.m in Sources */,
 				4294B86F2636E6BB00C92802 /* GCTestsStats.m in Sources */,
+				797032D3451D5DEEAFD98713 /* GCTestOneFieldLegacy.m in Sources */,
 				42D90812203383DB000BBE07 /* GCTestCase.m in Sources */,
 				4227C5AC1C0B1310003F0660 /* GCTestsGrid.m in Sources */,
 				42A31AF823A0F8A7006F5664 /* GCActivity+TestBackwardCompat.m in Sources */,

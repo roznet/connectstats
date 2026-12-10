@@ -70,5 +70,6 @@
 #import "GCActivity+CSSearch.h"
 #import "GCModernDetailBridge.h"
 #import "GCModernStatsBridge.h"
+#import "GCModernOneFieldBridge.h"
 #import "GCModernSettingsBridge.h"
 #import "GCModernServicesBridge.h"
