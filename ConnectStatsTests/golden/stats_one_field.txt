@@ -1,0 +1,969 @@
+history running distance week all bars: n=76 first=2011-07-23T23:00:00Z,26.7233 last=2013-02-10T00:00:00Z,17.3024 sum=2150.5818
+scatter running distance week all bars WeightedMeanPace: n=256 first=5.8214,6.2199 last=5.2543,8.6404 sum=2150.5818
+scatter running distance week all bars WeightedMeanPace: n=256 first=3.2508,11.9858 last=8.5822,3.2006 sum=2150.5818
+scatter running distance week all bars WeightedMeanPace: sumX=1389.1721 minperkm kilometer
+periods-count running distance week all bars
+period running distance week all bars: 2013-02-10T00:00:00Z sum=17.3024 kilometer max=8.6620 kilometer cnt=2.0000 dimensionless wvg=8.6509 kilometer min=8.6404 kilometer
+period running distance week all bars: 2013-02-03T00:00:00Z sum=23.7367 kilometer max=9.7652 kilometer cnt=3.0000 dimensionless wvg=8.2853 kilometer min=5.3351 kilometer
+period running distance week all bars: 2013-01-27T00:00:00Z sum=37.3796 kilometer max=9.8707 kilometer cnt=4.0000 dimensionless wvg=9.3580 kilometer min=8.7073 kilometer
+period running distance week all bars: 2013-01-20T00:00:00Z sum=28.9892 kilometer max=10.5655 kilometer cnt=3.0000 dimensionless wvg=9.7279 kilometer min=8.6239 kilometer
+period running distance week all bars: 2013-01-13T00:00:00Z sum=29.8224 kilometer max=9.6689 kilometer cnt=4.0000 dimensionless wvg=8.3084 kilometer min=3.9007 kilometer
+period running distance week all bars: 2013-01-06T00:00:00Z sum=27.4785 kilometer max=16.1104 kilometer cnt=3.0000 dimensionless wvg=12.9033 kilometer min=1.7479 kilometer
+period running distance week all bars: 2012-12-30T00:00:00Z sum=19.7254 kilometer max=9.9225 kilometer cnt=2.0000 dimensionless wvg=9.8641 kilometer min=9.8028 kilometer
+period running distance week all bars: 2012-12-23T00:00:00Z sum=4.7969 kilometer max=4.7969 kilometer cnt=1.0000 dimensionless wvg=4.7969 kilometer min=4.7969 kilometer
+period running distance week all bars: 2012-12-16T00:00:00Z sum=29.5705 kilometer max=9.9282 kilometer cnt=3.0000 dimensionless wvg=9.8537 kilometer min=9.7324 kilometer
+period running distance week all bars: 2012-12-09T00:00:00Z sum=29.1918 kilometer max=9.8132 kilometer cnt=3.0000 dimensionless wvg=9.7305 kilometer min=9.6505 kilometer
+period running distance week all bars: 2012-12-02T00:00:00Z sum=27.3893 kilometer max=9.7035 kilometer cnt=3.0000 dimensionless wvg=9.1464 kilometer min=8.1223 kilometer
+period running distance week all bars: 2012-11-18T00:00:00Z sum=19.4808 kilometer max=9.7575 kilometer cnt=2.0000 dimensionless wvg=9.7397 kilometer min=9.7233 kilometer
+period running distance week all bars: 2012-11-11T00:00:00Z sum=29.1800 kilometer max=9.7776 kilometer cnt=3.0000 dimensionless wvg=9.7264 kilometer min=9.6826 kilometer
+period running distance week all bars: 2012-11-04T00:00:00Z sum=30.1522 kilometer max=10.3078 kilometer cnt=3.0000 dimensionless wvg=10.0522 kilometer min=9.9131 kilometer
+period running distance week all bars: 2012-10-20T23:00:00Z sum=9.8573 kilometer max=9.8573 kilometer cnt=1.0000 dimensionless wvg=9.8573 kilometer min=9.8573 kilometer
+period running distance week all bars: 2012-10-13T23:00:00Z sum=37.9026 kilometer max=9.8999 kilometer cnt=4.0000 dimensionless wvg=9.5073 kilometer min=8.3756 kilometer
+period running distance week all bars: 2012-09-29T23:00:00Z sum=29.2968 kilometer max=9.8563 kilometer cnt=3.0000 dimensionless wvg=9.7658 kilometer min=9.7187 kilometer
+period running distance week all bars: 2012-09-22T23:00:00Z sum=9.8606 kilometer max=9.8606 kilometer cnt=1.0000 dimensionless wvg=9.8606 kilometer min=9.8606 kilometer
+period running distance week all bars: 2012-09-15T23:00:00Z sum=32.0309 kilometer max=9.8167 kilometer cnt=5.0000 dimensionless wvg=7.7545 kilometer min=3.3349 kilometer
+period running distance week all bars: 2012-09-08T23:00:00Z sum=19.5853 kilometer max=9.8042 kilometer cnt=2.0000 dimensionless wvg=9.7927 kilometer min=9.7811 kilometer
+period running distance week all bars: 2012-09-01T23:00:00Z sum=33.7628 kilometer max=9.6915 kilometer cnt=4.0000 dimensionless wvg=8.9344 kilometer min=5.0476 kilometer
+period running distance week all bars: 2012-08-25T23:00:00Z sum=45.0477 kilometer max=10.5919 kilometer cnt=5.0000 dimensionless wvg=9.1196 kilometer min=7.0700 kilometer
+period running distance week all bars: 2012-08-18T23:00:00Z sum=19.6929 kilometer max=9.9000 kilometer cnt=2.0000 dimensionless wvg=9.8479 kilometer min=9.7929 kilometer
+period running distance week all bars: 2012-08-11T23:00:00Z sum=25.3976 kilometer max=9.9423 kilometer cnt=3.0000 dimensionless wvg=8.9062 kilometer min=5.6332 kilometer
+period running distance week all bars: 2012-08-04T23:00:00Z sum=38.8578 kilometer max=9.9184 kilometer cnt=4.0000 dimensionless wvg=9.7107 kilometer min=9.4267 kilometer
+period running distance week all bars: 2012-07-28T23:00:00Z sum=9.4382 kilometer max=9.4382 kilometer cnt=1.0000 dimensionless wvg=9.4382 kilometer min=9.4382 kilometer
+period running distance week all bars: 2012-07-21T23:00:00Z sum=39.3247 kilometer max=9.9621 kilometer cnt=4.0000 dimensionless wvg=9.8345 kilometer min=9.4892 kilometer
+period running distance week all bars: 2012-07-14T23:00:00Z sum=36.1634 kilometer max=9.1771 kilometer cnt=4.0000 dimensionless wvg=9.0392 kilometer min=8.8911 kilometer
+period running distance week all bars: 2012-07-07T23:00:00Z sum=9.1715 kilometer max=9.1715 kilometer cnt=1.0000 dimensionless wvg=9.1715 kilometer min=9.1715 kilometer
+period running distance week all bars: 2012-06-30T23:00:00Z sum=27.1455 kilometer max=9.2338 kilometer cnt=3.0000 dimensionless wvg=9.0468 kilometer min=8.9043 kilometer
+period running distance week all bars: 2012-06-23T23:00:00Z sum=8.7428 kilometer max=8.7428 kilometer cnt=1.0000 dimensionless wvg=8.7428 kilometer min=8.7428 kilometer
+period running distance week all bars: 2012-06-16T23:00:00Z sum=33.8837 kilometer max=8.9124 kilometer cnt=4.0000 dimensionless wvg=8.4673 kilometer min=7.2653 kilometer
+period running distance week all bars: 2012-06-02T23:00:00Z sum=38.8235 kilometer max=10.7651 kilometer cnt=4.0000 dimensionless wvg=9.7602 kilometer min=9.0028 kilometer
+period running distance week all bars: 2012-05-26T23:00:00Z sum=39.0938 kilometer max=9.0696 kilometer cnt=5.0000 dimensionless wvg=8.3974 kilometer min=3.5405 kilometer
+period running distance week all bars: 2012-05-19T23:00:00Z sum=39.2416 kilometer max=10.3274 kilometer cnt=5.0000 dimensionless wvg=9.2865 kilometer min=1.1814 kilometer
+period running distance week all bars: 2012-05-12T23:00:00Z sum=26.9494 kilometer max=9.0756 kilometer cnt=3.0000 dimensionless wvg=8.9838 kilometer min=8.8485 kilometer
+period running distance week all bars: 2012-05-05T23:00:00Z sum=39.2282 kilometer max=10.5253 kilometer cnt=4.0000 dimensionless wvg=9.8406 kilometer min=9.0883 kilometer
+period running distance week all bars: 2012-04-28T23:00:00Z sum=26.8712 kilometer max=9.0358 kilometer cnt=3.0000 dimensionless wvg=8.9553 kilometer min=8.8750 kilometer
+period running distance week all bars: 2012-04-21T23:00:00Z sum=35.8779 kilometer max=9.0487 kilometer cnt=4.0000 dimensionless wvg=8.9687 kilometer min=8.8158 kilometer
+period running distance week all bars: 2012-04-14T23:00:00Z sum=16.5255 kilometer max=9.1691 kilometer cnt=2.0000 dimensionless wvg=8.3686 kilometer min=7.3565 kilometer
+period running distance week all bars: 2012-04-07T23:00:00Z sum=33.1693 kilometer max=10.1025 kilometer cnt=4.0000 dimensionless wvg=8.7542 kilometer min=4.9087 kilometer
+period running distance week all bars: 2012-03-31T23:00:00Z sum=40.8217 kilometer max=9.1607 kilometer cnt=5.0000 dimensionless wvg=8.5152 kilometer min=4.5703 kilometer
+period running distance week all bars: 2012-03-25T00:00:00Z sum=38.2690 kilometer max=9.0711 kilometer cnt=6.0000 dimensionless wvg=8.4497 kilometer min=0.8800 kilometer
+period running distance week all bars: 2012-03-18T00:00:00Z sum=36.1848 kilometer max=9.1969 kilometer cnt=4.0000 dimensionless wvg=9.0508 kilometer min=8.8211 kilometer
+period running distance week all bars: 2012-03-11T00:00:00Z sum=45.8194 kilometer max=9.4507 kilometer cnt=5.0000 dimensionless wvg=9.1649 kilometer min=8.9350 kilometer
+period running distance week all bars: 2012-03-04T00:00:00Z sum=37.2114 kilometer max=12.3258 kilometer cnt=4.0000 dimensionless wvg=9.7886 kilometer min=6.4253 kilometer
+period running distance week all bars: 2012-02-26T00:00:00Z sum=27.0137 kilometer max=9.0418 kilometer cnt=4.0000 dimensionless wvg=8.9623 kilometer
+period running distance week all bars: 2012-02-19T00:00:00Z sum=30.3366 kilometer max=10.0033 kilometer cnt=4.0000 dimensionless wvg=8.8525 kilometer min=2.1117 kilometer
+period running distance week all bars: 2012-02-12T00:00:00Z sum=17.8921 kilometer max=9.0204 kilometer cnt=2.0000 dimensionless wvg=8.9471 kilometer min=8.8718 kilometer
+period running distance week all bars: 2012-02-05T00:00:00Z sum=24.8215 kilometer max=9.0459 kilometer cnt=3.0000 dimensionless wvg=8.4099 kilometer min=6.7988 kilometer
+period running distance week all bars: 2012-01-29T00:00:00Z sum=26.9738 kilometer max=9.0600 kilometer cnt=3.0000 dimensionless wvg=8.9913 kilometer min=8.9366 kilometer
+period running distance week all bars: 2012-01-22T00:00:00Z sum=26.7329 kilometer max=9.0992 kilometer cnt=3.0000 dimensionless wvg=8.9127 kilometer min=8.7438 kilometer
+period running distance week all bars: 2012-01-15T00:00:00Z sum=36.6697 kilometer max=9.1743 kilometer cnt=5.0000 dimensionless wvg=8.7325 kilometer min=0.7198 kilometer
+period running distance week all bars: 2012-01-08T00:00:00Z sum=36.1988 kilometer max=9.1981 kilometer cnt=4.0000 dimensionless wvg=9.0515 kilometer min=8.9670 kilometer
+period running distance week all bars: 2012-01-01T00:00:00Z sum=39.1336 kilometer max=9.0683 kilometer cnt=6.0000 dimensionless wvg=8.0547 kilometer min=0.2093 kilometer
+period running distance week all bars: 2011-12-11T00:00:00Z sum=31.7477 kilometer max=9.1451 kilometer cnt=4.0000 dimensionless wvg=8.2752 kilometer min=4.4742 kilometer
+period running distance week all bars: 2011-12-04T00:00:00Z sum=44.8282 kilometer max=8.9955 kilometer cnt=5.0000 dimensionless wvg=8.9661 kilometer min=8.9428 kilometer
+period running distance week all bars: 2011-11-27T00:00:00Z sum=45.0833 kilometer max=9.0661 kilometer cnt=5.0000 dimensionless wvg=9.0167 kilometer min=8.9617 kilometer
+period running distance week all bars: 2011-11-20T00:00:00Z sum=34.6130 kilometer max=9.0849 kilometer cnt=4.0000 dimensionless wvg=8.7173 kilometer min=7.5443 kilometer
+period running distance week all bars: 2011-11-13T00:00:00Z sum=19.9061 kilometer max=9.9849 kilometer cnt=2.0000 dimensionless wvg=9.9535 kilometer min=9.9212 kilometer
+period running distance week all bars: 2011-11-06T00:00:00Z sum=43.5921 kilometer max=9.1936 kilometer cnt=5.0000 dimensionless wvg=8.7855 kilometer min=7.3401 kilometer
+period running distance week all bars: 2011-10-29T23:00:00Z sum=36.0763 kilometer max=9.7185 kilometer cnt=4.0000 dimensionless wvg=9.0804 kilometer min=8.0658 kilometer
+period running distance week all bars: 2011-10-22T23:00:00Z sum=32.7304 kilometer max=9.2587 kilometer cnt=4.0000 dimensionless wvg=8.5864 kilometer min=5.1331 kilometer
+period running distance week all bars: 2011-10-15T23:00:00Z sum=9.0494 kilometer max=9.0494 kilometer cnt=1.0000 dimensionless wvg=9.0494 kilometer min=9.0494 kilometer
+period running distance week all bars: 2011-10-08T23:00:00Z sum=7.0476 kilometer max=7.0476 kilometer cnt=1.0000 dimensionless wvg=7.0476 kilometer min=7.0476 kilometer
+period running distance week all bars: 2011-10-01T23:00:00Z sum=15.5383 kilometer max=9.7465 kilometer cnt=2.0000 dimensionless wvg=8.1762 kilometer min=5.7918 kilometer
+period running distance week all bars: 2011-09-24T23:00:00Z sum=15.0433 kilometer max=9.4371 kilometer cnt=2.0000 dimensionless wvg=7.9831 kilometer min=5.6062 kilometer
+period running distance week all bars: 2011-09-17T23:00:00Z sum=21.5096 kilometer max=8.1080 kilometer cnt=3.0000 dimensionless wvg=7.2635 kilometer min=6.3160 kilometer
+period running distance week all bars: 2011-09-10T23:00:00Z sum=13.0992 kilometer max=7.2777 kilometer cnt=2.0000 dimensionless wvg=6.5952 kilometer min=5.8216 kilometer
+period running distance week all bars: 2011-09-03T23:00:00Z sum=25.6792 kilometer max=9.9126 kilometer cnt=3.0000 dimensionless wvg=8.9063 kilometer min=6.0809 kilometer
+period running distance week all bars: 2011-08-27T23:00:00Z sum=14.8213 kilometer max=7.5995 kilometer cnt=2.0000 dimensionless wvg=7.4133 kilometer min=7.2218 kilometer
+period running distance week all bars: 2011-08-20T23:00:00Z sum=34.2407 kilometer max=7.9220 kilometer cnt=5.0000 dimensionless wvg=6.9635 kilometer min=5.0452 kilometer
+period running distance week all bars: 2011-08-13T23:00:00Z sum=26.2279 kilometer max=7.6902 kilometer cnt=4.0000 dimensionless wvg=6.8092 kilometer min=5.2197 kilometer
+period running distance week all bars: 2011-08-06T23:00:00Z sum=38.1222 kilometer max=8.8122 kilometer cnt=6.0000 dimensionless wvg=7.0314 kilometer min=1.3391 kilometer
+period running distance week all bars: 2011-07-30T23:00:00Z sum=35.6853 kilometer max=8.0790 kilometer cnt=5.0000 dimensionless wvg=7.3461 kilometer min=4.9280 kilometer
+period running distance week all bars: 2011-07-23T23:00:00Z sum=26.7233 kilometer max=9.8636 kilometer cnt=4.0000 dimensionless wvg=7.2256 kilometer min=5.1916 kilometer
+histogram running distance week all bars: n=24 first=0.0000,2.0000 last=15.4391,0.0000 sum=254.0000
+performance running distance week all bars: n=182 first=2012-08-15T10:04:23Z,725.2113 last=2013-02-12T10:04:23Z,604.0805 sum=99634.8976
+performance running distance week all bars: n=182 first=2012-08-15T10:04:23Z,730.5341 last=2013-02-12T10:04:23Z,769.8529 sum=98428.5452
+history running distance week all cumulative: n=2 first=239479.0000,8.6620 last=285744.0000,17.3024 sum=25.9644
+history running distance week all cumulative: n=3 first=198796.0000,9.7998 last=458196.0000,28.9892 sum=59.1545
+history running distance week all cumulative: n=3 first=199433.0000,5.3351 last=458491.0000,23.7367 sum=44.1722
+history running distance week all cumulative: n=3 first=34776.0000,1.7479 last=211527.0000,27.4785 sum=47.0847
+history running distance week all cumulative: n=4 first=198828.0000,9.6457 last=458135.0000,29.8224 sum=76.2300
+history running distance week all cumulative: n=4 first=199136.0000,9.7875 last=498751.0000,37.3796 sum=94.0273
+history running distance week all cumulative: n=5 first=45346.0000,9.4507 last=498093.0000,45.8194 sum=138.2111
+history running distance week sixMonths bars: n=23 first=2012-08-18T23:00:00Z,19.6929 last=2013-02-10T00:00:00Z,17.3024 sum=591.2327
+scatter running distance week sixMonths bars WeightedMeanPace: n=68 first=5.3505,9.8222 last=5.2543,8.6404 sum=606.6881
+scatter running distance week sixMonths bars WeightedMeanPace: n=68 first=4.4256,9.3128 last=6.1140,8.6132 sum=606.6881
+scatter running distance week sixMonths bars WeightedMeanPace: sumX=365.0923 minperkm kilometer
+history running distance week sixMonths cumulative: n=2 first=239479.0000,8.6620 last=285744.0000,17.3024 sum=25.9644
+history running distance week sixMonths cumulative: n=3 first=198796.0000,9.7998 last=458196.0000,28.9892 sum=59.1545
+history running distance week sixMonths cumulative: n=3 first=199433.0000,5.3351 last=458491.0000,23.7367 sum=44.1722
+history running distance week sixMonths cumulative: n=3 first=34776.0000,1.7479 last=211527.0000,27.4785 sum=47.0847
+history running distance week sixMonths cumulative: n=4 first=198828.0000,9.6457 last=458135.0000,29.8224 sum=76.2300
+history running distance week sixMonths cumulative: n=4 first=199136.0000,9.7875 last=498751.0000,37.3796 sum=94.0273
+history running distance week sixMonths cumulative: n=5 first=45346.0000,9.4507 last=498093.0000,45.8194 sum=138.2111
+history running distance month all bars: n=20 first=2011-06-30T23:00:00Z,34.5576 last=2013-02-01T00:00:00Z,59.9239 sum=2150.5818
+scatter running distance month all bars WeightedMeanPace: n=256 first=5.8214,6.2199 last=5.2543,8.6404 sum=2150.5818
+scatter running distance month all bars WeightedMeanPace: n=256 first=3.2508,11.9858 last=8.5822,3.2006 sum=2150.5818
+scatter running distance month all bars WeightedMeanPace: sumX=1389.1721 minperkm kilometer
+periods-count running distance month all bars
+period running distance month all bars: 2013-02-01T00:00:00Z sum=59.9239 kilometer max=9.8707 kilometer cnt=7.0000 dimensionless wvg=8.7585 kilometer min=5.3351 kilometer
+period running distance month all bars: 2013-01-01T00:00:00Z sum=124.5103 kilometer max=16.1104 kilometer cnt=14.0000 dimensionless wvg=10.0254 kilometer min=1.7479 kilometer
+period running distance month all bars: 2012-12-01T00:00:00Z sum=90.9485 kilometer max=9.9282 kilometer cnt=10.0000 dimensionless wvg=9.3048 kilometer min=4.7969 kilometer
+period running distance month all bars: 2012-11-01T00:00:00Z sum=78.8129 kilometer max=10.3078 kilometer cnt=8.0000 dimensionless wvg=9.8528 kilometer min=9.6826 kilometer
+period running distance month all bars: 2012-09-30T23:00:00Z sum=77.0567 kilometer max=9.8999 kilometer cnt=8.0000 dimensionless wvg=9.6472 kilometer min=8.3756 kilometer
+period running distance month all bars: 2012-08-31T23:00:00Z sum=103.9983 kilometer max=9.8606 kilometer cnt=13.0000 dimensionless wvg=8.8159 kilometer min=3.3349 kilometer
+period running distance month all bars: 2012-07-31T23:00:00Z sum=129.6756 kilometer max=10.5919 kilometer cnt=14.0000 dimensionless wvg=9.4068 kilometer min=5.6332 kilometer
+period running distance month all bars: 2012-06-30T23:00:00Z sum=111.8051 kilometer max=9.9621 kilometer cnt=12.0000 dimensionless wvg=9.3344 kilometer min=8.8911 kilometer
+period running distance month all bars: 2012-05-31T23:00:00Z sum=81.4499 kilometer max=10.7651 kilometer cnt=9.0000 dimensionless wvg=9.1205 kilometer min=7.2653 kilometer
+period running distance month all bars: 2012-04-30T23:00:00Z sum=171.3842 kilometer max=10.5253 kilometer cnt=20.0000 dimensionless wvg=9.1062 kilometer min=1.1814 kilometer
+period running distance month all bars: 2012-03-31T23:00:00Z sum=126.3945 kilometer max=10.1025 kilometer cnt=15.0000 dimensionless wvg=8.6882 kilometer min=4.5703 kilometer
+period running distance month all bars: 2012-03-01T00:00:00Z sum=175.5251 kilometer max=12.3258 kilometer cnt=21.0000 dimensionless wvg=9.0925 kilometer min=0.8800 kilometer
+period running distance month all bars: 2012-02-01T00:00:00Z sum=100.0606 kilometer max=10.0033 kilometer cnt=13.0000 dimensionless wvg=8.7952 kilometer
+period running distance month all bars: 2012-01-01T00:00:00Z sum=147.6715 kilometer max=9.1981 kilometer cnt=19.0000 dimensionless wvg=8.6758 kilometer min=0.2093 kilometer
+period running distance month all bars: 2011-12-01T00:00:00Z sum=103.5468 kilometer max=9.1451 kilometer cnt=12.0000 dimensionless wvg=8.7511 kilometer min=4.4742 kilometer
+period running distance month all bars: 2011-11-01T00:00:00Z sum=135.0926 kilometer max=9.9849 kilometer cnt=15.0000 dimensionless wvg=9.0661 kilometer min=7.3401 kilometer
+period running distance month all bars: 2011-09-30T23:00:00Z sum=91.0101 kilometer max=9.7465 kilometer cnt=11.0000 dimensionless wvg=8.5361 kilometer min=5.1331 kilometer
+period running distance month all bars: 2011-08-31T23:00:00Z sum=73.1160 kilometer max=9.9126 kilometer cnt=10.0000 dimensionless wvg=7.5761 kilometer min=5.6062 kilometer
+period running distance month all bars: 2011-07-31T23:00:00Z sum=134.0415 kilometer max=8.8122 kilometer cnt=20.0000 dimensionless wvg=7.0386 kilometer min=1.3391 kilometer
+period running distance month all bars: 2011-06-30T23:00:00Z sum=34.5576 kilometer max=9.8636 kilometer cnt=5.0000 dimensionless wvg=7.3580 kilometer min=5.1916 kilometer
+history running distance month all cumulative: n=10 first=285013.0000,9.7035 last=2037200.0000,90.9485 sum=516.8402
+history running distance month all cumulative: n=13 first=61295.0000,8.7587 last=2186002.0000,103.9983 sum=743.9539
+history running distance month all cumulative: n=14 first=284153.0000,9.9225 last=2531609.0000,124.5103 sum=931.5009
+history running distance month all cumulative: n=21 first=112006.0000,9.0418 last=2528011.0000,175.5251 sum=2033.2073
+history running distance month all cumulative: n=7 first=26250.0000,9.8707 last=1063344.0000,59.9239 sum=240.7897
+history running distance month all cumulative: n=8 first=112680.0000,9.7218 last=1939518.0000,77.0567 sum=348.1811
+history running distance month all cumulative: n=8 first=371295.0000,9.9312 last=1753905.0000,78.8129 sum=357.1363
+history running distance month sixMonths bars: n=6 first=2012-08-31T23:00:00Z,103.9983 last=2013-02-01T00:00:00Z,59.9239 sum=535.2507
+scatter running distance month sixMonths bars WeightedMeanPace: n=68 first=5.3505,9.8222 last=5.2543,8.6404 sum=606.6881
+scatter running distance month sixMonths bars WeightedMeanPace: n=68 first=4.4256,9.3128 last=6.1140,8.6132 sum=606.6881
+scatter running distance month sixMonths bars WeightedMeanPace: sumX=365.0923 minperkm kilometer
+history running distance month sixMonths cumulative: n=10 first=285013.0000,9.7035 last=2037200.0000,90.9485 sum=516.8402
+history running distance month sixMonths cumulative: n=13 first=61295.0000,8.7587 last=2186002.0000,103.9983 sum=743.9539
+history running distance month sixMonths cumulative: n=14 first=284153.0000,9.9225 last=2531609.0000,124.5103 sum=931.5009
+history running distance month sixMonths cumulative: n=21 first=112006.0000,9.0418 last=2528011.0000,175.5251 sum=2033.2073
+history running distance month sixMonths cumulative: n=7 first=26250.0000,9.8707 last=1063344.0000,59.9239 sum=240.7897
+history running distance month sixMonths cumulative: n=8 first=112680.0000,9.7218 last=1939518.0000,77.0567 sum=348.1811
+history running distance month sixMonths cumulative: n=8 first=371295.0000,9.9312 last=1753905.0000,78.8129 sum=357.1363
+history running distance year all bars: n=3 first=2011-01-01T00:00:00Z,571.3645 last=2013-01-01T00:00:00Z,184.4343 sum=2150.5818
+scatter running distance year all bars WeightedMeanPace: n=256 first=5.8214,6.2199 last=5.2543,8.6404 sum=2150.5818
+scatter running distance year all bars WeightedMeanPace: n=256 first=3.2508,11.9858 last=8.5822,3.2006 sum=2150.5818
+scatter running distance year all bars WeightedMeanPace: sumX=1389.1721 minperkm kilometer
+periods-count running distance year all bars
+period running distance year all bars: 2013-01-01T00:00:00Z sum=184.4343 kilometer max=16.1104 kilometer cnt=21.0000 dimensionless wvg=9.6200 kilometer min=1.7479 kilometer
+period running distance year all bars: 2012-01-01T00:00:00Z sum=1394.7831 kilometer max=12.3258 kilometer cnt=162.0000 dimensionless wvg=9.1148 kilometer
+period running distance year all bars: 2011-01-01T00:00:00Z sum=571.3645 kilometer max=9.9849 kilometer cnt=73.0000 dimensionless wvg=8.1126 kilometer min=1.3391 kilometer
+history running distance year all cumulative: n=162 first=36649.0000,0.2093 last=30981200.0000,1394.7830 sum=110095.4165
+history running distance year all cumulative: n=21 first=284153.0000,9.9225 last=3741744.0000,184.4343 sum=2043.8628
+history running distance year all cumulative: n=73 first=17672705.0000,6.2199 last=30178268.0000,571.3645 sum=19880.8199
+history running distance month all bars rolling: n=19 first=2011-07-15T11:00:00Z,108.2211 last=2013-01-15T12:00:00Z,127.5847 sum=2150.5818
+history running distance month all cumulative rolling: n=10 first=283088.0000,9.9282 last=2661228.0000,91.2170 sum=492.4893
+history running distance month all cumulative rolling: n=10 first=69134.0000,9.7197 last=2402076.0000,95.4643 sum=527.4531
+history running distance month all cumulative rolling: n=13 first=673153.0000,9.9000 last=2357965.0000,118.0888 sum=821.2478
+history running distance month all cumulative rolling: n=15 first=26169.0000,3.9007 last=2488944.0000,127.5847 sum=998.3608
+history running distance month all cumulative rolling: n=22 first=24349.0000,9.1706 last=2441665.0000,175.7093 sum=2031.7231
+history running distance month all cumulative rolling: n=9 first=68974.0000,9.8080 last=2491909.0000,87.6897 sum=434.3923
+history running distance month all cumulative rolling: n=9 first=70207.0000,5.5465 last=1624274.0000,71.1883 sum=320.0951
+history running speed week all bars: n=76 first=2011-07-23T23:00:00Z,6.1056 last=2013-02-10T00:00:00Z,5.1207 sum=411.5507
+scatter running speed week all bars WeightedMeanHeartRate: n=249 first=163.0000,5.8214 last=166.0000,5.2543 sum=1346.5900
+scatter running speed week all bars WeightedMeanHeartRate: n=249 first=118.0000,6.7485 last=187.0000,4.9104 sum=1346.5900
+scatter running speed week all bars WeightedMeanHeartRate: sumX=41912.0000 bpm minperkm
+periods-count running speed week all bars
+period running speed week all bars: 2013-02-10T00:00:00Z avg=5.1209 minperkm max=4.9870 minperkm cnt=2.0000 dimensionless wvg=5.1205 minperkm min=5.2543 minperkm
+period running speed week all bars: 2013-02-03T00:00:00Z avg=5.3704 minperkm max=5.1504 minperkm cnt=3.0000 dimensionless wvg=5.3701 minperkm min=5.7650 minperkm
+period running speed week all bars: 2013-01-27T00:00:00Z avg=5.3167 minperkm max=5.1377 minperkm cnt=4.0000 dimensionless wvg=5.3167 minperkm min=5.4987 minperkm
+period running speed week all bars: 2013-01-20T00:00:00Z avg=5.4109 minperkm max=5.3833 minperkm cnt=3.0000 dimensionless wvg=5.4114 minperkm min=5.4448 minperkm
+period running speed week all bars: 2013-01-13T00:00:00Z avg=5.5106 minperkm max=4.9662 minperkm cnt=4.0000 dimensionless wvg=5.5105 minperkm min=5.7870 minperkm
+period running speed week all bars: 2013-01-06T00:00:00Z avg=5.3261 minperkm max=5.0597 minperkm cnt=3.0000 dimensionless wvg=5.3267 minperkm min=6.1140 minperkm
+period running speed week all bars: 2012-12-30T00:00:00Z avg=5.4416 minperkm max=5.3470 minperkm cnt=2.0000 dimensionless wvg=5.4417 minperkm min=5.5353 minperkm
+period running speed week all bars: 2012-12-23T00:00:00Z avg=6.0577 minperkm max=6.0584 minperkm cnt=1.0000 dimensionless wvg=6.0584 minperkm min=6.0584 minperkm
+period running speed week all bars: 2012-12-16T00:00:00Z avg=5.4177 minperkm max=5.0689 minperkm cnt=3.0000 dimensionless wvg=5.4174 minperkm min=5.7432 minperkm
+period running speed week all bars: 2012-12-09T00:00:00Z avg=5.3469 minperkm max=5.2411 minperkm cnt=3.0000 dimensionless wvg=5.3469 minperkm min=5.4502 minperkm
+period running speed week all bars: 2012-12-02T00:00:00Z avg=5.3936 minperkm max=5.0383 minperkm cnt=3.0000 dimensionless wvg=5.3940 minperkm min=5.8500 minperkm
+period running speed week all bars: 2012-11-18T00:00:00Z avg=5.5416 minperkm max=5.3180 minperkm cnt=2.0000 dimensionless wvg=5.5421 minperkm min=5.7670 minperkm
+period running speed week all bars: 2012-11-11T00:00:00Z avg=5.4410 minperkm max=5.3868 minperkm cnt=3.0000 dimensionless wvg=5.4406 minperkm min=5.5261 minperkm
+period running speed week all bars: 2012-11-04T00:00:00Z avg=5.3674 minperkm max=5.2876 minperkm cnt=3.0000 dimensionless wvg=5.3674 minperkm min=5.5096 minperkm
+period running speed week all bars: 2012-10-20T23:00:00Z avg=5.1733 minperkm max=5.1728 minperkm cnt=1.0000 dimensionless wvg=5.1728 minperkm min=5.1728 minperkm
+period running speed week all bars: 2012-10-13T23:00:00Z avg=5.4870 minperkm max=5.3197 minperkm cnt=4.0000 dimensionless wvg=5.4876 minperkm min=5.6863 minperkm
+period running speed week all bars: 2012-09-29T23:00:00Z avg=5.2933 minperkm max=5.1986 minperkm cnt=3.0000 dimensionless wvg=5.2935 minperkm min=5.4130 minperkm
+period running speed week all bars: 2012-09-22T23:00:00Z avg=5.3196 minperkm max=5.3197 minperkm cnt=1.0000 dimensionless wvg=5.3197 minperkm min=5.3197 minperkm
+period running speed week all bars: 2012-09-15T23:00:00Z avg=5.1178 minperkm max=4.4256 minperkm cnt=5.0000 dimensionless wvg=5.1175 minperkm min=5.3129 minperkm
+period running speed week all bars: 2012-09-08T23:00:00Z avg=5.2934 minperkm max=5.2793 minperkm cnt=2.0000 dimensionless wvg=5.2927 minperkm min=5.3062 minperkm
+period running speed week all bars: 2012-09-01T23:00:00Z avg=5.1651 minperkm max=4.9193 minperkm cnt=4.0000 dimensionless wvg=5.1652 minperkm min=5.4431 minperkm
+period running speed week all bars: 2012-08-25T23:00:00Z avg=5.5447 minperkm max=5.1156 minperkm cnt=5.0000 dimensionless wvg=5.5447 minperkm min=5.8685 minperkm
+period running speed week all bars: 2012-08-18T23:00:00Z avg=5.1160 minperkm max=5.0065 minperkm cnt=2.0000 dimensionless wvg=5.1162 minperkm min=5.2247 minperkm
+period running speed week all bars: 2012-08-11T23:00:00Z avg=5.5070 minperkm max=5.3505 minperkm cnt=3.0000 dimensionless wvg=5.5075 minperkm min=5.7097 minperkm
+period running speed week all bars: 2012-08-04T23:00:00Z avg=5.4921 minperkm max=5.2378 minperkm cnt=4.0000 dimensionless wvg=5.4918 minperkm min=5.9418 minperkm
+period running speed week all bars: 2012-07-28T23:00:00Z avg=5.8699 minperkm max=5.8706 minperkm cnt=1.0000 dimensionless wvg=5.8706 minperkm min=5.8706 minperkm
+period running speed week all bars: 2012-07-21T23:00:00Z avg=5.4815 minperkm max=5.4025 minperkm cnt=4.0000 dimensionless wvg=5.4816 minperkm min=5.5741 minperkm
+period running speed week all bars: 2012-07-14T23:00:00Z avg=5.3428 minperkm max=5.0860 minperkm cnt=4.0000 dimensionless wvg=5.3423 minperkm min=5.5463 minperkm
+period running speed week all bars: 2012-07-07T23:00:00Z avg=5.6193 minperkm max=5.6192 minperkm cnt=1.0000 dimensionless wvg=5.6192 minperkm min=5.6192 minperkm
+period running speed week all bars: 2012-06-30T23:00:00Z avg=5.4269 minperkm max=5.2051 minperkm cnt=3.0000 dimensionless wvg=5.4273 minperkm min=5.5593 minperkm
+period running speed week all bars: 2012-06-23T23:00:00Z avg=5.3650 minperkm max=5.3642 minperkm cnt=1.0000 dimensionless wvg=5.3642 minperkm min=5.3642 minperkm
+period running speed week all bars: 2012-06-16T23:00:00Z avg=5.5422 minperkm max=5.0110 minperkm cnt=4.0000 dimensionless wvg=5.5423 minperkm min=6.5053 minperkm
+period running speed week all bars: 2012-06-02T23:00:00Z avg=5.6529 minperkm max=5.3095 minperkm cnt=4.0000 dimensionless wvg=5.6528 minperkm min=5.8851 minperkm
+period running speed week all bars: 2012-05-26T23:00:00Z avg=5.3242 minperkm max=5.0782 minperkm cnt=5.0000 dimensionless wvg=5.3247 minperkm min=5.4789 minperkm
+period running speed week all bars: 2012-05-19T23:00:00Z avg=5.2117 minperkm max=4.6581 minperkm cnt=5.0000 dimensionless wvg=5.2115 minperkm min=5.6402 minperkm
+period running speed week all bars: 2012-05-12T23:00:00Z avg=5.0812 minperkm max=4.9648 minperkm cnt=3.0000 dimensionless wvg=5.0808 minperkm min=5.1970 minperkm
+period running speed week all bars: 2012-05-05T23:00:00Z avg=5.1731 minperkm max=4.8003 minperkm cnt=4.0000 dimensionless wvg=5.1732 minperkm min=5.4042 minperkm
+period running speed week all bars: 2012-04-28T23:00:00Z avg=5.3430 minperkm max=4.9945 minperkm cnt=3.0000 dimensionless wvg=5.3425 minperkm min=5.5816 minperkm
+period running speed week all bars: 2012-04-21T23:00:00Z avg=5.1401 minperkm max=4.9826 minperkm cnt=4.0000 dimensionless wvg=5.1400 minperkm min=5.2709 minperkm
+period running speed week all bars: 2012-04-14T23:00:00Z avg=5.1670 minperkm max=5.1266 minperkm cnt=2.0000 dimensionless wvg=5.1675 minperkm min=5.2002 minperkm
+period running speed week all bars: 2012-04-07T23:00:00Z avg=5.1932 minperkm max=4.8003 minperkm cnt=4.0000 dimensionless wvg=5.1931 minperkm min=5.5006 minperkm
+period running speed week all bars: 2012-03-31T23:00:00Z avg=5.0683 minperkm max=4.8690 minperkm cnt=5.0000 dimensionless wvg=5.0684 minperkm min=5.5115 minperkm
+period running speed week all bars: 2012-03-25T00:00:00Z avg=5.2147 minperkm max=5.0277 minperkm cnt=6.0000 dimensionless wvg=5.2147 minperkm min=7.1429 minperkm
+period running speed week all bars: 2012-03-18T00:00:00Z avg=4.9839 minperkm max=4.8183 minperkm cnt=4.0000 dimensionless wvg=4.9836 minperkm min=5.0566 minperkm
+period running speed week all bars: 2012-03-11T00:00:00Z avg=5.0772 minperkm max=4.9751 minperkm cnt=5.0000 dimensionless wvg=5.0773 minperkm min=5.2493 minperkm
+period running speed week all bars: 2012-03-04T00:00:00Z avg=4.8497 minperkm max=4.5537 minperkm cnt=4.0000 dimensionless wvg=4.8497 minperkm min=5.1156 minperkm
+period running speed week all bars: 2012-02-26T00:00:00Z avg=5.1622 minperkm max=5.0459 minperkm cnt=3.0000 dimensionless wvg=5.1377 minperkm min=5.2116 minperkm
+period running speed week all bars: 2012-02-19T00:00:00Z avg=5.0331 minperkm max=4.8478 minperkm cnt=4.0000 dimensionless wvg=5.0333 minperkm min=5.5966 minperkm
+period running speed week all bars: 2012-02-12T00:00:00Z avg=5.2847 minperkm max=5.2560 minperkm cnt=2.0000 dimensionless wvg=5.2847 minperkm min=5.3129 minperkm
+period running speed week all bars: 2012-02-05T00:00:00Z avg=4.8617 minperkm max=4.6962 minperkm cnt=3.0000 dimensionless wvg=4.8615 minperkm min=5.0474 minperkm
+period running speed week all bars: 2012-01-29T00:00:00Z avg=5.1912 minperkm max=5.1266 minperkm cnt=3.0000 dimensionless wvg=5.1911 minperkm min=5.2776 minperkm
+period running speed week all bars: 2012-01-22T00:00:00Z avg=5.2394 minperkm max=5.1393 minperkm cnt=3.0000 dimensionless wvg=5.2388 minperkm min=5.4183 minperkm
+period running speed week all bars: 2012-01-15T00:00:00Z avg=5.3289 minperkm max=5.0444 minperkm cnt=5.0000 dimensionless wvg=5.3286 minperkm min=8.4991 minperkm
+period running speed week all bars: 2012-01-08T00:00:00Z avg=5.4042 minperkm max=5.1472 minperkm cnt=4.0000 dimensionless wvg=5.4038 minperkm min=5.6079 minperkm
+period running speed week all bars: 2012-01-01T00:00:00Z avg=5.3387 minperkm max=4.9692 minperkm cnt=6.0000 dimensionless wvg=5.3388 minperkm min=6.9999 minperkm
+period running speed week all bars: 2011-12-11T00:00:00Z avg=5.6440 minperkm max=5.3591 minperkm cnt=4.0000 dimensionless wvg=5.6446 minperkm min=7.0832 minperkm
+period running speed week all bars: 2011-12-04T00:00:00Z avg=5.2069 minperkm max=5.0035 minperkm cnt=5.0000 dimensionless wvg=5.2065 minperkm min=5.3763 minperkm
+period running speed week all bars: 2011-11-27T00:00:00Z avg=5.3879 minperkm max=5.1109 minperkm cnt=5.0000 dimensionless wvg=5.3876 minperkm min=5.5261 minperkm
+period running speed week all bars: 2011-11-20T00:00:00Z avg=5.2891 minperkm max=5.0261 minperkm cnt=4.0000 dimensionless wvg=5.2891 minperkm min=5.4538 minperkm
+period running speed week all bars: 2011-11-13T00:00:00Z avg=5.1535 minperkm max=5.0953 minperkm cnt=2.0000 dimensionless wvg=5.1536 minperkm min=5.2116 minperkm
+period running speed week all bars: 2011-11-06T00:00:00Z avg=5.3015 minperkm max=5.0736 minperkm cnt=5.0000 dimensionless wvg=5.3018 minperkm min=5.5042 minperkm
+period running speed week all bars: 2011-10-29T23:00:00Z avg=5.3217 minperkm max=4.9020 minperkm cnt=4.0000 dimensionless wvg=5.3217 minperkm min=5.5316 minperkm
+period running speed week all bars: 2011-10-22T23:00:00Z avg=5.4298 minperkm max=5.2230 minperkm cnt=4.0000 dimensionless wvg=5.4295 minperkm min=5.5611 minperkm
+period running speed week all bars: 2011-10-15T23:00:00Z avg=5.3909 minperkm max=5.3903 minperkm cnt=1.0000 dimensionless wvg=5.3903 minperkm min=5.3903 minperkm
+period running speed week all bars: 2011-10-08T23:00:00Z avg=5.9147 minperkm max=5.9144 minperkm cnt=1.0000 dimensionless wvg=5.9144 minperkm min=5.9144 minperkm
+period running speed week all bars: 2011-10-01T23:00:00Z avg=5.2467 minperkm max=5.0429 minperkm cnt=2.0000 dimensionless wvg=5.2465 minperkm min=5.5891 minperkm
+period running speed week all bars: 2011-09-24T23:00:00Z avg=5.4942 minperkm max=5.4342 minperkm cnt=2.0000 dimensionless wvg=5.4940 minperkm min=5.5947 minperkm
+period running speed week all bars: 2011-09-17T23:00:00Z avg=5.4276 minperkm max=5.2743 minperkm cnt=3.0000 dimensionless wvg=5.4279 minperkm min=5.6344 minperkm
+period running speed week all bars: 2011-09-10T23:00:00Z avg=5.1444 minperkm max=4.9193 minperkm cnt=2.0000 dimensionless wvg=5.1442 minperkm min=5.4253 minperkm
+period running speed week all bars: 2011-09-03T23:00:00Z avg=5.2208 minperkm max=5.0231 minperkm cnt=3.0000 dimensionless wvg=5.2202 minperkm min=5.3539 minperkm
+period running speed week all bars: 2011-08-27T23:00:00Z avg=5.3799 minperkm max=5.3197 minperkm cnt=2.0000 dimensionless wvg=5.3798 minperkm min=5.4431 minperkm
+period running speed week all bars: 2011-08-20T23:00:00Z avg=5.8955 minperkm max=5.3333 minperkm cnt=5.0000 dimensionless wvg=5.8956 minperkm min=6.8729 minperkm
+period running speed week all bars: 2011-08-13T23:00:00Z avg=6.7331 minperkm max=5.6060 minperkm cnt=4.0000 dimensionless wvg=6.7322 minperkm min=8.5822 minperkm
+period running speed week all bars: 2011-08-06T23:00:00Z avg=5.6983 minperkm max=3.2508 minperkm cnt=6.0000 dimensionless wvg=5.6985 minperkm min=7.3099 minperkm
+period running speed week all bars: 2011-07-30T23:00:00Z avg=6.4425 minperkm max=5.7971 minperkm cnt=5.0000 dimensionless wvg=6.4427 minperkm min=7.1870 minperkm
+period running speed week all bars: 2011-07-23T23:00:00Z avg=6.1141 minperkm max=5.8214 minperkm cnt=4.0000 dimensionless wvg=6.1143 minperkm min=6.3323 minperkm
+histogram running speed week all bars: n=24 first=3.2508,1.0000 last=8.3601,1.0000 sum=254.0000
+performance running speed week all bars: n=182 first=2012-08-15T10:04:23Z,23.2099 last=2013-02-12T10:04:23Z,19.3347 sum=3237.1811
+performance running speed week all bars: n=182 first=2012-08-15T10:04:23Z,24.4862 last=2013-02-12T10:04:23Z,23.1636 sum=3191.7173
+history running speed week all cumulative: n=2 first=239479.0000,4.9870 last=285744.0000,5.1207 sum=10.1077
+history running speed week all cumulative: n=3 first=198796.0000,5.4448 last=458196.0000,5.4120 sum=16.2709
+history running speed week all cumulative: n=3 first=199433.0000,5.7650 last=458491.0000,5.4300 sum=16.6527
+history running speed week all cumulative: n=3 first=34776.0000,6.1140 last=211527.0000,5.5248 sum=17.3961
+history running speed week all cumulative: n=4 first=198828.0000,5.4825 last=458135.0000,5.4259 sum=21.5447
+history running speed week all cumulative: n=4 first=199136.0000,5.1377 last=498751.0000,5.3243 sum=21.0662
+history running speed week all cumulative: n=4 first=54900.0000,8.5822 last=581946.0000,6.5973 sum=28.9340
+history running speed week sixMonths bars: n=23 first=2012-08-18T23:00:00Z,5.1156 last=2013-02-10T00:00:00Z,5.1207 sum=123.6925
+scatter running speed week sixMonths bars WeightedMeanHeartRate: n=67 first=172.0000,5.3505 last=166.0000,5.2543 sum=359.2423
+scatter running speed week sixMonths bars WeightedMeanHeartRate: n=67 first=145.0000,5.8314 last=184.0000,5.0315 sum=359.2423
+scatter running speed week sixMonths bars WeightedMeanHeartRate: sumX=11249.0000 bpm minperkm
+history running speed week sixMonths cumulative: n=2 first=239479.0000,4.9870 last=285744.0000,5.1207 sum=10.1077
+history running speed week sixMonths cumulative: n=3 first=198796.0000,5.4448 last=458196.0000,5.4120 sum=16.2709
+history running speed week sixMonths cumulative: n=3 first=199433.0000,5.7650 last=458491.0000,5.4300 sum=16.6527
+history running speed week sixMonths cumulative: n=3 first=34776.0000,6.1140 last=211527.0000,5.5248 sum=17.3961
+history running speed week sixMonths cumulative: n=4 first=198828.0000,5.4825 last=458135.0000,5.4259 sum=21.5447
+history running speed week sixMonths cumulative: n=4 first=199136.0000,5.1377 last=498751.0000,5.3243 sum=21.0662
+history running speed week sixMonths cumulative: n=4 first=54900.0000,8.5822 last=581946.0000,6.5973 sum=28.9340
+history running speed month all bars: n=20 first=2011-06-30T23:00:00Z,6.0439 last=2013-02-01T00:00:00Z,5.3132 sum=108.7044
+scatter running speed month all bars WeightedMeanHeartRate: n=249 first=163.0000,5.8214 last=166.0000,5.2543 sum=1346.5900
+scatter running speed month all bars WeightedMeanHeartRate: n=249 first=118.0000,6.7485 last=187.0000,4.9104 sum=1346.5900
+scatter running speed month all bars WeightedMeanHeartRate: sumX=41912.0000 bpm minperkm
+periods-count running speed month all bars
+period running speed month all bars: 2013-02-01T00:00:00Z avg=5.2842 minperkm max=4.9870 minperkm cnt=7.0000 dimensionless wvg=5.2840 minperkm min=5.7650 minperkm
+period running speed month all bars: 2013-01-01T00:00:00Z avg=5.4056 minperkm max=4.9662 minperkm cnt=14.0000 dimensionless wvg=5.4058 minperkm min=6.1140 minperkm
+period running speed month all bars: 2012-12-01T00:00:00Z avg=5.4215 minperkm max=5.0383 minperkm cnt=10.0000 dimensionless wvg=5.4216 minperkm min=6.0584 minperkm
+period running speed month all bars: 2012-11-01T00:00:00Z avg=5.4377 minperkm max=5.2876 minperkm cnt=8.0000 dimensionless wvg=5.4377 minperkm min=5.7670 minperkm
+period running speed month all bars: 2012-09-30T23:00:00Z avg=5.3733 minperkm max=5.1728 minperkm cnt=8.0000 dimensionless wvg=5.3735 minperkm min=5.6863 minperkm
+period running speed month all bars: 2012-08-31T23:00:00Z avg=5.2106 minperkm max=4.4256 minperkm cnt=13.0000 dimensionless wvg=5.2105 minperkm min=5.4431 minperkm
+period running speed month all bars: 2012-07-31T23:00:00Z avg=5.4887 minperkm max=5.0065 minperkm cnt=14.0000 dimensionless wvg=5.4888 minperkm min=5.9418 minperkm
+period running speed month all bars: 2012-06-30T23:00:00Z avg=5.4347 minperkm max=5.0860 minperkm cnt=12.0000 dimensionless wvg=5.4346 minperkm min=5.6192 minperkm
+period running speed month all bars: 2012-05-31T23:00:00Z avg=5.5760 minperkm max=5.0110 minperkm cnt=9.0000 dimensionless wvg=5.5758 minperkm min=6.5053 minperkm
+period running speed month all bars: 2012-04-30T23:00:00Z avg=5.2286 minperkm max=4.6581 minperkm cnt=20.0000 dimensionless wvg=5.2285 minperkm min=5.6402 minperkm
+period running speed month all bars: 2012-03-31T23:00:00Z avg=5.1344 minperkm max=4.8003 minperkm cnt=15.0000 dimensionless wvg=5.1344 minperkm min=5.5115 minperkm
+period running speed month all bars: 2012-03-01T00:00:00Z avg=5.0451 minperkm max=4.5537 minperkm cnt=21.0000 dimensionless wvg=5.0450 minperkm min=7.1429 minperkm
+period running speed month all bars: 2012-02-01T00:00:00Z avg=5.0835 minperkm max=4.6962 minperkm cnt=12.0000 dimensionless wvg=5.0769 minperkm min=5.5966 minperkm
+period running speed month all bars: 2012-01-01T00:00:00Z avg=5.3241 minperkm max=4.9692 minperkm cnt=19.0000 dimensionless wvg=5.3239 minperkm min=8.4991 minperkm
+period running speed month all bars: 2011-12-01T00:00:00Z avg=5.4000 minperkm max=5.0035 minperkm cnt=12.0000 dimensionless wvg=5.4000 minperkm min=7.0832 minperkm
+period running speed month all bars: 2011-11-01T00:00:00Z avg=5.3025 minperkm max=5.0261 minperkm cnt=15.0000 dimensionless wvg=5.3026 minperkm min=5.5316 minperkm
+period running speed month all bars: 2011-09-30T23:00:00Z avg=5.3814 minperkm max=4.9020 minperkm cnt=11.0000 dimensionless wvg=5.3812 minperkm min=5.9144 minperkm
+period running speed month all bars: 2011-08-31T23:00:00Z avg=5.3186 minperkm max=4.9193 minperkm cnt=10.0000 dimensionless wvg=5.3184 minperkm min=5.6344 minperkm
+period running speed month all bars: 2011-07-31T23:00:00Z avg=6.1221 minperkm max=3.2508 minperkm cnt=20.0000 dimensionless wvg=6.1220 minperkm min=8.5822 minperkm
+period running speed month all bars: 2011-06-30T23:00:00Z avg=6.0421 minperkm max=5.7971 minperkm cnt=5.0000 dimensionless wvg=6.0424 minperkm min=6.3323 minperkm
+history running speed month all cumulative: n=10 first=285013.0000,5.0383 last=2037200.0000,5.4615 sum=53.4424
+history running speed month all cumulative: n=13 first=61295.0000,5.4183 last=2186002.0000,5.1543 sum=67.5266
+history running speed month all cumulative: n=14 first=284153.0000,5.5353 last=2531609.0000,5.4309 sum=76.7815
+history running speed month all cumulative: n=20 first=82686.0000,6.3405 last=2397842.0000,6.1898 sum=127.3359
+history running speed month all cumulative: n=7 first=26250.0000,5.2214 last=1063344.0000,5.3132 sum=37.4476
+history running speed month all cumulative: n=8 first=112680.0000,5.1986 last=1939518.0000,5.3790 sum=42.5089
+history running speed month all cumulative: n=8 first=371295.0000,5.5096 last=1753905.0000,5.4391 sum=43.2658
+history running speed month sixMonths bars: n=6 first=2012-08-31T23:00:00Z,5.1543 last=2013-02-01T00:00:00Z,5.3132 sum=32.1779
+scatter running speed month sixMonths bars WeightedMeanHeartRate: n=67 first=172.0000,5.3505 last=166.0000,5.2543 sum=359.2423
+scatter running speed month sixMonths bars WeightedMeanHeartRate: n=67 first=145.0000,5.8314 last=184.0000,5.0315 sum=359.2423
+scatter running speed month sixMonths bars WeightedMeanHeartRate: sumX=11249.0000 bpm minperkm
+history running speed month sixMonths cumulative: n=10 first=285013.0000,5.0383 last=2037200.0000,5.4615 sum=53.4424
+history running speed month sixMonths cumulative: n=13 first=61295.0000,5.4183 last=2186002.0000,5.1543 sum=67.5266
+history running speed month sixMonths cumulative: n=14 first=284153.0000,5.5353 last=2531609.0000,5.4309 sum=76.7815
+history running speed month sixMonths cumulative: n=20 first=82686.0000,6.3405 last=2397842.0000,6.1898 sum=127.3359
+history running speed month sixMonths cumulative: n=7 first=26250.0000,5.2214 last=1063344.0000,5.3132 sum=37.4476
+history running speed month sixMonths cumulative: n=8 first=112680.0000,5.1986 last=1939518.0000,5.3790 sum=42.5089
+history running speed month sixMonths cumulative: n=8 first=371295.0000,5.5096 last=1753905.0000,5.4391 sum=43.2658
+history running speed year all bars: n=3 first=2011-01-01T00:00:00Z,5.6401 last=2013-01-01T00:00:00Z,5.3917 sum=16.3665
+scatter running speed year all bars WeightedMeanHeartRate: n=249 first=163.0000,5.8214 last=166.0000,5.2543 sum=1346.5900
+scatter running speed year all bars WeightedMeanHeartRate: n=249 first=118.0000,6.7485 last=187.0000,4.9104 sum=1346.5900
+scatter running speed year all bars WeightedMeanHeartRate: sumX=41912.0000 bpm minperkm
+periods-count running speed year all bars
+period running speed year all bars: 2013-01-01T00:00:00Z avg=5.3662 minperkm max=4.9662 minperkm cnt=21.0000 dimensionless wvg=5.3662 minperkm min=6.1140 minperkm
+period running speed year all bars: 2012-01-01T00:00:00Z avg=5.2887 minperkm max=4.4256 minperkm cnt=161.0000 dimensionless wvg=5.2882 minperkm min=8.4991 minperkm
+period running speed year all bars: 2011-01-01T00:00:00Z avg=5.5718 minperkm max=3.2508 minperkm cnt=73.0000 dimensionless wvg=5.5718 minperkm min=8.5822 minperkm
+history running speed year all cumulative: n=162 first=36649.0000,6.9999 last=30981200.0000,5.3347 sum=868.7378
+history running speed year all cumulative: n=21 first=284153.0000,5.5353 last=3741744.0000,5.3917 sum=114.6887
+history running speed year all cumulative: n=73 first=17672705.0000,5.8214 last=30178268.0000,5.6401 sum=432.8033
+history running speed month all bars rolling: n=19 first=2011-07-15T11:00:00Z,6.3303 last=2013-01-15T12:00:00Z,5.3524 sum=103.0931
+history running speed month all cumulative rolling: n=10 first=283088.0000,5.0689 last=2661228.0000,5.5256 sum=54.8391
+history running speed month all cumulative rolling: n=10 first=69134.0000,5.4095 last=2402076.0000,5.4318 sum=54.4232
+history running speed month all cumulative rolling: n=13 first=673153.0000,5.2247 last=2357965.0000,5.3216 sum=69.5151
+history running speed month all cumulative rolling: n=15 first=26169.0000,4.9662 last=2488944.0000,5.3524 sum=80.3870
+history running speed month all cumulative rolling: n=16 first=785105.0000,5.8214 last=2603700.0000,6.3303 sum=98.4201
+history running speed month all cumulative rolling: n=9 first=68974.0000,5.3197 last=2491909.0000,5.4048 sum=48.7357
+history running speed month all cumulative rolling: n=9 first=70207.0000,5.2002 last=1624274.0000,5.1497 sum=46.1293
+history running heartrate week all bars: n=76 first=2011-07-23T23:00:00Z,174.7500 last=2013-02-10T00:00:00Z,171.0000 sum=12831.8667
+scatter running heartrate week all bars WeightedMeanPace: n=249 first=5.8214,163.0000 last=5.2543,166.0000 sum=41912.0000
+scatter running heartrate week all bars WeightedMeanPace: n=249 first=4.4256,175.1486 last=8.5822,146.2621 sum=41912.0000
+scatter running heartrate week all bars WeightedMeanPace: sumX=1346.5900 minperkm bpm
+periods-count running heartrate week all bars
+period running heartrate week all bars: 2013-02-10T00:00:00Z avg=171.0000 bpm max=176.0000 bpm cnt=2.0000 dimensionless wvg=170.8755 bpm min=166.0000 bpm
+period running heartrate week all bars: 2013-02-03T00:00:00Z avg=167.6667 bpm max=180.0000 bpm cnt=3.0000 dimensionless wvg=169.4756 bpm min=156.0000 bpm
+period running heartrate week all bars: 2013-01-27T00:00:00Z avg=166.5000 bpm max=176.0000 bpm cnt=4.0000 dimensionless wvg=166.5505 bpm min=157.0000 bpm
+period running heartrate week all bars: 2013-01-20T00:00:00Z avg=169.6667 bpm max=177.0000 bpm cnt=3.0000 dimensionless wvg=169.3148 bpm min=164.0000 bpm
+period running heartrate week all bars: 2013-01-13T00:00:00Z avg=168.5000 bpm max=175.0000 bpm cnt=4.0000 dimensionless wvg=168.7078 bpm min=163.0000 bpm
+period running heartrate week all bars: 2013-01-06T00:00:00Z avg=163.0000 bpm max=179.0000 bpm cnt=3.0000 dimensionless wvg=168.1951 bpm min=145.0000 bpm
+period running heartrate week all bars: 2012-12-30T00:00:00Z avg=166.5000 bpm max=167.0000 bpm cnt=2.0000 dimensionless wvg=166.5117 bpm min=166.0000 bpm
+period running heartrate week all bars: 2012-12-23T00:00:00Z avg=163.0000 bpm max=163.0000 bpm cnt=1.0000 dimensionless wvg=163.0000 bpm min=163.0000 bpm
+period running heartrate week all bars: 2012-12-16T00:00:00Z avg=165.0000 bpm max=169.0000 bpm cnt=3.0000 dimensionless wvg=164.8368 bpm min=159.0000 bpm
+period running heartrate week all bars: 2012-12-09T00:00:00Z avg=165.3333 bpm max=169.0000 bpm cnt=3.0000 dimensionless wvg=165.2812 bpm min=160.0000 bpm
+period running heartrate week all bars: 2012-12-02T00:00:00Z avg=176.5000 bpm max=180.0000 bpm cnt=2.0000 dimensionless wvg=176.4143 bpm min=173.0000 bpm
+period running heartrate week all bars: 2012-11-18T00:00:00Z avg=170.0000 bpm max=174.0000 bpm cnt=2.0000 dimensionless wvg=170.1551 bpm min=166.0000 bpm
+period running heartrate week all bars: 2012-11-11T00:00:00Z avg=167.0000 bpm max=172.0000 bpm cnt=3.0000 dimensionless wvg=166.9446 bpm min=157.0000 bpm
+period running heartrate week all bars: 2012-11-04T00:00:00Z avg=174.3333 bpm max=184.0000 bpm cnt=3.0000 dimensionless wvg=174.4201 bpm min=168.0000 bpm
+period running heartrate week all bars: 2012-10-20T23:00:00Z avg=174.0000 bpm max=174.0000 bpm cnt=1.0000 dimensionless wvg=174.0000 bpm min=174.0000 bpm
+period running heartrate week all bars: 2012-10-13T23:00:00Z avg=170.5000 bpm max=177.0000 bpm cnt=4.0000 dimensionless wvg=170.3384 bpm min=164.0000 bpm
+period running heartrate week all bars: 2012-09-29T23:00:00Z avg=169.0000 bpm max=173.0000 bpm cnt=3.0000 dimensionless wvg=168.9465 bpm min=165.0000 bpm
+period running heartrate week all bars: 2012-09-22T23:00:00Z avg=162.0000 bpm max=162.0000 bpm cnt=1.0000 dimensionless wvg=162.0000 bpm min=162.0000 bpm
+period running heartrate week all bars: 2012-09-15T23:00:00Z avg=167.4000 bpm max=178.0000 bpm cnt=5.0000 dimensionless wvg=166.6381 bpm min=162.0000 bpm
+period running heartrate week all bars: 2012-09-08T23:00:00Z avg=159.5000 bpm max=162.0000 bpm cnt=2.0000 dimensionless wvg=159.4966 bpm min=157.0000 bpm
+period running heartrate week all bars: 2012-09-01T23:00:00Z avg=171.2500 bpm max=177.0000 bpm cnt=4.0000 dimensionless wvg=171.1062 bpm min=168.0000 bpm
+period running heartrate week all bars: 2012-08-25T23:00:00Z avg=162.4000 bpm max=167.0000 bpm cnt=5.0000 dimensionless wvg=162.5865 bpm min=153.0000 bpm
+period running heartrate week all bars: 2012-08-18T23:00:00Z avg=174.0000 bpm max=179.0000 bpm cnt=2.0000 dimensionless wvg=173.8666 bpm min=169.0000 bpm
+period running heartrate week all bars: 2012-08-11T23:00:00Z avg=165.3333 bpm max=172.0000 bpm cnt=3.0000 dimensionless wvg=165.4281 bpm min=160.0000 bpm
+period running heartrate week all bars: 2012-08-04T23:00:00Z avg=168.0000 bpm max=174.0000 bpm cnt=4.0000 dimensionless wvg=168.0560 bpm min=163.0000 bpm
+period running heartrate week all bars: 2012-07-28T23:00:00Z avg=178.0000 bpm max=178.0000 bpm cnt=1.0000 dimensionless wvg=178.0000 bpm min=178.0000 bpm
+period running heartrate week all bars: 2012-07-21T23:00:00Z avg=169.5000 bpm max=175.0000 bpm cnt=4.0000 dimensionless wvg=169.4960 bpm min=166.0000 bpm
+period running heartrate week all bars: 2012-07-14T23:00:00Z avg=169.7500 bpm max=173.0000 bpm cnt=4.0000 dimensionless wvg=169.7119 bpm min=167.0000 bpm
+period running heartrate week all bars: 2012-07-07T23:00:00Z avg=181.0000 bpm max=181.0000 bpm cnt=1.0000 dimensionless wvg=181.0000 bpm min=181.0000 bpm
+period running heartrate week all bars: 2012-06-30T23:00:00Z avg=168.3333 bpm max=171.0000 bpm cnt=3.0000 dimensionless wvg=168.3491 bpm min=166.0000 bpm
+period running heartrate week all bars: 2012-06-23T23:00:00Z avg=171.0000 bpm max=171.0000 bpm cnt=1.0000 dimensionless wvg=171.0000 bpm min=171.0000 bpm
+period running heartrate week all bars: 2012-06-16T23:00:00Z avg=173.6667 bpm max=182.0000 bpm cnt=3.0000 dimensionless wvg=173.4749 bpm
+period running heartrate week all bars: 2012-06-02T23:00:00Z avg=164.2500 bpm max=166.0000 bpm cnt=4.0000 dimensionless wvg=164.2847 bpm min=163.0000 bpm
+period running heartrate week all bars: 2012-05-26T23:00:00Z avg=162.0000 bpm max=167.0000 bpm cnt=5.0000 dimensionless wvg=163.2214 bpm min=153.0000 bpm
+period running heartrate week all bars: 2012-05-19T23:00:00Z avg=169.2000 bpm max=187.0000 bpm cnt=5.0000 dimensionless wvg=171.6140 bpm min=156.0000 bpm
+period running heartrate week all bars: 2012-05-12T23:00:00Z avg=166.6667 bpm max=174.0000 bpm cnt=3.0000 dimensionless wvg=166.6200 bpm min=163.0000 bpm
+period running heartrate week all bars: 2012-05-05T23:00:00Z avg=168.5000 bpm max=171.0000 bpm cnt=4.0000 dimensionless wvg=168.5056 bpm min=167.0000 bpm
+period running heartrate week all bars: 2012-04-28T23:00:00Z avg=171.6667 bpm max=177.0000 bpm cnt=3.0000 dimensionless wvg=171.5707 bpm min=164.0000 bpm
+period running heartrate week all bars: 2012-04-21T23:00:00Z avg=170.5000 bpm max=174.0000 bpm cnt=4.0000 dimensionless wvg=170.4477 bpm min=163.0000 bpm
+period running heartrate week all bars: 2012-04-14T23:00:00Z avg=172.5000 bpm max=178.0000 bpm cnt=2.0000 dimensionless wvg=171.8578 bpm min=167.0000 bpm
+period running heartrate week all bars: 2012-04-07T23:00:00Z avg=165.0000 bpm max=167.0000 bpm cnt=4.0000 dimensionless wvg=165.0702 bpm min=164.0000 bpm
+period running heartrate week all bars: 2012-03-31T23:00:00Z avg=163.0000 bpm max=170.0000 bpm cnt=5.0000 dimensionless wvg=163.7410 bpm min=155.0000 bpm
+period running heartrate week all bars: 2012-03-25T00:00:00Z avg=167.2500 bpm max=171.0000 bpm cnt=4.0000 dimensionless wvg=167.0938 bpm
+period running heartrate week all bars: 2012-03-18T00:00:00Z avg=169.7500 bpm max=176.0000 bpm cnt=4.0000 dimensionless wvg=169.6092 bpm min=163.0000 bpm
+period running heartrate week all bars: 2012-03-11T00:00:00Z avg=168.6000 bpm max=170.0000 bpm cnt=5.0000 dimensionless wvg=168.6008 bpm min=166.0000 bpm
+period running heartrate week all bars: 2012-03-04T00:00:00Z avg=177.0000 bpm max=178.0000 bpm cnt=4.0000 dimensionless wvg=177.0714 bpm min=176.0000 bpm
+period running heartrate week all bars: 2012-02-26T00:00:00Z avg=173.3333 bpm max=174.0000 bpm cnt=3.0000 dimensionless wvg=173.3396 bpm min=173.0000 bpm
+period running heartrate week all bars: 2012-02-19T00:00:00Z avg=176.2500 bpm max=182.0000 bpm cnt=4.0000 dimensionless wvg=177.2847 bpm min=172.0000 bpm
+period running heartrate week all bars: 2012-02-12T00:00:00Z avg=169.0000 bpm max=171.0000 bpm cnt=2.0000 dimensionless wvg=168.9726 bpm min=167.0000 bpm
+period running heartrate week all bars: 2012-02-05T00:00:00Z avg=171.3333 bpm max=178.0000 bpm cnt=3.0000 dimensionless wvg=171.7058 bpm min=166.0000 bpm
+period running heartrate week all bars: 2012-01-29T00:00:00Z avg=171.0000 bpm max=172.0000 bpm cnt=3.0000 dimensionless wvg=170.9933 bpm min=170.0000 bpm
+period running heartrate week all bars: 2012-01-22T00:00:00Z avg=172.0000 bpm max=174.0000 bpm cnt=3.0000 dimensionless wvg=171.9564 bpm min=170.0000 bpm
+period running heartrate week all bars: 2012-01-15T00:00:00Z avg=168.0000 bpm max=171.0000 bpm cnt=4.0000 dimensionless wvg=167.9906 bpm
+period running heartrate week all bars: 2012-01-08T00:00:00Z avg=168.0000 bpm max=174.0000 bpm cnt=4.0000 dimensionless wvg=167.8998 bpm min=165.0000 bpm
+period running heartrate week all bars: 2012-01-01T00:00:00Z avg=159.1667 bpm max=179.0000 bpm cnt=6.0000 dimensionless wvg=168.4031 bpm min=118.0000 bpm
+period running heartrate week all bars: 2011-12-11T00:00:00Z avg=156.7500 bpm max=164.0000 bpm cnt=4.0000 dimensionless wvg=158.1756 bpm min=142.0000 bpm
+period running heartrate week all bars: 2011-12-04T00:00:00Z avg=173.2000 bpm max=178.0000 bpm cnt=5.0000 dimensionless wvg=173.1182 bpm min=167.0000 bpm
+period running heartrate week all bars: 2011-11-27T00:00:00Z avg=167.0000 bpm max=172.0000 bpm cnt=5.0000 dimensionless wvg=166.9172 bpm min=162.0000 bpm
+period running heartrate week all bars: 2011-11-20T00:00:00Z avg=173.0000 bpm max=176.0000 bpm cnt=4.0000 dimensionless wvg=172.8372 bpm min=169.0000 bpm
+period running heartrate week all bars: 2011-11-13T00:00:00Z avg=177.0000 bpm max=182.0000 bpm cnt=2.0000 dimensionless wvg=176.9282 bpm min=172.0000 bpm
+period running heartrate week all bars: 2011-11-06T00:00:00Z avg=169.8000 bpm max=171.0000 bpm cnt=5.0000 dimensionless wvg=169.7247 bpm min=168.0000 bpm
+period running heartrate week all bars: 2011-10-29T23:00:00Z avg=172.2500 bpm max=178.0000 bpm cnt=4.0000 dimensionless wvg=171.9607 bpm min=166.0000 bpm
+period running heartrate week all bars: 2011-10-22T23:00:00Z avg=170.5000 bpm max=178.0000 bpm cnt=4.0000 dimensionless wvg=170.7308 bpm min=166.0000 bpm
+period running heartrate week all bars: 2011-10-15T23:00:00Z avg=178.0000 bpm max=178.0000 bpm cnt=1.0000 dimensionless wvg=178.0000 bpm min=178.0000 bpm
+period running heartrate week all bars: 2011-10-08T23:00:00Z avg=158.0000 bpm max=158.0000 bpm cnt=1.0000 dimensionless wvg=158.0000 bpm min=158.0000 bpm
+period running heartrate week all bars: 2011-10-01T23:00:00Z avg=169.5000 bpm max=175.0000 bpm cnt=2.0000 dimensionless wvg=170.6323 bpm min=164.0000 bpm
+period running heartrate week all bars: 2011-09-24T23:00:00Z avg=167.5000 bpm max=174.0000 bpm cnt=2.0000 dimensionless wvg=169.0660 bpm min=161.0000 bpm
+period running heartrate week all bars: 2011-09-17T23:00:00Z avg=164.0000 bpm max=165.0000 bpm cnt=3.0000 dimensionless wvg=163.8974 bpm min=163.0000 bpm
+period running heartrate week all bars: 2011-09-10T23:00:00Z avg=175.5000 bpm max=177.0000 bpm cnt=2.0000 dimensionless wvg=175.5939 bpm min=174.0000 bpm
+period running heartrate week all bars: 2011-09-03T23:00:00Z avg=170.6667 bpm max=174.0000 bpm cnt=3.0000 dimensionless wvg=170.5051 bpm min=167.0000 bpm
+period running heartrate week all bars: 2011-08-27T23:00:00Z avg=164.0000 bpm max=164.0000 bpm cnt=2.0000 dimensionless wvg=164.0000 bpm min=164.0000 bpm
+period running heartrate week all bars: 2011-08-20T23:00:00Z avg=166.8000 bpm max=171.0000 bpm cnt=5.0000 dimensionless wvg=167.1272 bpm min=163.0000 bpm
+period running heartrate week all bars: 2011-08-13T23:00:00Z avg=165.2500 bpm max=171.0000 bpm cnt=4.0000 dimensionless wvg=166.0330 bpm min=156.0000 bpm
+period running heartrate week all bars: 2011-08-06T23:00:00Z avg=157.4000 bpm max=166.0000 bpm cnt=5.0000 dimensionless wvg=161.3867 bpm min=137.0000 bpm
+period running heartrate week all bars: 2011-07-30T23:00:00Z avg=168.4000 bpm max=178.0000 bpm cnt=5.0000 dimensionless wvg=168.4810 bpm min=165.0000 bpm
+period running heartrate week all bars: 2011-07-23T23:00:00Z avg=174.7500 bpm max=182.0000 bpm cnt=4.0000 dimensionless wvg=175.7755 bpm min=163.0000 bpm
+histogram running heartrate week all bars: n=24 first=118.0000,1.0000 last=184.1250,0.0000 sum=247.0000
+performance running heartrate week all bars: n=182 first=2012-08-15T10:04:23Z,725.2113 last=2013-02-12T10:04:23Z,604.0805 sum=99634.8976
+performance running heartrate week all bars: n=182 first=2012-08-15T10:04:23Z,730.5341 last=2013-02-12T10:04:23Z,769.8529 sum=98428.5452
+history running heartrate week all cumulative: n=1 first=299063.0000,181.0000 last=299063.0000,181.0000 sum=181.0000
+history running heartrate week all cumulative: n=2 first=239479.0000,176.0000 last=285744.0000,171.0000 sum=347.0000
+history running heartrate week all cumulative: n=3 first=198796.0000,164.0000 last=458196.0000,169.6667 sum=499.6667
+history running heartrate week all cumulative: n=3 first=199433.0000,156.0000 last=458491.0000,167.6667 sum=491.6667
+history running heartrate week all cumulative: n=3 first=34776.0000,145.0000 last=211527.0000,163.0000 sum=463.0000
+history running heartrate week all cumulative: n=4 first=198828.0000,175.0000 last=458135.0000,168.5000 sum=686.3333
+history running heartrate week all cumulative: n=4 first=199136.0000,176.0000 last=498751.0000,166.5000 sum=683.6667
+history running heartrate week sixMonths bars: n=23 first=2012-08-18T23:00:00Z,174.0000 last=2013-02-10T00:00:00Z,171.0000 sum=3864.0500
+scatter running heartrate week sixMonths bars WeightedMeanPace: n=67 first=5.3505,172.0000 last=5.2543,166.0000 sum=11249.0000
+scatter running heartrate week sixMonths bars WeightedMeanPace: n=67 first=4.4256,180.2294 last=6.1140,157.9872 sum=11249.0000
+scatter running heartrate week sixMonths bars WeightedMeanPace: sumX=359.2423 minperkm bpm
+history running heartrate week sixMonths cumulative: n=1 first=299063.0000,181.0000 last=299063.0000,181.0000 sum=181.0000
+history running heartrate week sixMonths cumulative: n=2 first=239479.0000,176.0000 last=285744.0000,171.0000 sum=347.0000
+history running heartrate week sixMonths cumulative: n=3 first=198796.0000,164.0000 last=458196.0000,169.6667 sum=499.6667
+history running heartrate week sixMonths cumulative: n=3 first=199433.0000,156.0000 last=458491.0000,167.6667 sum=491.6667
+history running heartrate week sixMonths cumulative: n=3 first=34776.0000,145.0000 last=211527.0000,163.0000 sum=463.0000
+history running heartrate week sixMonths cumulative: n=4 first=198828.0000,175.0000 last=458135.0000,168.5000 sum=686.3333
+history running heartrate week sixMonths cumulative: n=4 first=199136.0000,176.0000 last=498751.0000,166.5000 sum=683.6667
+history running heartrate month all bars: n=20 first=2011-06-30T23:00:00Z,175.4000 last=2013-02-01T00:00:00Z,166.8571 sum=3374.4365
+scatter running heartrate month all bars WeightedMeanPace: n=249 first=5.8214,163.0000 last=5.2543,166.0000 sum=41912.0000
+scatter running heartrate month all bars WeightedMeanPace: n=249 first=4.4256,175.1486 last=8.5822,146.2621 sum=41912.0000
+scatter running heartrate month all bars WeightedMeanPace: sumX=1346.5900 minperkm bpm
+periods-count running heartrate month all bars
+period running heartrate month all bars: 2013-02-01T00:00:00Z avg=166.8571 bpm max=180.0000 bpm cnt=7.0000 dimensionless wvg=167.3696 bpm min=156.0000 bpm
+period running heartrate month all bars: 2013-01-01T00:00:00Z avg=167.7143 bpm max=179.0000 bpm cnt=14.0000 dimensionless wvg=168.8109 bpm min=145.0000 bpm
+period running heartrate month all bars: 2012-12-01T00:00:00Z avg=167.4444 bpm max=180.0000 bpm cnt=9.0000 dimensionless wvg=167.4768 bpm min=159.0000 bpm
+period running heartrate month all bars: 2012-11-01T00:00:00Z avg=170.5000 bpm max=184.0000 bpm cnt=8.0000 dimensionless wvg=170.5763 bpm min=157.0000 bpm
+period running heartrate month all bars: 2012-09-30T23:00:00Z avg=170.3750 bpm max=177.0000 bpm cnt=8.0000 dimensionless wvg=170.2681 bpm min=164.0000 bpm
+period running heartrate month all bars: 2012-08-31T23:00:00Z avg=165.8462 bpm max=178.0000 bpm cnt=13.0000 dimensionless wvg=165.0665 bpm min=153.0000 bpm
+period running heartrate month all bars: 2012-07-31T23:00:00Z avg=168.0714 bpm max=179.0000 bpm cnt=14.0000 dimensionless wvg=168.2205 bpm min=160.0000 bpm
+period running heartrate month all bars: 2012-06-30T23:00:00Z avg=170.2500 bpm max=181.0000 bpm cnt=12.0000 dimensionless wvg=170.2624 bpm min=166.0000 bpm
+period running heartrate month all bars: 2012-05-31T23:00:00Z avg=168.6250 bpm max=182.0000 bpm cnt=8.0000 dimensionless wvg=168.2328 bpm min=163.0000 bpm
+period running heartrate month all bars: 2012-04-30T23:00:00Z avg=167.2500 bpm max=187.0000 bpm cnt=20.0000 dimensionless wvg=168.1906 bpm min=153.0000 bpm
+period running heartrate month all bars: 2012-03-31T23:00:00Z avg=166.8000 bpm max=178.0000 bpm cnt=15.0000 dimensionless wvg=167.0677 bpm min=155.0000 bpm
+period running heartrate month all bars: 2012-03-01T00:00:00Z avg=170.8421 bpm max=178.0000 bpm cnt=19.0000 dimensionless wvg=170.7654 bpm min=159.0000 bpm
+period running heartrate month all bars: 2012-02-01T00:00:00Z avg=172.6667 bpm max=182.0000 bpm cnt=12.0000 dimensionless wvg=172.8595 bpm min=166.0000 bpm
+period running heartrate month all bars: 2012-01-01T00:00:00Z avg=165.8889 bpm max=179.0000 bpm cnt=18.0000 dimensionless wvg=168.9686 bpm min=118.0000 bpm
+period running heartrate month all bars: 2011-12-01T00:00:00Z avg=166.1667 bpm max=178.0000 bpm cnt=12.0000 dimensionless wvg=166.7248 bpm min=142.0000 bpm
+period running heartrate month all bars: 2011-11-01T00:00:00Z avg=171.6000 bpm max=182.0000 bpm cnt=15.0000 dimensionless wvg=171.5568 bpm min=162.0000 bpm
+period running heartrate month all bars: 2011-09-30T23:00:00Z avg=170.4545 bpm max=178.0000 bpm cnt=11.0000 dimensionless wvg=170.8085 bpm min=158.0000 bpm
+period running heartrate month all bars: 2011-08-31T23:00:00Z avg=168.0000 bpm max=177.0000 bpm cnt=10.0000 dimensionless wvg=167.9789 bpm min=161.0000 bpm
+period running heartrate month all bars: 2011-07-31T23:00:00Z avg=163.6842 bpm max=171.0000 bpm cnt=19.0000 dimensionless wvg=165.1261 bpm min=137.0000 bpm
+period running heartrate month all bars: 2011-06-30T23:00:00Z avg=175.4000 bpm max=182.0000 bpm cnt=5.0000 dimensionless wvg=176.2593 bpm min=163.0000 bpm
+history running heartrate month all cumulative: n=13 first=61295.0000,153.0000 last=2186002.0000,165.8462 sum=2140.3028
+history running heartrate month all cumulative: n=14 first=284153.0000,167.0000 last=2531609.0000,167.7143 sum=2318.4602
+history running heartrate month all cumulative: n=5 first=2037905.0000,163.0000 last=2627938.0000,175.4000 sum=855.9833
+history running heartrate month all cumulative: n=7 first=26250.0000,166.0000 last=1063344.0000,166.8571 sum=1150.9738
+history running heartrate month all cumulative: n=8 first=112680.0000,173.0000 last=1939518.0000,170.3750 sum=1365.4655
+history running heartrate month all cumulative: n=8 first=371295.0000,184.0000 last=1753905.0000,170.5000 sum=1394.1500
+history running heartrate month all cumulative: n=9 first=285013.0000,180.0000 last=2037200.0000,167.4444 sum=1541.0540
+history running heartrate month sixMonths bars: n=6 first=2012-08-31T23:00:00Z,165.8462 last=2013-02-01T00:00:00Z,166.8571 sum=1008.7370
+scatter running heartrate month sixMonths bars WeightedMeanPace: n=67 first=5.3505,172.0000 last=5.2543,166.0000 sum=11249.0000
+scatter running heartrate month sixMonths bars WeightedMeanPace: n=67 first=4.4256,180.2294 last=6.1140,157.9872 sum=11249.0000
+scatter running heartrate month sixMonths bars WeightedMeanPace: sumX=359.2423 minperkm bpm
+history running heartrate month sixMonths cumulative: n=13 first=61295.0000,153.0000 last=2186002.0000,165.8462 sum=2140.3028
+history running heartrate month sixMonths cumulative: n=14 first=284153.0000,167.0000 last=2531609.0000,167.7143 sum=2318.4602
+history running heartrate month sixMonths cumulative: n=5 first=2037905.0000,163.0000 last=2627938.0000,175.4000 sum=855.9833
+history running heartrate month sixMonths cumulative: n=7 first=26250.0000,166.0000 last=1063344.0000,166.8571 sum=1150.9738
+history running heartrate month sixMonths cumulative: n=8 first=112680.0000,173.0000 last=1939518.0000,170.3750 sum=1365.4655
+history running heartrate month sixMonths cumulative: n=8 first=371295.0000,184.0000 last=1753905.0000,170.5000 sum=1394.1500
+history running heartrate month sixMonths cumulative: n=9 first=285013.0000,180.0000 last=2037200.0000,167.4444 sum=1541.0540
+history running heartrate year all bars: n=3 first=2011-01-01T00:00:00Z,168.1944 last=2013-01-01T00:00:00Z,167.4286 sum=504.1230
+scatter running heartrate year all bars WeightedMeanPace: n=249 first=5.8214,163.0000 last=5.2543,166.0000 sum=41912.0000
+scatter running heartrate year all bars WeightedMeanPace: n=249 first=4.4256,175.1486 last=8.5822,146.2621 sum=41912.0000
+scatter running heartrate year all bars WeightedMeanPace: sumX=1346.5900 minperkm bpm
+periods-count running heartrate year all bars
+period running heartrate year all bars: 2013-01-01T00:00:00Z avg=167.4286 bpm max=180.0000 bpm cnt=21.0000 dimensionless wvg=168.3498 bpm min=145.0000 bpm
+period running heartrate year all bars: 2012-01-01T00:00:00Z avg=168.5000 bpm max=187.0000 bpm cnt=156.0000 dimensionless wvg=168.9704 bpm min=118.0000 bpm
+period running heartrate year all bars: 2011-01-01T00:00:00Z avg=168.1944 bpm max=182.0000 bpm cnt=72.0000 dimensionless wvg=168.8402 bpm min=137.0000 bpm
+history running heartrate year all cumulative: n=156 first=36649.0000,118.0000 last=30981200.0000,168.5000 sum=26124.7548
+history running heartrate year all cumulative: n=21 first=284153.0000,167.0000 last=3741744.0000,167.4286 sum=3488.3286
+history running heartrate year all cumulative: n=72 first=17672705.0000,163.0000 last=30178268.0000,168.1944 sum=12101.1522
+history running heartrate month all bars rolling: n=19 first=2011-07-15T11:00:00Z,166.4667 last=2013-01-15T12:00:00Z,167.9333 sum=3199.1607
+history running heartrate month all cumulative rolling: n=10 first=283088.0000,169.0000 last=2661228.0000,165.5000 sum=1647.5218
+history running heartrate month all cumulative rolling: n=13 first=500114.0000,178.0000 last=2487962.0000,174.7692 sum=2285.6021
+history running heartrate month all cumulative rolling: n=13 first=673153.0000,169.0000 last=2357965.0000,166.4615 sum=2186.2337
+history running heartrate month all cumulative rolling: n=15 first=26169.0000,170.0000 last=2488944.0000,167.9333 sum=2515.5867
+history running heartrate month all cumulative rolling: n=9 first=68974.0000,177.0000 last=2491909.0000,172.3333 sum=1554.9083
+history running heartrate month all cumulative rolling: n=9 first=69134.0000,172.0000 last=2402076.0000,168.6667 sum=1515.2821
+history running heartrate month all cumulative rolling: n=9 first=70207.0000,162.0000 last=1624274.0000,167.3333 sum=1491.0369
+history cycling distance week all bars: n=72 first=2011-08-06T23:00:00Z,18.9453 last=2013-02-10T00:00:00Z,39.8477 sum=3628.6894
+scatter cycling distance week all bars WeightedMeanPace: n=389 first=3.3075,9.4886 last=3.3629,9.8531 sum=3628.6894
+scatter cycling distance week all bars WeightedMeanPace: n=389 first=0.0000,8.2411 last=5.6363,10.1158 sum=3628.6894
+scatter cycling distance week all bars WeightedMeanPace: sumX=1271.4889 minperkm kilometer
+periods-count cycling distance week all bars
+period cycling distance week all bars: 2013-02-10T00:00:00Z sum=39.8477 kilometer max=10.0684 kilometer cnt=4.0000 dimensionless wvg=9.9658 kilometer min=9.8531 kilometer
+period cycling distance week all bars: 2013-02-03T00:00:00Z sum=59.6305 kilometer max=10.1787 kilometer cnt=6.0000 dimensionless wvg=9.9398 kilometer min=9.8049 kilometer
+period cycling distance week all bars: 2013-01-27T00:00:00Z sum=39.9609 kilometer max=10.1829 kilometer cnt=4.0000 dimensionless wvg=9.9889 kilometer min=9.8451 kilometer
+period cycling distance week all bars: 2013-01-20T00:00:00Z sum=39.4461 kilometer max=10.0944 kilometer cnt=4.0000 dimensionless wvg=9.8854 kilometer min=9.4553 kilometer
+period cycling distance week all bars: 2013-01-13T00:00:00Z sum=39.9572 kilometer max=10.0538 kilometer cnt=4.0000 dimensionless wvg=9.9899 kilometer min=9.8877 kilometer
+period cycling distance week all bars: 2013-01-06T00:00:00Z sum=19.3053 kilometer max=10.1023 kilometer cnt=2.0000 dimensionless wvg=9.6767 kilometer min=9.2031 kilometer
+period cycling distance week all bars: 2012-12-16T00:00:00Z sum=61.7789 kilometer max=10.1576 kilometer cnt=7.0000 dimensionless wvg=9.1727 kilometer min=3.4283 kilometer
+period cycling distance week all bars: 2012-12-09T00:00:00Z sum=20.0437 kilometer max=10.0477 kilometer cnt=3.0000 dimensionless wvg=7.9691 kilometer min=2.8060 kilometer
+period cycling distance week all bars: 2012-12-02T00:00:00Z sum=56.2596 kilometer max=10.1937 kilometer cnt=6.0000 dimensionless wvg=9.5428 kilometer min=6.3135 kilometer
+period cycling distance week all bars: 2012-11-25T00:00:00Z sum=69.6950 kilometer max=10.2355 kilometer cnt=7.0000 dimensionless wvg=9.9664 kilometer min=9.6637 kilometer
+period cycling distance week all bars: 2012-11-18T00:00:00Z sum=79.4699 kilometer max=10.0814 kilometer cnt=8.0000 dimensionless wvg=9.9354 kilometer min=9.7936 kilometer
+period cycling distance week all bars: 2012-11-11T00:00:00Z sum=59.3123 kilometer max=10.0313 kilometer cnt=6.0000 dimensionless wvg=9.8921 kilometer min=9.7218 kilometer
+period cycling distance week all bars: 2012-11-04T00:00:00Z sum=59.4942 kilometer max=10.0174 kilometer cnt=6.0000 dimensionless wvg=9.9167 kilometer min=9.8210 kilometer
+period cycling distance week all bars: 2012-10-27T23:00:00Z sum=59.5606 kilometer max=10.0933 kilometer cnt=6.0000 dimensionless wvg=9.9237 kilometer min=9.6635 kilometer
+period cycling distance week all bars: 2012-10-13T23:00:00Z sum=60.0986 kilometer max=10.0755 kilometer cnt=6.0000 dimensionless wvg=10.0162 kilometer min=9.8574 kilometer
+period cycling distance week all bars: 2012-10-06T23:00:00Z sum=80.5740 kilometer max=11.4662 kilometer cnt=8.0000 dimensionless wvg=10.1486 kilometer min=8.9397 kilometer
+period cycling distance week all bars: 2012-09-29T23:00:00Z sum=59.8836 kilometer max=10.1969 kilometer cnt=6.0000 dimensionless wvg=9.9868 kilometer min=9.8063 kilometer
+period cycling distance week all bars: 2012-09-22T23:00:00Z sum=80.0385 kilometer max=10.1467 kilometer cnt=8.0000 dimensionless wvg=10.0080 kilometer min=9.8944 kilometer
+period cycling distance week all bars: 2012-09-15T23:00:00Z sum=59.8709 kilometer max=10.0889 kilometer cnt=6.0000 dimensionless wvg=9.9781 kilometer min=9.9205 kilometer
+period cycling distance week all bars: 2012-09-08T23:00:00Z sum=64.8103 kilometer max=10.0897 kilometer cnt=7.0000 dimensionless wvg=9.6186 kilometer min=4.6552 kilometer
+period cycling distance week all bars: 2012-09-01T23:00:00Z sum=59.8239 kilometer max=10.0678 kilometer cnt=6.0000 dimensionless wvg=9.9713 kilometer min=9.7351 kilometer
+period cycling distance week all bars: 2012-08-25T23:00:00Z sum=17.6236 kilometer max=11.2139 kilometer cnt=2.0000 dimensionless wvg=9.4092 kilometer min=6.4097 kilometer
+period cycling distance week all bars: 2012-08-18T23:00:00Z sum=80.0894 kilometer max=10.1442 kilometer cnt=8.0000 dimensionless wvg=10.0139 kilometer min=9.8694 kilometer
+period cycling distance week all bars: 2012-08-11T23:00:00Z sum=64.7802 kilometer max=10.2287 kilometer cnt=7.0000 dimensionless wvg=9.5792 kilometer min=4.3506 kilometer
+period cycling distance week all bars: 2012-08-04T23:00:00Z sum=40.2557 kilometer max=10.0852 kilometer cnt=4.0000 dimensionless wvg=10.0640 kilometer min=10.0495 kilometer
+period cycling distance week all bars: 2012-07-21T23:00:00Z sum=59.9291 kilometer max=10.2752 kilometer cnt=6.0000 dimensionless wvg=9.9795 kilometer min=9.5352 kilometer
+period cycling distance week all bars: 2012-07-14T23:00:00Z sum=54.4322 kilometer max=9.2936 kilometer cnt=6.0000 dimensionless wvg=9.0890 kilometer min=8.5938 kilometer
+period cycling distance week all bars: 2012-06-30T23:00:00Z sum=36.1525 kilometer max=9.2774 kilometer cnt=4.0000 dimensionless wvg=9.0368 kilometer min=8.6745 kilometer
+period cycling distance week all bars: 2012-06-23T23:00:00Z sum=54.2999 kilometer max=9.2667 kilometer cnt=6.0000 dimensionless wvg=9.0781 kilometer min=8.2938 kilometer
+period cycling distance week all bars: 2012-06-16T23:00:00Z sum=55.1901 kilometer max=9.2898 kilometer cnt=6.0000 dimensionless wvg=9.2000 kilometer min=9.0779 kilometer
+period cycling distance week all bars: 2012-06-09T23:00:00Z sum=92.0641 kilometer max=9.3203 kilometer cnt=10.0000 dimensionless wvg=9.2067 kilometer min=9.1113 kilometer
+period cycling distance week all bars: 2012-06-02T23:00:00Z sum=18.6168 kilometer max=9.3117 kilometer cnt=2.0000 dimensionless wvg=9.3085 kilometer min=9.3052 kilometer
+period cycling distance week all bars: 2012-05-26T23:00:00Z sum=51.7218 kilometer max=9.4017 kilometer cnt=6.0000 dimensionless wvg=8.7303 kilometer min=5.7915 kilometer
+period cycling distance week all bars: 2012-05-19T23:00:00Z sum=40.5206 kilometer max=9.3461 kilometer cnt=5.0000 dimensionless wvg=8.5785 kilometer min=3.6368 kilometer
+period cycling distance week all bars: 2012-05-12T23:00:00Z sum=55.4423 kilometer max=9.3134 kilometer cnt=6.0000 dimensionless wvg=9.2396 kilometer min=9.1396 kilometer
+period cycling distance week all bars: 2012-05-05T23:00:00Z sum=37.5317 kilometer max=9.7110 kilometer cnt=4.0000 dimensionless wvg=9.3870 kilometer min=9.2487 kilometer
+period cycling distance week all bars: 2012-04-28T23:00:00Z sum=55.5619 kilometer max=9.3398 kilometer cnt=6.0000 dimensionless wvg=9.2628 kilometer min=9.1996 kilometer
+period cycling distance week all bars: 2012-04-21T23:00:00Z sum=55.6623 kilometer max=9.3322 kilometer cnt=6.0000 dimensionless wvg=9.2787 kilometer min=9.2084 kilometer
+period cycling distance week all bars: 2012-04-14T23:00:00Z sum=49.4925 kilometer max=9.2459 kilometer cnt=6.0000 dimensionless wvg=8.2546 kilometer min=6.2116 kilometer
+period cycling distance week all bars: 2012-04-07T23:00:00Z sum=16.4888 kilometer max=8.6400 kilometer cnt=2.0000 dimensionless wvg=8.2580 kilometer min=7.8488 kilometer
+period cycling distance week all bars: 2012-03-31T23:00:00Z sum=33.1585 kilometer max=8.7880 kilometer cnt=4.0000 dimensionless wvg=8.3088 kilometer min=7.8554 kilometer
+period cycling distance week all bars: 2012-03-25T00:00:00Z sum=34.2311 kilometer max=9.0756 kilometer cnt=4.0000 dimensionless wvg=8.5582 kilometer min=7.8997 kilometer
+period cycling distance week all bars: 2012-03-18T00:00:00Z sum=51.7719 kilometer max=9.4721 kilometer cnt=6.0000 dimensionless wvg=8.6825 kilometer min=6.1870 kilometer
+period cycling distance week all bars: 2012-03-11T00:00:00Z sum=56.9973 kilometer max=9.6019 kilometer cnt=7.0000 dimensionless wvg=9.0321 kilometer min=1.3985 kilometer
+period cycling distance week all bars: 2012-02-26T00:00:00Z sum=54.9155 kilometer max=9.2883 kilometer cnt=6.0000 dimensionless wvg=9.1546 kilometer min=8.9798 kilometer
+period cycling distance week all bars: 2012-02-19T00:00:00Z sum=55.0292 kilometer max=9.2711 kilometer cnt=6.0000 dimensionless wvg=9.1716 kilometer min=8.9587 kilometer
+period cycling distance week all bars: 2012-02-12T00:00:00Z sum=18.4978 kilometer max=9.2833 kilometer cnt=2.0000 dimensionless wvg=9.2505 kilometer min=9.2145 kilometer
+period cycling distance week all bars: 2012-02-05T00:00:00Z sum=18.4692 kilometer max=9.2628 kilometer cnt=2.0000 dimensionless wvg=9.2363 kilometer min=9.2065 kilometer
+period cycling distance week all bars: 2012-01-29T00:00:00Z sum=55.7359 kilometer max=9.6332 kilometer cnt=6.0000 dimensionless wvg=9.3031 kilometer min=8.8503 kilometer
+period cycling distance week all bars: 2012-01-22T00:00:00Z sum=55.0842 kilometer max=9.5995 kilometer cnt=6.0000 dimensionless wvg=9.2759 kilometer min=7.5758 kilometer
+period cycling distance week all bars: 2012-01-15T00:00:00Z sum=47.8152 kilometer max=10.0481 kilometer cnt=6.0000 dimensionless wvg=7.8104 kilometer
+period cycling distance week all bars: 2012-01-08T00:00:00Z sum=47.5107 kilometer max=9.7231 kilometer cnt=5.0000 dimensionless wvg=9.5052 kilometer min=9.3619 kilometer
+period cycling distance week all bars: 2012-01-01T00:00:00Z sum=37.4088 kilometer max=9.4687 kilometer cnt=4.0000 dimensionless wvg=9.3527 kilometer min=9.2306 kilometer
+period cycling distance week all bars: 2011-12-18T00:00:00Z sum=18.6172 kilometer max=9.3326 kilometer cnt=2.0000 dimensionless wvg=9.3095 kilometer min=9.2846 kilometer
+period cycling distance week all bars: 2011-12-11T00:00:00Z sum=36.5658 kilometer max=9.5359 kilometer cnt=4.0000 dimensionless wvg=9.1370 kilometer min=8.3236 kilometer
+period cycling distance week all bars: 2011-12-04T00:00:00Z sum=37.3221 kilometer max=9.3934 kilometer cnt=4.0000 dimensionless wvg=9.3310 kilometer min=9.2711 kilometer
+period cycling distance week all bars: 2011-11-27T00:00:00Z sum=37.2945 kilometer max=9.4986 kilometer cnt=4.0000 dimensionless wvg=9.3240 kilometer min=9.0899 kilometer
+period cycling distance week all bars: 2011-11-20T00:00:00Z sum=37.1380 kilometer max=9.5192 kilometer cnt=4.0000 dimensionless wvg=9.2852 kilometer min=9.1282 kilometer
+period cycling distance week all bars: 2011-11-06T00:00:00Z sum=53.6181 kilometer max=9.5442 kilometer cnt=6.0000 dimensionless wvg=9.0628 kilometer min=6.9836 kilometer
+period cycling distance week all bars: 2011-10-29T23:00:00Z sum=18.8726 kilometer max=9.5529 kilometer cnt=3.0000 dimensionless wvg=8.9768 kilometer
+period cycling distance week all bars: 2011-10-22T23:00:00Z sum=33.1072 kilometer max=9.4859 kilometer cnt=4.0000 dimensionless wvg=8.7366 kilometer min=5.0949 kilometer
+period cycling distance week all bars: 2011-10-15T23:00:00Z sum=75.5447 kilometer max=19.0044 kilometer cnt=7.0000 dimensionless wvg=11.7920 kilometer min=9.1391 kilometer
+period cycling distance week all bars: 2011-10-08T23:00:00Z sum=37.0360 kilometer max=9.6244 kilometer cnt=4.0000 dimensionless wvg=9.2567 kilometer min=8.7550 kilometer
+period cycling distance week all bars: 2011-10-01T23:00:00Z sum=93.9785 kilometer max=9.6685 kilometer cnt=10.0000 dimensionless wvg=9.4013 kilometer min=8.9979 kilometer
+period cycling distance week all bars: 2011-09-24T23:00:00Z sum=55.8945 kilometer max=9.4467 kilometer cnt=6.0000 dimensionless wvg=9.3186 kilometer min=9.2217 kilometer
+period cycling distance week all bars: 2011-09-17T23:00:00Z sum=92.4561 kilometer max=10.0605 kilometer cnt=10.0000 dimensionless wvg=9.2882 kilometer min=8.3494 kilometer
+period cycling distance week all bars: 2011-09-10T23:00:00Z sum=93.6082 kilometer max=9.5876 kilometer cnt=10.0000 dimensionless wvg=9.3671 kilometer min=8.8290 kilometer
+period cycling distance week all bars: 2011-09-03T23:00:00Z sum=85.1107 kilometer max=9.8088 kilometer cnt=9.0000 dimensionless wvg=9.4652 kilometer min=9.2614 kilometer
+period cycling distance week all bars: 2011-08-27T23:00:00Z sum=56.4264 kilometer max=9.5665 kilometer cnt=6.0000 dimensionless wvg=9.4085 kilometer min=9.2560 kilometer
+period cycling distance week all bars: 2011-08-20T23:00:00Z sum=18.9348 kilometer max=9.4847 kilometer cnt=2.0000 dimensionless wvg=9.4666 kilometer min=9.4500 kilometer
+period cycling distance week all bars: 2011-08-13T23:00:00Z sum=56.8760 kilometer max=9.5662 kilometer cnt=6.0000 dimensionless wvg=9.4811 kilometer min=9.3555 kilometer
+period cycling distance week all bars: 2011-08-06T23:00:00Z sum=18.9453 kilometer max=9.4886 kilometer cnt=2.0000 dimensionless wvg=9.4738 kilometer min=9.4568 kilometer
+histogram cycling distance week all bars: n=24 first=0.0000,2.0000 last=18.2125,0.0000 sum=387.0000
+performance cycling distance week all bars: n=184 first=2012-08-15T06:25:51Z,578.0595 last=2013-02-14T06:25:51Z,698.6920 sum=62405.0656
+performance cycling distance week all bars: n=184 first=2012-08-15T06:25:51Z,899.1312 last=2013-02-14T06:25:51Z,973.7645 sum=67171.2151
+history cycling distance week all cumulative: n=10 first=112302.0000,8.9979 last=497603.0000,93.9785 sum=514.6531
+history cycling distance week all cumulative: n=2 first=464670.0000,10.1023 last=498120.0000,19.3054 sum=29.4076
+history cycling distance week all cumulative: n=4 first=112557.0000,10.0538 last=414701.0000,39.9572 sum=99.8966
+history cycling distance week all cumulative: n=4 first=112619.0000,9.9837 last=410731.0000,39.9609 sum=99.7852
+history cycling distance week all cumulative: n=4 first=199220.0000,10.0486 last=412160.0000,39.8477 sum=99.8170
+history cycling distance week all cumulative: n=4 first=285577.0000,10.0925 last=412671.0000,39.4461 sum=98.7285
+history cycling distance week all cumulative: n=6 first=112670.0000,9.9832 last=497246.0000,59.6305 sum=208.9755
+history cycling distance week sixMonths bars: n=23 first=2012-08-18T23:00:00Z,80.0894 last=2013-02-10T00:00:00Z,39.8477 sum=1266.5748
+scatter cycling distance week sixMonths bars WeightedMeanPace: n=136 first=2.9245,9.9026 last=3.3629,9.8531 sum=1321.3491
+scatter cycling distance week sixMonths bars WeightedMeanPace: n=136 first=2.8253,10.6093 last=5.6363,5.6923 sum=1321.3491
+scatter cycling distance week sixMonths bars WeightedMeanPace: sumX=453.7173 minperkm kilometer
+history cycling distance week sixMonths cumulative: n=10 first=112302.0000,8.9979 last=497603.0000,93.9785 sum=514.6531
+history cycling distance week sixMonths cumulative: n=2 first=464670.0000,10.1023 last=498120.0000,19.3054 sum=29.4076
+history cycling distance week sixMonths cumulative: n=4 first=112557.0000,10.0538 last=414701.0000,39.9572 sum=99.8966
+history cycling distance week sixMonths cumulative: n=4 first=112619.0000,9.9837 last=410731.0000,39.9609 sum=99.7852
+history cycling distance week sixMonths cumulative: n=4 first=199220.0000,10.0486 last=412160.0000,39.8477 sum=99.8170
+history cycling distance week sixMonths cumulative: n=4 first=285577.0000,10.0925 last=412671.0000,39.4461 sum=98.7285
+history cycling distance week sixMonths cumulative: n=6 first=112670.0000,9.9832 last=497246.0000,59.6305 sum=208.9755
+history cycling distance month all bars: n=19 first=2011-07-31T23:00:00Z,132.2604 last=2013-02-01T00:00:00Z,99.4782 sum=3628.6894
+scatter cycling distance month all bars WeightedMeanPace: n=389 first=3.3075,9.4886 last=3.3629,9.8531 sum=3628.6894
+scatter cycling distance month all bars WeightedMeanPace: n=389 first=0.0000,8.2411 last=5.6363,10.1158 sum=3628.6894
+scatter cycling distance month all bars WeightedMeanPace: sumX=1271.4889 minperkm kilometer
+periods-count cycling distance month all bars
+period cycling distance month all bars: 2013-02-01T00:00:00Z sum=99.4782 kilometer max=10.1787 kilometer cnt=10.0000 dimensionless wvg=9.9503 kilometer min=9.8049 kilometer
+period cycling distance month all bars: 2013-01-01T00:00:00Z sum=138.6696 kilometer max=10.1829 kilometer cnt=14.0000 dimensionless wvg=9.9163 kilometer min=9.2031 kilometer
+period cycling distance month all bars: 2012-12-01T00:00:00Z sum=138.0821 kilometer max=10.1937 kilometer cnt=16.0000 dimensionless wvg=9.1397 kilometer min=2.8060 kilometer
+period cycling distance month all bars: 2012-11-01T00:00:00Z sum=267.9714 kilometer max=10.2355 kilometer cnt=27.0000 dimensionless wvg=9.9293 kilometer min=9.6637 kilometer
+period cycling distance month all bars: 2012-09-30T23:00:00Z sum=260.1169 kilometer max=11.4662 kilometer cnt=26.0000 dimensionless wvg=10.0312 kilometer min=8.9397 kilometer
+period cycling distance month all bars: 2012-08-31T23:00:00Z sum=264.5436 kilometer max=10.1467 kilometer cnt=27.0000 dimensionless wvg=9.8972 kilometer min=4.6552 kilometer
+period cycling distance month all bars: 2012-07-31T23:00:00Z sum=202.7488 kilometer max=11.2139 kilometer cnt=21.0000 dimensionless wvg=9.8342 kilometer min=4.3506 kilometer
+period cycling distance month all bars: 2012-06-30T23:00:00Z sum=150.5138 kilometer max=10.2752 kilometer cnt=16.0000 dimensionless wvg=9.4264 kilometer min=8.5938 kilometer
+period cycling distance month all bars: 2012-05-31T23:00:00Z sum=238.6980 kilometer max=9.3928 kilometer cnt=26.0000 dimensionless wvg=9.1876 kilometer min=8.2938 kilometer
+period cycling distance month all bars: 2012-04-30T23:00:00Z sum=203.6399 kilometer max=9.7110 kilometer cnt=23.0000 dimensionless wvg=9.0137 kilometer min=3.6368 kilometer
+period cycling distance month all bars: 2012-03-31T23:00:00Z sum=173.4135 kilometer max=9.3398 kilometer cnt=20.0000 dimensionless wvg=8.6723 kilometer min=6.2116 kilometer
+period cycling distance month all bars: 2012-03-01T00:00:00Z sum=161.5015 kilometer max=9.6019 kilometer cnt=19.0000 dimensionless wvg=8.8418 kilometer min=1.3985 kilometer
+period cycling distance month all bars: 2012-02-01T00:00:00Z sum=165.1768 kilometer max=9.4309 kilometer cnt=18.0000 dimensionless wvg=9.1856 kilometer min=8.8503 kilometer
+period cycling distance month all bars: 2012-01-01T00:00:00Z sum=206.7886 kilometer max=10.0481 kilometer cnt=23.0000 dimensionless wvg=8.9588 kilometer
+period cycling distance month all bars: 2011-12-01T00:00:00Z sum=92.5052 kilometer max=9.5359 kilometer cnt=10.0000 dimensionless wvg=9.2498 kilometer min=8.3236 kilometer
+period cycling distance month all bars: 2011-11-01T00:00:00Z sum=146.9231 kilometer max=9.5529 kilometer cnt=17.0000 dimensionless wvg=9.1706 kilometer
+period cycling distance month all bars: 2011-09-30T23:00:00Z sum=239.6664 kilometer max=19.0044 kilometer cnt=25.0000 dimensionless wvg=10.0591 kilometer min=5.0949 kilometer
+period cycling distance month all bars: 2011-08-31T23:00:00Z sum=345.9917 kilometer max=10.0605 kilometer cnt=37.0000 dimensionless wvg=9.3681 kilometer min=8.3494 kilometer
+period cycling distance month all bars: 2011-07-31T23:00:00Z sum=132.2604 kilometer max=9.5662 kilometer cnt=14.0000 dimensionless wvg=9.4495 kilometer min=9.2560 kilometer
+history cycling distance month all cumulative: n=10 first=285470.0000,9.9832 last=1189760.0000,99.4782 sum=547.3146
+history cycling distance month all cumulative: n=14 first=896670.0000,10.1023 last=2657131.0000,138.6696 sum=1036.9242
+history cycling distance month all cumulative: n=16 first=199179.0000,10.0692 last=1775564.0000,138.0821 sum=1204.5995
+history cycling distance month all cumulative: n=26 first=26335.0000,10.1969 last=2661363.0000,260.1169 sum=3516.4460
+history cycling distance month all cumulative: n=27 first=285254.0000,10.0538 last=2397528.0000,264.5436 sum=3676.7830
+history cycling distance month all cumulative: n=27 first=458274.0000,9.9582 last=2569352.0000,267.9714 sum=3746.2082
+history cycling distance month all cumulative: n=37 first=25176.0000,9.5665 last=2572686.0000,345.9917 sum=6607.9370
+history cycling distance month sixMonths bars: n=6 first=2012-08-31T23:00:00Z,264.5436 last=2013-02-01T00:00:00Z,99.4782 sum=1168.8618
+scatter cycling distance month sixMonths bars WeightedMeanPace: n=136 first=2.9245,9.9026 last=3.3629,9.8531 sum=1321.3491
+scatter cycling distance month sixMonths bars WeightedMeanPace: n=136 first=2.8253,10.6093 last=5.6363,5.6923 sum=1321.3491
+scatter cycling distance month sixMonths bars WeightedMeanPace: sumX=453.7173 minperkm kilometer
+history cycling distance month sixMonths cumulative: n=10 first=285470.0000,9.9832 last=1189760.0000,99.4782 sum=547.3146
+history cycling distance month sixMonths cumulative: n=14 first=896670.0000,10.1023 last=2657131.0000,138.6696 sum=1036.9242
+history cycling distance month sixMonths cumulative: n=16 first=199179.0000,10.0692 last=1775564.0000,138.0821 sum=1204.5995
+history cycling distance month sixMonths cumulative: n=26 first=26335.0000,10.1969 last=2661363.0000,260.1169 sum=3516.4460
+history cycling distance month sixMonths cumulative: n=27 first=285254.0000,10.0538 last=2397528.0000,264.5436 sum=3676.7830
+history cycling distance month sixMonths cumulative: n=27 first=458274.0000,9.9582 last=2569352.0000,267.9714 sum=3746.2082
+history cycling distance month sixMonths cumulative: n=37 first=25176.0000,9.5665 last=2572686.0000,345.9917 sum=6607.9370
+history cycling distance year all bars: n=3 first=2011-01-01T00:00:00Z,957.3468 last=2013-01-01T00:00:00Z,238.1478 sum=3628.6894
+scatter cycling distance year all bars WeightedMeanPace: n=389 first=3.3075,9.4886 last=3.3629,9.8531 sum=3628.6894
+scatter cycling distance year all bars WeightedMeanPace: n=389 first=0.0000,8.2411 last=5.6363,10.1158 sum=3628.6894
+scatter cycling distance year all bars WeightedMeanPace: sumX=1271.4889 minperkm kilometer
+periods-count cycling distance year all bars
+period cycling distance year all bars: 2013-01-01T00:00:00Z sum=238.1478 kilometer max=10.1829 kilometer cnt=24.0000 dimensionless wvg=9.9301 kilometer min=9.2031 kilometer
+period cycling distance year all bars: 2012-01-01T00:00:00Z sum=2433.1949 kilometer max=11.4662 kilometer cnt=262.0000 dimensionless wvg=9.4046 kilometer
+period cycling distance year all bars: 2011-01-01T00:00:00Z sum=957.3468 kilometer max=19.0044 kilometer cnt=103.0000 dimensionless wvg=9.5143 kilometer
+history cycling distance year all cumulative: n=103 first=19203771.0000,9.4886 last=30477183.0000,957.3468 sum=50201.0852
+history cycling distance year all cumulative: n=24 first=896670.0000,10.1023 last=3868160.0000,238.1478 sum=2970.9347
+history cycling distance year all cumulative: n=262 first=198310.0000,9.2306 last=30719564.0000,2433.1949 sum=313815.6093
+history cycling distance month all bars rolling: n=19 first=2011-07-15T11:00:00Z,18.9453 last=2013-01-15T12:00:00Z,208.7886 sum=3628.6894
+history cycling distance month all cumulative rolling: n=10 first=156137.0000,9.8748 last=2574957.0000,91.1380 sum=507.8800
+history cycling distance month all cumulative rolling: n=21 first=109494.0000,9.8877 last=2615360.0000,208.7886 sum=2295.6258
+history cycling distance month all cumulative rolling: n=22 first=23570.0000,10.0409 last=2665617.0000,218.6155 sum=2518.0991
+history cycling distance month all cumulative rolling: n=25 first=27631.0000,9.7748 last=2179538.0000,235.2430 sum=3184.6665
+history cycling distance month all cumulative rolling: n=27 first=69449.0000,10.0407 last=2575285.0000,262.8683 sum=3730.9284
+history cycling distance month all cumulative rolling: n=29 first=155838.0000,10.0000 last=2574681.0000,290.4426 sum=4349.9592
+history cycling distance month all cumulative rolling: n=33 first=26103.0000,9.2898 last=2528342.0000,307.4937 sum=5225.8664
+history cycling speed week all bars: n=72 first=2011-08-06T23:00:00Z,19.4724 last=2013-02-10T00:00:00Z,17.8641 sum=1319.5997
+scatter cycling speed week all bars WeightedMeanPace: n=387 first=3.3075,18.1404 last=3.3629,17.8416 sum=7129.0816
+scatter cycling speed week all bars WeightedMeanPace: n=387 first=2.5700,21.9681 last=5.6363,6.7680 sum=7129.0816
+scatter cycling speed week all bars WeightedMeanPace: sumX=1271.4889 minperkm kph
+periods-count cycling speed week all bars
+period cycling speed week all bars: 2013-02-10T00:00:00Z avg=17.8303 kph max=19.0296 kph cnt=4.0000 dimensionless wvg=17.8306 kph min=17.1108 kph
+period cycling speed week all bars: 2013-02-03T00:00:00Z avg=18.1667 kph max=21.0060 kph cnt=6.0000 dimensionless wvg=18.1658 kph min=16.4412 kph
+period cycling speed week all bars: 2013-01-27T00:00:00Z avg=17.3532 kph max=18.2988 kph cnt=4.0000 dimensionless wvg=17.3531 kph min=15.5628 kph
+period cycling speed week all bars: 2013-01-20T00:00:00Z avg=16.6214 kph max=18.7848 kph cnt=4.0000 dimensionless wvg=16.6208 kph min=15.8292 kph
+period cycling speed week all bars: 2013-01-13T00:00:00Z avg=17.1808 kph max=18.2700 kph cnt=4.0000 dimensionless wvg=17.1807 kph min=16.6248 kph
+period cycling speed week all bars: 2013-01-06T00:00:00Z avg=17.4467 kph max=17.5716 kph cnt=2.0000 dimensionless wvg=17.4465 kph min=17.3340 kph
+period cycling speed week all bars: 2012-12-16T00:00:00Z avg=17.0989 kph max=19.8504 kph cnt=7.0000 dimensionless wvg=17.0989 kph min=10.6452 kph
+period cycling speed week all bars: 2012-12-09T00:00:00Z avg=16.6976 kph max=17.0280 kph cnt=3.0000 dimensionless wvg=16.6980 kph min=16.3764 kph
+period cycling speed week all bars: 2012-12-02T00:00:00Z avg=17.6290 kph max=19.3392 kph cnt=6.0000 dimensionless wvg=17.6289 kph min=16.1172 kph
+period cycling speed week all bars: 2012-11-25T00:00:00Z avg=18.8195 kph max=21.2220 kph cnt=7.0000 dimensionless wvg=18.8190 kph min=17.7660 kph
+period cycling speed week all bars: 2012-11-18T00:00:00Z avg=17.6190 kph max=19.5660 kph cnt=8.0000 dimensionless wvg=17.6191 kph min=16.2036 kph
+period cycling speed week all bars: 2012-11-11T00:00:00Z avg=17.9776 kph max=21.0060 kph cnt=6.0000 dimensionless wvg=17.9782 kph min=16.6140 kph
+period cycling speed week all bars: 2012-11-04T00:00:00Z avg=18.2645 kph max=20.1456 kph cnt=6.0000 dimensionless wvg=18.2640 kph min=16.8480 kph
+period cycling speed week all bars: 2012-10-27T23:00:00Z avg=18.6803 kph max=20.3220 kph cnt=6.0000 dimensionless wvg=18.6803 kph min=16.9812 kph
+period cycling speed week all bars: 2012-10-13T23:00:00Z avg=18.9841 kph max=20.0232 kph cnt=6.0000 dimensionless wvg=18.9837 kph min=18.2304 kph
+period cycling speed week all bars: 2012-10-06T23:00:00Z avg=17.6992 kph max=19.7784 kph cnt=8.0000 dimensionless wvg=17.6988 kph min=16.3872 kph
+period cycling speed week all bars: 2012-09-29T23:00:00Z avg=18.4559 kph max=19.5336 kph cnt=6.0000 dimensionless wvg=18.4656 kph min=17.2080 kph
+period cycling speed week all bars: 2012-09-22T23:00:00Z avg=17.6448 kph max=19.1736 kph cnt=8.0000 dimensionless wvg=17.6447 kph min=15.2712 kph
+period cycling speed week all bars: 2012-09-15T23:00:00Z avg=18.3671 kph max=19.8000 kph cnt=6.0000 dimensionless wvg=18.3718 kph min=17.1972 kph
+period cycling speed week all bars: 2012-09-08T23:00:00Z avg=18.1809 kph max=19.7136 kph cnt=7.0000 dimensionless wvg=18.1812 kph min=17.2548 kph
+period cycling speed week all bars: 2012-09-01T23:00:00Z avg=19.6167 kph max=21.2364 kph cnt=6.0000 dimensionless wvg=19.6171 kph min=18.1800 kph
+period cycling speed week all bars: 2012-08-25T23:00:00Z avg=19.5945 kph max=19.9692 kph cnt=2.0000 dimensionless wvg=19.5946 kph min=18.9720 kph
+period cycling speed week all bars: 2012-08-18T23:00:00Z avg=18.6235 kph max=20.4624 kph cnt=8.0000 dimensionless wvg=18.6239 kph min=16.6932 kph
+period cycling speed week all bars: 2012-08-11T23:00:00Z avg=18.9621 kph max=20.5164 kph cnt=7.0000 dimensionless wvg=18.9619 kph min=14.7132 kph
+period cycling speed week all bars: 2012-08-04T23:00:00Z avg=19.2438 kph max=19.8288 kph cnt=4.0000 dimensionless wvg=19.2434 kph min=18.4860 kph
+period cycling speed week all bars: 2012-07-21T23:00:00Z avg=19.6427 kph max=21.2652 kph cnt=6.0000 dimensionless wvg=19.6422 kph min=17.1684 kph
+period cycling speed week all bars: 2012-07-14T23:00:00Z avg=18.8283 kph max=20.7000 kph cnt=6.0000 dimensionless wvg=18.8285 kph min=18.0576 kph
+period cycling speed week all bars: 2012-06-30T23:00:00Z avg=19.7814 kph max=22.4028 kph cnt=4.0000 dimensionless wvg=19.7808 kph min=18.1944 kph
+period cycling speed week all bars: 2012-06-23T23:00:00Z avg=18.1952 kph max=20.0844 kph cnt=6.0000 dimensionless wvg=18.1953 kph min=16.5852 kph
+period cycling speed week all bars: 2012-06-16T23:00:00Z avg=19.1322 kph max=21.2760 kph cnt=6.0000 dimensionless wvg=19.1324 kph min=18.4140 kph
+period cycling speed week all bars: 2012-06-09T23:00:00Z avg=19.9282 kph max=22.7340 kph cnt=10.0000 dimensionless wvg=19.9280 kph min=17.7084 kph
+period cycling speed week all bars: 2012-06-02T23:00:00Z avg=17.8604 kph max=18.4680 kph cnt=2.0000 dimensionless wvg=17.8598 kph min=17.2908 kph
+period cycling speed week all bars: 2012-05-26T23:00:00Z avg=19.4751 kph max=21.4740 kph cnt=6.0000 dimensionless wvg=19.4749 kph min=15.8976 kph
+period cycling speed week all bars: 2012-05-19T23:00:00Z avg=19.5298 kph max=23.3460 kph cnt=5.0000 dimensionless wvg=19.5301 kph min=15.1488 kph
+period cycling speed week all bars: 2012-05-12T23:00:00Z avg=19.4626 kph max=20.9484 kph cnt=6.0000 dimensionless wvg=19.4624 kph min=18.4536 kph
+period cycling speed week all bars: 2012-05-05T23:00:00Z avg=17.6416 kph max=18.6912 kph cnt=4.0000 dimensionless wvg=17.6425 kph min=16.6824 kph
+period cycling speed week all bars: 2012-04-28T23:00:00Z avg=18.8875 kph max=22.2300 kph cnt=6.0000 dimensionless wvg=18.8877 kph min=16.3548 kph
+period cycling speed week all bars: 2012-04-21T23:00:00Z avg=19.2081 kph max=21.1248 kph cnt=6.0000 dimensionless wvg=19.2080 kph min=17.5752 kph
+period cycling speed week all bars: 2012-04-14T23:00:00Z avg=15.7269 kph max=17.9964 kph cnt=6.0000 dimensionless wvg=15.7269 kph min=11.8872 kph
+period cycling speed week all bars: 2012-04-07T23:00:00Z avg=17.8835 kph max=18.1188 kph cnt=2.0000 dimensionless wvg=17.8824 kph min=17.6292 kph
+period cycling speed week all bars: 2012-03-31T23:00:00Z avg=18.2468 kph max=19.5012 kph cnt=4.0000 dimensionless wvg=18.2461 kph min=17.1828 kph
+period cycling speed week all bars: 2012-03-25T00:00:00Z avg=18.8463 kph max=20.0700 kph cnt=4.0000 dimensionless wvg=18.8465 kph min=16.5924 kph
+period cycling speed week all bars: 2012-03-18T00:00:00Z avg=18.3619 kph max=20.3148 kph cnt=6.0000 dimensionless wvg=18.3612 kph min=14.9436 kph
+period cycling speed week all bars: 2012-03-11T00:00:00Z avg=18.9764 kph max=20.0628 kph cnt=7.0000 dimensionless wvg=18.9765 kph min=14.7744 kph
+period cycling speed week all bars: 2012-02-26T00:00:00Z avg=19.0740 kph max=20.3832 kph cnt=6.0000 dimensionless wvg=19.0745 kph min=18.0936 kph
+period cycling speed week all bars: 2012-02-19T00:00:00Z avg=17.1467 kph max=19.5732 kph cnt=6.0000 dimensionless wvg=17.1460 kph min=15.4476 kph
+period cycling speed week all bars: 2012-02-12T00:00:00Z avg=17.8410 kph max=18.6444 kph cnt=2.0000 dimensionless wvg=17.8399 kph min=17.1072 kph
+period cycling speed week all bars: 2012-02-05T00:00:00Z avg=16.2681 kph max=17.2656 kph cnt=2.0000 dimensionless wvg=16.2671 kph min=15.3828 kph
+period cycling speed week all bars: 2012-01-29T00:00:00Z avg=16.9390 kph max=18.5400 kph cnt=6.0000 dimensionless wvg=16.9391 kph min=15.0408 kph
+period cycling speed week all bars: 2012-01-22T00:00:00Z avg=16.6166 kph max=18.9756 kph cnt=6.0000 dimensionless wvg=16.6139 kph min=14.3676 kph
+period cycling speed week all bars: 2012-01-15T00:00:00Z avg=14.6836 kph max=20.0520 kph cnt=5.0000 dimensionless wvg=17.9660 kph
+period cycling speed week all bars: 2012-01-08T00:00:00Z avg=19.6470 kph max=20.5704 kph cnt=5.0000 dimensionless wvg=19.6471 kph min=19.0512 kph
+period cycling speed week all bars: 2012-01-01T00:00:00Z avg=18.0972 kph max=18.1872 kph cnt=4.0000 dimensionless wvg=18.0974 kph min=17.9820 kph
+period cycling speed week all bars: 2011-12-18T00:00:00Z avg=16.0485 kph max=16.6464 kph cnt=2.0000 dimensionless wvg=16.0483 kph min=15.4944 kph
+period cycling speed week all bars: 2011-12-11T00:00:00Z avg=16.5905 kph max=18.7056 kph cnt=4.0000 dimensionless wvg=16.5912 kph min=14.7924 kph
+period cycling speed week all bars: 2011-12-04T00:00:00Z avg=16.8893 kph max=17.9316 kph cnt=4.0000 dimensionless wvg=16.8893 kph min=15.1668 kph
+period cycling speed week all bars: 2011-11-27T00:00:00Z avg=18.9063 kph max=20.2284 kph cnt=4.0000 dimensionless wvg=18.9065 kph min=18.0000 kph
+period cycling speed week all bars: 2011-11-20T00:00:00Z avg=18.2177 kph max=19.6164 kph cnt=4.0000 dimensionless wvg=18.2182 kph min=16.5672 kph
+period cycling speed week all bars: 2011-11-06T00:00:00Z avg=18.4066 kph max=19.8972 kph cnt=6.0000 dimensionless wvg=18.4064 kph min=17.0244 kph
+period cycling speed week all bars: 2011-10-29T23:00:00Z avg=16.4882 kph max=17.5248 kph cnt=2.0000 dimensionless wvg=17.3370 kph
+period cycling speed week all bars: 2011-10-22T23:00:00Z avg=17.8144 kph max=19.4724 kph cnt=4.0000 dimensionless wvg=17.8141 kph min=16.3908 kph
+period cycling speed week all bars: 2011-10-15T23:00:00Z avg=17.3396 kph max=19.2132 kph cnt=7.0000 dimensionless wvg=17.3392 kph min=16.1064 kph
+period cycling speed week all bars: 2011-10-08T23:00:00Z avg=17.4073 kph max=20.7072 kph cnt=4.0000 dimensionless wvg=17.4071 kph min=15.5988 kph
+period cycling speed week all bars: 2011-10-01T23:00:00Z avg=18.2649 kph max=19.3716 kph cnt=10.0000 dimensionless wvg=18.2645 kph min=16.3224 kph
+period cycling speed week all bars: 2011-09-24T23:00:00Z avg=18.4776 kph max=19.4976 kph cnt=6.0000 dimensionless wvg=18.4779 kph min=17.1000 kph
+period cycling speed week all bars: 2011-09-17T23:00:00Z avg=19.1379 kph max=20.5164 kph cnt=10.0000 dimensionless wvg=19.1372 kph min=17.5464 kph
+period cycling speed week all bars: 2011-09-10T23:00:00Z avg=19.3199 kph max=20.7360 kph cnt=10.0000 dimensionless wvg=19.3193 kph min=17.4024 kph
+period cycling speed week all bars: 2011-09-03T23:00:00Z avg=18.3026 kph max=20.2824 kph cnt=9.0000 dimensionless wvg=18.3028 kph min=12.5568 kph
+period cycling speed week all bars: 2011-08-27T23:00:00Z avg=20.0829 kph max=22.0932 kph cnt=6.0000 dimensionless wvg=20.0828 kph min=17.9604 kph
+period cycling speed week all bars: 2011-08-20T23:00:00Z avg=20.7963 kph max=21.7764 kph cnt=2.0000 dimensionless wvg=20.7961 kph min=19.8972 kph
+period cycling speed week all bars: 2011-08-13T23:00:00Z avg=19.9801 kph max=22.7952 kph cnt=6.0000 dimensionless wvg=19.9801 kph min=18.5760 kph
+period cycling speed week all bars: 2011-08-06T23:00:00Z avg=19.3796 kph max=20.8044 kph cnt=2.0000 dimensionless wvg=19.3791 kph min=18.1404 kph
+histogram cycling speed week all bars: n=24 first=10.6452,1.0000 last=22.8168,0.0000 sum=385.0000
+performance cycling speed week all bars: n=184 first=2012-08-15T06:25:51Z,116.2723 last=2013-02-14T06:25:51Z,106.7955 sum=23282.4957
+performance cycling speed week all bars: n=184 first=2012-08-15T06:25:51Z,129.7995 last=2013-02-14T06:25:51Z,132.7030 sum=23658.4147
+history cycling speed week all cumulative: n=2 first=464670.0000,17.3340 last=498120.0000,17.4528 sum=34.7868
+history cycling speed week all cumulative: n=2 first=466608.0000,19.8972 last=498771.0000,20.8368 sum=40.7340
+history cycling speed week all cumulative: n=4 first=112557.0000,16.7112 last=414701.0000,17.2053 sum=67.7301
+history cycling speed week all cumulative: n=4 first=112619.0000,18.0468 last=410731.0000,17.4213 sum=71.4207
+history cycling speed week all cumulative: n=4 first=199220.0000,17.4744 last=412160.0000,17.8641 sum=71.4621
+history cycling speed week all cumulative: n=4 first=285577.0000,15.8292 last=412671.0000,16.7319 sum=66.6897
+history cycling speed week all cumulative: n=6 first=112670.0000,19.9656 last=497246.0000,18.3264 sum=111.8147
+history cycling speed week sixMonths bars: n=23 first=2012-08-18T23:00:00Z,18.7151 last=2013-02-10T00:00:00Z,17.8641 sum=415.2471
+scatter cycling speed week sixMonths bars WeightedMeanPace: n=136 first=2.9245,20.5164 last=3.3629,17.8416 sum=2464.4396
+scatter cycling speed week sixMonths bars WeightedMeanPace: n=136 first=2.8253,20.4529 last=5.6363,7.6198 sum=2464.4396
+scatter cycling speed week sixMonths bars WeightedMeanPace: sumX=453.7173 minperkm kph
+history cycling speed week sixMonths cumulative: n=2 first=464670.0000,17.3340 last=498120.0000,17.4528 sum=34.7868
+history cycling speed week sixMonths cumulative: n=2 first=466608.0000,19.8972 last=498771.0000,20.8368 sum=40.7340
+history cycling speed week sixMonths cumulative: n=4 first=112557.0000,16.7112 last=414701.0000,17.2053 sum=67.7301
+history cycling speed week sixMonths cumulative: n=4 first=112619.0000,18.0468 last=410731.0000,17.4213 sum=71.4207
+history cycling speed week sixMonths cumulative: n=4 first=199220.0000,17.4744 last=412160.0000,17.8641 sum=71.4621
+history cycling speed week sixMonths cumulative: n=4 first=285577.0000,15.8292 last=412671.0000,16.7319 sum=66.6897
+history cycling speed week sixMonths cumulative: n=6 first=112670.0000,19.9656 last=497246.0000,18.3264 sum=111.8147
+history cycling speed month all bars: n=19 first=2011-07-31T23:00:00Z,20.1055 last=2013-02-01T00:00:00Z,18.1415 sum=348.2613
+scatter cycling speed month all bars WeightedMeanPace: n=387 first=3.3075,18.1404 last=3.3629,17.8416 sum=7129.0816
+scatter cycling speed month all bars WeightedMeanPace: n=387 first=2.5700,21.9681 last=5.6363,6.7680 sum=7129.0816
+scatter cycling speed month all bars WeightedMeanPace: sumX=1271.4889 minperkm kph
+periods-count cycling speed month all bars
+period cycling speed month all bars: 2013-02-01T00:00:00Z avg=18.0305 kph max=21.0060 kph cnt=10.0000 dimensionless wvg=18.0301 kph min=16.4412 kph
+period cycling speed month all bars: 2013-01-01T00:00:00Z avg=17.1023 kph max=18.7848 kph cnt=14.0000 dimensionless wvg=17.1021 kph min=15.5628 kph
+period cycling speed month all bars: 2012-12-01T00:00:00Z avg=17.2500 kph max=19.8504 kph cnt=16.0000 dimensionless wvg=17.2501 kph min=10.6452 kph
+period cycling speed month all bars: 2012-11-01T00:00:00Z avg=18.1424 kph max=21.2220 kph cnt=27.0000 dimensionless wvg=18.1424 kph min=16.2036 kph
+period cycling speed month all bars: 2012-09-30T23:00:00Z avg=18.3812 kph max=20.3220 kph cnt=26.0000 dimensionless wvg=18.3832 kph min=16.3872 kph
+period cycling speed month all bars: 2012-08-31T23:00:00Z avg=18.3581 kph max=21.2364 kph cnt=27.0000 dimensionless wvg=18.3593 kph min=15.2712 kph
+period cycling speed month all bars: 2012-07-31T23:00:00Z avg=18.9343 kph max=20.5164 kph cnt=21.0000 dimensionless wvg=18.9343 kph min=14.7132 kph
+period cycling speed month all bars: 2012-06-30T23:00:00Z avg=19.3723 kph max=22.4028 kph cnt=16.0000 dimensionless wvg=19.3721 kph min=17.1684 kph
+period cycling speed month all bars: 2012-05-31T23:00:00Z avg=19.1836 kph max=22.7340 kph cnt=26.0000 dimensionless wvg=19.1836 kph min=16.5852 kph
+period cycling speed month all bars: 2012-04-30T23:00:00Z avg=18.8643 kph max=23.3460 kph cnt=23.0000 dimensionless wvg=18.8646 kph min=15.1488 kph
+period cycling speed month all bars: 2012-03-31T23:00:00Z avg=17.8301 kph max=22.2300 kph cnt=20.0000 dimensionless wvg=17.8298 kph min=11.8872 kph
+period cycling speed month all bars: 2012-03-01T00:00:00Z avg=18.7698 kph max=20.3832 kph cnt=19.0000 dimensionless wvg=18.7697 kph min=14.7744 kph
+period cycling speed month all bars: 2012-02-01T00:00:00Z avg=17.3086 kph max=19.8288 kph cnt=18.0000 dimensionless wvg=17.3082 kph min=15.0408 kph
+period cycling speed month all bars: 2012-01-01T00:00:00Z avg=17.0905 kph max=20.5704 kph cnt=22.0000 dimensionless wvg=17.9736 kph min=14.3676 kph
+period cycling speed month all bars: 2011-12-01T00:00:00Z avg=16.5962 kph max=18.7056 kph cnt=10.0000 dimensionless wvg=16.5964 kph min=14.7924 kph
+period cycling speed month all bars: 2011-11-01T00:00:00Z avg=18.2089 kph max=20.2284 kph cnt=16.0000 dimensionless wvg=18.3363 kph
+period cycling speed month all bars: 2011-09-30T23:00:00Z avg=17.7687 kph max=20.7072 kph cnt=25.0000 dimensionless wvg=17.7683 kph min=15.5988 kph
+period cycling speed month all bars: 2011-08-31T23:00:00Z avg=18.9239 kph max=20.7360 kph cnt=37.0000 dimensionless wvg=18.9236 kph min=12.5568 kph
+period cycling speed month all bars: 2011-07-31T23:00:00Z avg=20.0019 kph max=22.7952 kph cnt=14.0000 dimensionless wvg=20.0017 kph min=17.9604 kph
+history cycling speed month all cumulative: n=10 first=285470.0000,19.9656 last=1189760.0000,18.1415 sum=184.6435
+history cycling speed month all cumulative: n=14 first=890571.0000,18.1404 last=2662460.0000,20.1055 sum=276.0206
+history cycling speed month all cumulative: n=14 first=896670.0000,17.3340 last=2657131.0000,17.1671 sum=240.9682
+history cycling speed month all cumulative: n=16 first=199179.0000,17.4240 last=1775564.0000,17.0469 sum=280.2526
+history cycling speed month all cumulative: n=26 first=26335.0000,17.2080 last=2661363.0000,18.4800 sum=474.5883
+history cycling speed month all cumulative: n=27 first=285254.0000,20.1708 last=2397528.0000,18.4255 sum=516.0186
+history cycling speed month all cumulative: n=27 first=458274.0000,19.0620 last=2569352.0000,18.2289 sum=495.5474
+history cycling speed month sixMonths bars: n=6 first=2012-08-31T23:00:00Z,18.4255 last=2013-02-01T00:00:00Z,18.1415 sum=107.4899
+scatter cycling speed month sixMonths bars WeightedMeanPace: n=136 first=2.9245,20.5164 last=3.3629,17.8416 sum=2464.4396
+scatter cycling speed month sixMonths bars WeightedMeanPace: n=136 first=2.8253,20.4529 last=5.6363,7.6198 sum=2464.4396
+scatter cycling speed month sixMonths bars WeightedMeanPace: sumX=453.7173 minperkm kph
+history cycling speed month sixMonths cumulative: n=10 first=285470.0000,19.9656 last=1189760.0000,18.1415 sum=184.6435
+history cycling speed month sixMonths cumulative: n=14 first=890571.0000,18.1404 last=2662460.0000,20.1055 sum=276.0206
+history cycling speed month sixMonths cumulative: n=14 first=896670.0000,17.3340 last=2657131.0000,17.1671 sum=240.9682
+history cycling speed month sixMonths cumulative: n=16 first=199179.0000,17.4240 last=1775564.0000,17.0469 sum=280.2526
+history cycling speed month sixMonths cumulative: n=26 first=26335.0000,17.2080 last=2661363.0000,18.4800 sum=474.5883
+history cycling speed month sixMonths cumulative: n=27 first=285254.0000,20.1708 last=2397528.0000,18.4255 sum=516.0186
+history cycling speed month sixMonths cumulative: n=27 first=458274.0000,19.0620 last=2569352.0000,18.2289 sum=495.5474
+history cycling speed year all bars: n=3 first=2011-01-01T00:00:00Z,18.5864 last=2013-01-01T00:00:00Z,17.5731 sum=54.5944
+scatter cycling speed year all bars WeightedMeanPace: n=387 first=3.3075,18.1404 last=3.3629,17.8416 sum=7129.0816
+scatter cycling speed year all bars WeightedMeanPace: n=387 first=2.5700,21.9681 last=5.6363,6.7680 sum=7129.0816
+scatter cycling speed year all bars WeightedMeanPace: sumX=1271.4889 minperkm kph
+periods-count cycling speed year all bars
+period cycling speed year all bars: 2013-01-01T00:00:00Z avg=17.4781 kph max=21.0060 kph cnt=24.0000 dimensionless wvg=17.4778 kph min=15.5628 kph
+period cycling speed year all bars: 2012-01-01T00:00:00Z avg=18.2913 kph max=23.3460 kph cnt=261.0000 dimensionless wvg=18.3737 kph min=10.6452 kph
+period cycling speed year all bars: 2011-01-01T00:00:00Z avg=18.4011 kph max=22.7952 kph cnt=102.0000 dimensionless wvg=18.4208 kph min=12.5568 kph
+history cycling speed year all cumulative: n=102 first=19203771.0000,18.1404 last=30477183.0000,18.5864 sum=1965.2010
+history cycling speed year all cumulative: n=24 first=896670.0000,17.3340 last=3868160.0000,17.5731 sum=415.7369
+history cycling speed year all cumulative: n=261 first=198310.0000,17.9820 last=30719564.0000,18.4349 sum=4789.5958
+history cycling speed month all bars rolling: n=19 first=2011-07-15T11:00:00Z,19.4724 last=2013-01-15T12:00:00Z,17.6256 sum=349.2406
+history cycling speed month all cumulative rolling: n=10 first=156137.0000,19.8504 last=2574957.0000,16.8980 sum=178.3404
+history cycling speed month all cumulative rolling: n=21 first=109494.0000,17.2152 last=2615360.0000,17.6256 sum=363.9971
+history cycling speed month all cumulative rolling: n=22 first=23570.0000,18.4716 last=2665617.0000,18.4924 sum=412.3048
+history cycling speed month all cumulative rolling: n=25 first=27631.0000,18.2448 last=2179538.0000,17.8897 sum=451.4095
+history cycling speed month all cumulative rolling: n=26 first=69406.0000,20.9484 last=2661152.0000,19.6117 sum=505.8480
+history cycling speed month all cumulative rolling: n=27 first=69449.0000,18.0252 last=2575285.0000,18.8772 sum=510.2758
+history cycling speed month all cumulative rolling: n=29 first=155838.0000,19.8000 last=2574681.0000,18.1494 sum=530.4135
+history cycling heartrate week all bars: n=44 first=2011-08-27T23:00:00Z,153.0000 last=2013-02-10T00:00:00Z,130.0000 sum=5959.0667
+scatter cycling heartrate week all bars WeightedMeanPace: n=139 first=2.8860,153.0000 last=3.3629,125.0000 sum=18750.0000
+scatter cycling heartrate week all bars WeightedMeanPace: n=139 first=2.5700,138.7536 last=4.0780,129.5845 sum=18750.0000
+scatter cycling heartrate week all bars WeightedMeanPace: sumX=445.5080 minperkm bpm
+periods-count cycling heartrate week all bars
+period cycling heartrate week all bars: 2013-02-10T00:00:00Z avg=130.0000 bpm max=140.0000 bpm cnt=4.0000 dimensionless wvg=129.9900 bpm min=124.0000 bpm
+period cycling heartrate week all bars: 2013-02-03T00:00:00Z avg=135.0000 bpm max=145.0000 bpm cnt=6.0000 dimensionless wvg=134.4195 bpm min=120.0000 bpm
+period cycling heartrate week all bars: 2013-01-27T00:00:00Z avg=134.5000 bpm max=143.0000 bpm cnt=4.0000 dimensionless wvg=134.2694 bpm min=128.0000 bpm
+period cycling heartrate week all bars: 2013-01-20T00:00:00Z avg=137.0000 bpm max=137.0000 bpm cnt=1.0000 dimensionless wvg=137.0000 bpm min=137.0000 bpm
+period cycling heartrate week all bars: 2013-01-13T00:00:00Z avg=131.2500 bpm max=137.0000 bpm cnt=4.0000 dimensionless wvg=131.2112 bpm min=129.0000 bpm
+period cycling heartrate week all bars: 2013-01-06T00:00:00Z avg=144.5000 bpm max=151.0000 bpm cnt=2.0000 dimensionless wvg=144.1527 bpm min=138.0000 bpm
+period cycling heartrate week all bars: 2012-12-16T00:00:00Z avg=132.2500 bpm max=138.0000 bpm cnt=4.0000 dimensionless wvg=131.9506 bpm min=127.0000 bpm
+period cycling heartrate week all bars: 2012-12-09T00:00:00Z
+period cycling heartrate week all bars: 2012-12-02T00:00:00Z avg=140.0000 bpm max=140.0000 bpm cnt=1.0000 dimensionless wvg=140.0000 bpm
+period cycling heartrate week all bars: 2012-11-25T00:00:00Z
+period cycling heartrate week all bars: 2012-11-18T00:00:00Z avg=117.7500 bpm max=133.0000 bpm cnt=4.0000 dimensionless wvg=117.5444 bpm
+period cycling heartrate week all bars: 2012-11-11T00:00:00Z avg=129.0000 bpm max=130.0000 bpm cnt=2.0000 dimensionless wvg=129.0794 bpm min=128.0000 bpm
+period cycling heartrate week all bars: 2012-11-04T00:00:00Z avg=144.5000 bpm max=152.0000 bpm cnt=2.0000 dimensionless wvg=144.2589 bpm min=137.0000 bpm
+period cycling heartrate week all bars: 2012-10-27T23:00:00Z avg=136.0000 bpm max=143.0000 bpm cnt=4.0000 dimensionless wvg=135.7532 bpm
+period cycling heartrate week all bars: 2012-10-13T23:00:00Z avg=139.0000 bpm max=141.0000 bpm cnt=2.0000 dimensionless wvg=138.9988 bpm
+period cycling heartrate week all bars: 2012-10-06T23:00:00Z
+period cycling heartrate week all bars: 2012-09-29T23:00:00Z avg=136.0000 bpm max=136.0000 bpm cnt=1.0000 dimensionless wvg=136.0000 bpm
+period cycling heartrate week all bars: 2012-09-22T23:00:00Z avg=126.0000 bpm max=126.0000 bpm cnt=1.0000 dimensionless wvg=126.0000 bpm
+period cycling heartrate week all bars: 2012-09-15T23:00:00Z
+period cycling heartrate week all bars: 2012-09-08T23:00:00Z
+period cycling heartrate week all bars: 2012-09-01T23:00:00Z avg=126.8333 bpm max=132.0000 bpm cnt=6.0000 dimensionless wvg=126.7096 bpm min=120.0000 bpm
+period cycling heartrate week all bars: 2012-08-25T23:00:00Z avg=137.0000 bpm max=137.0000 bpm cnt=2.0000 dimensionless wvg=137.0000 bpm min=137.0000 bpm
+period cycling heartrate week all bars: 2012-08-18T23:00:00Z
+period cycling heartrate week all bars: 2012-08-11T23:00:00Z avg=132.4000 bpm max=138.0000 bpm cnt=5.0000 dimensionless wvg=131.8509 bpm min=127.0000 bpm
+period cycling heartrate week all bars: 2012-08-04T23:00:00Z avg=127.7500 bpm max=131.0000 bpm cnt=4.0000 dimensionless wvg=127.7388 bpm min=125.0000 bpm
+period cycling heartrate week all bars: 2012-07-21T23:00:00Z avg=128.7500 bpm max=136.0000 bpm cnt=4.0000 dimensionless wvg=128.7051 bpm
+period cycling heartrate week all bars: 2012-07-14T23:00:00Z avg=136.0000 bpm max=148.0000 bpm cnt=4.0000 dimensionless wvg=135.3475 bpm min=125.0000 bpm
+period cycling heartrate week all bars: 2012-06-30T23:00:00Z
+period cycling heartrate week all bars: 2012-06-23T23:00:00Z
+period cycling heartrate week all bars: 2012-06-16T23:00:00Z avg=135.0000 bpm max=137.0000 bpm cnt=2.0000 dimensionless wvg=135.1514 bpm
+period cycling heartrate week all bars: 2012-06-09T23:00:00Z avg=137.7500 bpm max=152.0000 bpm cnt=8.0000 dimensionless wvg=137.5660 bpm min=123.0000 bpm
+period cycling heartrate week all bars: 2012-06-02T23:00:00Z avg=128.5000 bpm max=133.0000 bpm cnt=2.0000 dimensionless wvg=128.3503 bpm min=124.0000 bpm
+period cycling heartrate week all bars: 2012-05-26T23:00:00Z avg=132.8333 bpm max=136.0000 bpm cnt=6.0000 dimensionless wvg=133.0390 bpm min=129.0000 bpm
+period cycling heartrate week all bars: 2012-05-19T23:00:00Z avg=135.0000 bpm max=139.0000 bpm cnt=3.0000 dimensionless wvg=134.8338 bpm min=132.0000 bpm
+period cycling heartrate week all bars: 2012-05-12T23:00:00Z avg=138.2500 bpm max=149.0000 bpm cnt=4.0000 dimensionless wvg=137.9277 bpm
+period cycling heartrate week all bars: 2012-05-05T23:00:00Z avg=132.2500 bpm max=135.0000 bpm cnt=4.0000 dimensionless wvg=132.2217 bpm min=128.0000 bpm
+period cycling heartrate week all bars: 2012-04-28T23:00:00Z avg=137.5000 bpm max=141.0000 bpm cnt=2.0000 dimensionless wvg=137.6262 bpm
+period cycling heartrate week all bars: 2012-04-21T23:00:00Z avg=135.6667 bpm max=146.0000 bpm cnt=6.0000 dimensionless wvg=135.6482 bpm min=128.0000 bpm
+period cycling heartrate week all bars: 2012-04-14T23:00:00Z
+period cycling heartrate week all bars: 2012-04-07T23:00:00Z avg=139.5000 bpm max=141.0000 bpm cnt=2.0000 dimensionless wvg=139.5515 bpm min=138.0000 bpm
+period cycling heartrate week all bars: 2012-03-31T23:00:00Z avg=136.5000 bpm max=151.0000 bpm cnt=4.0000 dimensionless wvg=136.0336 bpm min=126.0000 bpm
+period cycling heartrate week all bars: 2012-03-25T00:00:00Z avg=143.5000 bpm max=168.0000 bpm cnt=4.0000 dimensionless wvg=143.7184 bpm min=127.0000 bpm
+period cycling heartrate week all bars: 2012-03-18T00:00:00Z avg=144.8333 bpm max=163.0000 bpm cnt=6.0000 dimensionless wvg=144.3633 bpm min=128.0000 bpm
+period cycling heartrate week all bars: 2012-03-11T00:00:00Z avg=139.0000 bpm max=141.0000 bpm cnt=4.0000 dimensionless wvg=138.9713 bpm
+period cycling heartrate week all bars: 2012-02-26T00:00:00Z avg=136.0000 bpm max=142.0000 bpm cnt=2.0000 dimensionless wvg=136.1217 bpm min=130.0000 bpm
+period cycling heartrate week all bars: 2012-02-19T00:00:00Z
+period cycling heartrate week all bars: 2012-02-12T00:00:00Z
+period cycling heartrate week all bars: 2012-02-05T00:00:00Z
+period cycling heartrate week all bars: 2012-01-29T00:00:00Z
+period cycling heartrate week all bars: 2012-01-22T00:00:00Z
+period cycling heartrate week all bars: 2012-01-15T00:00:00Z
+period cycling heartrate week all bars: 2012-01-08T00:00:00Z avg=143.0000 bpm max=145.0000 bpm cnt=2.0000 dimensionless wvg=143.0361 bpm
+period cycling heartrate week all bars: 2012-01-01T00:00:00Z avg=133.5000 bpm max=135.0000 bpm cnt=2.0000 dimensionless wvg=133.4912 bpm min=132.0000 bpm
+period cycling heartrate week all bars: 2011-12-18T00:00:00Z
+period cycling heartrate week all bars: 2011-12-11T00:00:00Z avg=133.0000 bpm max=133.0000 bpm cnt=1.0000 dimensionless wvg=133.0000 bpm
+period cycling heartrate week all bars: 2011-12-04T00:00:00Z avg=130.0000 bpm max=130.0000 bpm cnt=1.0000 dimensionless wvg=130.0000 bpm min=130.0000 bpm
+period cycling heartrate week all bars: 2011-11-27T00:00:00Z avg=137.5000 bpm max=142.0000 bpm cnt=2.0000 dimensionless wvg=137.4589 bpm min=133.0000 bpm
+period cycling heartrate week all bars: 2011-11-20T00:00:00Z
+period cycling heartrate week all bars: 2011-11-06T00:00:00Z avg=133.0000 bpm max=133.0000 bpm cnt=2.0000 dimensionless wvg=133.0000 bpm
+period cycling heartrate week all bars: 2011-10-29T23:00:00Z
+period cycling heartrate week all bars: 2011-10-22T23:00:00Z
+period cycling heartrate week all bars: 2011-10-15T23:00:00Z
+period cycling heartrate week all bars: 2011-10-08T23:00:00Z
+period cycling heartrate week all bars: 2011-10-01T23:00:00Z
+period cycling heartrate week all bars: 2011-09-24T23:00:00Z
+period cycling heartrate week all bars: 2011-09-17T23:00:00Z
+period cycling heartrate week all bars: 2011-09-10T23:00:00Z
+period cycling heartrate week all bars: 2011-09-03T23:00:00Z avg=142.5000 bpm max=143.0000 bpm cnt=2.0000 dimensionless wvg=142.4714 bpm
+period cycling heartrate week all bars: 2011-08-27T23:00:00Z avg=153.0000 bpm max=153.0000 bpm cnt=1.0000 dimensionless wvg=153.0000 bpm
+period cycling heartrate week all bars: 2011-08-20T23:00:00Z
+period cycling heartrate week all bars: 2011-08-13T23:00:00Z
+period cycling heartrate week all bars: 2011-08-06T23:00:00Z
+histogram cycling heartrate week all bars: n=24 first=89.0000,1.0000 last=164.7083,0.0000 sum=137.0000
+performance cycling heartrate week all bars: n=184 first=2012-08-15T06:25:51Z,578.0595 last=2013-02-14T06:25:51Z,698.6920 sum=62405.0656
+performance cycling heartrate week all bars: n=184 first=2012-08-15T06:25:51Z,899.1312 last=2013-02-14T06:25:51Z,973.7645 sum=67171.2151
+history cycling heartrate week all cumulative: n=1 first=285577.0000,137.0000 last=285577.0000,137.0000 sum=137.0000
+history cycling heartrate week all cumulative: n=1 first=329660.0000,153.0000 last=329660.0000,153.0000 sum=153.0000
+history cycling heartrate week all cumulative: n=2 first=464670.0000,138.0000 last=498120.0000,144.5000 sum=282.5000
+history cycling heartrate week all cumulative: n=4 first=112557.0000,129.0000 last=414701.0000,131.2500 sum=524.9167
+history cycling heartrate week all cumulative: n=4 first=112619.0000,131.0000 last=410731.0000,134.5000 sum=535.6667
+history cycling heartrate week all cumulative: n=4 first=199220.0000,140.0000 last=412160.0000,130.0000 sum=537.1667
+history cycling heartrate week all cumulative: n=6 first=112670.0000,136.0000 last=497246.0000,135.0000 sum=812.7500
+history cycling heartrate week sixMonths bars: n=17 first=2012-08-25T23:00:00Z,137.0000 last=2013-02-10T00:00:00Z,130.0000 sum=2276.5833
+scatter cycling heartrate week sixMonths bars WeightedMeanPace: n=54 first=2.9245,130.0000 last=3.3629,125.0000 sum=7150.0000
+scatter cycling heartrate week sixMonths bars WeightedMeanPace: n=54 first=2.8253,135.1924 last=4.0780,127.5070 sum=7150.0000
+scatter cycling heartrate week sixMonths bars WeightedMeanPace: sumX=177.0799 minperkm bpm
+history cycling heartrate week sixMonths cumulative: n=1 first=285577.0000,137.0000 last=285577.0000,137.0000 sum=137.0000
+history cycling heartrate week sixMonths cumulative: n=1 first=329660.0000,153.0000 last=329660.0000,153.0000 sum=153.0000
+history cycling heartrate week sixMonths cumulative: n=2 first=464670.0000,138.0000 last=498120.0000,144.5000 sum=282.5000
+history cycling heartrate week sixMonths cumulative: n=4 first=112557.0000,129.0000 last=414701.0000,131.2500 sum=524.9167
+history cycling heartrate week sixMonths cumulative: n=4 first=112619.0000,131.0000 last=410731.0000,134.5000 sum=535.6667
+history cycling heartrate week sixMonths cumulative: n=4 first=199220.0000,140.0000 last=412160.0000,130.0000 sum=537.1667
+history cycling heartrate week sixMonths cumulative: n=6 first=112670.0000,136.0000 last=497246.0000,135.0000 sum=812.7500
+history cycling heartrate month all bars: n=18 first=2011-07-31T23:00:00Z,153.0000 last=2013-02-01T00:00:00Z,133.0000 sum=2443.0393
+scatter cycling heartrate month all bars WeightedMeanPace: n=139 first=2.8860,153.0000 last=3.3629,125.0000 sum=18750.0000
+scatter cycling heartrate month all bars WeightedMeanPace: n=139 first=2.5700,138.7536 last=4.0780,129.5845 sum=18750.0000
+scatter cycling heartrate month all bars WeightedMeanPace: sumX=445.5080 minperkm bpm
+periods-count cycling heartrate month all bars
+period cycling heartrate month all bars: 2013-02-01T00:00:00Z avg=133.0000 bpm max=145.0000 bpm cnt=10.0000 dimensionless wvg=132.6253 bpm min=120.0000 bpm
+period cycling heartrate month all bars: 2013-01-01T00:00:00Z avg=135.3636 bpm max=151.0000 bpm cnt=11.0000 dimensionless wvg=135.1426 bpm min=128.0000 bpm
+period cycling heartrate month all bars: 2012-12-01T00:00:00Z avg=133.8000 bpm max=140.0000 bpm cnt=5.0000 dimensionless wvg=133.5221 bpm
+period cycling heartrate month all bars: 2012-11-01T00:00:00Z avg=127.2500 bpm max=152.0000 bpm cnt=8.0000 dimensionless wvg=126.6575 bpm min=89.0000 bpm
+period cycling heartrate month all bars: 2012-09-30T23:00:00Z avg=136.8571 bpm max=143.0000 bpm cnt=7.0000 dimensionless wvg=136.7144 bpm
+period cycling heartrate month all bars: 2012-08-31T23:00:00Z avg=126.7143 bpm max=132.0000 bpm cnt=7.0000 dimensionless wvg=126.6068 bpm min=120.0000 bpm
+period cycling heartrate month all bars: 2012-07-31T23:00:00Z avg=131.5455 bpm max=138.0000 bpm cnt=11.0000 dimensionless wvg=131.1066 bpm min=125.0000 bpm
+period cycling heartrate month all bars: 2012-06-30T23:00:00Z avg=132.3750 bpm max=148.0000 bpm cnt=8.0000 dimensionless wvg=131.9690 bpm
+period cycling heartrate month all bars: 2012-05-31T23:00:00Z avg=135.5000 bpm max=152.0000 bpm cnt=14.0000 dimensionless wvg=135.2798 bpm min=123.0000 bpm
+period cycling heartrate month all bars: 2012-04-30T23:00:00Z avg=134.7647 bpm max=149.0000 bpm cnt=17.0000 dimensionless wvg=134.6708 bpm min=127.0000 bpm
+period cycling heartrate month all bars: 2012-03-31T23:00:00Z avg=136.5833 bpm max=151.0000 bpm cnt=12.0000 dimensionless wvg=136.4108 bpm min=126.0000 bpm
+period cycling heartrate month all bars: 2012-03-01T00:00:00Z avg=142.7857 bpm max=168.0000 bpm cnt=14.0000 dimensionless wvg=142.5716 bpm
+period cycling heartrate month all bars: 2012-02-01T00:00:00Z avg=136.0000 bpm max=142.0000 bpm cnt=2.0000 dimensionless wvg=136.1217 bpm
+period cycling heartrate month all bars: 2012-01-01T00:00:00Z avg=138.2500 bpm max=145.0000 bpm cnt=4.0000 dimensionless wvg=138.0382 bpm min=132.0000 bpm
+period cycling heartrate month all bars: 2011-12-01T00:00:00Z avg=131.5000 bpm max=133.0000 bpm cnt=2.0000 dimensionless wvg=131.4407 bpm min=130.0000 bpm
+period cycling heartrate month all bars: 2011-11-01T00:00:00Z avg=135.2500 bpm max=142.0000 bpm cnt=4.0000 dimensionless wvg=135.1442 bpm
+period cycling heartrate month all bars: 2011-09-30T23:00:00Z
+period cycling heartrate month all bars: 2011-08-31T23:00:00Z avg=142.5000 bpm max=143.0000 bpm cnt=2.0000 dimensionless wvg=142.4714 bpm
+period cycling heartrate month all bars: 2011-07-31T23:00:00Z avg=153.0000 bpm max=153.0000 bpm cnt=1.0000 dimensionless wvg=153.0000 bpm
+history cycling heartrate month all cumulative: n=1 first=2662460.0000,153.0000 last=2662460.0000,153.0000 sum=153.0000
+history cycling heartrate month all cumulative: n=10 first=285470.0000,136.0000 last=1189760.0000,133.0000 sum=1350.4782
+history cycling heartrate month all cumulative: n=11 first=896670.0000,138.0000 last=2657131.0000,135.3636 sum=1510.9541
+history cycling heartrate month all cumulative: n=5 first=328965.0000,140.0000 last=1707288.0000,133.8000 sum=685.6333
+history cycling heartrate month all cumulative: n=7 first=285254.0000,132.0000 last=2226602.0000,126.7143 sum=903.4310
+history cycling heartrate month all cumulative: n=7 first=328763.0000,136.0000 last=2661363.0000,136.8571 sum=961.5738
+history cycling heartrate month all cumulative: n=8 first=458274.0000,137.0000 last=1964281.0000,127.2500 sum=1084.9810
+history cycling heartrate month sixMonths bars: n=6 first=2012-08-31T23:00:00Z,126.7143 last=2013-02-01T00:00:00Z,133.0000 sum=792.9851
+scatter cycling heartrate month sixMonths bars WeightedMeanPace: n=54 first=2.9245,130.0000 last=3.3629,125.0000 sum=7150.0000
+scatter cycling heartrate month sixMonths bars WeightedMeanPace: n=54 first=2.8253,135.1924 last=4.0780,127.5070 sum=7150.0000
+scatter cycling heartrate month sixMonths bars WeightedMeanPace: sumX=177.0799 minperkm bpm
+history cycling heartrate month sixMonths cumulative: n=1 first=2662460.0000,153.0000 last=2662460.0000,153.0000 sum=153.0000
+history cycling heartrate month sixMonths cumulative: n=10 first=285470.0000,136.0000 last=1189760.0000,133.0000 sum=1350.4782
+history cycling heartrate month sixMonths cumulative: n=11 first=896670.0000,138.0000 last=2657131.0000,135.3636 sum=1510.9541
+history cycling heartrate month sixMonths cumulative: n=5 first=328965.0000,140.0000 last=1707288.0000,133.8000 sum=685.6333
+history cycling heartrate month sixMonths cumulative: n=7 first=285254.0000,132.0000 last=2226602.0000,126.7143 sum=903.4310
+history cycling heartrate month sixMonths cumulative: n=7 first=328763.0000,136.0000 last=2661363.0000,136.8571 sum=961.5738
+history cycling heartrate month sixMonths cumulative: n=8 first=458274.0000,137.0000 last=1964281.0000,127.2500 sum=1084.9810
+history cycling heartrate year all bars: n=3 first=2011-01-01T00:00:00Z,138.0000 last=2013-01-01T00:00:00Z,134.2381 sum=406.9996
+scatter cycling heartrate year all bars WeightedMeanPace: n=139 first=2.8860,153.0000 last=3.3629,125.0000 sum=18750.0000
+scatter cycling heartrate year all bars WeightedMeanPace: n=139 first=2.5700,138.7536 last=4.0780,129.5845 sum=18750.0000
+scatter cycling heartrate year all bars WeightedMeanPace: sumX=445.5080 minperkm bpm
+periods-count cycling heartrate year all bars
+period cycling heartrate year all bars: 2013-01-01T00:00:00Z avg=134.2381 bpm max=151.0000 bpm cnt=21.0000 dimensionless wvg=133.9745 bpm min=120.0000 bpm
+period cycling heartrate year all bars: 2012-01-01T00:00:00Z avg=134.7615 bpm max=168.0000 bpm cnt=109.0000 dimensionless wvg=134.4103 bpm min=89.0000 bpm
+period cycling heartrate year all bars: 2011-01-01T00:00:00Z avg=138.0000 bpm max=153.0000 bpm cnt=9.0000 dimensionless wvg=137.7019 bpm
+history cycling heartrate year all cumulative: n=109 first=198310.0000,135.0000 last=30651288.0000,134.7615 sum=14994.1260
+history cycling heartrate year all cumulative: n=21 first=896670.0000,138.0000 last=3868160.0000,134.2381 sum=2863.2996
+history cycling heartrate year all cumulative: n=9 first=20975660.0000,153.0000 last=30049120.0000,138.0000 sum=1287.5321
+history cycling heartrate month all bars rolling: n=16 first=2011-08-15T11:00:00Z,146.0000 last=2013-01-15T12:00:00Z,133.3889 sum=2156.3659
+history cycling heartrate month all cumulative rolling: n=10 first=155861.0000,137.0000 last=2534690.0000,136.9000 sum=1379.4972
+history cycling heartrate month all cumulative rolling: n=10 first=69449.0000,130.0000 last=2009688.0000,129.2000 sum=1309.1810
+history cycling heartrate month all cumulative rolling: n=18 first=109494.0000,137.0000 last=2615360.0000,133.3889 sum=2412.8494
+history cycling heartrate month all cumulative rolling: n=2 first=973802.0000,126.0000 last=1667963.0000,131.0000 sum=257.0000
+history cycling heartrate month all cumulative rolling: n=3 first=1409660.0000,153.0000 last=2184458.0000,146.0000 sum=446.5000
+history cycling heartrate month all cumulative rolling: n=5 first=415590.0000,121.0000 last=1668165.0000,122.2000 sum=615.2833
+history cycling heartrate month all cumulative rolling: n=7 first=156137.0000,138.0000 last=2574957.0000,135.2857 sum=945.2690

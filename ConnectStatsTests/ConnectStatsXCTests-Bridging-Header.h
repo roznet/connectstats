@@ -26,3 +26,4 @@
 
 #import "GCTestsSamples.h"
 #import "GCTestsHelper.h"
+#import "GCTestOneFieldLegacy.h"
