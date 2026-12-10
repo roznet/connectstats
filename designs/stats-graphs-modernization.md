@@ -559,8 +559,11 @@ activity without HR still added its duration to the weight. Intended, not a regr
 Already shipped, in the legacy engine (issue #123 part 2 step 2): **performance daily loads
 are calendar days.** `GCHistoryPerformanceAnalysis` summed by 24 h from the first activity
 read, so the days started at that activity's time of day and moved with the lookback.
-`dailySumsOf:calendar:` sums by day of the stats calendar (one point a day apart, a rest day
-is a load of 0 as before), and the lookback starts at the start of its day. Computed when
+`dailySumsOf:calendar:` sums by day of the stats calendar, one point at the start of each
+calendar day (a rest day is a load of 0 as before). Days are 23 to 25 h long around a
+daylight saving change, so `dailyMovingAverageOf:days:` keeps half a day of slack on the
+window (each day and the n before it, as the 24 h grid did), the lookback starts at the
+start of its day and the long term's shift is in calendar days. Computed when
 shown (summary card, screens, legacy summary, thumbnails), never stored: no cache version.
 On `test_activities_stats.db` the running and cycling curves end on the same values; the
 all-sports curve, where activities near midnight changed day, ends 3% lower (fitness) and
