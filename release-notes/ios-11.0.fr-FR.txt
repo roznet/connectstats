@@ -1,3 +1,7 @@
+- Une interface repensée est désormais proposée par défaut : nouvelles listes d'activités, détails d'activité, calendrier et statistiques
+- Nouveaux écrans de statistiques pour chaque mesure : meilleures performances, performance, cumuls et historique
+- iPad : la nouvelle interface utilise la disposition en deux colonnes
+- Notifications de nouvelles activités : ConnectStats télécharge l'activité en arrière-plan, et un appui sur la notification l'ouvre
+- Vous préférez l'ancienne présentation ? Revenez-y à tout moment dans Réglages › Avancé › Nouvelle interface
 - Correction d'un plantage pouvant survenir pendant le chargement ou la synchronisation des activités
 - Fiabilité améliorée des meilleures performances et des statistiques dérivées
-- Préparation d'une nouvelle interface, à venir dans une prochaine mise à jour

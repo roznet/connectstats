@@ -1,3 +1,7 @@
+- A redesigned interface is now the default: new activity list, activity details, calendar and statistics screens
+- New statistics screens for each field: best efforts, performance, cumulative totals and history
+- iPad: the new interface uses the two-column layout
+- New activity notifications: ConnectStats downloads the activity in the background, and tapping the notification opens it
+- Prefer the classic look? Switch back anytime in Settings › Advanced › Modern UI
 - Fixed a crash that could happen while activities were loading or syncing
 - Improved reliability of best efforts and derived statistics
-- Groundwork for a redesigned interface coming in a future update
