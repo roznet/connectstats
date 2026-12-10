@@ -171,7 +171,7 @@ final class GCTestModernStatsAnalysisScreens: XCTestCase {
         for i in 0..<10 {
             let start = calendar.dateInterval(of: .weekOfYear, for: date(2026, 12, 4))!.start
             let week = calendar.date(byAdding: .weekOfYear, value: -i, to: start)!
-            lines.append(line([(0, 5), (86_400 * 3, 20 + Double(i))], start: week))
+            lines.append(line([(0.0, 5.0), (86_400.0 * 3, 20 + Double(i))], start: week))
         }
         let input = StatsCumulativeInput(metric: .distance, unit: km, component: .weekOfYear, lines: lines)
         var config = StatsCumulativeScreenConfig()
@@ -349,8 +349,41 @@ final class GCTestModernStatsAnalysisScreens: XCTestCase {
         request.performance.lookback = .none
         let all = try XCTUnwrap(StatsAnalysisScreensSource.performance(request, typeKey: GC_TYPE_RUNNING).performance)
         XCTAssertGreaterThan(all.fitness.x.count, card.fitness.x.count, "all the history is longer than six months")
-        // Both end on the last activity's day. The legacy daily sums are bucketed from the
-        // first activity read, so the bucket times shift with the lookback (by hours).
-        XCTAssertEqual(try XCTUnwrap(all.fitness.x.last), try XCTUnwrap(card.fitness.x.last), accuracy: 86_400)
+        // The daily loads are calendar days: the lookback no longer moves them, so both end
+        // on the same day with the same values (the lookback reads a month and a week more
+        // before its start, enough for the averages to be full).
+        XCTAssertEqual(all.fitness.x.last, card.fitness.x.last)
+        XCTAssertEqual(try XCTUnwrap(all.fitness.y.last), try XCTUnwrap(card.fitness.y.last), accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(all.fatigue.y.last), try XCTUnwrap(card.fatigue.y.last), accuracy: 1e-9)
+        let common = Set(card.fitness.x)
+        let shared = zip(all.fitness.x, all.fitness.y).filter { common.contains($0.0) }
+        XCTAssertEqual(shared.count, card.fitness.x.count, "every day of the six months is a day of all the history")
+    }
+
+    // MARK: - Performance daily loads (calendar days)
+
+    /// Daily sums by calendar day of the stats calendar: two activities of a day add up,
+    /// 23:30 and 00:30 are two days, a day without activity is a no-value point (a load of
+    /// 0), and the points are a day apart across a daylight saving change.
+    func testPerformanceDailySumsAreCalendarDays() throws {
+        var london = Calendar(identifier: .gregorian)
+        london.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+        func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            // March 2026: clocks go forward on Sunday the 29th.
+            london.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour, minute: minute))!
+        }
+        let serie = try XCTUnwrap(GCStatsDataSerie())
+        for (date, value) in [(at(27, 8), 5.0), (at(27, 23, 30), 10.0), (at(28, 0, 30), 7.0), (at(30, 18), 3.0)] {
+            serie.addDataPoint(with: date, andValue: value)
+        }
+        let sums = try XCTUnwrap(GCHistoryPerformanceAnalysis.dailySums(of: serie, calendar: london))
+        XCTAssertEqual(Int(sums.count()), 4, "27, 28, 29 (no activity) and 30 March")
+        let points = (0..<Int(sums.count())).compactMap { sums[UInt($0)] }
+        XCTAssertEqual(points.map(\.y_data), [15, 7, 0, 3])
+        XCTAssertEqual(points.map(\.hasValue), [true, true, false, true], "the rest day is no value, worth 0")
+        XCTAssertEqual(points[0].date(), london.startOfDay(for: at(27, 8)), "at the start of the calendar day")
+        let gaps = zip(points.dropFirst(), points).map { $0.x_data - $1.x_data }
+        XCTAssertEqual(gaps, [86_400, 86_400, 86_400], "a day apart, across the clock change")
+        XCTAssertNil(GCHistoryPerformanceAnalysis.dailySums(of: try XCTUnwrap(GCStatsDataSerie()), calendar: london))
     }
 }

@@ -60,7 +60,8 @@
 #pragma mark - DerivedDataSerie Management
 
 -(NSArray<GCDerivedGroupedSeries*>*)availableDataSeries{
-    NSArray * series = [[GCAppGlobal derived] groupedSeriesMatching:^(GCDerivedDataSerie*serie){
+    // self.derived: the one set (tests), else the app's.
+    NSArray * series = [self.derived groupedSeriesMatching:^(GCDerivedDataSerie*serie){
         BOOL rv = [serie.activityType isEqualToString:self.activityType] &&
         serie.derivedPeriod == gcDerivedPeriodMonth &&
         serie.derivedType == gcDerivedTypeBestRolling ;
@@ -126,7 +127,9 @@
     NSUInteger newFieldIndex = 0;
     NSUInteger newMonthIndex = 0;
     
-    for (newFieldIndex = 0; available.count; newFieldIndex++) {
+    // A field not available keeps the current selection (the loop used to run past the
+    // end of the array and raise).
+    for (newFieldIndex = 0; newFieldIndex < available.count; newFieldIndex++) {
         if( [available[newFieldIndex].field isEqualToField:currentDerivedDataSerie.field] ){
             break;
         }

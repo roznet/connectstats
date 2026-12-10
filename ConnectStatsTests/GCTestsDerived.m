@@ -16,6 +16,8 @@
 #import "GCConnectStatsRequestSearch.h"
 #import "GCConnectStatsRequestFitFile.h"
 #import "GCActivity+CalculatedTracks.h"
+#import "GCStatsDerivedHistoryConfig.h"
+#import "GCDerivedGroupedSeries.h"
 
 @interface GCTestsDerived : GCTestCase
 
@@ -421,6 +423,35 @@
         XCTAssertGreaterThan(one.count, 0);
         // should save series into reference object
     }
+}
+
+/// Selecting a serie whose field has no curves for the type keeps the current one. The loop
+/// of setCurrentDerivedDataSerie: used to run past the end of the available series and raise.
+-(void)testDerivedHistoryConfigUnknownField{
+    [RZFileOrganizer createEditableCopyOfFile:@"derived_testderived.db" forClass:[self class]];
+    FMDatabase * deriveddb = [FMDatabase databaseWithPath:[RZFileOrganizer writeableFilePath:@"derived_testderived.db"]];
+    [deriveddb open];
+    GCDerivedOrganizer * derived = RZReturnAutorelease([[GCDerivedOrganizer alloc] initTestModeWithDb:deriveddb thread:nil andFilePrefix:@"testderived"]);
+
+    GCStatsDerivedHistoryConfig * config = [GCStatsDerivedHistoryConfig configForActivityType:GC_TYPE_RUNNING];
+    config.derived = derived;
+    NSArray<GCDerivedGroupedSeries*>* available = [config availableDataSeries];
+    XCTAssertGreaterThan(available.count, 1, @"the sample has running curves of several fields");
+    GCDerivedDataSerie * before = config.currentDerivedDataSerie;
+    XCTAssertNotNil(before);
+
+    // A cycling field: never among the running curves.
+    GCField * other = [GCField fieldForFlag:gcFieldFlagPower andActivityType:GC_TYPE_CYCLING];
+    GCDerivedDataSerie * unknown = [GCDerivedDataSerie derivedDataSerie:gcDerivedTypeBestRolling field:other
+                                                                 period:gcDerivedPeriodMonth forDate:before.bucketStart];
+    XCTAssertNoThrow(config.currentDerivedDataSerie = unknown);
+    XCTAssertEqualObjects(config.currentDerivedDataSerie.key, before.key, @"keeps the current serie");
+
+    // A known field is still selected.
+    GCDerivedDataSerie * second = available[1].series.firstObject;
+    config.currentDerivedDataSerie = second;
+    XCTAssertEqualObjects(config.currentDerivedDataSerie.key, second.key);
+    [deriveddb close];
 }
 
 @end
