@@ -275,6 +275,10 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 reference is recorded and fails once; `SNAPSHOT_RECORD=1` re-records.
 `testAppearanceReachesRendering` checks the harness actually changes appearance and size.
 
+UI tests (XCUITest, issue #152) drive these screens through `accessibilityIdentifier`s
+(`activityCard-<id>`, `detailMap`, `trackGraph`, `statsScreen`, ...): keep them when
+reshaping a screen, see `ui-testing.md`.
+
 ## Performance
 
 `GCTestModernUIPerformance`: 10k invented activities, build + index off main must be
@@ -332,6 +336,9 @@ an -Onone test run asserts 10x and prints the time.
   bucket make one `MapPolyline` segment, each starting at the previous end (no gaps).
   Compare activity = grey track behind (legacy colours by cumulative difference instead).
   Map type is remembered in `UserDefaults` (`net.ro-z.connectstats.modern.mapType`), not `CONFIG_USE_MAP`.
+- **Map card tap:** the card is a `Button` around the MapKit map with hit testing off; MapKit
+  still took the touch, so the full map never opened. A clear `contentShape` overlay on top
+  takes it (found by the UI tests, #152). Keep it if the card is reshaped.
 - **Chart card is provisional:** one track field over elapsed minutes, field menu, compare
   behind, y reversed when lower is better, tap opens the track graph screen. The series is
   thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.

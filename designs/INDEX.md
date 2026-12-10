@@ -47,6 +47,11 @@ What exists of the new Swift UI layer: theme tokens and light/dark palette, Metr
 Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`, `StatsControls`, `StatsSource`, `StatsDashboardBuilder`, `StatsStore`, `DayMarkersBuilder`, `CalendarStore`, `SettingsModel`, `ServicesModel`
 → Full doc: ui-modern-foundation.md
 
+### ui-testing
+XCUITest journeys and App Store screenshots on an invented dataset (issue #152): the showcase fixture and its generator and leak guard, the Debug-only fixture mode (`CS_UITEST`/`CS_FIXTURE`), accessibility identifiers, the smoke and store journeys, `scripts/ios_screenshots.py`.
+Key exports: `UITestFixture` (`GCUITestFixture`), `ShowcaseFixtureGenerator`, `FixtureLeakGuard`, `ConnectStatsUITestCase`
+→ Full doc: ui-testing.md
+
 ### stats-graphs-modernization
 Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions recorded (2026-12-02). Power weighted by time shipped in the legacy engine (#123).
 → Full doc: stats-graphs-modernization.md

@@ -40,6 +40,7 @@
 #import "GCActivity+CalculatedTracks.h"
 #import "GCConnectStatsStatus.h"
 #import "GCService.h"
+#import "ConnectStats-Swift.h"
 
 
 static BOOL connectStatsVersion = false;
@@ -133,7 +134,11 @@ void checkVersion(void){
     if( launchOptions.count > 0){
         RZLog(RZLogInfo,@"launchOptions: %@", launchOptions);
     }
-    [self handleAppRating];
+    // UI tests (issue #152): replace Documents with the fixture before anything reads it.
+    [GCUITestFixture installIfRequested];
+    if( ! [GCUITestFixture isActive] ){
+        [self handleAppRating];
+    }
     [GCMapGoogleViewController provideAPIKey:[self credentialsForService:@"googlemaps" andKey:@"api_key"]];
 
     [GCAppGlobal setApplicationDelegate:self];
@@ -141,7 +146,11 @@ void checkVersion(void){
     self.needsStartupRefresh = true;
 	self.settings = [NSMutableDictionary dictionaryWithDictionary:[RZFileOrganizer loadDictionary:@"settings.plist"]];
     self.firstTimeEver = (self.settings.count == 0);
-    
+    if( [GCUITestFixture isActive] ){
+        // A fixture is a fresh install that already has data: no upgrade migration applies.
+        self.firstTimeEver = true;
+    }
+
     self.profiles = [GCAppProfiles profilesFromSettings:_settings];
     [self setupWorkerThread];
 	self.db = [FMDatabase databaseWithPath:[RZFileOrganizer writeableFilePath:[_profiles currentDatabasePath]]];
@@ -173,7 +182,7 @@ void checkVersion(void){
     self.web = [[[GCWebConnect alloc] init] autorelease] ;
     self.web.worker = self.worker;
     // Force initial login
-    if ([self.profiles serviceEnabled:gcServiceGarmin]) {
+    if ([self.profiles serviceEnabled:gcServiceGarmin] && ![GCUITestFixture isActive]) {
         [self.web requireLogin:gcWebServiceGarmin];
     }
     
@@ -204,9 +213,12 @@ void checkVersion(void){
     }else if (launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey]){
         RZLog(RZLogInfo, @"Remote Notification %@", launchOptions);
     }
-    [self setupBackgroundSync];
-    [self registerForPushNotifications];
-    [self remoteStatusCheck];
+    // UI tests: no service call, no notification prompt, no status message.
+    if( ! [GCUITestFixture isActive] ){
+        [self setupBackgroundSync];
+        [self registerForPushNotifications];
+        [self remoteStatusCheck];
+    }
         
     
     /* FOR TESTING
@@ -727,7 +739,7 @@ void checkVersion(void){
 
 
 -(void)startupRefreshIfNeeded{
-    if (self.needsStartupRefresh && [self.profiles configGetBool:CONFIG_REFRESH_STARTUP defaultValue:[GCAppGlobal healthStatsVersion]]) {
+    if (self.needsStartupRefresh && ![GCUITestFixture isActive] && [self.profiles configGetBool:CONFIG_REFRESH_STARTUP defaultValue:[GCAppGlobal healthStatsVersion]]) {
         [self searchRecentActivities];
     }
     self.needsStartupRefresh = false;

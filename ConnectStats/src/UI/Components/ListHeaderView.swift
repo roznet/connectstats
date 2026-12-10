@@ -136,5 +136,6 @@ private struct WeekSummaryCard: View {
         .accessibilityLabel(summary.accessibilityLabel)
         .accessibilityHint(L10n.string("ui.summary.open.hint"))
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("weekSummaryCard")
     }
 }

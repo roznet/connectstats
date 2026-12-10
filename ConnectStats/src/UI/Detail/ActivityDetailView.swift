@@ -88,11 +88,16 @@ struct ActivityDetailContent: View {
                         ActivityMaps.provider.view(for: map, options: ActivityMapOptions())
                             .frame(height: 200)
                             .allowsHitTesting(false)
+                            // MapKit's view still took the touch with hit testing off, so the
+                            // button never fired (found by the UI tests, #152): a clear layer on
+                            // top takes it for the button.
+                            .overlay(Color.clear.contentShape(Rectangle()))
                             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
                             .overlay(cardBorder)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L10n.string("ui.detail.map.open"))
+                    .accessibilityIdentifier("detailMap")
                 }
                 if let chart = chart {
                     ChartCard(chart: chart, sportColor: sportColor,
@@ -126,6 +131,7 @@ struct ActivityDetailContent: View {
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
         }
+        .accessibilityIdentifier("activityDetail")
         .background(
             // Sport tint behind the top of the screen: decoration only, no text sits on it
             // directly (the hero card is opaque).
@@ -313,6 +319,7 @@ private struct ChartCard: View {
                         .foregroundStyle(Theme.Color.accentInk)
                 }
                 .accessibilityLabel(L10n.string("ui.detail.graph.open"))
+                .accessibilityIdentifier("detailChartOpen")
             }
             Chart {
                 ForEach(chart.comparePoints) { point in
@@ -522,6 +529,7 @@ private struct LapsCard: View {
                     LapRow(lap: lap, sportColor: sportColor)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("lapRow-\(lap.id)")
                 if lap.id != laps.rows.last?.id {
                     Rectangle().fill(Theme.Color.cardBorder).frame(height: 1)
                 }

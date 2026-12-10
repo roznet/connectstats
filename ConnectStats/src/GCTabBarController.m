@@ -109,7 +109,8 @@ static const NSUInteger kTabIndexSettings = 4;
         [self showSettingsServices];
 
     }else{
-        if ([[GCAppGlobal profile] profileRequireSetup]) {
+        // A UI test fixture has no service on purpose (no sign in, no download).
+        if ([[GCAppGlobal profile] profileRequireSetup] && ![GCUITestFixture isActive]) {
             RZLog(RZLogInfo,@"Incomplete profile, presenting service page");
             for (gcService service=0; service<gcServiceEnd; service++) {
                 GCService * serviceObj = [GCService service:service];
@@ -183,6 +184,12 @@ static const NSUInteger kTabIndexSettings = 4;
     [settingsNav setNavigationBarHidden:NO animated:YES];
     [calendarNav setNavigationBarHidden:NO animated:YES];
 
+    // Identifiers for the UI tests (issue #152): the titles are localized.
+    activityItem.accessibilityIdentifier = @"tab.activities";
+    detailItem.accessibilityIdentifier = @"tab.details";
+    calendarItem.accessibilityIdentifier = @"tab.calendar";
+    statsItem.accessibilityIdentifier = @"tab.stats";
+    settingsItem.accessibilityIdentifier = @"tab.settings";
     activityNav.tabBarItem	= activityItem;
     detailNav.tabBarItem = detailItem;
     calendarNav.tabBarItem = calendarItem;

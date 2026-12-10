@@ -70,6 +70,7 @@ struct ActivityCardView: View {
         .accessibilityLabel(row.accessibilityLabel)
         .accessibilityValue(statusText)
         .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("activityCard-\(row.id)")
     }
 
     private var statusText: String {

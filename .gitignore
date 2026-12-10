@@ -17,3 +17,6 @@ __pycache__/
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# App Store screenshots (scripts/ios_screenshots.py)
+/build/

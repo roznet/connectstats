@@ -140,14 +140,17 @@
                                                                                        style:UIBarButtonItemStylePlain
                                                                                       target:self action:@selector(modernSelectCalendar)]);
     calendar.accessibilityLabel = NSLocalizedString(@"Calendar", @"TabBar Title");
+    calendar.accessibilityIdentifier = @"tab.calendar";
     UIBarButtonItem * stats = RZReturnAutorelease([[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"chart.bar"]
                                                                                     style:UIBarButtonItemStylePlain
                                                                                    target:self action:@selector(focusOnStatsSummary)]);
     stats.accessibilityLabel = NSLocalizedString(@"Stats", @"TabBar Title");
+    stats.accessibilityIdentifier = @"tab.stats";
     UIBarButtonItem * settings = RZReturnAutorelease([[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"gearshape"]
                                                                                        style:UIBarButtonItemStylePlain
                                                                                       target:self action:@selector(modernSelectSettings)]);
     settings.accessibilityLabel = NSLocalizedString(@"Config", @"TabBar Title");
+    settings.accessibilityIdentifier = @"tab.settings";
     return @[calendar, stats, settings];
 }
 
@@ -403,7 +406,8 @@
         [GCAppGlobal saveSettings];
         [self showSettingsServices];
     }else{
-        if ([[GCAppGlobal profile] profileRequireSetup]) {
+        // A UI test fixture has no service on purpose (no sign in, no download).
+        if ([[GCAppGlobal profile] profileRequireSetup] && ![GCUITestFixture isActive]) {
             [self showSettingsServices];
         }
     }

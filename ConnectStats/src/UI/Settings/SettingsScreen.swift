@@ -53,6 +53,7 @@ struct SettingsScreen: View {
                 }
             }
         }
+        .accessibilityIdentifier("settingsScreen")
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)
         .tint(Theme.Color.accentInk)
