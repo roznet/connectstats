@@ -401,7 +401,7 @@ final class GCTestModernOneField: XCTestCase {
         for i in 0..<8 {
             let start = calendar.date(byAdding: .weekOfYear, value: -i, to: date(2026, 11, 30, hour: 0))!
             let total = i == 7 ? 200.0 : 20.0 + Double(i)
-            lines.append(line([(0, 5), (86_400 * 3, total)], start: start))
+            lines.append(line([(0.0, 5.0), (86_400.0 * 3, total)], start: start))
         }
         let input = OneFieldHistoryInput(graph: .cumulative, period: .week, unit: km, canSum: true, lines: lines)
         let chart = try XCTUnwrap(OneFieldBuilder(system: .metric, locale: en, calendar: calendar)
