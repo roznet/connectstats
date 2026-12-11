@@ -42,10 +42,12 @@ final class UITestFixture: NSObject {
     static let activeKey = "CS_UITEST"
     static let folderKey = "CS_FIXTURE"
 
-    /// True only in a Debug build launched by a UI test. Gates every network, login,
-    /// notification and rating call made at startup.
+    /// True only in a Debug build **on a simulator** launched by a UI test. Gates every
+    /// network, login, notification and rating call made at startup. Never on a device:
+    /// installing the fixture wipes Documents, and a developer's phone holds real data
+    /// (review of PR 157). UI tests and screenshots only run on simulators.
     @objc static let isActive: Bool = {
-        #if DEBUG
+        #if DEBUG && targetEnvironment(simulator)
         return ProcessInfo.processInfo.environment[activeKey] == "1"
         #else
         return false
@@ -89,7 +91,11 @@ extension UITestFixture {
             throw FixtureError.missing(source.appendingPathComponent("activities.db").path)
         }
         try fm.createDirectory(at: documents, withIntermediateDirectories: true)
-        for item in try fm.contentsOfDirectory(at: documents, includingPropertiesForKeys: nil) {
+        let existing = try fm.contentsOfDirectory(at: documents, includingPropertiesForKeys: nil)
+        if !existing.isEmpty {
+            RZSLog.warning("UI test fixture: deleting \(existing.count) files in \(documents.path)")
+        }
+        for item in existing {
             try fm.removeItem(at: item)
         }
         for item in try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil)
@@ -137,6 +143,8 @@ extension UITestFixture {
         guard let moved = calendar.date(byAdding: .day, value: days, to: newest) else { return 0 }
         let delta = moved.timeIntervalSince(newest)
 
+        // `table` and `column` come only from the static lists above, never from outside
+        // input: that is why they can be put in the SQL text.
         func shift(_ db: FMDatabase, _ columns: [(String, String)]) throws {
             for (table, column) in columns where db.tableExists(table) {
                 if !db.executeUpdate("UPDATE \(table) SET \(column) = \(column) + ?", withArgumentsIn: [delta]) {
