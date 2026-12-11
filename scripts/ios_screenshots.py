@@ -90,7 +90,12 @@ def other_xcodebuild_test() -> str:
     """Another `xcodebuild ... test` running on this Mac, or ''. Two at once fight over
     the simulators and both fail in confusing ways."""
     out = subprocess.run(["pgrep", "-fl", "xcodebuild"], capture_output=True, text=True).stdout
-    return "\n".join(line for line in out.splitlines() if " test" in line and str(os.getpid()) not in line)
+    # `pgrep -fl` prints "<pid> <command line>". This script is never an xcodebuild
+    # process, but compare the pid field exactly anyway: a substring match on a short pid
+    # could hide a real concurrent run.
+    me = str(os.getpid())
+    return "\n".join(line for line in out.splitlines()
+                     if " test" in line and line.split(maxsplit=1)[0] != me)
 
 
 def changed_since_capture(out: Path, devices: list[str], appearances: list[str]) -> str | None:
