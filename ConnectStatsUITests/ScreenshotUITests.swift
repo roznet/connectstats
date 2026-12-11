@@ -80,7 +80,18 @@ final class ScreenshotUITests: ConnectStatsUITestCase {
 
         select(app, tab: "calendar")
         waitFor(app, "calendarScreen", "the calendar should show")
-        capture(app, "06-calendar")
+        if isPad {
+            // The calendar opens in the list column: show today's activity beside it, not
+            // the stats left over from 05.
+            let card = element(app, "calendarScreen").descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier BEGINSWITH %@", "activityCard-")).firstMatch
+            XCTAssertTrue(card.waitForExistence(timeout: Self.uiTimeout), "the calendar should list today's activity")
+            card.tap()
+            waitFor(app, "detailMap", "the activity's detail should show beside the calendar")
+            capture(app, "06-calendar", settle: Self.mapSettle)
+        } else {
+            capture(app, "06-calendar")
+        }
     }
 
     @MainActor
