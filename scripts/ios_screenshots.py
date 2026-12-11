@@ -206,6 +206,21 @@ def to_landscape(path: Path) -> None:
         subprocess.run(["sips", "-r", "270", str(path)], check=True, capture_output=True)
 
 
+def strip_exif(path: Path) -> None:
+    """Drop the PNG's eXIf chunk. The iPad capture carries EXIF Orientation 8 (landscape),
+    which `sips -r` keeps after turning the pixels: App Store Connect honours the tag and
+    shows the already-landscape screenshot turned a second time. The pixels are the truth."""
+    data = path.read_bytes()
+    out, i = bytearray(data[:8]), 8
+    while i < len(data):
+        length = int.from_bytes(data[i:i + 4], "big")
+        if data[i + 4:i + 8] != b"eXIf":
+            out += data[i:i + 12 + length]
+        i += 12 + length
+    if len(out) != len(data):
+        path.write_bytes(bytes(out))
+
+
 def export(bundle: Path, dest: Path, landscape: bool = False) -> list[Path]:
     """The named captures (`NN-screen`) from a result bundle, as dest/NN-screen.png."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -226,6 +241,7 @@ def export(bundle: Path, dest: Path, landscape: bool = False) -> list[Path]:
                     shutil.copy(Path(tmp) / a["exportedFileName"], out)
                     if landscape:
                         to_landscape(out)
+                    strip_exif(out)
                     written.append(out)
         return sorted(written)
 
