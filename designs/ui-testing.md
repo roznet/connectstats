@@ -106,7 +106,9 @@ migration matters to a screen; the app migrates the fixture on open like any use
 - Captures use `XCUIScreen.main.screenshot()`: on the iPad simulator `app.screenshot()` came
   out sideways and cropped. The screen capture is whole but in the panel's portrait buffer,
   so the script turns iPad PNGs a quarter left (`sips -r 270`): the iPad set is landscape
-  2752x2064 (`asc.py` accepts either orientation).
+  2752x2064 (`asc.py` accepts either orientation). The capture's EXIF Orientation (8 on
+  iPad) survives `sips`, and App Store Connect honours it, turning the shot a second time,
+  so `export` strips the `eXIf` chunk from every PNG: the pixels are the truth.
 - `goBack` takes the `BackButton` of the last navigation bar: on iPad the list column has
   its own bar, whose first button is the calendar.
 - The map card needed a tap fix in the app (see `ui-modern-foundation.md`); `tap(_:until:)`
