@@ -28,6 +28,7 @@
 #import "GCActivitySummaryValue.h"
 #import "GCFieldsCalculated.h"
 #import "GCActivitiesOrganizer.h"
+#import "GCActivity+Import.h"
 
 @implementation GCActivity (Database)
 
@@ -371,6 +372,53 @@
 
         RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(13)");
     }
+    if( max_version < 14){
+        // #159: min fields computed from trackpoints were half the first sample. Queue every
+        // existing activity: its Min* fields are recomputed once, next time its track loads.
+        // New activities are computed correctly, so a fresh db starts with an empty table.
+        [db beginTransaction];
+        RZEXECUTEUPDATE(db, @"CREATE TABLE IF NOT EXISTS gc_activities_recompute_min (activityId TEXT PRIMARY KEY)");
+        RZEXECUTEUPDATE(db, @"INSERT OR IGNORE INTO gc_activities_recompute_min (activityId) SELECT activityId FROM gc_activities");
+        RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(14)");
+        [db commit];
+    }
+}
+
+#pragma mark - Min fields recompute (#159)
+
+-(BOOL)minFieldsRecomputePending{
+    FMDatabase * db = self.db;
+    if( db == nil || self.activityId == nil || ![db tableExists:@"gc_activities_recompute_min"]){
+        return false;
+    }
+    return [db intForQuery:@"SELECT COUNT(*) FROM gc_activities_recompute_min WHERE activityId = ?", self.activityId] > 0;
+}
+
+-(void)markMinFieldsRecomputed{
+    FMDatabase * db = self.db;
+    if( db && self.activityId ){
+        RZEXECUTEUPDATE(db, @"DELETE FROM gc_activities_recompute_min WHERE activityId = ?", self.activityId);
+    }
+}
+
+-(BOOL)recomputeMinFieldsFromTrackpointsIfPending{
+    if( ![self minFieldsRecomputePending] ){
+        return false;
+    }
+    BOOL rv = false;
+    NSArray<GCTrackPoint*> * points = self.trackpointsReadyNoLoad ? self.trackpoints : nil;
+    if( points.count > 0 ){
+        if( self.summaryData == nil ){
+            [self loadSummaryDataFrom:self.db];
+        }
+        rv = [self updateSummaryFromTrackpoints:points missingOnly:YES overwriteMinFields:YES];
+        if( rv ){
+            RZLog(RZLogInfo, @"%@ recomputed min fields from trackpoints, saving to db", self);
+            [self saveToDb:self.db];
+        }
+    }
+    [self markMinFieldsRecomputed];
+    return rv;
 }
 
 +(void)upgradeDatababaseForActivityTypeDetails:(FMDatabase*)db{
