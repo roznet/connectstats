@@ -1262,6 +1262,10 @@
 }
 
 -(BOOL)updateSummaryFromTrackpoints:(NSArray<GCTrackPoint*>*)trackpoints missingOnly:(BOOL)missingOnly{
+    return [self updateSummaryFromTrackpoints:trackpoints missingOnly:missingOnly overwriteMinFields:NO];
+}
+
+-(BOOL)updateSummaryFromTrackpoints:(NSArray<GCTrackPoint*>*)trackpoints missingOnly:(BOOL)missingOnly overwriteMinFields:(BOOL)overwriteMinFields{
     BOOL rv = false;
     NSDictionary<GCField*,GCActivitySummaryValue*> * fromPoints = [self buildSummaryFromTrackpoints:trackpoints];
     
@@ -1272,7 +1276,7 @@
             newSum[field] = fromPoints[field];
             rv = true;
         }
-        else if( !missingOnly ){
+        else if( !missingOnly || (overwriteMinFields && field.isMin) ){
             GCActivitySummaryValue * newVal = fromPoints[field];
             GCActivitySummaryValue * oldVal = newSum[field];
             if( ![oldVal isEqualToValue:newVal]){
@@ -1316,8 +1320,12 @@
                         if (!current) {
                             current = num;
                         }else{
-                            current.value *= (totalElapsed-elapsed)/totalElapsed;
-                            current = [current addNumberWithUnit:num weight:elapsed/totalElapsed];
+                            // Never mutate current: on the first sample it is the same object as
+                            // the min and max below (and, for extra fields, as the trackpoint's
+                            // own value). Scaling it in place halved the stored min (#159).
+                            current = [current addNumberWithUnit:num
+                                                      thisWeight:(totalElapsed-elapsed)/totalElapsed
+                                                     otherWeight:elapsed/totalElapsed];
                         }
                         if( current ){
                             results[field] = current;
