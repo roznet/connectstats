@@ -155,6 +155,27 @@ CREATE TABLE gc_activities_sync (
 );
 ```
 
+### gc_activities_recompute_min
+
+Activities whose `Min*` summary fields must be recomputed from their track once (#159: they
+were saved as half the first sample). Migration 14 inserts every activity that exists at
+upgrade time; a fresh db starts empty, and new activities never enter it.
+
+```sql
+CREATE TABLE gc_activities_recompute_min (activityId TEXT PRIMARY KEY);
+```
+
+When a queued activity's track loads (`loadTrackPointsFromDb:`, dispatched to the worker
+that owns the main db) or is downloaded again (`updateWithTrackpoints:andLaps:`), its `Min*`
+fields computed from trackpoints overwrite the saved ones, the activity is saved and its row
+deleted (`recomputeMinFieldsFromTrackpointsIfPending`, `GCActivity+Database.m`).
+- Per db, not an `isFirstTimeForFeature` flag: settings are app-wide, dbs are per profile.
+- The db can't tell a service min from one computed here, so a queued activity loses a
+  service-provided min in favour of the track's. Accepted: a service min is what the track
+  shows anyway, and this code only computes a min when the service sent none.
+- Activities without a local track are never repaired until their track is loaded; rows
+  for them stay in the table (harmless).
+
 ---
 
 ## Track Database Tables

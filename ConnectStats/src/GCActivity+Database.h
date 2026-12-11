@@ -43,6 +43,19 @@
 -(void)loadSummaryDataProcess;
 -(void)loadSummaryDataFrom:(FMDatabase*)db;
 
+/**
+ #159: min fields computed from trackpoints before the fix were half the first sample.
+ Migration 14 queues every existing activity in gc_activities_recompute_min. When the
+ track of a queued activity loads, its Min* fields are recomputed from the trackpoints,
+ overwriting the saved ones, the activity is saved and leaves the queue.
+ Must run on the thread that owns self.db (the worker).
+
+ @return true if a summary value changed
+ */
+-(BOOL)recomputeMinFieldsFromTrackpointsIfPending;
+-(BOOL)minFieldsRecomputePending;
+-(void)markMinFieldsRecomputed;
+
 
 /**
  Convenience Function to set summary data from dictionary of keys instead of fields

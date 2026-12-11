@@ -177,6 +177,26 @@ Trackpoints are lazy-loaded from a separate database file:
 - (void)saveTrackpointsAndLapsToDb:(FMDatabase*)db;
 ```
 
+### Summary from trackpoints
+
+`buildSummaryFromTrackpoints:` (`GCActivity+Import.m`) fills summary fields a service didn't
+send: time-weighted mean of each track field (each sample weighted by the interval that
+follows it, so the last point only closes the last interval), plus the `Max*` / `Min*`
+companions of `WeightedMean*` fields. Min uses `nonZeroMin`: a stop at speed 0 stays missing.
+For running, swimming and hiking the speed flag maps to pace keys: `MaxPace` is the fastest,
+`MinPace` the slowest non-zero speed ("Min pace" in the detail).
+
+- Callers: `updateWithTrackpoints:andLaps:` on every track download or import (missing fields
+  only, saved to the db), HealthKit import (missing only), TCX (`missingOnly:NO`).
+  Loading a saved track from its track db does **not** recompute the summary.
+- **Never mutate a `GCNumberWithUnit` you got from a trackpoint or put in `results`**: on the
+  first sample the mean, max and min are the same object. Scaling the mean in place
+  (`current.value *= …`) made every min half the first sample (#159). Build a new object
+  (`addNumberWithUnit:thisWeight:otherWeight:`).
+- Min fields saved before that fix are repaired once per activity (migration 14,
+  `database-schema.md`): `updateSummaryFromTrackpoints:missingOnly:overwriteMinFields:`
+  replaces only `Min*` fields, so a service's mean and max are never touched.
+
 ## Laps (GCLap)
 
 Extends GCTrackPoint with lap-specific data.
