@@ -66,9 +66,11 @@ migration matters to a screen; the app migrates the fixture on open like any use
 ## Fixture mode
 
 - `CS_UITEST=1` + `CS_FIXTURE=<folder>` in the launch environment. `isActive` reads it only
-  under `#if DEBUG`; a Release build never does. The ConnectStats and HealthStats **Debug**
-  configs define `SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG` for this (before #152 no app
-  Swift used `#if DEBUG`, and the flag wasn't set).
+  under `#if DEBUG && targetEnvironment(simulator)`: a Release build never does, and neither
+  does a device (installing wipes Documents; a developer's phone holds real data). The
+  ConnectStats **Debug** config defines `SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG` for
+  this (before #152 no app Swift used `#if DEBUG`, and the flag wasn't set). HealthStats
+  compiles the file without it (always inactive).
 - `installIfRequested()` is the first call in `didFinishLaunching`: wipe Documents, copy
   the `.db` and `.plist` files, shift dates. Any failure is a `fatalError`: a UI test must
   never run on whatever the simulator had.
@@ -80,7 +82,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   (`startSuccessfulSwift`), `requireLogin`, background sync, push registration, remote
   status, the startup refresh, and the services screen that `profileRequireSetup` opens
   when no service is set up (tab bar and split view). `firstTimeEver` is forced true, so no
-  upgrade migration runs on the fixture.
+  upgrade migration runs on the fixture: the UI tests never exercise those migrations.
 - Not gated: pull to refresh still calls the services (none enabled, nothing happens);
   map tiles come from Apple's servers.
 
