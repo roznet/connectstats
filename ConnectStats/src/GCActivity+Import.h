@@ -74,6 +74,13 @@ typedef NS_ENUM(NSUInteger,gcDuplicate) {
 -(BOOL)updateSummaryFromTrackpoints:(NSArray<GCTrackPoint*>*)trackpoints missingOnly:(BOOL)missingOnly;
 
 /**
+ Same as updateSummaryFromTrackpoints:missingOnly: but, if overwriteMinFields is true, Min* fields
+ computed from the trackpoints replace the existing values even when missingOnly is true.
+ Used once per activity to repair the min fields saved before #159 (half the first sample).
+ */
+-(BOOL)updateSummaryFromTrackpoints:(NSArray<GCTrackPoint*>*)trackpoints missingOnly:(BOOL)missingOnly overwriteMinFields:(BOOL)overwriteMinFields;
+
+/**
  Update contents of summary data with new dict. Any existing field in summaryData
  will be replaced by the newDict value. Any summary field and flag will also
  be updated for keys that have a fieldFlag

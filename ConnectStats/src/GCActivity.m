@@ -1014,12 +1014,17 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     
     [GCFieldsCalculated addCalculatedFieldsToLaps:self.lapsCache forActivity:self];
     
-    if([self updateSummaryFromTrackpoints:self.trackpointsCache missingOnly:TRUE]){
+    // #159: an activity queued by migration 14 also gets its saved Min* fields replaced
+    BOOL overwriteMinFields = [self minFieldsRecomputePending];
+    if([self updateSummaryFromTrackpoints:self.trackpointsCache missingOnly:TRUE overwriteMinFields:overwriteMinFields]){
         if( self.db ){
             RZLog(RZLogInfo, @"%@ had new summary from trackpoint, saving to db", self);
             [self saveToDb:self.db];
         }
         rv = true;
+    }
+    if( overwriteMinFields ){
+        [self markMinFieldsRecomputed];
     }
     
     [self notifyForString:kGCActivityNotifyTrackpointReady];
@@ -1228,6 +1233,23 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     [self loadTrackPointsGPS:trackdb];
     
     [GCFieldsCalculated addCalculatedFieldsToLaps:self.lapsCache forActivity:self];
+
+    // #159: repair min fields saved before the fix, once. The main db belongs to the
+    // worker, and the track can load on any thread.
+    if( self.db ){
+        dispatch_queue_t worker = self.settings.worker;
+        if( worker ){
+            dispatch_async(worker, ^(){
+                if( [self recomputeMinFieldsFromTrackpointsIfPending] ){
+                    dispatch_async(dispatch_get_main_queue(), ^(){
+                        [self notifyForString:kGCActivityNotifyTrackpointReady];
+                    });
+                }
+            });
+        }else{
+            [self recomputeMinFieldsFromTrackpointsIfPending];
+        }
+    }
 }
 
 -(void)forceReloadTrackPoints{

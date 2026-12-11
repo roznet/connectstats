@@ -743,6 +743,123 @@
 }
 
 
+#pragma mark - Summary from trackpoints (#159)
+
+// Invented track: time steps 10, 20, 5, 25 sec (60 sec), last point closes the last interval.
+// Each sample is weighted by the interval that follows it (the last point only closes it).
+//   HR    100 150 120 140 (130): first sample is the lowest
+//   speed 3.0 4.0 0.0 2.5 (3.5) mps: a stop at 0 must not become the min
+// By hand:
+//   mean HR    = (100*10 + 150*20 + 120*5 + 140*25)/60 = 8100/60 = 135
+//   mean speed = (3*10 + 4*20 + 0*5 + 2.5*25)/60 = 172.5/60 = 2.875 mps
+//   min HR 100, max HR 150, min speed 2.5 (non zero), max speed 4.0
+// Before the fix the min HR came out at 50 and the min speed at 1.5 (half the first sample).
+-(GCActivity*)buildMinMaxTrackActivity{
+    GCActivity * act = [[[GCActivity alloc] init] autorelease];
+    [act changeActivityType:[GCActivityType running]];
+    [self setupForTest:act];
+
+    NSArray<NSNumber*> * steps  = @[ @10., @20., @5., @25., @0. ];
+    NSArray<NSNumber*> * hrs    = @[ @100., @150., @120., @140., @130. ];
+    NSArray<NSNumber*> * speeds = @[ @3.0, @4.0, @0.0, @2.5, @3.5 ];
+
+    GCField * hrField = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:act.activityType];
+    GCField * speedField = [GCField fieldForFlag:gcFieldFlagWeightedMeanSpeed andActivityType:act.activityType];
+
+    NSDate * start = [NSDate dateWithTimeIntervalSince1970:1700000000.];
+    NSDate * time = start;
+    double dist = 0.;
+    double elapsed = 0.;
+    NSMutableArray<GCTrackPoint*> * points = [NSMutableArray array];
+    for (NSUInteger i = 0; i < steps.count; i++) {
+        GCTrackPoint * point = [[[GCTrackPoint alloc] init] autorelease];
+        point.time = time;
+        point.elapsed = elapsed;
+        point.distanceMeters = dist;
+        [point setNumberWithUnit:[GCNumberWithUnit numberWithUnitName:@"bpm" andValue:hrs[i].doubleValue] forField:hrField inActivity:act];
+        [point setNumberWithUnit:[GCNumberWithUnit numberWithUnitName:@"mps" andValue:speeds[i].doubleValue] forField:speedField inActivity:act];
+        point.trackFlags |= gcFieldFlagSumDistance|gcFieldFlagSumDuration;
+        [points addObject:point];
+
+        double step = steps[i].doubleValue;
+        dist += speeds[i].doubleValue * step;
+        elapsed += step;
+        time = [time dateByAddingTimeInterval:step];
+    }
+    act.date = start;
+    act.trackFlags = gcFieldFlagWeightedMeanHeartRate|gcFieldFlagWeightedMeanSpeed|gcFieldFlagSumDistance|gcFieldFlagSumDuration;
+    [act setTrackpoints:points];
+    return act;
+}
+
+-(double)summaryValue:(NSDictionary<GCField*,GCActivitySummaryValue*>*)summary key:(NSString*)key unit:(NSString*)unit activity:(GCActivity*)act{
+    GCActivitySummaryValue * val = summary[[GCField fieldForKey:key andActivityType:act.activityType]];
+    XCTAssertNotNil(val, @"%@ computed", key);
+    return [[val.numberWithUnit convertToUnit:[GCUnit unitForKey:unit]] value];
+}
+
+-(void)testSummaryFromTrackpointsMinMax{
+    GCActivity * act = [self buildMinMaxTrackActivity];
+    NSDictionary<GCField*,GCActivitySummaryValue*> * sum = [act buildSummaryFromTrackpoints:act.trackpoints];
+
+    XCTAssertEqualWithAccuracy([self summaryValue:sum key:@"WeightedMeanHeartRate" unit:@"bpm" activity:act], 135., 1.e-7);
+    XCTAssertEqualWithAccuracy([self summaryValue:sum key:@"MaxHeartRate" unit:@"bpm" activity:act], 150., 1.e-7);
+    XCTAssertEqualWithAccuracy([self summaryValue:sum key:@"MinHeartRate" unit:@"bpm" activity:act], 100., 1.e-7, @"first sample is the min, not half of it");
+
+    // Running stores speed as pace: MaxPace is the fastest, MinPace the slowest (non zero speed)
+    XCTAssertEqualWithAccuracy([self summaryValue:sum key:@"WeightedMeanPace" unit:@"mps" activity:act], 2.875, 1.e-7);
+    XCTAssertEqualWithAccuracy([self summaryValue:sum key:@"MaxPace" unit:@"mps" activity:act], 4.0, 1.e-7);
+    XCTAssertEqualWithAccuracy([self summaryValue:sum key:@"MinPace" unit:@"mps" activity:act], 2.5, 1.e-7, @"stop at 0 is missing, not the min");
+
+    // Building the summary must not change the trackpoints' own values
+    GCField * hrField = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:act.activityType];
+    XCTAssertEqualWithAccuracy([[act.trackpoints.firstObject numberWithUnitForField:hrField inActivity:act] value], 100., 1.e-7);
+}
+
+-(void)testMinFieldsRecomputeMigration{
+    FMDatabase * db = [FMDatabase databaseWithPath:nil];
+    [db open];
+    [GCActivitiesOrganizer ensureDbStructure:db];
+    XCTAssertTrue([db tableExists:@"gc_activities_recompute_min"]);
+    XCTAssertEqual([db intForQuery:@"SELECT COUNT(*) FROM gc_activities_recompute_min"], 0, @"fresh db has nothing to recompute");
+
+    GCActivity * act = [self buildMinMaxTrackActivity];
+    act.activityId = @"__test_issue_159__";
+    act.activityName = @"Min fields";
+    act.location = @"";
+
+    // What an affected user has saved: the min fields as the bug computed them, a max from the service
+    GCField * minHR = [GCField fieldForKey:@"MinHeartRate" andActivityType:act.activityType];
+    GCField * maxHR = [GCField fieldForKey:@"MaxHeartRate" andActivityType:act.activityType];
+    GCField * minSpeed = [GCField fieldForKey:@"MinPace" andActivityType:act.activityType];
+    [act updateSummaryData:@{
+        minHR : [GCActivitySummaryValue activitySummaryValueForField:minHR value:[GCNumberWithUnit numberWithUnitName:@"bpm" andValue:50.]],
+        maxHR : [GCActivitySummaryValue activitySummaryValueForField:maxHR value:[GCNumberWithUnit numberWithUnitName:@"bpm" andValue:190.]],
+        minSpeed : [GCActivitySummaryValue activitySummaryValueForField:minSpeed value:[[GCNumberWithUnit numberWithUnitName:@"mps" andValue:1.5] convertToUnit:minSpeed.unit]],
+    }];
+    [act saveToDb:db];
+    XCTAssertFalse([act minFieldsRecomputePending], @"saved after migration 14: not queued");
+
+    // Turn it into a db from before migration 14, then upgrade it
+    [db executeUpdate:@"DROP TABLE gc_activities_recompute_min"];
+    [db executeUpdate:@"DELETE FROM gc_version WHERE version >= 14"];
+    [GCActivitiesOrganizer ensureDbStructure:db];
+    XCTAssertTrue([act minFieldsRecomputePending], @"existing activity queued by the migration");
+
+    // A missing-only update (the normal path) would keep the wrong min
+    XCTAssertTrue([act recomputeMinFieldsFromTrackpointsIfPending]);
+    XCTAssertFalse([act minFieldsRecomputePending], @"done once");
+
+    XCTAssertEqualWithAccuracy([[act numberWithUnitForField:minHR] convertToUnit:[GCUnit unitForKey:@"bpm"]].value, 100., 1.e-7);
+    XCTAssertEqualWithAccuracy([[act numberWithUnitForField:minSpeed] convertToUnit:[GCUnit unitForKey:@"mps"]].value, 2.5, 1.e-7);
+    XCTAssertEqualWithAccuracy([[act numberWithUnitForField:maxHR] convertToUnit:[GCUnit unitForKey:@"bpm"]].value, 190., 1.e-7, @"only min fields are overwritten");
+
+    GCActivity * reloaded = [GCActivity activityWithId:act.activityId andDb:db];
+    XCTAssertEqualWithAccuracy([[reloaded numberWithUnitForField:minHR] convertToUnit:[GCUnit unitForKey:@"bpm"]].value, 100., 1.e-7, @"saved to the db");
+
+    XCTAssertFalse([act recomputeMinFieldsFromTrackpointsIfPending], @"second load does nothing");
+    [db close];
+}
 
 #pragma mark - GCActivitiesOrganizer
 
