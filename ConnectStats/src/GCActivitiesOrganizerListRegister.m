@@ -49,6 +49,7 @@ NSUInteger kDownloadTrackPointCount = 5;
         self.activities = activities;
         self.service = service;
         self.isFirst = isFirst;
+        self.detectDeletes = true;
         self.syncDeleteWithPreferred = [[GCAppGlobal profile] configGetBool:CONFIG_SYNC_WITH_PREFERRED defaultValue:true];
         self.loadTracks = isFirst?kDownloadTrackPointCount:0;
     }
@@ -184,7 +185,7 @@ NSUInteger kDownloadTrackPointCount = 5;
                   );
         }
 
-        if (existingInService.count ) {
+        if (existingInService.count && self.detectDeletes) {
             NSArray * deleteCandidate = [organizer findActivitiesNotIn:existingInService isFirst:self.isFirst];
 
             // don't delete if didn't found last.

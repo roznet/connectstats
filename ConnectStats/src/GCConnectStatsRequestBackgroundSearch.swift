@@ -31,8 +31,16 @@ import RZUtilsSwift
 class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked Sendable {
     
     static let kActivityRequestCount : UInt = 20
+    /// Server maximum for `after_activity_id` requests
+    static let kCursorRequestCount : UInt = 100
     private var searchMore : Bool = false
     private let start : UInt
+    /// Sync cursor (`after_activity_id`): one request per wake for what arrived since,
+    /// whatever its date. nil until a foreground sync stored one (or on an old server):
+    /// then offset paging, newest first.
+    let cursor : Int?
+    /// `paging.max_activity_id` of the answer, nil when the server did not send one
+    private(set) var nextCursor : Int? = nil
     private let requestMode : gcRequestMode
     private let cache : GCWebRequestCache
     
@@ -43,14 +51,26 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
     nonisolated(unsafe) static var fitDownloader : (([GCActivity]) -> Void)? = nil
     var addedActivities : [GCActivity] = []
     
-    @objc init(requestMode : gcRequestMode, cacheDb : FMDatabase) {
+    @objc convenience init(requestMode : gcRequestMode, cacheDb : FMDatabase) {
+        var cursor : Int? = nil
+        if requestMode == .downloadAndProcess {
+            let stored = GCAppGlobal.profile().serviceCursor(gcService.connectStats)
+            cursor = stored > 0 ? stored : nil
+        }
+        self.init(requestMode: requestMode, cacheDb: cacheDb, cursor: cursor)
+    }
+
+    init(requestMode : gcRequestMode, cacheDb : FMDatabase, cursor : Int?) {
         self.start = 0
+        self.cursor = cursor
         self.requestMode = requestMode
         self.cache = GCWebRequestCache(db: cacheDb, classname: String(describing: type(of: self)))
         super.init()
     }
     
     init(nextWith current: GCConnectStatsRequestBackgroundSearch) {
+        // only offset paging pages: a cursor sync is one request per wake
+        self.cursor = nil
         self.start = current.start + Self.kActivityRequestCount
         self.requestMode = current.requestMode
         self.cache = current.cache
@@ -66,12 +86,22 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
         case .downloadAndProcess,.downloadAndCache:
             if self.isSignedIn(){
                 let path = GCWebConnectStatsSearch(GCAppGlobal.webConnectsStatsConfig())
-                let params : [AnyHashable: Any] = [
-                    "token_id": self.tokenId,
-                    "start":self.start,
-                    "limit":Self.kActivityRequestCount,
-                    "background":1
-                ]
+                let params : [AnyHashable: Any]
+                if let cursor = self.cursor {
+                    params = [
+                        "token_id": self.tokenId,
+                        "after_activity_id": cursor,
+                        "limit": Self.kCursorRequestCount,
+                        "background":1
+                    ]
+                } else {
+                    params = [
+                        "token_id": self.tokenId,
+                        "start":self.start,
+                        "limit":Self.kActivityRequestCount,
+                        "background":1
+                    ]
+                }
                 return self.preparedUrlRequest(path, params: params)
             }else{
                 RZSLog.warning("Not signed in")
@@ -134,6 +164,15 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
             RZSLog.info("finished parsing \(parser)")
             if parser.success{
                 self.addActivities(from: parser, to: GCAppGlobal.organizer())
+                if self.cursor != nil && self.requestMode == .downloadAndProcess {
+                    // A server without the cursor (rolled back) clears it: the next
+                    // foreground sync seeds it again
+                    let store = self.nextCursor ?? 0
+                    DispatchQueue.main.async {
+                        GCAppGlobal.profile().serviceCursor(gcService.connectStats, set: store)
+                        GCAppGlobal.saveSettings()
+                    }
+                }
             }
             self.processDone()
         }
@@ -154,7 +193,12 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
     }
     
     func addActivities(from parser : GCConnectStatsSearchJsonParser, to organizer: GCActivitiesOrganizer){
-        let listRegister = GCActivitiesOrganizerListRegister(for: parser.activities, from:GCService(gcService.connectStats), isFirst: self.start == 0)
+        self.nextCursor = parser.maxActivityId?.intValue
+        // A cursor page is ordered by server id, not date: not first, no delete check
+        let listRegister = GCActivitiesOrganizerListRegister(for: parser.activities, from:GCService(gcService.connectStats), isFirst: self.start == 0 && self.cursor == nil)
+        if self.cursor != nil {
+            listRegister.detectDeletes = false
+        }
         listRegister.updateNewOnly = true;
         // don't use the normal download track, we'll use dedicated background load
         listRegister.loadTracks = 0;
@@ -177,7 +221,12 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
                 }
             }
         }
-        self.searchMore = listRegister.shouldSearchForMore(with: Self.kActivityRequestCount, reloadAll: false)
+        if self.cursor != nil {
+            // one request per wake: anything left comes with the next wake or sync
+            self.searchMore = false
+        } else {
+            self.searchMore = listRegister.shouldSearchForMore(with: Self.kActivityRequestCount, reloadAll: false)
+        }
     }
     
     @objc override var nextReq: GCWebRequestStandard? {
@@ -187,6 +236,18 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
         return nil
     }
     
+    /// Register a cursor page (`after_activity_id` answer) as a background wake would.
+    /// Returns the cursor to store, -1 when the answer has none (old server).
+    @objc static func testCursorPage(organizer: GCActivitiesOrganizer, data: Data, cursor: Int) -> Int {
+        let search = GCConnectStatsRequestBackgroundSearch(requestMode: .processCache, cacheDb: organizer.db, cursor: cursor)
+        let parser = GCConnectStatsSearchJsonParser(data: data)
+        if parser.success {
+            search.loadTracks = 0
+            search.addActivities(from: parser, to: organizer)
+        }
+        return search.nextCursor ?? -1
+    }
+
     @discardableResult
     @objc static func test(organizer: GCActivitiesOrganizer, path : String, mode: gcRequestMode) -> GCActivitiesOrganizer{
         let search = GCConnectStatsRequestBackgroundSearch(requestMode: .processCache, cacheDb: organizer.db)
