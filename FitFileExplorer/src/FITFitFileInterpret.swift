@@ -157,7 +157,17 @@ class FITFitFileInterpret: NSObject {
             }
         }
         self.alternates[fitMessage.messageType] = messageAlternates
-        
+
+        // avg_strokes_per_length and the older avg_stroke_count (strokes per lap) both map
+        // to WeightedMeanStrokes. Per length is what Garmin Connect reports as average
+        // strokes, so it wins whatever order the fields come in.
+        let perLength = "avg_strokes_per_length"
+        if let fitField = fitMessageFields[perLength],
+           let v = self.summaryValue(fitMessageType: fitMessage.messageType, field: perLength, fitField: fitField),
+           let f = fieldKey(fitMessageType: fitMessage.messageType, fitField: perLength) {
+            rv[f] = v
+        }
+
         // Few special cases, if speed and not pace, add
         if self.activityType.isPacePreferred() {
             if let paceField = GCField( for: gcFieldFlag.weightedMeanSpeed, andActivityTypeDetail: self.activityType),
