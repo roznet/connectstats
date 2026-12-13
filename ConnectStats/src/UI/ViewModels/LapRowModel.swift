@@ -30,8 +30,11 @@ import RZUtils
 struct LapRowModel: Hashable, Identifiable, Sendable {
     /// Lap index in `GCActivity.laps`, also what the lap screen takes.
     let id: Int
-    /// The lap's own label, else "Lap 3" / "Run 3" (ski).
+    /// The lap's own label, else "Lap 3" / "Run 3" (ski), or for a swim interval with
+    /// a known length count "Int 3 · 4 len" (legacy swim lap cell).
     let title: String
+    /// Swim stroke of an active swim lap ("Freestyle"), else `nil`.
+    let stroke: String?
     /// Distance, or "Rest" for a swim rest interval.
     let distance: FormattedMetric?
     let isRest: Bool
@@ -55,6 +58,9 @@ struct LapRowInput {
     let speed: GCNumberWithUnit?
     let secondary: GCNumberWithUnit?
     let tertiary: GCNumberWithUnit?
+    /// Swims: stroke name and number of lengths (`SumNumLengths`), when known.
+    var stroke: String? = nil
+    var lengthCount: Double? = nil
 }
 
 extension LapRowInput {
@@ -83,6 +89,10 @@ extension LapRowInput {
 
         let distanceUnit = activity.distanceDisplayUnit
         let speedUnit = activity.speedDisplayUnit
+        let isSwim = activity.garminSwimAlgorithm
+        let lengthsField = isSwim ? GCField(forKey: "SumNumLengths", andActivityType: GC_TYPE_SWIMMING) : nil
+        // `directSwimStroke` reads "Drill" when the lap has no stroke: missing is not a stroke.
+        let strokeField = isSwim ? GCField(forKey: INTERNAL_DIRECT_STROKE_TYPE, andActivityType: GC_TYPE_ALL) : nil
 
         return laps.map { lap in
             func value(_ field: GCField?) -> GCNumberWithUnit? {
@@ -99,7 +109,9 @@ extension LapRowInput {
                 duration: value(durationField),
                 speed: value(speedField)?.convert(to: speedUnit),
                 secondary: secondary,
-                tertiary: value(powerField) ?? value(cadenceField)
+                tertiary: value(powerField) ?? value(cadenceField),
+                stroke: value(strokeField) != nil ? GCFields.swimStrokeName(lap.directSwimStroke) : nil,
+                lengthCount: value(lengthsField)?.value
             )
         }
     }
@@ -117,6 +129,7 @@ struct LapRowBuilder {
         let bundle = L10n.bundle(for: locale)
         let lapFormat = L10n.string(isSki ? "ui.detail.lap.run" : "ui.detail.lap.lap", bundle: bundle)
         let rest = L10n.string("ui.detail.lap.rest", bundle: bundle)
+        let intervalFormat = L10n.string("ui.lap.interval", bundle: bundle)
 
         func present(_ number: GCNumberWithUnit?) -> GCNumberWithUnit? {
             guard let number = number, number.isValidValue(), number.value > 0 else {
@@ -135,9 +148,13 @@ struct LapRowBuilder {
 
         return inputs.enumerated().map { index, input in
             let trimmed = input.label?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let title = trimmed.isEmpty ? String(format: lapFormat, index + 1) : trimmed
             // A swim lap with no distance is a rest interval (legacy lap cell).
             let isRest = isSwim && (input.distance?.value ?? 0) == 0
+            var title = trimmed.isEmpty ? String(format: lapFormat, index + 1) : trimmed
+            if trimmed.isEmpty, isSwim, !isRest, let count = input.lengthCount, count >= 1 {
+                title = String(format: intervalFormat, index + 1, Int(count.rounded()))
+            }
+            let stroke = input.stroke?.trimmingCharacters(in: .whitespacesAndNewlines)
             var relative: Double?
             if !isRest, let speed = speeds[index], let fastest = fastest, fastest > 0 {
                 relative = min(1, speed / fastest)
@@ -145,6 +162,7 @@ struct LapRowBuilder {
             return LapRowModel(
                 id: index,
                 title: title,
+                stroke: isSwim && !isRest && stroke?.isEmpty == false ? stroke : nil,
                 distance: isRest ? FormattedMetric(value: rest, unit: "") : present(input.distance).flatMap(formatter.format),
                 isRest: isRest,
                 duration: present(input.duration).flatMap(formatter.format),

@@ -167,6 +167,30 @@ class GCTestActivityDetailBuilder: XCTestCase {
         XCTAssertEqual(ski[0].title, "Run 1")
     }
 
+    func testSwimLapShowsStrokeAndLengthCount() {
+        func swimLap(_ km: Double, stroke: String?, lengths: Double?) -> LapRowInput {
+            var input = lap(km, 60, pace: km > 0 ? 2.0 : nil)
+            input.stroke = stroke
+            input.lengthCount = lengths
+            return input
+        }
+        let rows = LapRowBuilder(system: .metric, locale: en, isSki: false, isSwim: true)
+            .rows(for: [swimLap(0.075, stroke: "Freestyle", lengths: 3),
+                        swimLap(0, stroke: "Freestyle", lengths: 1),
+                        swimLap(0.025, stroke: nil, lengths: nil)])
+        XCTAssertEqual(rows[0].title, "Int 1 · 3 len")
+        XCTAssertEqual(rows[0].stroke, "Freestyle")
+        XCTAssertEqual(rows[1].title, "Lap 2", "a rest keeps the plain title")
+        XCTAssertNil(rows[1].stroke, "no stroke on a rest")
+        XCTAssertEqual(rows[2].title, "Lap 3", "no count: no interval title")
+        XCTAssertNil(rows[2].stroke, "missing stroke is not shown")
+
+        let run = LapRowBuilder(system: .metric, locale: en, isSki: false, isSwim: false)
+            .rows(for: [swimLap(1, stroke: "Freestyle", lengths: 3)])
+        XCTAssertEqual(run[0].title, "Lap 1")
+        XCTAssertNil(run[0].stroke)
+    }
+
     func testLapsSectionTitle() {
         let model = builder().model(for: input(laps: [lap(1, 240, pace: 4), lap(1, 250, pace: 4.2)]))
         XCTAssertEqual(model.laps?.title, "2 Laps")

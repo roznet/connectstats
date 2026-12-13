@@ -557,6 +557,10 @@ struct LapRow: View {
             .font(Theme.Font.secondary)
             .foregroundStyle(Theme.Color.textPrimary)
             HStack(spacing: Theme.Spacing.s) {
+                if let stroke = lap.stroke {
+                    Text(stroke)
+                        .foregroundStyle(Theme.Color.textSecondary)
+                }
                 // Relative speed bar: decoration, the speed itself is the text next to it.
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
