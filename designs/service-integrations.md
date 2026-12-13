@@ -251,8 +251,11 @@ Garmin retires OAuth 1.0 on 31 Dec 2026. Full plan: `designs/oauth2-migration.md
 **GCConnectStatsRequestSearch** - Activity list with pagination:
 ```objc
 URL: GCWebConnectStatsSearch() (OAuth-signed)
-Params: token_id, start, limit (20 per page)
+Offset page: token_id, start, limit (20 per page), newest first
+Cursor page: token_id, after_activity_id, limit (100, the server max), by server id
 ```
+
+See [Activity sync cursor](#activity-sync-cursor) for how the two are chained.
 
 **GCConnectStatsRequestFitFile** - FIT file download:
 ```objc
@@ -271,6 +274,40 @@ Cache System:
 - Keyed by class name and page number
 - Persists across app launches
 ```
+
+### Activity sync cursor
+
+Server contract: connectstats_server#14 (`designs/api-endpoints.md` there). The server's
+`activity_id` is insertion order, so `after_activity_id` returns what arrived since the
+last sync whatever its date: a backfill, a late watch upload. Offset paging, newest first,
+stops at the first page of 20 known activities and never sees those.
+
+- **Detection**: every search answer of a server with the cursor carries
+  `paging.max_activity_id`; older servers omit it (`GCConnectStatsSearchJsonParser.cursorSupported`).
+- **Cursor**: `GCAppProfiles serviceCursor:` for ConnectStats, the last
+  `paging.max_activity_id` stored (never the highest id of the list: the server re-sends
+  multisport children with lower ids, and rows without json still move it). Cleared with
+  `serviceCompletedFull:set:NO` (reconnect, reload all) and when a cursor answer has no
+  `max_activity_id` (server rolled back). When none is stored, the first cursor request
+  starts after the highest ConnectStats server id in the organizer
+  (`cursorSeedForOrganizer:`): a lower bound of what the app has, so at worst it re-reads
+  some known activities.
+- **Foreground sync** (`servicesSearch`): one offset page `start=0` as before (it detects
+  activities deleted on the server and downloads the tracks of the newest). If its answer
+  has the cursor, cursor pages follow until `paging.more` is false (or the cursor stops
+  moving), storing the cursor after each page. Without it, offset paging as before.
+- **Reload all**: the offset walk to the end as before (resumable through the anchor),
+  then the cursor pages.
+- **Cursor pages** are ordered by id, not date: registered with `isFirst:NO` and
+  `detectDeletes = false` on `GCActivitiesOrganizerListRegister` (the delete check walks
+  the organizer by date between the first and last of the list, and would delete
+  everything dated in between). Duplicate handling is the usual register, order-independent.
+- **Background sync**: with a stored cursor, one cursor request per wake
+  (`GCConnectStatsRequestBackgroundSearch`, `background=1`), stores the new cursor; the
+  next wake or foreground sync picks up any rest. Without one (until a foreground sync
+  stored it, or old server), offset paging as before.
+- Not covered, as before: edits of an activity already synced, and deletes outside the
+  first offset page.
 
 ### FIT File Fallback Logic
 
@@ -377,7 +414,7 @@ The server pushes one alert per new activity once its FIT file is saved, with `c
 
 1. Only when ConnectStats is enabled, signed in and its first full sync is done (`canSync`).
 2. Start the organizer's summary load if it has not started (`ensureSummaryLoaded`): after a launch in the background no scene becomes active, so nothing else loads it. Then wait for it (polls `fullyLoaded`, at most 15 s). Summary is enough, details are not needed (`GCTestsParsing` covers this case). The FIT import after a relaunch for the background session does the same.
-3. `servicesBackgroundUpdate` queues `GCConnectStatsRequestBackgroundSearch` in download and process mode: it registers the new activities in the database.
+3. `servicesBackgroundUpdate` queues `GCConnectStatsRequestBackgroundSearch` in download and process mode: it registers the new activities in the database. With a stored sync cursor it is one `after_activity_id` request (see [Activity sync cursor](#activity-sync-cursor)), else offset paging.
 4. New activities get their FIT downloaded on a background `URLSession` (`GCConnectStatsRequestBackgroundSearch.fitDownloader`, at most 5), so the download continues after the app is suspended. On completion the file is saved as `track_cs_<id>.fit` and parsed with `processParseData` under a `beginBackgroundTask`.
 5. The completion handler is called once, when the web queue ends or after 25 s (iOS allows 30 s and throttles apps that overrun).
 6. A foreground refresh that already set `GCWebConnect.notificationHandler` keeps it: the sync then ends on the 25 s timer. A FIT download answering anything but 200 with a real body (401 after an expired sign-in, 404 before the FIT is in) is logged as a warning and left to the normal load when the activity is opened. After an import the list is told (`kNotifyOrganizerListChanged`).

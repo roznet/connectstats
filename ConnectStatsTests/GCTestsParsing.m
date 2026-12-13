@@ -1067,6 +1067,70 @@
     XCTAssertEqualObjects(bikeMerged.activityType, bikeFwd.activityType, @"Cycling activity type should match regardless of import order");
 }
 
+/// Sync cursor (#147): an old activity that reaches the server behind the 20 newest
+/// comes in by cursor page, which deletes nothing, and the cursor stored is the
+/// server's paging.max_activity_id, not the highest id of the list.
+-(void)testConnectStatsCursorSync{
+    NSString * bundlePath = [RZFileOrganizer bundleFilePath:nil forClass:[self class]];
+
+    NSData * page0 = [NSData dataWithContentsOfFile:[bundlePath stringByAppendingPathComponent:@"last_connectstats_search_0.json"]];
+    NSData * page20 = [NSData dataWithContentsOfFile:[bundlePath stringByAppendingPathComponent:@"last_connectstats_search_20.json"]];
+    XCTAssertNotNil(page0);
+    XCTAssertNotNil(page20);
+
+    // Old server: no paging.max_activity_id, so offset paging as before
+    GCConnectStatsSearchJsonParser * oldServer = RZReturnAutorelease([[GCConnectStatsSearchJsonParser alloc] initWithData:page0]);
+    XCTAssertTrue(oldServer.success);
+    XCTAssertFalse(oldServer.cursorSupported);
+    XCTAssertNil(oldServer.maxActivityId);
+
+    // An activity from August 2019 (older than all of page 0) that arrived late on the
+    // server: highest id. The page's max_activity_id is higher still (a NULL json row).
+    NSDictionary * page20Json = [NSJSONSerialization JSONObjectWithData:page20 options:0 error:nil];
+    NSMutableDictionary * late = [NSMutableDictionary dictionaryWithDictionary:[page20Json[@"activityList"] lastObject]];
+    late[@"cs_activity_id"] = @"5700";
+    NSDictionary * cursorJson = @{
+        @"activityList" : @[ late ],
+        @"paging" : @{ @"total" : @1357, @"after_activity_id" : @5622, @"limit" : @100, @"max_activity_id" : @5701, @"more" : @NO },
+    };
+    NSData * cursorPage = [NSJSONSerialization dataWithJSONObject:cursorJson options:0 error:nil];
+
+    GCConnectStatsSearchJsonParser * cursorParser = RZReturnAutorelease([[GCConnectStatsSearchJsonParser alloc] initWithData:cursorPage]);
+    XCTAssertTrue(cursorParser.success);
+    XCTAssertTrue(cursorParser.cursorSupported);
+    XCTAssertEqual(cursorParser.maxActivityId.integerValue, 5701);
+    XCTAssertFalse(cursorParser.more);
+
+    // Foreground: page 0 by offset, then the cursor page
+    GCActivitiesOrganizer * organizer = [self createEmptyOrganizer:@"test_parsing_cs_cursor.db"];
+    [GCConnectStatsRequestSearch testForOrganizer:organizer withFilesInPath:bundlePath];
+    NSUInteger before = organizer.countOfActivities;
+    XCTAssertGreaterThan(before, 0);
+    XCTAssertEqual([GCConnectStatsRequestSearch cursorSeedForOrganizer:organizer], 5622, @"seed is the highest server id the app has");
+    XCTAssertNil([organizer activityForId:@"__connectstats__5700"]);
+
+    [GCConnectStatsRequestSearch testForOrganizer:organizer withCursorPageData:cursorPage];
+    XCTAssertEqual(organizer.countOfActivities, before + 1, @"late activity imported, nothing deleted");
+    XCTAssertNotNil([organizer activityForId:@"__connectstats__5700"]);
+    XCTAssertNotNil([organizer activityForId:@"__connectstats__5622"], @"page 0 activities kept");
+    XCTAssertNotNil([organizer activityForId:@"__connectstats__5504"], @"page 0 activities kept");
+    XCTAssertEqual([GCConnectStatsRequestSearch cursorSeedForOrganizer:organizer], 5700);
+
+    // Background wake: one cursor request, same import
+    GCActivitiesOrganizer * organizer_bg = [self createEmptyOrganizer:@"test_parsing_cs_cursor_bg.db"];
+    [GCConnectStatsRequestSearch testForOrganizer:organizer_bg withFilesInPath:bundlePath];
+    NSUInteger before_bg = organizer_bg.countOfActivities;
+    NSInteger stored = [GCConnectStatsRequestBackgroundSearch testCursorPageWithOrganizer:organizer_bg data:cursorPage cursor:5622];
+    XCTAssertEqual(stored, 5701, @"store paging.max_activity_id");
+    XCTAssertEqual(organizer_bg.countOfActivities, before_bg + 1);
+    XCTAssertNotNil([organizer_bg activityForId:@"__connectstats__5700"]);
+
+    // Background against an old server: no cursor in the answer, nothing deleted
+    stored = [GCConnectStatsRequestBackgroundSearch testCursorPageWithOrganizer:organizer_bg data:page0 cursor:5700];
+    XCTAssertEqual(stored, -1);
+    XCTAssertEqual(organizer_bg.countOfActivities, before_bg + 1);
+}
+
 -(void)testOrganizerBackgroundRegister{    
     NSString * bundlePath = [RZFileOrganizer bundleFilePath:nil forClass:[self class]];
 

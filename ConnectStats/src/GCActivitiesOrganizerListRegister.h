@@ -48,6 +48,14 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,assign) NSUInteger loadTracks;
 
 /**
+ * Delete local activities of the service missing from the list (default true).
+ * The check assumes the list is in date order, newest first, as offset paging returns it:
+ * turn it off for a list in another order, such as a cursor page (`after_activity_id`,
+ * ordered by server id), or it would delete everything dated between its first and last.
+ */
+@property (nonatomic,assign) BOOL detectDeletes;
+
+/**
  Create object to register list of activities
  isFirst should be true if first list provided, when multiple list to update the behavior to
  delete existing is different:

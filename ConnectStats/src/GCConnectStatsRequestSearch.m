@@ -31,8 +31,11 @@
 #import "GCConnectStatsSearchJsonParser.h"
 #import "GCActivitiesOrganizerListRegister.h"
 #import "GCService.h"
+#import "GCActivity.h"
 
 static const NSUInteger kActivityRequestCount = 20;
+/// Server maximum for `after_activity_id` requests
+static const NSUInteger kCursorRequestCount = 100;
 
 @interface GCConnectStatsRequestSearch ()
 
@@ -41,6 +44,14 @@ static const NSUInteger kActivityRequestCount = 20;
 
 @property (nonatomic,retain) NSDate * lastFoundDate;
 @property (nonatomic,assign) BOOL searchMore;
+
+/// true: `after_activity_id` request (sync cursor), false: offset paging (`start`)
+@property (nonatomic,assign) BOOL cursorMode;
+@property (nonatomic,assign) NSInteger afterActivityId;
+/// The answer carried `paging.max_activity_id`: the server supports the cursor
+@property (nonatomic,assign) BOOL cursorSupported;
+/// `paging.max_activity_id` of the answer, the next `after_activity_id`
+@property (nonatomic,assign) NSInteger nextCursor;
 @end
 
 @implementation GCConnectStatsRequestSearch
@@ -63,6 +74,8 @@ static const NSUInteger kActivityRequestCount = 20;
     if (self) {
         self.reloadAll = current.reloadAll;
         self.lastFoundDate = current.lastFoundDate;
+        self.cursorMode = current.cursorMode;
+        self.afterActivityId = current.afterActivityId;
         self.stage = gcRequestStageDownload;
         self.status = GCWebStatusOK;
         // If we had navigation controller, we tried to login first, next will
@@ -78,6 +91,17 @@ static const NSUInteger kActivityRequestCount = 20;
     return self;
 }
 
+/// The cursor request that follows current: after `after`, never with a navigation controller
+-(GCConnectStatsRequestSearch*)initCursorNextWith:(GCConnectStatsRequestSearch*)current after:(NSInteger)after{
+    self = [self initNextWith:current];
+    if( self ){
+        self.cursorMode = true;
+        self.afterActivityId = after;
+        self.start = 0;
+    }
+    return self;
+}
+
 -(void)dealloc{
     [_lastFoundDate release];
     [super dealloc];
@@ -85,6 +109,9 @@ static const NSUInteger kActivityRequestCount = 20;
 
 -(NSString*)debugDescription{
     NSString * info = self.start == 0 ? @"first" : [NSString stringWithFormat:@"%@[%@]", [self.lastFoundDate YYYYMMDD], @(self.start)];
+    if( self.cursorMode ){
+        info = [NSString stringWithFormat:@"after %@", @(self.afterActivityId)];
+    }
     
     if(self.reloadAll){
         info = [NSString stringWithFormat:@"%@/all", info];
@@ -114,11 +141,20 @@ static const NSUInteger kActivityRequestCount = 20;
         return nil;
     }else{
         NSString * path = GCWebConnectStatsSearch([GCAppGlobal webConnectsStatsConfig]);
-        NSDictionary *parameters = @{
-                                     @"token_id" : @(self.tokenId),
-                                     @"start" : @(self.start),
-                                     @"limit" : @(kActivityRequestCount),
-                                     };
+        NSDictionary *parameters = nil;
+        if( self.cursorMode ){
+            parameters = @{
+                @"token_id" : @(self.tokenId),
+                @"after_activity_id" : @(self.afterActivityId),
+                @"limit" : @(kCursorRequestCount),
+            };
+        }else{
+            parameters = @{
+                @"token_id" : @(self.tokenId),
+                @"start" : @(self.start),
+                @"limit" : @(kActivityRequestCount),
+            };
+        }
         
         return [self preparedUrlRequest:path params:parameters];
     }
@@ -138,7 +174,7 @@ static const NSUInteger kActivityRequestCount = 20;
     }else{
 #if TARGET_IPHONE_SIMULATOR
         NSError * e;
-        NSString * fname = [self searchFileNameForPage:(int)_start];
+        NSString * fname = self.cursorMode ? @"last_connectstats_search_cursor.json" : [self searchFileNameForPage:(int)_start];
         if(![self.theString writeToFile:[RZFileOrganizer writeableFilePath:fname] atomically:true encoding:kRequestDebugFileEncoding error:&e]){
             RZLog(RZLogError, @"Failed to save %@. %@", fname, e.localizedDescription);
         }
@@ -155,7 +191,21 @@ static const NSUInteger kActivityRequestCount = 20;
 
 -(void)addActivitiesFromParser:(GCConnectStatsSearchJsonParser*)parser
                    toOrganizer:(GCActivitiesOrganizer*)organizer{
-        GCActivitiesOrganizerListRegister * listRegister = [GCActivitiesOrganizerListRegister activitiesOrganizerListRegister:parser.activities from:[GCService service:gcServiceConnectStats] isFirst:(self.start==0)];
+    self.cursorSupported = parser.cursorSupported;
+    self.nextCursor = parser.maxActivityId.integerValue;
+
+    if( self.cursorMode ){
+        // Ordered by server id, not by date: an old activity that arrived late comes
+        // in here. Not first, and no delete check, which needs date order.
+        GCActivitiesOrganizerListRegister * listRegister = [GCActivitiesOrganizerListRegister activitiesOrganizerListRegister:parser.activities from:[GCService service:gcServiceConnectStats] isFirst:NO];
+        listRegister.detectDeletes = false;
+        [listRegister addToOrganizer:organizer];
+        // more, and only if the cursor moved: never ask the same page twice
+        self.searchMore = self.cursorSupported && parser.more && self.nextCursor > self.afterActivityId;
+        return;
+    }
+
+    GCActivitiesOrganizerListRegister * listRegister = [GCActivitiesOrganizerListRegister activitiesOrganizerListRegister:parser.activities from:[GCService service:gcServiceConnectStats] isFirst:(self.start==0)];
     [listRegister addToOrganizer:organizer];
 
     NSDate * newDate = parser.activities.lastObject.date;
@@ -180,11 +230,20 @@ static const NSUInteger kActivityRequestCount = 20;
                 });
 
                 [self addActivitiesFromParser:parser toOrganizer:organizer];
+                if( self.cursorMode ){
+                    // Store the cursor once its page is registered. A server without the
+                    // cursor (rolled back) clears it: the next sync seeds it again.
+                    NSInteger cursor = self.cursorSupported ? self.nextCursor : 0;
+                    dispatch_async(dispatch_get_main_queue(), ^(){
+                        [[GCAppGlobal profile] serviceCursor:gcServiceConnectStats set:cursor];
+                        [GCAppGlobal saveSettings];
+                    });
+                }
             }
             else{
                 self.status = GCWebStatusParsingFailed;
                 NSError * e = nil;
-                NSString * fname = [NSString stringWithFormat:@"error_last_search_cs_%d.json", (int)_start];
+                NSString * fname = self.cursorMode ? @"error_last_search_cs_cursor.json" : [NSString stringWithFormat:@"error_last_search_cs_%d.json", (int)_start];
                 if(![self.theString writeToFile:[RZFileOrganizer writeableFilePath:fname] atomically:true encoding:self.encoding error:&e]){
                     RZLog(RZLogError, @"Failed to save %@. %@", fname, e.localizedDescription);
                 }
@@ -195,11 +254,46 @@ static const NSUInteger kActivityRequestCount = 20;
     [self processDone];
 }
 
++(NSInteger)cursorSeedForOrganizer:(GCActivitiesOrganizer*)organizer{
+    GCService * service = [GCService service:gcServiceConnectStats];
+    NSInteger rv = 0;
+    for (GCActivity * act in organizer.activities) {
+        if( [GCService serviceForActivityId:act.activityId].service == gcServiceConnectStats ){
+            NSInteger serverId = [[service serviceIdFromActivityId:act.activityId] integerValue];
+            if( serverId > rv ){
+                rv = serverId;
+            }
+        }
+    }
+    return rv;
+}
+
+/// The first cursor request of a sync: after the stored cursor, or the seed when none
+-(GCConnectStatsRequestSearch*)firstCursorRequest{
+    NSInteger after = [[GCAppGlobal profile] serviceCursor:gcServiceConnectStats];
+    if( after <= 0 ){
+        after = [GCConnectStatsRequestSearch cursorSeedForOrganizer:[GCAppGlobal organizer]];
+        RZLog(RZLogInfo, @"ConnectStats cursor seeded at %@", @(after));
+    }
+    return [[[GCConnectStatsRequestSearch alloc] initCursorNextWith:self after:after] autorelease];
+}
+
 -(id<GCWebRequest>)nextReq{
     // later check logic to see if reach existing.
     if( self.navigationController ){
         return [[[GCConnectStatsRequestSearch alloc] initNextWith:self] autorelease];
+    }else if( self.cursorMode ){
+        if( self.searchMore ){
+            return [[[GCConnectStatsRequestSearch alloc] initCursorNextWith:self after:self.nextCursor] autorelease];
+        }
     }else{
+        // A sync starts with one offset page, newest first: it detects activities
+        // deleted on the server and downloads tracks of the newest. Then, if the server
+        // supports it, everything new comes by cursor, whatever its date. A full reload
+        // keeps walking the offset pages to the end first.
+        if( self.cursorSupported && !self.reloadAll ){
+            return [self firstCursorRequest];
+        }
         if( self.searchMore ){
             if( self.reloadAll ){
                 dispatch_async(dispatch_get_main_queue(), ^(){
@@ -221,9 +315,20 @@ static const NSUInteger kActivityRequestCount = 20;
                 [[GCAppGlobal profile] serviceCompletedFull:gcServiceConnectStats set:YES];
                 [GCAppGlobal saveSettings];
             }
+            if( self.cursorSupported ){
+                return [self firstCursorRequest];
+            }
         }
     }
     return nil;
+}
+
++(GCActivitiesOrganizer*)testForOrganizer:(GCActivitiesOrganizer*)organizer withCursorPageData:(NSData*)data{
+    GCConnectStatsRequestSearch * search = [GCConnectStatsRequestSearch requestWithStart:0 mode:false andNavigationController:nil];
+    search.cursorMode = true;
+    GCConnectStatsSearchJsonParser * parser = [[[GCConnectStatsSearchJsonParser alloc] initWithData:data] autorelease];
+    [search addActivitiesFromParser:parser toOrganizer:organizer];
+    return organizer;
 }
 
 +(GCActivitiesOrganizer*)testForOrganizer:(GCActivitiesOrganizer*)organizer withFilesInPath:(NSString*)path{

@@ -545,6 +545,15 @@ NSInteger kServiceNoAnchor = 0;
     }
     [self configSet:[self key:PROFILE_SERVICE_LAST_ANCHOR forService:service] intVal:kServiceNoAnchor];
     [self configSet:[self key:PROFILE_SERVICE_FULL_DONE forService:service] boolVal:set];
+    if( set == false ){
+        [self configSet:[self key:PROFILE_SERVICE_CURSOR forService:service] intVal:0];
+    }
+}
+-(NSInteger)serviceCursor:(gcService)service{
+    return [self configGetInt:[self key:PROFILE_SERVICE_CURSOR forService:service] defaultValue:0];
+}
+-(void)serviceCursor:(gcService)service set:(NSInteger)cursor{
+    [self configSet:[self key:PROFILE_SERVICE_CURSOR forService:service] intVal:cursor];
 }
 -(NSInteger)serviceAnchor:(gcService)service{
     return [self configGetInt:[self key:PROFILE_SERVICE_LAST_ANCHOR forService:service] defaultValue:kServiceNoAnchor];
