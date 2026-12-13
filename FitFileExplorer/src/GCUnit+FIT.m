@@ -53,6 +53,8 @@
                   @"strides": @"dimensionless",
                   @"strides/min": @"stepsPerMinute",
                   @"strokes/lap": @"dimensionless",
+                  @"strokes/length": @"dimensionless",
+                  @"strokes / length": @"dimensionless", // lap: the profile spells it with spaces
                   @"swim": @"dimensionless",
                   @"tss": @"dimensionless",
                   @"V":@"volt",

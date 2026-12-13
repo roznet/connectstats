@@ -322,7 +322,9 @@ an -Onone test run asserts 10x and prints the time.
   weight at the activity date (legacy parity). Adding server data = one new source.
 - **Laps:** same fields as the legacy lap cell; relative bar = lap speed / fastest lap speed,
   in the reference unit (m/s), so a pace unit never gives an inverted ratio. Swim laps with
-  no distance are "Rest". The auto-lap choice is a menu (not for swims, as legacy); it calls
+  no distance are "Rest"; an active swim lap shows its stroke (only when the lap stores
+  one: a missing stroke reads "Drill" in `directSwimStroke`) and, with a length count
+  (`SumNumLengths`), the legacy "Int 3 · 4 len" title. The auto-lap choice is a menu (not for swims, as legacy); it calls
   `changeSelectedTo:` on main and rebuilds.
 - **Map:** `ActivityMapBuilder` mirrors `GCMapRouteLogic`: value per trackpoint from
   `timeSerieForField` by time, moving average 10 for noisy fields over every valid point

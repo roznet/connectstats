@@ -309,6 +309,20 @@ stops at the first page of 20 known activities and never sees those.
 - Not covered, as before: edits of an activity already synced, and deletes outside the
   first offset page.
 
+### FIT Summary Fields
+
+When the FIT file arrives, `updateSummaryDataFromActivity:` merges the FIT session values
+into the activity, so the FIT is the only source for fields the server's Health API summary
+lacks. FIT field names map to ConnectStats fields in `ConnectStats/sqlite/out/fit_map.json`
+(per message; a name mapped to itself is ignored), read by `FITFitFieldMap`, with FIT unit
+names in `GCUnit+FIT.m`. Swims: `avg_swolf` -> `WeightedMeanSwolf`, `avg_strokes_per_length`
+-> `WeightedMeanStrokes` (preferred over `avg_stroke_count`, which is per lap),
+`num_lengths` / `num_active_lengths` -> `SumNumLengths` / `SumNumActiveLengths`, in session
+and lap. Garmin Connect JSON gives Swolf too (`averageSWOLF`); a ConnectStats-only swim had
+none before FitFileParser 2.x, whose newer FIT profile decodes these fields. FITs already
+downloaded are not parsed again, so older swims keep their values until their FIT is downloaded
+again.
+
 ### FIT File Fallback Logic
 
 If ConnectStats server doesn't have the FIT file:

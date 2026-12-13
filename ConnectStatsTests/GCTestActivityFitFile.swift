@@ -134,4 +134,24 @@ class GCTestActivityFitFile: XCTestCase {
             }
         }
     }
+
+    /// Swolf, strokes per length and lengths come from the FIT session and laps
+    /// (FitFileParser 2.x decodes avg_swolf and avg_strokes_per_length): a ConnectStats
+    /// server swim has no other source for them.
+    func testSwimSummaryFieldsFromFit() throws {
+        let url = URL(fileURLWithPath: RZFileOrganizer.bundleFilePath("track_cs_1525.fit", for: type(of: self)))
+        let fitFile = try XCTUnwrap(FitFile(file: url))
+        let activity = try XCTUnwrap(GCActivity(withId: "1525", fitFile: fitFile, startTime: nil))
+        func value(_ key: String) -> Double? {
+            GCField(forKey: key, andActivityType: activity.activityType).flatMap { activity.numberWithUnit(for: $0)?.value }
+        }
+        // Session: 693 strokes over 60 lengths of 25 m in 1925 s.
+        XCTAssertEqual(try XCTUnwrap(value("WeightedMeanSwolf")), 44, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(value("WeightedMeanStrokes")), 11.6, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(value("SumNumLengths")), 60, accuracy: 0.01)
+
+        let lap = try XCTUnwrap(activity.laps()?.first)
+        let lengths = try XCTUnwrap(GCField(forKey: "SumNumLengths", andActivityType: GC_TYPE_SWIMMING))
+        XCTAssertEqual(try XCTUnwrap(lap.numberWithUnit(for: lengths, in: activity)?.value), 60, accuracy: 0.01)
+    }
 }
