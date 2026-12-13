@@ -37,6 +37,16 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,retain) NSArray<GCActivity*> * activities;
 @property (nonatomic,readonly) NSUInteger parsedCount;
 
+/// `paging.max_activity_id` of the answer: the sync cursor to store and send as the
+/// next `after_activity_id`. nil when the server predates the cursor (it omits it).
+@property (nonatomic,retain,nullable) NSNumber * maxActivityId;
+/// `paging.more`: more activities after `maxActivityId`. Only meaningful for a cursor
+/// request (`after_activity_id`), false when absent.
+@property (nonatomic,assign) BOOL more;
+/// The server supports the sync cursor (`after_activity_id`): its answer carries
+/// `paging.max_activity_id`, in every search answer, offset ones included.
+@property (nonatomic,readonly) BOOL cursorSupported;
+
 -(instancetype)initWithData:(NSData*)theData;
 
 @end

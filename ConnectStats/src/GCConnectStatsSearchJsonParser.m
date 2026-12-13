@@ -66,21 +66,40 @@
                 self.success = true;
             }
             self.activities = found;
+
+            NSDictionary * paging = json[@"paging"];
+            if( [paging isKindOfClass:[NSDictionary class]] ){
+                id maxId = paging[@"max_activity_id"];
+                // integer from the server, accept a string too
+                if( [maxId isKindOfClass:[NSNumber class]] || [maxId isKindOfClass:[NSString class]] ){
+                    self.maxActivityId = @([maxId integerValue]);
+                }
+                id more = paging[@"more"];
+                if( [more isKindOfClass:[NSNumber class]] || [more isKindOfClass:[NSString class]] ){
+                    self.more = [more boolValue];
+                }
+            }
         }
     }
     return self;
 }
 
 -(NSString*)description{
-    return [NSString stringWithFormat:@"<%@: %@ %@ activities>",
+    return [NSString stringWithFormat:@"<%@: %@ %@ activities%@>",
             NSStringFromClass([self class]),
             self.success ? @"success" : @"failed",
-            @(self.activities.count)
+            @(self.activities.count),
+            self.maxActivityId ? [NSString stringWithFormat:@" max_activity_id=%@%@", self.maxActivityId, self.more ? @" more" : @""] : @""
             ];
+}
+
+-(BOOL)cursorSupported{
+    return self.maxActivityId != nil;
 }
 
 -(void)dealloc{
     [_activities release];
+    [_maxActivityId release];
     [super dealloc];
 }
 

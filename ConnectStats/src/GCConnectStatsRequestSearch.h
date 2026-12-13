@@ -43,7 +43,16 @@ NS_ASSUME_NONNULL_BEGIN
  */
 +(GCConnectStatsRequestSearch*)requestWithStart:(NSUInteger)aStart mode:(BOOL)aMode andNavigationController:(nullable UINavigationController*)nav;
 
+/**
+ Where a cursor sync starts when none is stored: the highest ConnectStats server id
+ among the organizer's activities, 0 when it has none. A lower bound of what the app
+ has, so the first cursor request re-reads at worst some known activities.
+ */
++(NSInteger)cursorSeedForOrganizer:(GCActivitiesOrganizer*)organizer;
+
 +(GCActivitiesOrganizer*)testForOrganizer:(GCActivitiesOrganizer*)organizer withFilesInPath:(NSString*)path start:(NSUInteger)start;
+/// Register a cursor page (`after_activity_id` answer) as the sync would
++(GCActivitiesOrganizer*)testForOrganizer:(GCActivitiesOrganizer*)organizer withCursorPageData:(NSData*)data;
 +(GCActivitiesOrganizer*)testForOrganizer:(GCActivitiesOrganizer*)organizer withFilesInPath:(NSString*)path;
 
 @end

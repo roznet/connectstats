@@ -74,6 +74,10 @@ extern NSInteger kServiceNoAnchor;
 -(void)serviceCompletedFull:(gcService)service set:(BOOL)set;
 -(NSInteger)serviceAnchor:(gcService)service;
 -(void)serviceAnchor:(gcService)service set:(NSInteger)anchor;
+/// Sync cursor: the highest server id synced (ConnectStats `activity_id`), 0 when none.
+/// Cleared whenever completedFull is reset (reconnect, reload all).
+-(NSInteger)serviceCursor:(gcService)service;
+-(void)serviceCursor:(gcService)service set:(NSInteger)cursor;
 -(BOOL)profileRequireSetup;
 -(BOOL)atLeastOneService;
 -(NSUInteger)numberOfServices;
