@@ -168,6 +168,9 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
                     // A server without the cursor (rolled back) clears it: the next
                     // foreground sync seeds it again
                     let store = self.nextCursor ?? 0
+                    if store == 0 {
+                        RZSLog.warning("background answer after \(self.cursor ?? 0) has no max_activity_id, clearing the cursor")
+                    }
                     DispatchQueue.main.async {
                         GCAppGlobal.profile().serviceCursor(gcService.connectStats, set: store)
                         GCAppGlobal.saveSettings()
