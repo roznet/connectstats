@@ -242,6 +242,10 @@ static const NSUInteger kCursorRequestCount = 100;
             }
             else{
                 self.status = GCWebStatusParsingFailed;
+                if( self.cursorMode ){
+                    // The cursor is not stored: the next sync asks again from this one
+                    RZLog(RZLogWarning, @"ConnectStats cursor page after %@ failed to parse", @(self.afterActivityId));
+                }
                 NSError * e = nil;
                 NSString * fname = self.cursorMode ? @"error_last_search_cs_cursor.json" : [NSString stringWithFormat:@"error_last_search_cs_%d.json", (int)_start];
                 if(![self.theString writeToFile:[RZFileOrganizer writeableFilePath:fname] atomically:true encoding:self.encoding error:&e]){
