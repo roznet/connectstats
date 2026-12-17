@@ -405,8 +405,13 @@
     if( ![self minFieldsRecomputePending] ){
         return false;
     }
+    // The track can be cleared between the load and this block (forceReloadTrackPoints,
+    // cache purge): then leave the activity queued for its next load.
+    if( !self.trackpointsReadyNoLoad ){
+        return false;
+    }
     BOOL rv = false;
-    NSArray<GCTrackPoint*> * points = self.trackpointsReadyNoLoad ? self.trackpoints : nil;
+    NSArray<GCTrackPoint*> * points = self.trackpoints;
     if( points.count > 0 ){
         if( self.summaryData == nil ){
             [self loadSummaryDataFrom:self.db];
