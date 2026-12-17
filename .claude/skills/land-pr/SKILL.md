@@ -1,6 +1,6 @@
 ---
 name: land-pr
-description: Land a PR the user has judged ready — check CI and every review-bot round, build and test the app locally (CI only builds ConnectStats), merge with rebase, finish remaining findings directly on master, tidy up, and end with a short landing summary. Runs on the Mac; in the cloud it only lands docs/skills-only PRs. Invoke with the PR number. Never releases.
+description: Land a PR the user has judged ready — check CI and every review-bot round, build and test the app locally (CI only builds ConnectStats), merge with rebase, finish remaining findings directly on main, tidy up, and end with a short landing summary. Runs on the Mac; in the cloud it only lands docs/skills-only PRs. Invoke with the PR number. Never releases.
 disable-model-invocation: true
 ---
 
@@ -8,14 +8,14 @@ disable-model-invocation: true
 
 The user runs this once they have **decided** the PR lands. It is the last step of the
 development cycle (`CLAUDE.md`, "Development cycle"). Everything still open — review
-findings, follow-ups, polish — is finished with direct commits on `master` after the merge,
+findings, follow-ups, polish — is finished with direct commits on `main` after the merge,
 not another PR round. Adapted from flyfun-weather's `land-pr`.
 
 `gh` must run with the sandbox disabled, otherwise it returns empty with exit 0. Run heavy
 jobs (xcodebuild) one at a time.
 
 **Cloud gate.** If `CLAUDE_CODE_REMOTE=true`, or there is no `xcodebuild`, nothing in this
-repo can be built or tested, so Step 2 and the on-master fixes can't be verified. Land only
+repo can be built or tested, so Step 2 and the on-main fixes can't be verified. Land only
 a PR that touches nothing but docs, skills, commands or workflows (`designs/`, `*.md`,
 `.claude/`, `.agents/`, `.github/`). Otherwise stop before merging, with no push, comment
 or relabel, and say in two lines that `/land-pr <n>` on the Mac finishes it.
@@ -27,7 +27,7 @@ or relabel, and say in two lines that `/land-pr <n>` on the Mac finishes it.
    an outside reporter's issue.
 
 When you pause, don't run `/process-review` yourself: report what you found, offer the
-options (fix on the branch, land anyway and fix on master, send it back through
+options (fix on the branch, land anyway and fix on main, send it back through
 `/process-review`) with your recommendation, and let the user decide.
 
 ## Input
@@ -42,12 +42,12 @@ options (fix on the branch, land anyway and fix on master, send it back through
    max). A failing build of the PR's own code → pause.
 3. **Review bot:** read **every** comment by `claude` whose first line contains
    "Code Review", not just the last. No review on the head commit → note it and carry on.
-4. **Triage every open finding** into "fix on master", "propose an issue (needs design)" or
+4. **Triage every open finding** into "fix on main", "propose an issue (needs design)" or
    "skip (why)". Pause only for the narrow cases above.
 5. **Close keywords:** for each linked issue check the author
    (`gh issue view <N> --json author`). The user's own issues → `Closes #N` is fine. An
    **outside reporter's** issue must only be `Addresses #N` in the PR body and every commit
-   body (`git log origin/master..<head> --format=%B | grep -inE "close[sd]?|fixe?s?|resolve[sd]?"`);
+   body (`git log origin/main..<head> --format=%B | grep -inE "close[sd]?|fixe?s?|resolve[sd]?"`);
    a stray close keyword → pause.
 
 ## Step 2 — Local app verification (only if the PR touches app code or the project)
@@ -70,11 +70,11 @@ It runs no tests and doesn't build FitFileExplorer.
 `gh pr merge <n> --rebase --delete-branch` (fall back to `--merge` if the rebase doesn't
 apply, and say so). Confirm linked issues closed, or deliberately didn't for `Addresses`.
 
-## Step 4 — Finish it on master
+## Step 4 — Finish it on main
 
-- Work from a **clean** checkout of `master` synced to `origin/master`; if the main checkout
+- Work from a **clean** checkout of `main` synced to `origin/main`; if the main checkout
   has someone else's uncommitted changes, don't touch it — use a fresh worktree.
-- Apply **all** "fix on master" findings. Anything that genuinely needs design is
+- Apply **all** "fix on main" findings. Anything that genuinely needs design is
   **proposed** as an issue (root cause, call sites, acceptance criteria) — never filed
   without the user's approval in this session.
 - Build and test what you touched before pushing.
@@ -96,7 +96,7 @@ apply, and say so). Confirm linked issues closed, or deliberately didn't for `Ad
 
 **What it does:** <one line, user terms>
 **For the user:** <visible change, or "nothing visible">
-**Fixed on master after merge:** <sha — what; or "none">
+**Fixed on main after merge:** <sha — what; or "none">
 **Verified:** CI <green on sha> · local <schemes built, tests N passed | no app change>
 **Your simulator check:** <specific screens/states, or "none needed">
 **Server:** <needs a connectstats_server change/deploy first — which — or "no server dependency">

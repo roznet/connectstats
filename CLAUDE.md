@@ -98,7 +98,7 @@ and `/bugreport`). One feature goes:
 4. `/process-review [pr]`, usually in the implementing session: triage the review, push
    fixes only for real blockers, max 2 rounds.
 5. `/land-pr <pr>`: the user has decided it lands. It verifies locally (CI runs no tests),
-   merges with rebase, and finishes the remaining findings directly on `master`.
+   merges with rebase, and finishes the remaining findings directly on `main`.
 6. `/release-ios` when there is something to ship.
 
 Design docs are updated in the same PR (`/sync-designs <doc path>`, scoped). These skills
@@ -106,7 +106,7 @@ start small: when a PR shows a gap (a missed check, a wrong step), fix the skill
 
 ## Git
 
-- Default branch is `master`.
+- Default branch is `main`.
 - Never commit `credentials.json`, `.env` or `*.p8`.
 - Skills live in `.claude/skills/` with a copy in `.agents/skills/`. Keep the two in sync.
   The review commands (`code-review`, `process-review`) live in `.claude/commands/`; the

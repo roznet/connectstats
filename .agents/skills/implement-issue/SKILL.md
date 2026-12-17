@@ -88,11 +88,11 @@ Detect, don't assume, and remember the answers for the brief:
 
 ## Step 2 — Branch
 
-- **Cloud:** use the session's branch, or `git checkout -b issue-<n>-<slug> origin/master`.
+- **Cloud:** use the session's branch, or `git checkout -b issue-<n>-<slug> origin/main`.
 - **Mac:** work in a worktree, never in the main checkout (other sessions share it).
   Claude worktrees (`EnterWorktree`) get `credentials.json` through `.worktreeinclude`;
   for a manual `git worktree add`, copy `ConnectStats/credentials.json` yourself. Branch
-  from `origin/master`.
+  from `origin/main`.
 - Re-check HEAD and branch before every commit.
 
 ## Step 3 — Implement
@@ -130,7 +130,7 @@ Detect, don't assume, and remember the answers for the brief:
   target's Sources phase. Mirror the target membership of a sibling file in the same
   folder. After every pbxproj edit run `python3 scripts/check_pbxproj.py` (stdlib only;
   it parses the file, checks ids and references, and lists which targets compile each
-  file added since `origin/master`). On the Mac, also `plutil -lint` it.
+  file added since `origin/main`). On the Mac, also `plutil -lint` it.
 - Keep scope to the issue. Things you notice but don't do go under "Follow-ups".
 
 ### Design docs, in the same PR
@@ -199,7 +199,7 @@ Anything you could not run is **unverified**, and the brief says so.
   alone. Write the body to a file, then:
   ```bash
   gh api repos/roznet/connectstats/pulls -f title='<title>' -f head=<branch> \
-    -f base=master -F body=@<body file> --jq '.number,.html_url'
+    -f base=main -F body=@<body file> --jq '.number,.html_url'
   ```
   `-F body=@file` reads the file; `-f` would send the literal path. Assign roznet
   (`gh api repos/roznet/connectstats/issues/<pr>/assignees -f 'assignees[]=roznet'`).

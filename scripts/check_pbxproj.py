@@ -11,7 +11,7 @@ what hand edits usually get wrong:
   - every PBXBuildFile points at an existing file reference
   - each file reference is in a group's children
   - with --expect FILE (repeatable, or the default: source files added
-    since origin/master), the file has a PBXFileReference and is compiled
+    since origin/main), the file has a PBXFileReference and is compiled
     by at least one target; the targets are printed so you can check them
 
     python3 scripts/check_pbxproj.py [--project PATH] [--base REF] [--expect FILE ...]
@@ -170,7 +170,7 @@ def added_sources(base: str) -> list[str] | None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", default=DEFAULT_PROJECT)
-    ap.add_argument("--base", default="origin/master")
+    ap.add_argument("--base", default="origin/main")
     ap.add_argument("--expect", action="append", default=None)
     args = ap.parse_args()
 
