@@ -171,8 +171,12 @@ fields computed from trackpoints overwrite the saved ones, the activity is saved
 deleted (`recomputeMinFieldsFromTrackpointsIfPending`, `GCActivity+Database.m`).
 - Per db, not an `isFirstTimeForFeature` flag: settings are app-wide, dbs are per profile.
 - The db can't tell a service min from one computed here, so a queued activity loses a
-  service-provided min in favour of the track's. Accepted: a service min is what the track
-  shows anyway, and this code only computes a min when the service sent none.
+  service-provided min in favour of the track's (which skips the last point and zeros).
+  Accepted: the two should be close, and outside this one-off repair a min from the track
+  is only stored when the service sent none.
+- If the track was cleared before the repair block ran on the worker, the row stays queued
+  for the next load.
+- FitFileExplorer doesn't compile `GCActivity+Import.m`; it has no copy of this bug.
 - Activities without a local track are never repaired until their track is loaded; rows
   for them stay in the table (harmless).
 

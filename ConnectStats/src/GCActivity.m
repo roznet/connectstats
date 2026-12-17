@@ -1247,6 +1247,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
                 }
             });
         }else{
+            // No worker only in tests, where the db belongs to the calling thread.
             [self recomputeMinFieldsFromTrackpointsIfPending];
         }
     }

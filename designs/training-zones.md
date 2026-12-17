@@ -54,7 +54,7 @@ spike arrives, and can come out empty if activities are not loaded yet (to check
    order puts manual last, after auto, unless the user also picks Manual as preferred source.
    For running and cycling HR and power, auto always exists, so a fresh edit does nothing.
 2. **Garmin and Strava sources are dead.** `GCGarminRequestHeartRateZones` is never scheduled
-   (listed as unreferenced in `swift-modernization.md`), and nothing fills `strava` (the Strava
+   (to confirm: it is imported in `GCWebConnect+Requests.m`, but no caller was found; listed as unreferenced in `swift-modernization.md`), and nothing fills `strava` (the Strava
    OAuth scope has no `profile:read_all`, which `/athlete/zones` needs). But rows saved years ago
    with source `garmin` are still in `gc_health_zones`, and `garmin` is the default preferred
    source: **a long-time user's zones are probably frozen at whatever Garmin Connect returned

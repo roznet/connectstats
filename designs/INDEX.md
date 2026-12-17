@@ -58,7 +58,7 @@ Proposal (not built): review of the statistics, time-series and graph engine in 
 
 ### training-zones
 Proposal (not built, 2026-12-17): review of how HR, power and pace zones are built today (fixed sets, dead Garmin/Strava sources, manual edits ignored by default), what the training literature uses (max HR, LTHR, FTP, critical power, VT1/VT2), and a plan for dated anchors estimated from history and from the watch's FIT zones, with a phone-first zone editor.
-Key exports: `GCHealthZoneCalculator`, `GCHealthOrganizer`, `HealthZonesScreen`, `ZoneEditorScreen`
+Key exports (existing, to be reworked): `GCHealthZoneCalculator`, `GCHealthOrganizer`, `HealthZonesScreen`, `ZoneEditorScreen`
 → Full doc: training-zones.md
 
 ## Key External Dependencies
