@@ -56,6 +56,11 @@ Key exports: `UITestFixture` (`GCUITestFixture`), `ShowcaseFixtureGenerator`, `F
 Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions recorded (2026-12-02). Power weighted by time shipped in the legacy engine (#123).
 → Full doc: stats-graphs-modernization.md
 
+### training-zones
+Proposal (not built, 2026-12-17): review of how HR, power and pace zones are built today (fixed sets, dead Garmin/Strava sources, manual edits ignored by default), what the training literature uses (max HR, LTHR, FTP, critical power, VT1/VT2), and a plan for dated anchors estimated from history and from the watch's FIT zones, with a phone-first zone editor.
+Key exports: `GCHealthZoneCalculator`, `GCHealthOrganizer`, `HealthZonesScreen`, `ZoneEditorScreen`
+→ Full doc: training-zones.md
+
 ## Key External Dependencies
 
 | Dependency | Purpose |
