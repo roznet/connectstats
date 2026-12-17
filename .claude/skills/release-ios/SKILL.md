@@ -43,7 +43,7 @@ if it is set up. Use it a few days before a release to surface problems early.
 
 ## Where to run it
 
-Prefer the **main checkout** (`~/Developer/public/connectstats`) on `master`.
+Prefer the **main checkout** (`~/Developer/public/connectstats`) on `main`.
 `ConnectStats/credentials.json` and `.env` are gitignored. Without
 `credentials.json` the build phase "Check Credentials" silently copies
 `credentials.sample.json` in and the binary ships `***` keys. `.worktreeinclude`
@@ -69,13 +69,13 @@ Report all of these as a checklist before going on. **Stop** on any marked block
 ```bash
 git fetch -q origin
 git status -sb | head -1          # must not say [behind N]
-git rev-parse HEAD origin/master  # should match
+git rev-parse HEAD origin/main  # should match
 PINNED_SHA=$(git rev-parse HEAD); echo "$PINNED_SHA"
 ```
 
-- **Behind** `origin/master`: stop; offer `git pull --ff-only`.
+- **Behind** `origin/main`: stop; offer `git pull --ff-only`.
 - **Ahead**: unpushed commits will ship. Say so and ask whether to push first.
-- Not on `master`: warn, ask whether this is intended.
+- Not on `main`: warn, ask whether this is intended.
 
 Tell the user not to pull or switch branches in this checkout until Step 7.
 
@@ -394,9 +394,9 @@ Confirm HEAD is still bump commit + notes commit (`git log --oneline -3`).
 - New marketing version: `git tag {X.Y}`
 - Build-only bump (tag exists): `git tag -f {X.Y}` — moves it to the build actually shipped
 
-Ask before `git push origin master` and `git push origin {X.Y}` (add `--force`
+Ask before `git push origin main` and `git push origin {X.Y}` (add `--force`
 for a moved tag). Pushing the bump commit may trigger Xcode Cloud if a workflow
-is set to start on `master`.
+is set to start on `main`.
 
 ## Step 7b — App Store screenshots (opt-in)
 

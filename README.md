@@ -2,14 +2,14 @@
 
 This project contains several related applications to analyse fitness data:
 
-### ![Icon](https://raw.githubusercontent.com/roznet/connectstats/master/ConnectStats/Media.xcassets/ConnectStatsNewAppIcon.appiconset/icon-76.png) ConnectStats
+### ![Icon](https://raw.githubusercontent.com/roznet/connectstats/main/ConnectStats/Media.xcassets/ConnectStatsNewAppIcon.appiconset/icon-76.png) ConnectStats
 
 [ConnectStats](https://itunes.apple.com/app/apple-store/id581697248?mt=8) is an application for iOS (iPhone or iPad) that allows display, statistics and graphs on sports activities recorded with a garmin device or strava. This application is quite mature and available on the [app store](https://itunes.apple.com/app/apple-store/id581697248?mt=8) and has a [home page](https://ro-z.net/blog/connectstats/)
 
 ConnectStats relies on a server with the implementation [here](https://github.com/roznet/connectstats_server)
 
 
-### ![Icon](https://github.com/roznet/connectstats/raw/master/FitFileExplorer/Assets.xcassets/FitExplorerIcon76.imageset/FITFileExplorerIcons76.png)  FitFileExplorer
+### ![Icon](https://github.com/roznet/connectstats/raw/main/FitFileExplorer/Assets.xcassets/FitExplorerIcon76.imageset/FITFileExplorerIcons76.png)  FitFileExplorer
 
 In addition to ConnectStats this project contains the companion app [FitFileExplorer](https://itunes.apple.com/us/app/fit-file-explorer/id1244431640?ls=1&mt=12).
 
