@@ -1,5 +1,5 @@
 ---
-description: Watch a PR for the code-review bot's comment, then triage and act on it (fix blockers & push, or recommend merge + fix-on-master)
+description: Watch a PR for the code-review bot's comment, then triage and act on it (fix blockers & push, or recommend merge + fix-on-main)
 argument-hint: "[PR number] (default: PR for current branch)"
 allowed-tools: Bash(gh:*), Bash(git:*), Bash(xcodebuild:*), Bash(xcrun:*), Read, Edit, Write, Grep, Glob
 ---
@@ -43,7 +43,7 @@ and the inline `pulls/<n>/comments` endpoint are always empty for this bot. The 
 
 **Cost model — every push = one full review round.** Two rules follow:
 1. **Only push when there's a real blocker to fix.** If the findings are cosmetic-only, do
-   *not* push — merge and fix on master.
+   *not* push — merge and fix on main.
 2. **If you're pushing anyway, batch in everything worth doing**, cosmetic fixes included.
 
 Never manually re-trigger the bot; pushing is what triggers it.
@@ -55,7 +55,7 @@ wait for nothing. Check first:
 `gh pr view <num> --json mergeable,mergeStateStatus`
 
 - `CONFLICTING` / `DIRTY` → **do not watch.** Name the conflicting files
-  (`git fetch origin master && git merge-tree --write-tree --name-only origin/master HEAD`),
+  (`git fetch origin main && git merge-tree --write-tree --name-only origin/main HEAD`),
   say the review cannot run until the conflict is resolved, and offer a rebase (wait for the
   go-ahead).
 - `UNKNOWN` → GitHub computes mergeability lazily; query again after ~30 s.
@@ -83,10 +83,10 @@ gh pr view <num> --json comments | jq -r --arg t "<head-date>" \
 Give up after ~20 min and report that no review appeared, saying whether it was a conflict
 or no run for the head commit.
 
-## Step 2 — Check for master divergence (before fixing)
+## Step 2 — Check for main divergence (before fixing)
 
-`git fetch origin master && git rev-list --left-right --count origin/master...HEAD`. If
-master has moved ahead, warn and **offer** to rebase the PR branch first. Do not auto-rebase.
+`git fetch origin main && git rev-list --left-right --count origin/main...HEAD`. If
+main has moved ahead, warn and **offer** to rebase the PR branch first. Do not auto-rebase.
 
 ## Step 3 — Triage
 
@@ -116,11 +116,11 @@ Post a short triage summary first: one line per finding with bucket + reasoning.
   doc in the same push (`/sync-designs <doc path>`, scoped, never a full sync).
 - Post a reply comment on the PR summarising what was fixed and what was deferred.
 
-**Cosmetic only → recommend landing + fix-on-master.** Don't push. Say it's ready for
-`/land-pr <num>` and list the deferred items concretely: `/land-pr` applies them on master
+**Cosmetic only → recommend landing + fix-on-main.** Don't push. Say it's ready for
+`/land-pr <num>` and list the deferred items concretely: `/land-pr` applies them on main
 after the merge.
 
-**Unsure → ask.** Present the finding: fix on the PR, or merge and fix on master?
+**Unsure → ask.** Present the finding: fix on the PR, or merge and fix on main?
 
 **Mixed** → you're pushing for the blockers anyway, so batch in every cosmetic fix worth doing.
 
