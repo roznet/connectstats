@@ -196,6 +196,9 @@ class GCTestModernSnapshots: XCTestCase {
             .environment(\.locale, Locale(identifier: "en_GB"))
             .environment(\.dynamicTypeSize, DynamicTypeSize(variant.category) ?? .large))
         host.view.backgroundColor = Theme.uiColor(.background)
+        // No safe area: whether the window gets the status bar inset depends on when the
+        // host app's scene is up, which made renders 54 pt taller in some runs.
+        host.safeAreaRegions = []
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: Self.width, height: 2_000))
         window.overrideUserInterfaceStyle = variant.style
         window.traitOverrides.preferredContentSizeCategory = variant.category
