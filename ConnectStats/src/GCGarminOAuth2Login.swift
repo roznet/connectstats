@@ -193,18 +193,36 @@ enum GCGarminOAuth2LoginError : Error {
     case invalidServerResponse
 }
 
+/// What to tell the user after a new login, one thing at most
+@objc enum GCGarminLoginNotice : Int {
+    case none
+    /// Garmin doesn't share activities: nothing arrives at all
+    case activitySharingOff
+    /// Only new activities arrive, until historical data is allowed
+    case historyPermission
+}
+
 /// What the server returns for a new login
 @objc class GCGarminOAuth2Credentials : NSObject {
     @objc let tokenId : UInt
     @objc let userId : UInt
     @objc let serverToken : String
     @objc let activityExport : Bool
+    @objc let historyPermissionNeeded : Bool
 
-    @objc init(tokenId : UInt, userId : UInt, serverToken : String, activityExport : Bool) {
+    @objc var notice : GCGarminLoginNotice {
+        if !self.activityExport {
+            return .activitySharingOff
+        }
+        return self.historyPermissionNeeded ? .historyPermission : .none
+    }
+
+    @objc init(tokenId : UInt, userId : UInt, serverToken : String, activityExport : Bool, historyPermissionNeeded : Bool) {
         self.tokenId = tokenId
         self.userId = userId
         self.serverToken = serverToken
         self.activityExport = activityExport
+        self.historyPermissionNeeded = historyPermissionNeeded
         super.init()
     }
 }
@@ -360,7 +378,8 @@ enum GCGarminOAuth2LoginError : Error {
         }else if let string = json["activity_export"] as? String {
             activityExport = !["false", "0", ""].contains(string.lowercased())
         }
-        return GCGarminOAuth2Credentials(tokenId: tokenId, userId: userId, serverToken: serverToken, activityExport: activityExport)
+        return GCGarminOAuth2Credentials(tokenId: tokenId, userId: userId, serverToken: serverToken, activityExport: activityExport,
+                                         historyPermissionNeeded: GCConnectStatsSearchJsonParser.historyPermissionNeeded(inAnswer: json))
     }
 
     //MARK: - Flow

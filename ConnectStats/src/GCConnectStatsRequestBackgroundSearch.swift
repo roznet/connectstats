@@ -164,6 +164,10 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
             RZSLog.info("finished parsing \(parser)")
             if parser.success{
                 self.addActivities(from: parser, to: GCAppGlobal.organizer())
+                if self.requestMode == .downloadAndProcess {
+                    // not from the cache, which can be old
+                    self.recordHistoryPermissionNeeded(parser.historyPermissionNeeded)
+                }
                 if self.cursor != nil && self.requestMode == .downloadAndProcess {
                     // A server without the cursor (rolled back) clears it: the next
                     // foreground sync seeds it again

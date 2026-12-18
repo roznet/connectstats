@@ -122,7 +122,31 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
     [[GCAppGlobal profile] configSet:CONFIG_CONNECTSTATS_TOKEN_ID intVal:0];
     [[GCAppGlobal profile] setPassword:@"" forService:gcServiceConnectStats];
     [[GCAppGlobal profile] serviceSuccess:gcServiceConnectStats set:false];
+    [[GCAppGlobal profile] serviceNeedsHistoryPermission:gcServiceConnectStats set:false];
     [GCAppGlobal saveSettings];
+}
+
++(void)allowHistoricalData{
+    // Garmin's page is the only place to allow it, and opens with a new login. Signing out is
+    // local to the app: neither our server nor Garmin is told.
+    RZLog(RZLogInfo, @"New Garmin login to allow historical data");
+    [GCConnectStatsRequest signout];
+    [GCAppGlobal searchRecentActivities];
+}
+
+-(void)recordHistoryPermissionNeeded:(BOOL)needed{
+    dispatch_async(dispatch_get_main_queue(), ^(){
+        GCAppProfiles * profile = [GCAppGlobal profile];
+        // signed out, or other login or profile, since the request was sent
+        if( self.tokenId == 0 || (NSInteger)self.tokenId != [profile configGetInt:CONFIG_CONNECTSTATS_TOKEN_ID defaultValue:0] ){
+            return;
+        }
+        if( [profile serviceNeedsHistoryPermission:gcServiceConnectStats] != needed ){
+            RZLog(RZLogInfo, @"Garmin historical data permission %@", needed ? @"needed" : @"no longer needed");
+            [profile serviceNeedsHistoryPermission:gcServiceConnectStats set:needed];
+            [GCAppGlobal saveSettings];
+        }
+    });
 }
 
 -(NSURLSession*)sharedSession{
@@ -236,24 +260,45 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
     [profile configSet:CONFIG_CONNECTSTATS_TOKEN stringVal:@""];
     [profile setPassword:@"" forService:gcServiceConnectStats];
     [profile serviceSuccess:gcServiceConnectStats set:YES];
+    [profile serviceNeedsHistoryPermission:gcServiceConnectStats set:credentials.historyPermissionNeeded];
 
     self.serverToken = credentials.serverToken;
     self.tokenId = credentials.tokenId;
     self.userId = credentials.userId;
     self.oauthToken = nil;
     self.oauthTokenSecret = nil;
-    RZLog(RZLogInfo, @"Successfully logged in with OAuth2 userid=%@ tokenId=%@ activityExport=%@", @(self.userId), @(self.tokenId), @(credentials.activityExport));
+    RZLog(RZLogInfo, @"Successfully logged in with OAuth2 userid=%@ tokenId=%@ activityExport=%@ historyPermissionNeeded=%@", @(self.userId), @(self.tokenId), @(credentials.activityExport), @(credentials.historyPermissionNeeded));
 
     if( profile.pushNotificationEnabled ){
         [GCConnectStatsRequestRegisterNotifications registerWithPrompt:YES];
         [[GCAppGlobal web] addRequest:RZReturnAutorelease([[GCConnectStatsRequestRegisterNotifications alloc] init])];
     }
-    if( !credentials.activityExport ){
-        [self.navigationController presentSimpleAlertWithTitle:NSLocalizedString(@"Activity Sharing is Off", @"Garmin Login")
-                                                       message:NSLocalizedString(@"Garmin Connect is not sharing your activities with ConnectStats, so no activities will arrive. To receive them, allow activity sharing for ConnectStats in Garmin Connect.", @"Garmin Login")];
+    switch( credentials.notice ){
+        case GCGarminLoginNoticeNone:
+            break;
+        case GCGarminLoginNoticeActivitySharingOff:
+            [self.navigationController presentSimpleAlertWithTitle:NSLocalizedString(@"Activity Sharing is Off", @"Garmin Login")
+                                                           message:NSLocalizedString(@"Garmin Connect is not sharing your activities with ConnectStats, so no activities will arrive. To receive them, allow activity sharing for ConnectStats in Garmin Connect.", @"Garmin Login")];
+            break;
+        case GCGarminLoginNoticeHistoryPermission:
+            [self presentHistoryPermissionAlert];
+            break;
     }
     [GCAppGlobal saveSettings];
     return true;
+}
+
+-(void)presentHistoryPermissionAlert{
+    UIAlertController * alert = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"ui.services.history.title", @"Garmin Login")
+                                                                    message:NSLocalizedString(@"ui.services.history.message", @"Garmin Login")
+                                                             preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"ui.services.history.later", @"Garmin Login") style:UIAlertActionStyleCancel handler:nil]];
+    UIAlertAction * allow = [UIAlertAction actionWithTitle:NSLocalizedString(@"ui.services.history.allow", @"Garmin Login") style:UIAlertActionStyleDefault handler:^(UIAlertAction * action){
+        [GCConnectStatsRequest allowHistoricalData];
+    }];
+    [alert addAction:allow];
+    alert.preferredAction = allow;
+    [self.navigationController presentViewController:alert animated:YES completion:nil];
 }
 
 -(void)signInConnectStatsStep{

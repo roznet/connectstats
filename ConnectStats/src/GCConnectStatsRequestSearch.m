@@ -230,6 +230,7 @@ static const NSUInteger kCursorRequestCount = 100;
                 });
 
                 [self addActivitiesFromParser:parser toOrganizer:organizer];
+                [self recordHistoryPermissionNeeded:parser.historyPermissionNeeded];
                 if( self.cursorMode ){
                     // Store the cursor once its page is registered. A server without the
                     // cursor (rolled back) clears it: the next sync seeds it again.

@@ -157,6 +157,7 @@ extern NSString * const  PROFILE_LAST_KEYCHAIN_SAVE;
 extern NSString * const  PROFILE_SERVICE_FULL_DONE;
 extern NSString * const  PROFILE_SERVICE_LAST_ANCHOR;
 extern NSString * const  PROFILE_SERVICE_CURSOR;
+extern NSString * const  PROFILE_SERVICE_HISTORY_PERMISSION;
 
 
 typedef NS_ENUM(NSUInteger, gcPeriodType) {

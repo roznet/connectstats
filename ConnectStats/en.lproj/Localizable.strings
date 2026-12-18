@@ -962,6 +962,10 @@
 "ui.services.signout" = "Sign out";
 "ui.services.signout.title" = "Sign out?";
 "ui.services.signout.message" = "Do you want to sign out of %@?";
+"ui.services.history.title" = "Past activities can't be loaded";
+"ui.services.history.message" = "Garmin is only sharing your new activities with ConnectStats. To load your last 3 months, allow access and turn on historical data on Garmin's page.";
+"ui.services.history.allow" = "Allow access";
+"ui.services.history.later" = "Not now";
 "ui.services.reload.title" = "Reload everything?";
 "ui.services.reload.message" = "This downloads your full history of activities again from every service you are signed in to.";
 "ui.services.reload.confirm" = "Download all";

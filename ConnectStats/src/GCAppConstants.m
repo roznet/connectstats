@@ -159,5 +159,6 @@ NSString * const PROFILE_LAST_KEYCHAIN_SAVE   = @"profile_last_keychain_save_";
 NSString * const PROFILE_SERVICE_FULL_DONE    = @"profile_service_full_done_";
 NSString * const PROFILE_SERVICE_LAST_ANCHOR  = @"profile_service_last_anchor_";
 NSString * const PROFILE_SERVICE_CURSOR       = @"profile_service_cursor_";
+NSString * const PROFILE_SERVICE_HISTORY_PERMISSION = @"profile_service_history_permission_";
 
 
