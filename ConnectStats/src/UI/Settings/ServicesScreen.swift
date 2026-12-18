@@ -40,6 +40,7 @@ struct ServicesScreen: View {
 
     @State private var confirmSignOut: ServicesRow?
     @State private var confirmReload = false
+    @State private var askHistoryPermission = false
     @State private var garminName = ""
     @State private var garminPassword = ""
 
@@ -96,6 +97,12 @@ struct ServicesScreen: View {
             } message: {
                 Text(L10n.string("ui.services.reload.message"))
             }
+            .alert(L10n.string("ui.services.history.title"), isPresented: $askHistoryPermission) {
+                Button(L10n.string("ui.services.history.later"), role: .cancel) {}
+                Button(L10n.string("ui.services.history.allow")) { store.allowHistoricalData() }
+            } message: {
+                Text(L10n.string("ui.services.history.message"))
+            }
     }
 
     private func header(_ kind: ServicesSection.Kind) -> some View {
@@ -123,6 +130,7 @@ struct ServicesScreen: View {
         } else {
             switch row {
             case .garminLogin: garminLoginRows
+            case .historyPermission: linkRow(title(row), value: nil) { askHistoryPermission = true }
             case .garminHelp: linkRow(title(row), value: nil, action: actions.openHelp)
             case .healthKitSource: linkRow(title(row), value: store.healthKitSource, action: actions.openHealthKitSource)
             case .forceReload: linkRow(title(row), value: nil) { confirmReload = true }

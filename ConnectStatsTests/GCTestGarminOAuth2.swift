@@ -137,13 +137,14 @@ class GCTestGarminOAuth2: XCTestCase {
         return rv
     }
 
-    private func oauth2Credentials(activityExport : Bool = true) -> GCGarminOAuth2Credentials {
-        return GCGarminOAuth2Credentials(tokenId: self.tokenId, userId: self.userId, serverToken: self.serverToken, activityExport: activityExport)
+    private func oauth2Credentials(activityExport : Bool = true, historyPermissionNeeded : Bool = false) -> GCGarminOAuth2Credentials {
+        return GCGarminOAuth2Credentials(tokenId: self.tokenId, userId: self.userId, serverToken: self.serverToken,
+                                         activityExport: activityExport, historyPermissionNeeded: historyPermissionNeeded)
     }
 
     /// As a request fresh from the store
-    private func loginWithOAuth2() throws {
-        XCTAssertTrue(GCConnectStatsRequest()!.completeOAuth2Login(self.oauth2Credentials()))
+    private func loginWithOAuth2(historyPermissionNeeded : Bool = false) throws {
+        XCTAssertTrue(GCConnectStatsRequest()!.completeOAuth2Login(self.oauth2Credentials(historyPermissionNeeded: historyPermissionNeeded)))
     }
 
     /// Same state as a user that logged in on an earlier version
@@ -252,6 +253,75 @@ class GCTestGarminOAuth2: XCTestCase {
         XCTAssertThrowsError(try parse(#"{"token_id": 1, "cs_user_id": 2, "server_token": ""}"#))
         XCTAssertThrowsError(try parse("<html>not json</html>"))
         XCTAssertThrowsError(try GCGarminOAuth2Login.credentials(data: nil, statusCode: 200))
+    }
+
+    //MARK: - Historical data permission (issue #167)
+
+    /// What the `backfill` field can look like, and whether it asks for the permission
+    private let backfillFields : [(String, Bool)] = [
+        (#", "backfill": "needs_permission""#, true),
+        ("", false),
+        (#", "backfill": "started""#, false),
+        (#", "backfill": true"#, false),
+        (#", "backfill": null"#, false),
+        (#", "backfill": {"state": "needs_permission"}"#, false),
+    ]
+
+    func testLoginAnswerHistoryPermission() throws {
+        for (field, needed) in self.backfillFields {
+            for (export, notice) in [(true, needed ? GCGarminLoginNotice.historyPermission : .none), (false, .activitySharingOff)] {
+                let json = #"{"token_id": 1, "cs_user_id": 2, "server_token": "abc", "activity_export": \#(export)\#(field)}"#
+                let credentials = try GCGarminOAuth2Login.credentials(data: Data(json.utf8), statusCode: 200)
+                XCTAssertEqual(credentials.historyPermissionNeeded, needed, json)
+                XCTAssertEqual(credentials.notice, notice, json)
+            }
+        }
+    }
+
+    func testSearchAnswerHistoryPermission() {
+        for (field, needed) in self.backfillFields {
+            let json = #"{"activityList": [], "paging": {"total": 0, "start": 0, "limit": 20, "max_activity_id": 0}\#(field)}"#
+            let parser = GCConnectStatsSearchJsonParser(data: Data(json.utf8))
+            XCTAssertTrue(parser.success, json)
+            XCTAssertTrue(parser.cursorSupported, json)
+            XCTAssertEqual(parser.historyPermissionNeeded, needed, json)
+        }
+    }
+
+    private var historyPermissionNeeded : Bool {
+        return GCAppGlobal.profile().serviceNeedsHistoryPermission(gcService.connectStats)
+    }
+
+    /// Recording happens on the main queue: let it run
+    private func record(_ needed : Bool, from request : GCConnectStatsRequest) {
+        request.recordHistoryPermissionNeeded(needed)
+        let done = self.expectation(description: "recorded")
+        DispatchQueue.main.async { done.fulfill() }
+        self.wait(for: [done], timeout: 10.0)
+    }
+
+    func testHistoryPermissionIsRememberedUntilAnAnswerWithoutIt() throws {
+        try self.loginWithOAuth2(historyPermissionNeeded: true)
+        XCTAssertTrue(self.historyPermissionNeeded)
+        XCTAssertTrue(GCModernServicesBridge.needsHistoryPermission())
+
+        let request : GCConnectStatsRequest = GCConnectStatsRequest()!
+        self.record(false, from: request)
+        XCTAssertFalse(self.historyPermissionNeeded)
+        self.record(true, from: request)
+        XCTAssertTrue(self.historyPermissionNeeded)
+
+        // an answer to a request sent before signing out doesn't bring it back
+        GCConnectStatsRequest.signout()
+        XCTAssertFalse(self.historyPermissionNeeded)
+        self.record(true, from: request)
+        XCTAssertFalse(self.historyPermissionNeeded)
+
+        // a new login says it again, or not
+        try self.loginWithOAuth2(historyPermissionNeeded: true)
+        XCTAssertTrue(self.historyPermissionNeeded)
+        try self.loginWithOAuth2()
+        XCTAssertFalse(self.historyPermissionNeeded)
     }
 
     //MARK: - Setting

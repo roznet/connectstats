@@ -417,6 +417,14 @@
     }
 }
 
++(BOOL)needsHistoryPermission{
+    return [self isSignedIn:gcModernServicesAccountConnectStats] && [[GCAppGlobal profile] serviceNeedsHistoryPermission:gcServiceConnectStats];
+}
+
++(void)allowHistoricalData{
+    [GCConnectStatsRequest allowHistoricalData];
+}
+
 #pragma mark - Garmin credentials
 
 +(NSString*)garminLoginName{

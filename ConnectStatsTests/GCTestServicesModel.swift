@@ -45,6 +45,15 @@ class GCTestServicesModel: XCTestCase {
         XCTAssertEqual(garmin, [.garminDownload, .garminSource, .notifications, .connectStatsAccount, .garminHelp])
     }
 
+    func testHistoryPermissionRow() {
+        var flags = ServicesFlags()
+        flags.historyPermission = true
+        XCTAssertFalse(ServicesModel.sections(flags)[0].rows.contains(.historyPermission), "only with the ConnectStats account")
+        flags.connectStatsAccount = true
+        XCTAssertEqual(ServicesModel.sections(flags)[0].rows,
+                       [.garminDownload, .notifications, .connectStatsAccount, .historyPermission, .garminHelp])
+    }
+
     func testDebugRowsNeedDebugMode() {
         var flags = ServicesFlags()
         flags.hasDebugKeys = true
@@ -81,6 +90,7 @@ class GCTestServicesModel: XCTestCase {
         flags.garminDownload = true
         flags.garminCredentials = true
         flags.connectStatsAccount = true
+        flags.historyPermission = true
         flags.healthKit = true
         flags.healthKitSupported = true
         let rows = ServicesModel.sections(flags).flatMap(\.rows)

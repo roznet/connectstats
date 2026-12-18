@@ -78,6 +78,10 @@ extern NSInteger kServiceNoAnchor;
 /// Cleared whenever completedFull is reset (reconnect, reload all).
 -(NSInteger)serviceCursor:(gcService)service;
 -(void)serviceCursor:(gcService)service set:(NSInteger)cursor;
+/// The service can't load past activities until the user allows it (ConnectStats: Garmin's
+/// historical data permission). As of the last answer of the server, cleared on sign out.
+-(BOOL)serviceNeedsHistoryPermission:(gcService)service;
+-(void)serviceNeedsHistoryPermission:(gcService)service set:(BOOL)needed;
 -(BOOL)profileRequireSetup;
 -(BOOL)atLeastOneService;
 -(NSUInteger)numberOfServices;
