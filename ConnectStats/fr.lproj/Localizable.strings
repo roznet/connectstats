@@ -962,6 +962,10 @@
 "ui.services.signout" = "Se déconnecter";
 "ui.services.signout.title" = "Se déconnecter ?";
 "ui.services.signout.message" = "Voulez-vous vous déconnecter de %@ ?";
+"ui.services.history.title" = "Activités passées non disponibles";
+"ui.services.history.message" = "Garmin ne partage que vos nouvelles activités avec ConnectStats. Pour charger vos 3 derniers mois, autorisez l'accès et activez les données historiques sur la page de Garmin.";
+"ui.services.history.allow" = "Autoriser l'accès";
+"ui.services.history.later" = "Plus tard";
 "ui.services.reload.title" = "Tout recharger ?";
 "ui.services.reload.message" = "Cela télécharge à nouveau tout l'historique de vos activités depuis chaque service connecté.";
 "ui.services.reload.confirm" = "Tout télécharger";

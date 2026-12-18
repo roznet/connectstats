@@ -54,6 +54,12 @@ typedef NS_ENUM(NSUInteger, gcWebConnectStatsMode) {
 // Save the result of a new OAuth 2.0 login, returns false if it could not be saved
 -(BOOL)completeOAuth2Login:(GCGarminOAuth2Credentials*)credentials;
 
+/// Remember whether the last answer asked for Garmin's historical data permission, for the
+/// settings row. Never prompts. From any thread. Ignored if the login changed meanwhile.
+-(void)recordHistoryPermissionNeeded:(BOOL)needed;
+/// "Allow access": a new Garmin login, where the user can turn on historical data.
++(void)allowHistoricalData;
+
 -(NSURLRequest*)preparedUrlRequest:(NSString*)path params:(NSDictionary*)parameters;
 
 @end

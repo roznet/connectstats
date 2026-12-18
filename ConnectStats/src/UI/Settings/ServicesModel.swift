@@ -28,7 +28,7 @@ import Foundation
 /// One row of the modern services screen.
 enum ServicesRow: Hashable {
     case garminDownload, garminSource, connectStatsConfig, debugKey, garminLogin
-    case notifications, connectStatsAccount, garminHelp
+    case notifications, connectStatsAccount, historyPermission, garminHelp
     case stravaDownload, stravaAccount
     case healthKitEnable, healthKitDaily, healthKitWorkout, healthKitSource, healthKitUnsupported
     case downloadDetails, duplicateImport, duplicateLoad, forceReload
@@ -49,12 +49,14 @@ struct ServicesFlags: Hashable {
     var garminDownload = false
     var garminCredentials = false
     var connectStatsAccount = false
+    var historyPermission = false
     var healthKit = false
     var healthKitSupported = false
 }
 
 /// The rows of the services screen, the same set the legacy `GCSettingsServicesViewController`
-/// shows (its `buildRemap`), all expanded instead of behind a tap on the service name.
+/// shows (its `buildRemap`), all expanded instead of behind a tap on the service name. Only
+/// `historyPermission` is new here.
 enum ServicesModel {
 
     static func sections(_ flags: ServicesFlags) -> [ServicesSection] {
@@ -73,6 +75,9 @@ enum ServicesModel {
         }
         if flags.connectStatsAccount {
             garmin.append(contentsOf: [.notifications, .connectStatsAccount])
+            if flags.historyPermission {
+                garmin.append(.historyPermission)
+            }
         }
         garmin.append(.garminHelp)
 
@@ -138,6 +143,7 @@ enum ServicesModel {
         case .connectStatsConfig: return "ui.services.config"
         case .debugKey: return "ui.services.debugKey"
         case .notifications: return "ui.services.notifications"
+        case .historyPermission: return "ui.services.history.title"
         case .garminHelp: return "ui.services.help"
         case .healthKitEnable: return "ui.services.healthkit.enable"
         case .healthKitDaily: return "ui.services.healthkit.daily"

@@ -47,7 +47,15 @@ NS_ASSUME_NONNULL_BEGIN
 /// `paging.max_activity_id`, in every search answer, offset ones included.
 @property (nonatomic,readonly) BOOL cursorSupported;
 
+/// The answer says `"backfill": "needs_permission"`
+@property (nonatomic,assign) BOOL historyPermissionNeeded;
+
 -(instancetype)initWithData:(NSData*)theData;
+
+/// `"backfill": "needs_permission"` at the top level of a search or login answer: past
+/// activities can't be loaded until the user allows historical data on Garmin's page.
+/// Absent, or any other value, means there is nothing to say.
++(BOOL)historyPermissionNeededInAnswer:(NSDictionary*)json NS_SWIFT_NAME(historyPermissionNeeded(inAnswer:));
 
 @end
 

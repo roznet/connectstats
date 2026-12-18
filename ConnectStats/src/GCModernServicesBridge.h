@@ -96,6 +96,11 @@ typedef NS_ENUM(NSInteger, gcModernServicesChoice) {
 /// Signs out, after the screen's confirmation.
 +(void)signOut:(gcModernServicesAccount)account NS_SWIFT_NAME(signOut(_:));
 
+/// ConnectStats only: signed in, but Garmin shares no past activities until the user allows it.
++(BOOL)needsHistoryPermission;
+/// Starts a new Garmin login, where historical data can be allowed.
++(void)allowHistoricalData;
+
 // Garmin direct credentials.
 +(NSString*)garminLoginName;
 +(NSString*)garminPassword;

@@ -246,6 +246,29 @@ Garmin retires OAuth 1.0 on 31 Dec 2026. Full plan: `designs/oauth2-migration.md
 - `garmin_client_id` comes from the same status check, saved in `CONFIG_CONNECTSTATS_GARMIN_CLIENT_ID`, because Garmin only issues it once it converts the app: a build made before that can still turn on OAuth 2.0 without a release. It isn't secret. `credentials.json` (`oauth2_client_id` under `garmin` and `garmin_dev`) is only a fallback. With neither, the app logs an error and uses OAuth 1.0 even if the setting is on.
 - The status check queued before login can't be relied on to have answered: after a connection error requests stay in the queue, and on the next sync the new check is inserted behind the left over login. `resolveUseOAuth2` therefore asks the server itself if there's no answer from the last 5 minutes, and otherwise falls back on the last saved value.
 
+### Historical Data Permission
+
+New users get their last 3 months from a server backfill, but only if they allow historical
+data on Garmin's consent page. Server contract (connectstats_server#32): a top-level
+`"backfill": "needs_permission"` in the `user_register_oauth2` answer and in every `search`
+answer. Absent or any other value means nothing to say; older servers never send it.
+
+- One reader for both answers: `GCConnectStatsSearchJsonParser historyPermissionNeededInAnswer:`.
+- **Flag**: `GCAppProfiles serviceNeedsHistoryPermission:`, per profile. Set by the login,
+  then set or cleared by each successful foreground or background search answer
+  (`recordHistoryPermissionNeeded:`, which ignores an answer to another login), cleared by
+  `signout`.
+- **Only a login prompts**, never a search: `GCGarminOAuth2Credentials.notice` picks one
+  alert at most. With `activity_export` off only that one shows, since nothing arrives at all.
+  "Not now" isn't final: while the flag is set the modern services screen has a row with the
+  same choice. The legacy screen doesn't, as it is about to be deleted.
+- **"Allow access"** (`GCConnectStatsRequest allowHistoricalData`) signs out and logs in
+  again: the one route tried on a device. `signout` is local, neither Garmin nor the server is
+  told, so a login without it should show the same Garmin page, and cancelling it would keep
+  the user signed in. Not tried yet; that method is the place to change it.
+- Once allowed, the server starts the backfill by itself. The activities have new server ids,
+  so the sync cursor picks them up whatever their date.
+
 ### Request Classes
 
 **GCConnectStatsRequestSearch** - Activity list with pagination:

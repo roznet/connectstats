@@ -85,6 +85,7 @@ final class ServicesStore {
         flags.garminDownload = GCModernServicesBridge.garminSourceEditable()
         flags.garminCredentials = GCModernServicesBridge.showsGarminCredentials()
         flags.connectStatsAccount = GCModernServicesBridge.showsConnectStatsAccount()
+        flags.historyPermission = GCModernServicesBridge.needsHistoryPermission()
         flags.healthKit = GCModernServicesBridge.showsHealthKit()
         flags.healthKitSupported = GCModernServicesBridge.healthKitSupported()
         sections = ServicesModel.sections(flags)
@@ -150,6 +151,11 @@ final class ServicesStore {
     func signOut(_ row: ServicesRow) {
         guard let account = ServicesModel.account(row) else { return }
         GCModernServicesBridge.signOut(account)
+        reload()
+    }
+
+    func allowHistoricalData() {
+        GCModernServicesBridge.allowHistoricalData()
         reload()
     }
 

@@ -66,6 +66,7 @@
                 self.success = true;
             }
             self.activities = found;
+            self.historyPermissionNeeded = [GCConnectStatsSearchJsonParser historyPermissionNeededInAnswer:json];
 
             NSDictionary * paging = json[@"paging"];
             if( [paging isKindOfClass:[NSDictionary class]] ){
@@ -82,6 +83,11 @@
         }
     }
     return self;
+}
+
++(BOOL)historyPermissionNeededInAnswer:(NSDictionary*)json{
+    id backfill = json[@"backfill"];
+    return [backfill isKindOfClass:[NSString class]] && [backfill isEqualToString:@"needs_permission"];
 }
 
 -(NSString*)description{

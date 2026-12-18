@@ -555,6 +555,12 @@ NSInteger kServiceNoAnchor = 0;
 -(void)serviceCursor:(gcService)service set:(NSInteger)cursor{
     [self configSet:[self key:PROFILE_SERVICE_CURSOR forService:service] intVal:cursor];
 }
+-(BOOL)serviceNeedsHistoryPermission:(gcService)service{
+    return [self configGetBool:[self key:PROFILE_SERVICE_HISTORY_PERMISSION forService:service] defaultValue:NO];
+}
+-(void)serviceNeedsHistoryPermission:(gcService)service set:(BOOL)needed{
+    [self configSet:[self key:PROFILE_SERVICE_HISTORY_PERMISSION forService:service] boolVal:needed];
+}
 -(NSInteger)serviceAnchor:(gcService)service{
     return [self configGetInt:[self key:PROFILE_SERVICE_LAST_ANCHOR forService:service] defaultValue:kServiceNoAnchor];
 }
