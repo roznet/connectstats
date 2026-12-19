@@ -456,8 +456,12 @@
     return [z componentsJoinedByString:@", "];
 }
 
++(BOOL)isZoneCalculatorInUse:(GCHealthZoneCalculator*)calculator{
+    return [[GCAppGlobal health] zoneCalculatorForField:calculator.field] == calculator;
+}
+
 +(GCHealthZoneCalculator*)manualZoneCalculatorFrom:(GCHealthZoneCalculator*)calculator{
-    return [GCHealthZoneCalculator manualZoneCalculatorFrom:calculator];
+    return [[GCAppGlobal health] editableCopyOfZoneCalculator:calculator] ?: [GCHealthZoneCalculator manualZoneCalculatorFrom:calculator];
 }
 
 +(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator{
@@ -465,6 +469,20 @@
         [[GCAppGlobal health] saveManualZoneCalculator:calculator];
         [GCAppGlobal saveSettings];
     }
+}
+
++(BOOL)hasManualZones:(GCHealthZoneCalculator*)calculator{
+    return [[GCAppGlobal health] zoneCalculatorForField:calculator.field andSource:gcHealthZoneSourceManual] != nil;
+}
+
++(NSString*)sourceWithoutManualZones:(GCHealthZoneCalculator*)calculator{
+    GCHealthZoneCalculator * other = [[GCAppGlobal health] zoneCalculatorWithoutManualForField:calculator.field];
+    return other ? [GCHealthZone zoneSourceDescription:other.source] : nil;
+}
+
++(void)removeManualZones:(GCHealthZoneCalculator*)calculator{
+    [[GCAppGlobal health] removeManualZonesForField:calculator.field];
+    [GCAppGlobal saveSettings];
 }
 
 +(void)refreshZones{

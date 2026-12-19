@@ -118,6 +118,7 @@ struct SettingsScreen: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("settingsRow-\(row)")
     }
 
     private func detail(_ row: SettingsRow) -> String? {

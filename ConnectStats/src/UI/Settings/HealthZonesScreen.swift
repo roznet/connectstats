@@ -27,13 +27,15 @@ import SwiftUI
 import RZUtils
 
 /// Health and zones (legacy `GCHealthViewController`): preferred source, refresh, and the
-/// zones of each source. A tap opens the zone editor on a manual copy.
+/// zones of each source, with a tick on those in use. A tap opens the zone editor on a
+/// manual copy, of the field's manual zones if there are some.
 struct HealthZonesScreen: View {
 
     struct Row: Identifiable {
         let id: String
         let title: String
         let summary: String
+        let inUse: Bool
         let calculator: GCHealthZoneCalculator
     }
 
@@ -84,6 +86,12 @@ struct HealthZonesScreen: View {
                                         .lineLimit(2)
                                 }
                                 Spacer()
+                                if row.inUse {
+                                    Image(systemName: "checkmark")
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(Theme.Color.accentInk)
+                                        .accessibilityLabel(L10n.string("ui.settings.zones.inUse"))
+                                }
                                 Image(systemName: "chevron.right")
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(Theme.Color.textSecondary)
@@ -91,6 +99,7 @@ struct HealthZonesScreen: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("zoneRow-\(source.key)-\(row.calculator.field.activityType ?? "")-\(row.calculator.field.key ?? "")")
                     }
                 }
             }
@@ -106,7 +115,8 @@ struct HealthZonesScreen: View {
         sources = GCModernSettingsBridge.zoneSourceKeys().map { key in
             let rows = GCModernSettingsBridge.zoneCalculators(forSourceKey: key).enumerated().map { index, calc in
                 Row(id: "\(key)-\(index)", title: GCModernSettingsBridge.zoneCalculatorTitle(calc),
-                    summary: GCModernSettingsBridge.zoneCalculatorSummary(calc), calculator: calc)
+                    summary: GCModernSettingsBridge.zoneCalculatorSummary(calc),
+                    inUse: GCModernSettingsBridge.isZoneCalculatorInUse(calc), calculator: calc)
             }
             return Source(key: key, name: GCModernSettingsBridge.zoneSourceDescription(key), rows: rows)
         }
@@ -122,6 +132,9 @@ struct ZoneEditorScreen: View {
 
     @State private var floors: [Double]
     @State private var showInvalid = false
+    @State private var showReset = false
+    /// Title of the reset button, nil without a saved edit to remove.
+    private let resetTitle: String?
     private let ceiling: Double
     private let unitName: String
 
@@ -132,6 +145,13 @@ struct ZoneEditorScreen: View {
         _floors = State(initialValue: zones.map(\.floor))
         ceiling = zones.map(\.ceiling).max() ?? 0
         unitName = calculator.unit()?.abbr ?? ""
+        if GCModernSettingsBridge.hasManualZones(calculator) {
+            resetTitle = GCModernSettingsBridge.sourceWithoutManualZones(calculator)
+                .map { String(format: L10n.string("ui.settings.zones.reset"), $0) }
+                ?? L10n.string("ui.settings.zones.remove")
+        } else {
+            resetTitle = nil
+        }
     }
 
     var body: some View {
@@ -143,6 +163,7 @@ struct ZoneEditorScreen: View {
                         Spacer()
                         TextField("", value: $floors[index], format: .number.precision(.fractionLength(0...1)))
                             .keyboardType(.decimalPad)
+                            .accessibilityIdentifier("zoneFloor-\(index)")
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 100)
                         Text(unitName)
@@ -154,6 +175,21 @@ struct ZoneEditorScreen: View {
             } footer: {
                 Text(L10n.string("ui.settings.zones.footer"))
             }
+            if let resetTitle {
+                Section {
+                    Button(resetTitle, role: .destructive) { showReset = true }
+                        .accessibilityIdentifier("zoneReset")
+                        .confirmationDialog(L10n.string("ui.settings.zones.reset.message"), isPresented: $showReset,
+                                            titleVisibility: .visible) {
+                            Button(resetTitle, role: .destructive) {
+                                GCModernSettingsBridge.removeManualZones(calculator)
+                                onSaved()
+                            }
+                            .accessibilityIdentifier("zoneResetConfirm")
+                            Button(L10n.string("ui.stats.cancel"), role: .cancel) {}
+                        }
+                }
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)
@@ -161,6 +197,7 @@ struct ZoneEditorScreen: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(L10n.string("ui.settings.zones.save"), action: save)
+                    .accessibilityIdentifier("zoneSave")
             }
         }
         .alert(L10n.string("ui.settings.zones.invalid"), isPresented: $showInvalid) {

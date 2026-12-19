@@ -113,7 +113,15 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
 /// The field name ("Power" when the field has none) and the zone ceilings.
 +(NSString*)zoneCalculatorTitle:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(zoneCalculatorTitle(_:));
 +(NSString*)zoneCalculatorSummary:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(zoneCalculatorSummary(_:));
+/// These zones are the ones their field uses.
++(BOOL)isZoneCalculatorInUse:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(isZoneCalculatorInUse(_:));
+/// The copy to edit, of the field's manual zones if there are some.
 +(GCHealthZoneCalculator*)manualZoneCalculatorFrom:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(manualZoneCalculator(from:));
+/// The field has an edit that can be removed.
++(BOOL)hasManualZones:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(hasManualZones(_:));
+/// Name of the source the field goes back to without its edit, nil if it has no other zones.
++(nullable NSString*)sourceWithoutManualZones:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(sourceWithoutManualZones(_:));
++(void)removeManualZones:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(removeManualZones(_:));
 /// Saves edited zones as the manual zones of their field.
 +(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(saveManualZoneCalculator(_:));
 +(void)refreshZones;
