@@ -1361,6 +1361,8 @@
 		67EE78D350DCD3CDEA24FF63 /* ActivityDetailBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91497703169EA4BA2FCF72D3 /* ActivityDetailBuilder.swift */; };
 		71C79A21480363FFECD3BF30 /* LapRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F912F1E3B8E349D343FD609 /* LapRowModel.swift */; };
 		5A7CA78B93E75F6FC7CB85D3 /* LapRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F912F1E3B8E349D343FD609 /* LapRowModel.swift */; };
+		60D4303282162CA69F227F35 /* MapPointSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FBF9F14A6FC82E7C5A35CA /* MapPointSelection.swift */; };
+		CBE33C00D2AEE6FB85982323 /* MapPointSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FBF9F14A6FC82E7C5A35CA /* MapPointSelection.swift */; };
 		06CA801AF78E9E9EE1B50679 /* ActivityMapModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */; };
 		9EA6FE269E10758F99C65D66 /* ActivityMapModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */; };
 		66EA7D8F6397E567B989AE03 /* TrackChartModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAE08AFD32D9D60F34623C5 /* TrackChartModel.swift */; };
@@ -2428,6 +2430,7 @@
 		C40D54BE77A2D51D05C220F6 /* ActivityDetailModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityDetailModel.swift; sourceTree = "<group>"; };
 		91497703169EA4BA2FCF72D3 /* ActivityDetailBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityDetailBuilder.swift; sourceTree = "<group>"; };
 		1F912F1E3B8E349D343FD609 /* LapRowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LapRowModel.swift; sourceTree = "<group>"; };
+		41FBF9F14A6FC82E7C5A35CA /* MapPointSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapPointSelection.swift; sourceTree = "<group>"; };
 		99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityMapModel.swift; sourceTree = "<group>"; };
 		9DAE08AFD32D9D60F34623C5 /* TrackChartModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackChartModel.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0141 /* TrackChartSpecBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackChartSpecBuilder.swift; sourceTree = "<group>"; };
@@ -2692,6 +2695,7 @@
 				91497703169EA4BA2FCF72D3 /* ActivityDetailBuilder.swift */,
 				1F912F1E3B8E349D343FD609 /* LapRowModel.swift */,
 				99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */,
+				41FBF9F14A6FC82E7C5A35CA /* MapPointSelection.swift */,
 				9DAE08AFD32D9D60F34623C5 /* TrackChartModel.swift */,
 				C5D11D4E2E5A4B0F9A7E0141 /* TrackChartSpecBuilder.swift */,
 				15BF0570DC49195001A20034 /* LapDetailModel.swift */,
@@ -5619,6 +5623,7 @@
 				D443A28F83680E97E4DD5CE8 /* ActivityDetailBuilder.swift in Sources */,
 				71C79A21480363FFECD3BF30 /* LapRowModel.swift in Sources */,
 				06CA801AF78E9E9EE1B50679 /* ActivityMapModel.swift in Sources */,
+				60D4303282162CA69F227F35 /* MapPointSelection.swift in Sources */,
 				66EA7D8F6397E567B989AE03 /* TrackChartModel.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0142 /* TrackChartSpecBuilder.swift in Sources */,
 				CC9558ED49E7BCAB9BBD7418 /* LapDetailModel.swift in Sources */,
@@ -6022,6 +6027,7 @@
 				67EE78D350DCD3CDEA24FF63 /* ActivityDetailBuilder.swift in Sources */,
 				5A7CA78B93E75F6FC7CB85D3 /* LapRowModel.swift in Sources */,
 				9EA6FE269E10758F99C65D66 /* ActivityMapModel.swift in Sources */,
+				CBE33C00D2AEE6FB85982323 /* MapPointSelection.swift in Sources */,
 				BC6AFCBB4E3870D72ED1CB70 /* TrackChartModel.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0143 /* TrackChartSpecBuilder.swift in Sources */,
 				6AEBBCE36B411CBD26371D51 /* LapDetailModel.swift in Sources */,

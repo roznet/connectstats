@@ -39,6 +39,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `ViewModels/ActivityDetailBuilder.swift` | `ActivityDetailInput` (read from `GCActivity`), `HealthItemSource`, `ActivityDetailBuilder` |
 | `ViewModels/LapRowModel.swift` | `LapRowModel`, `LapRowInput`, `LapRowBuilder` (relative speed bars) |
 | `ViewModels/ActivityMapModel.swift` | `ActivityMapModel`, `TrackSample`, `ActivityMapBuilder` (gradient buckets, lap markers, bounds) |
+| `ViewModels/MapPointSelection.swift` | Full map tap and fastest km/mile: `MapPointIndex` (nearest point), `PointValueSeries` (10 s values), `MapSelectionData` (card text, fastest window) |
 | `ViewModels/TrackChartModel.swift` | Chart card model and builder (provisional, see below) |
 | `Detail/ActivityMapProvider.swift` | `ActivityMapProvider` protocol, `AppleActivityMap` (MapKit for SwiftUI), bucket colours |
 | `Detail/ActivityDetailStore.swift` | `@MainActor @Observable` store: current activity, summary on main, map + chart on the worker |
@@ -352,8 +353,23 @@ an -Onone test run asserts 10x and prints the time.
   Thinning can drop short peaks, so the card is not for reading extremes (max HR, power).
 - Pushed screens (PR 1): legacy lap / swim lap and track graph through `GCModernDetailBridge` (a
   fresh `GCTrackStats`, not the inline graph's configuration). Replaced in PR 2 by `TrackGraphScreen`.
-- Not carried over yet (PR 2 or later): map tap-for-point info, lap panel, "fastest unit"
-  markers, inline graph style cycling and swipe; the list's long-press preview is still the
+- **Full map: tap a point, fastest km/mile (issue #169):** `MapReader` turns a tap into a
+  coordinate, and the provider also converts a point 44 pt away so the tolerance is a
+  fingertip at any zoom. `MapPointIndex.nearest` scans every valid trackpoint (equirectangular
+  distance, first passage wins on an out and back, as legacy); off the track clears. The card
+  shows elapsed time and recorded distance at the point and every graphable track field, the
+  colour field first, each **averaged over 10 s** around the point (legacy showed the raw
+  1-second value of the colour field only; a single GPS second of pace is noise). Pace
+  averages as speed; a stop (no value, or pace 0) and a field with no sample in the window
+  are left out, never 0. The lookup data is built once per activity on the worker, the card
+  is formatted on tap. Fastest km or mile (mile when the distance unit is miles) is a toggle
+  in the map menu, computed on the worker with the legacy `calculatedRollingLapFor:` (needs
+  `GCActivity+CalculatedLaps.h` in the bridging header); the window is a wide casing under
+  the gradient with flags at both ends and a card with its time and where it starts. The
+  point card wins over the fastest card while a point is selected. Camera does not move on
+  tap (legacy recentred).
+- Not carried over yet: map lap panel, scrubbing along the track (needs a selection binding
+  on rzutils `ChartView`), single-lap map on the lap screen, inline graph style cycling and swipe; the list's long-press preview is still the
   legacy one; detail snapshot tests.
 
 ## Track graph, lap and swim lap screens (issue #122, second PR)
