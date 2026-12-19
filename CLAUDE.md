@@ -116,6 +116,7 @@ start small: when a PR shows a gap (a missed check, a wrong step), fix the skill
 
 `/release-ios [build|patch|minor|major]` runs the pre-flight checks and tests, takes the
 next build number for the new version from App Store Connect, bumps the version,
-archives, tags and stages the version on App Store Connect. It never submits for review;
-that stays a manual press in App Store Connect. Needs `venv/` (`scripts/requirements.txt`)
+archives, tags and stages the version on App Store Connect. It never submits for review:
+that is a manual press in App Store Connect, or `asc.py submit --version X.Y --build N`, run
+only when the user asks to submit that version. Needs `venv/` (`scripts/requirements.txt`)
 and `.env` (`scripts/env.sample`).

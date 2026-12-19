@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Drive App Store Connect for an iOS release — everything *except* the submit.
+"""Drive App Store Connect for an iOS release, up to and including the submit.
 
 This automates the clicking that sits between `xcodebuild archive` and the
 "Submit for Review" button: creating the App Store version, writing the
 "What's New" text, uploading the archive, waiting for Apple to finish
 processing it, and attaching the resulting build to the version.
 
-**There is deliberately no `submit` subcommand.** Submitting to App Review is
-the one irreversible step in the chain — everything this script does can be
-edited or undone in App Store Connect afterwards, and submission cannot. The
-omission is the safety mechanism: you cannot fat-finger a submission through a
-tool that has no code path for it. Press Submit yourself, in the web UI, when
-you are happy with what `asc.py status` shows.
+**`submit` is separate and never part of `stage` or the /release-ios skill.**
+Submitting to App Review is the one step that hands control to Apple — and
+with AFTER_APPROVAL, approval ships it. Everything else here can be edited or
+undone afterwards. So `submit` runs only when the owner asks for that specific
+version to be submitted, and it must be told both numbers (`--version X.Y
+--build N`): it refuses unless the editable version, its attached build and
+its What's New all match. An agent never runs it on its own initiative.
 
 Every subcommand is **idempotent** — re-running is the expected way to correct
 a mistake:
@@ -642,6 +643,93 @@ class Asc:
                 },
             )
 
+    # --- Review submission ---
+
+    def attached_build(self, version_id: str) -> dict[str, Any] | None:
+        return self.get(f"/appStoreVersions/{version_id}/build").get("data")
+
+    def review_submissions(self, state: str) -> list[dict[str, Any]]:
+        data = self.get(
+            "/reviewSubmissions",
+            **{
+                "filter[app]": self.app_id(),
+                "filter[platform]": PLATFORM,
+                "filter[state]": state,
+            },
+        )
+        return data.get("data", [])
+
+    def submit_version(self, version_id: str) -> str:
+        """Submit one App Store version for review. Returns the submission id.
+
+        Apple's model is a review submission (a draft holding items) that is
+        then flipped to `submitted`. A draft left behind by the web UI or an
+        earlier failed run (state READY_FOR_REVIEW) is reused: Apple allows one
+        open draft per platform, so creating a second would fail.
+        """
+        drafts = self.review_submissions("READY_FOR_REVIEW")
+        if drafts:
+            submission_id = drafts[0]["id"]
+            print(f"  reusing draft review submission {submission_id}")
+        else:
+            created = self.request(
+                "POST",
+                "/reviewSubmissions",
+                body={
+                    "data": {
+                        "type": "reviewSubmissions",
+                        "attributes": {"platform": PLATFORM},
+                        "relationships": {
+                            "app": {"data": {"type": "apps", "id": self.app_id()}}
+                        },
+                    }
+                },
+            )
+            submission_id = created.get("data", {}).get("id", "<dry-run>")
+
+        items: list[dict[str, Any]] = []
+        if not self.dry_run or drafts:
+            items = self.get(
+                f"/reviewSubmissions/{submission_id}/items",
+                include="appStoreVersion",
+            ).get("data", [])
+        has_version = any(
+            (item.get("relationships", {}).get("appStoreVersion", {}).get("data") or {}).get("id")
+            == version_id
+            for item in items
+        )
+        if not has_version:
+            self.request(
+                "POST",
+                "/reviewSubmissionItems",
+                body={
+                    "data": {
+                        "type": "reviewSubmissionItems",
+                        "relationships": {
+                            "reviewSubmission": {
+                                "data": {"type": "reviewSubmissions", "id": submission_id}
+                            },
+                            "appStoreVersion": {
+                                "data": {"type": "appStoreVersions", "id": version_id}
+                            },
+                        },
+                    }
+                },
+            )
+
+        self.request(
+            "PATCH",
+            f"/reviewSubmissions/{submission_id}",
+            body={
+                "data": {
+                    "type": "reviewSubmissions",
+                    "id": submission_id,
+                    "attributes": {"submitted": True},
+                }
+            },
+        )
+        return submission_id
+
     # --- Screenshots ---
 
     def localizations(self, version_id: str) -> list[dict[str, Any]]:
@@ -989,6 +1077,62 @@ def load_locale_notes(args: argparse.Namespace) -> dict[str, str]:
     return found
 
 
+# States a version can be submitted from. Narrower than EDITABLE_STATES: an
+# INVALID_BINARY or WAITING_FOR_EXPORT_COMPLIANCE version needs fixing first.
+SUBMITTABLE_STATES = {
+    "PREPARE_FOR_SUBMISSION",
+    "READY_FOR_REVIEW",
+    "DEVELOPER_REJECTED",
+    "REJECTED",
+    "METADATA_REJECTED",
+}
+
+
+def submit_blockers(
+    *,
+    version: dict[str, Any] | None,
+    state: str,
+    attached: dict[str, Any] | None,
+    expected_build: dict[str, Any] | None,
+    localizations: list[dict[str, Any]],
+    want_version: str,
+    want_build: str,
+) -> list[str]:
+    """Every reason not to submit, empty when it is safe to.
+
+    The owner names the version and build they mean to ship; anything that
+    differs from what App Store Connect holds is a blocker, never a prompt.
+    """
+    if version is None:
+        return ["no editable version on App Store Connect — run `stage` first."]
+    problems = []
+    have = version.get("attributes", {}).get("versionString")
+    if have != want_version:
+        problems.append(f"the editable version is {have}, not {want_version}.")
+    if state not in SUBMITTABLE_STATES:
+        problems.append(f"version {have} is {state}, which cannot be submitted.")
+    if attached is None:
+        problems.append("no build is attached to the version.")
+    else:
+        number = attached.get("attributes", {}).get("version")
+        if number != want_build:
+            problems.append(f"the attached build is {number}, not {want_build}.")
+        elif expected_build is None or attached.get("id") != expected_build.get("id"):
+            problems.append(
+                f"the attached build {number} is not the {want_version} ({want_build}) build."
+            )
+        state_b = attached.get("attributes", {}).get("processingState")
+        if state_b and state_b != "VALID":
+            problems.append(f"the attached build is {state_b}, not VALID.")
+    if not localizations:
+        problems.append("the version has no localizations.")
+    for loc in localizations:
+        attrs = loc.get("attributes", {})
+        if not (attrs.get("whatsNew") or "").strip():
+            problems.append(f"What's New is empty for {attrs.get('locale')}.")
+    return problems
+
+
 def report_notes(written: list[str]) -> None:
     print(f"What's New written to: {', '.join(written)}")
     defaulted = [loc for loc in written
@@ -1046,8 +1190,8 @@ def print_status(asc: Asc) -> None:
         else:
             print(f"  what's new [{locale}]: (empty)")
 
-    print("\nSubmit for review in App Store Connect when ready — by design, "
-          "this script cannot.")
+    print("\nNot submitted. Submit in App Store Connect, or — only when the owner "
+          "asks — `asc.py submit --version X.Y --build N`.")
 
 
 # --- CLI ---------------------------------------------------------------------
@@ -1138,6 +1282,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="AFTER_APPROVAL (default) = released as soon as Apple approves",
     )
     p.add_argument("--timeout", type=int, default=60)
+    add_common(p)
+
+    p = sub.add_parser(
+        "submit",
+        help="submit the staged version for App Review — only when the owner asks",
+    )
+    p.add_argument("--version", required=True, help="marketing version you mean to ship")
+    p.add_argument("--build", required=True, help="build number you mean to ship")
     add_common(p)
 
     return parser
@@ -1271,6 +1423,41 @@ def main() -> None:
         if asc.dry_run:
             return
 
+        print()
+        print_status(asc)
+        return
+
+    if args.command == "submit":
+        for version in asc.versions(limit=5):
+            state = asc.state_of(version)
+            if state in {"WAITING_FOR_REVIEW", "IN_REVIEW"}:
+                _fail(
+                    f"version {version['attributes'].get('versionString')} is "
+                    f"already {state}. Nothing to submit."
+                )
+        editable = asc.editable_version()
+        attached = asc.attached_build(editable["id"]) if editable else None
+        problems = submit_blockers(
+            version=editable,
+            state=asc.state_of(editable) if editable else "UNKNOWN",
+            attached=attached,
+            expected_build=asc.find_build(args.version, args.build) if editable else None,
+            localizations=asc.localizations(editable["id"]) if editable else [],
+            want_version=args.version,
+            want_build=args.build,
+        )
+        if problems:
+            _fail("not submitting:\n  - " + "\n  - ".join(problems))
+        assert editable is not None  # submit_blockers reports a missing version
+
+        release = editable["attributes"].get("releaseType")
+        print(f"Submitting {args.version} ({args.build}) for App Review "
+              f"(release type {release}"
+              + (": goes live as soon as Apple approves)" if release == "AFTER_APPROVAL" else ")"))
+        submission_id = asc.submit_version(editable["id"])
+        if asc.dry_run:
+            return
+        print(f"Submitted — review submission {submission_id}.")
         print()
         print_status(asc)
         return
