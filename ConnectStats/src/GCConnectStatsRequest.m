@@ -289,6 +289,10 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
 }
 
 -(void)presentHistoryPermissionAlert{
+    if( self.navigationController == nil ){
+        RZLog(RZLogWarning, @"No navigation controller for the historical data alert, only the settings row will show it");
+        return;
+    }
     UIAlertController * alert = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"ui.services.history.title", @"Garmin Login")
                                                                     message:NSLocalizedString(@"ui.services.history.message", @"Garmin Login")
                                                              preferredStyle:UIAlertControllerStyleAlert];
