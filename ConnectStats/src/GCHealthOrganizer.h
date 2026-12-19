@@ -101,9 +101,22 @@ extern NSString * kNotifyHealthLoadNewData;
 -(void)setPreferredSourceKey:(NSString*)sourceKey;
 
 /**
+ Manual copy to edit: of the manual zones of the field if there are some, whatever source
+ the zones were opened from, so an edit is never lost by starting again from automatic.
+ */
+-(GCHealthZoneCalculator*)editableCopyOfZoneCalculator:(GCHealthZoneCalculator*)calculator;
+/**
  Save an edited copy and make manual the preferred source, so the edit applies.
  */
 -(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator;
+/**
+ Delete the manual zones of the field, which goes back to zoneCalculatorWithoutManualForField:
+ */
+-(void)removeManualZonesForField:(GCField*)field;
+/**
+ The zones the field would use without its manual zones, nil if there are none.
+ */
+-(GCHealthZoneCalculator*)zoneCalculatorWithoutManualForField:(GCField*)field;
 
 -(void)clearAllZones;
 /**

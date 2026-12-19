@@ -931,6 +931,10 @@
 "ui.settings.health.refresh" = "Refresh training zones";
 "ui.settings.zones.title" = "Zones";
 "ui.settings.zones.zone" = "Zone %ld";
+"ui.settings.zones.inUse" = "In use";
+"ui.settings.zones.reset" = "Reset to %@";
+"ui.settings.zones.reset.message" = "Your zones for this field will be deleted.";
+"ui.settings.zones.remove" = "Remove my zones";
 "ui.settings.zones.save" = "Save";
 "ui.settings.zones.footer" = "Each value is where the zone starts. The zones become your manual zones.";
 "ui.settings.zones.invalid" = "Each zone must start above the previous one";

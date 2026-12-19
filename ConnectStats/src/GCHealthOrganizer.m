@@ -292,15 +292,19 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 #pragma mark - Zones
 
 
+-(void)deleteZonesFromDbForField:(GCField*)field andSource:(gcHealthZoneSource)source{
+    if( ![self.db executeUpdate:@"DELETE FROM gc_health_zones WHERE activityType = ? AND field = ? AND source = ?",
+          field.activityType, field.key, [GCHealthZone zoneSourceToKey:source]] ){
+        RZLog(RZLogError, @"db error: %@", [self.db lastErrorMessage]);
+    }
+}
+
 -(void)saveCalculatorsToDb:(NSDictionary<NSString*,GCHealthZoneCalculator*>*)data{
     [self.db setShouldCacheStatements:YES];
     for (NSString * key in data) {
         GCHealthZoneCalculator * calc = data[key];
         // All of them: the set replaced may have more zones, or be numbered from 0 and not 1
-        if( ![self.db executeUpdate:@"DELETE FROM gc_health_zones WHERE activityType = ? AND field = ? AND source = ?",
-              calc.field.activityType, calc.field.key, [GCHealthZone zoneSourceToKey:calc.source]] ){
-            RZLog(RZLogError, @"db error: %@", [self.db lastErrorMessage]);
-        }
+        [self deleteZonesFromDbForField:calc.field andSource:calc.source];
         for (GCHealthZone * zone in calc.zones) {
             [zone saveToDb:self.db];
         }
@@ -325,6 +329,14 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
     return rv;
 }
 -(GCHealthZoneCalculator*)zoneCalculatorForField:(GCField*)field{
+    return [self zoneCalculatorForField:field ignoringKey:nil];
+}
+
+-(GCHealthZoneCalculator*)zoneCalculatorWithoutManualForField:(GCField*)field{
+    return [self zoneCalculatorForField:field ignoringKey:[GCHealthZoneCalculator keyForField:field andSource:gcHealthZoneSourceManual]];
+}
+
+-(GCHealthZoneCalculator*)zoneCalculatorForField:(GCField*)field ignoringKey:(NSString*)ignoredKey{
     GCHealthZoneCalculator * rv = nil;
 
     NSMutableArray<NSNumber*> * sourceOrder = [NSMutableArray arrayWithObject:@([GCHealthZone zoneSourceFromKey:self.preferredSourceKey])];
@@ -337,7 +349,8 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 
     for (NSNumber * sourceVal in sourceOrder) {
         gcHealthZoneSource source = [sourceVal intValue];
-        rv = (self.zones)[[GCHealthZoneCalculator keyForField:field andSource:source]];
+        NSString * key = [GCHealthZoneCalculator keyForField:field andSource:source];
+        rv = [key isEqualToString:ignoredKey] ? nil : self.zones[key];
         if (!rv) {
             rv = (self.zones)[[GCHealthZoneCalculator keyForField:[GCField fieldForKey:field.key andActivityType:GC_TYPE_ALL] andSource:source]];
         }
@@ -365,16 +378,26 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 
 -(NSString*)preferredSourceKey{
     NSString * chosen = [self chosenSourceKey];
-    if( chosen ){
+    NSString * manualKey = [GCHealthZone zoneSourceToKey:gcHealthZoneSourceManual];
+    if( chosen && ![chosen isEqualToString:manualKey] ){
         return chosen;
     }
-    BOOL hasManual = [self availableZoneCalculatorsForSource:gcHealthZoneSourceManual].count > 0;
-    return [GCHealthZone zoneSourceToKey:hasManual ? gcHealthZoneSourceManual : gcHealthZoneSourceAuto];
+    if( [self availableZoneCalculatorsForSource:gcHealthZoneSourceManual].count > 0 ){
+        return manualKey;
+    }
+    // Never chose, or manual with every edit removed: what was chosen before, or automatic
+    NSString * previous = [[GCAppGlobal profile] configHasKey:CONFIG_ZONE_PREVIOUS_SOURCE];
+    return previous.length > 0 ? previous : [GCHealthZone zoneSourceToKey:gcHealthZoneSourceAuto];
 }
 
 -(void)setPreferredSourceKey:(NSString*)sourceKey{
     [[GCAppGlobal profile] configSet:CONFIG_ZONE_CHOSEN_SOURCE stringVal:sourceKey];
     [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREVIOUS_SOURCE stringVal:@""];
+}
+
+-(GCHealthZoneCalculator*)editableCopyOfZoneCalculator:(GCHealthZoneCalculator*)calculator{
+    GCHealthZoneCalculator * existing = [self zoneCalculatorForField:calculator.field andSource:gcHealthZoneSourceManual];
+    return [GCHealthZoneCalculator manualZoneCalculatorFrom:existing ?: calculator];
 }
 
 -(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator{
@@ -394,13 +417,33 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
     [self registerZoneCalculators:@{ key : calculator }];
 }
 
+-(void)removeManualZonesForField:(GCField*)field{
+    NSMutableDictionary * zones = [NSMutableDictionary dictionaryWithDictionary:self.zones ?: @{}];
+    [zones removeObjectForKey:[GCHealthZoneCalculator keyForField:field andSource:gcHealthZoneSourceManual]];
+    self.zones = zones;
+    if( self.worker ){
+        dispatch_async(self.worker, ^(){
+            [self deleteZonesFromDbForField:field andSource:gcHealthZoneSourceManual];
+        });
+    }else{
+        [self deleteZonesFromDbForField:field andSource:gcHealthZoneSourceManual];
+    }
+}
+
 -(NSArray<NSString*>*)availableZoneCalculatorsSources{
     NSMutableDictionary * dict = [NSMutableDictionary dictionary];
     for (NSString * key in self.zones) {
         GCHealthZoneCalculator * calc = self.zones[key];
         dict[[GCHealthZone zoneSourceToKey:calc.source]] = @(1);
     }
-    return dict.allKeys;
+    // The preferred one first, then in the order they are used
+    NSMutableArray<NSString*> * rv = [NSMutableArray arrayWithCapacity:dict.count];
+    for (NSString * key in @[ self.preferredSourceKey, @"manual", @"auto", @"garmin", @"strava" ]) {
+        if( dict[key] && ![rv containsObject:key] ){
+            [rv addObject:key];
+        }
+    }
+    return rv;
 }
 -(NSArray<GCHealthZoneCalculator*>*)availableZoneCalculatorsForSource:(gcHealthZoneSource)source{
     NSMutableDictionary * dict = [NSMutableDictionary dictionary];
@@ -434,8 +477,15 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
             if( db != self.db ){
                 return; // other profile by now, it loads its own
             }
-            // Keep an edit saved while the zones were being built.
+            // An edit may have been saved or removed while the zones were being built: the
+            // manual ones in memory are right, except if nothing was loaded yet.
             NSMutableDictionary * zones = [NSMutableDictionary dictionaryWithDictionary:built];
+            for (NSString * key in built) {
+                GCHealthZoneCalculator * calc = built[key];
+                if( self.zones && calc.source == gcHealthZoneSourceManual ){
+                    [zones removeObjectForKey:key];
+                }
+            }
             for (NSString * key in self.zones) {
                 GCHealthZoneCalculator * calc = self.zones[key];
                 if( calc.source == gcHealthZoneSourceManual ){

@@ -86,4 +86,55 @@ final class SmokeUITests: ConnectStatsUITestCase {
         select(app, tab: "settings")
         waitFor(app, "settingsScreen", "the modern settings should show")
     }
+
+    /// Type a boundary and tap Save with the keypad still up: the value typed is the one
+    /// saved, and opening the zones again, from any source, shows it (PR 172).
+    @MainActor
+    func testEditZoneBoundary() {
+        let app = launchFixtureApp()
+        waitForList(app)
+        select(app, tab: "settings")
+        let health = element(app, "settingsRow-health")
+        waitFor(app, "settingsScreen", "the modern settings should show")
+        scroll(element(app, "settingsScreen"), to: health)
+        health.tap()
+
+        let running = "running-WeightedMeanHeartRate"
+        waitFor(app, "zoneRow-auto-\(running)", "the fixture's runs should give automatic heart rate zones")
+        element(app, "zoneRow-auto-\(running)").tap()
+
+        let boundary = app.textFields["zoneFloor-1"]
+        XCTAssertTrue(boundary.waitForExistence(timeout: Self.uiTimeout), "the zones should be editable")
+        let old = boundary.value as? String ?? ""
+        XCTAssertNotEqual(old, "117")
+        boundary.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        boundary.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + "117")
+        element(app, "zoneSave").tap()
+
+        waitFor(app, "zoneRow-manual-\(running)", "saving should add the manual zones")
+        for source in ["manual", "auto"] {
+            let row = element(app, "zoneRow-\(source)-\(running)")
+            scroll(app.collectionViews.firstMatch, to: row)
+            row.tap()
+            XCTAssertTrue(boundary.waitForExistence(timeout: Self.uiTimeout), "the zones should open again")
+            XCTAssertEqual(boundary.value as? String, "117", "opened from \(source)")
+            goBack(app)
+        }
+
+        // Reset that field: the edit is gone and the automatic value is back
+        element(app, "zoneRow-auto-\(running)").tap()
+        element(app, "zoneReset").tap()
+        let confirm = app.buttons["zoneResetConfirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: Self.uiTimeout), "resetting should ask first")
+        attachScreenshot(app, "zone-reset")
+        confirm.tap()
+        waitFor(app, "zoneRow-auto-\(running)", "back to the list")
+        XCTAssertTrue(element(app, "zoneRow-manual-\(running)").waitForNonExistence(timeout: Self.uiTimeout),
+                      "no manual zones left")
+        attachScreenshot(app, "zone-list")
+        element(app, "zoneRow-auto-\(running)").tap()
+        XCTAssertTrue(boundary.waitForExistence(timeout: Self.uiTimeout), "the zones should open again")
+        XCTAssertEqual(boundary.value as? String, old)
+        XCTAssertFalse(element(app, "zoneReset").exists, "nothing to reset")
+    }
 }

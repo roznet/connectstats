@@ -223,6 +223,67 @@
     XCTAssertEqual([health zoneCalculatorForField:cycling].source, gcHealthZoneSourceAuto);
 }
 
+/// Opened again from the automatic zones, the edit is there, and it is a copy.
+-(void)testEditStartsFromExistingEdit{
+    GCHealthOrganizer * health = [self emptyHealthWithWorker:nil];
+    GCField * running = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_RUNNING];
+    GCHealthZoneCalculator * automatic = [self calculatorFor:running source:gcHealthZoneSourceAuto];
+    [health registerZoneCalculators:@{ automatic.key : automatic }];
+
+    GCHealthZoneCalculator * edit = [health editableCopyOfZoneCalculator:automatic];
+    XCTAssertEqual(edit.source, gcHealthZoneSourceManual);
+    XCTAssertEqual(edit.zones[1].floor, 120.);
+    edit.zones[1].floor = 125.;
+    [health saveManualZoneCalculator:edit];
+
+    GCHealthZoneCalculator * again = [health editableCopyOfZoneCalculator:automatic];
+    XCTAssertEqual(again.zones[1].floor, 125.);
+    again.zones[1].floor = 130.;
+    XCTAssertEqual([health zoneCalculatorForField:running].zones[1].floor, 125., @"not changed before saving");
+    XCTAssertEqual(automatic.zones[1].floor, 120.);
+
+    NSArray * sources = @[ @"manual", @"auto" ];
+    XCTAssertEqualObjects([health availableZoneCalculatorsSources], sources);
+    [health setPreferredSourceKey:@"auto"];
+    sources = @[ @"auto", @"manual" ];
+    XCTAssertEqualObjects([health availableZoneCalculatorsSources], sources, @"preferred first");
+}
+
+/// Removing the edit of one field leaves the others, also after a reload.
+-(void)testRemoveManualZones{
+    GCHealthOrganizer * health = [self emptyHealthWithWorker:nil];
+    GCField * running = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_RUNNING];
+    GCField * cycling = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_CYCLING];
+    health.zones = @{};
+    for (GCField * field in @[ running, cycling ]) {
+        GCHealthZoneCalculator * calc = [self calculatorFor:field source:gcHealthZoneSourceAuto];
+        [health registerZoneCalculators:@{ calc.key : calc }];
+        [health saveManualZoneCalculator:[health editableCopyOfZoneCalculator:calc]];
+    }
+    XCTAssertEqual([health zoneCalculatorWithoutManualForField:running].source, gcHealthZoneSourceAuto);
+    [health removeManualZonesForField:running];
+    XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceAuto);
+    XCTAssertEqual([health zoneCalculatorForField:cycling].source, gcHealthZoneSourceManual);
+    XCTAssertEqualObjects(health.preferredSourceKey, @"manual", @"cycling still has an edit");
+
+    GCHealthOrganizer * reloaded = [[[GCHealthOrganizer alloc] initTestModeWithDb:health.db andThread:nil] autorelease];
+    XCTAssertNil([reloaded zoneCalculatorForField:running andSource:gcHealthZoneSourceManual]);
+    XCTAssertNotNil([reloaded zoneCalculatorForField:cycling andSource:gcHealthZoneSourceManual]);
+
+    [health removeManualZonesForField:cycling];
+    XCTAssertEqualObjects(health.preferredSourceKey, @"auto", @"no edit left to prefer");
+
+    // With garmin chosen before the edit, that is what it goes back to
+    GCHealthZoneCalculator * garmin = [self calculatorFor:running source:gcHealthZoneSourceGarmin];
+    [health registerZoneCalculators:@{ garmin.key : garmin }];
+    [health setPreferredSourceKey:@"garmin"];
+    [health saveManualZoneCalculator:[health editableCopyOfZoneCalculator:garmin]];
+    XCTAssertEqual([health zoneCalculatorWithoutManualForField:running].source, gcHealthZoneSourceGarmin);
+    [health removeManualZonesForField:running];
+    XCTAssertEqualObjects(health.preferredSourceKey, @"garmin");
+    XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceGarmin);
+}
+
 /// An edit saved by an older version, which ignored it, applies if no source was chosen.
 -(void)testZoneSourceOldManualEdit{
     GCHealthOrganizer * health = [self emptyHealthWithWorker:nil];
