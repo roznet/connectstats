@@ -1,0 +1,7 @@
+- Zones d'entraînement : vos modifications s'appliquent désormais partout, et chaque mesure peut être remise en automatique
+- Zones automatiques améliorées : la fréquence cardiaque ignore une erreur isolée du capteur, et la puissance se base sur votre FTP. Le temps par zone peut changer pour les activités passées
+- Carte : touchez le tracé pour voir vos valeurs à cet endroit, et affichez votre km ou mile le plus rapide
+- Natation : Swolf, mouvements par longueur et nombre de longueurs pour les séances Garmin, et type de nage pour chaque intervalle
+- Synchronisation plus fiable : les activités arrivées en retard ne sont plus oubliées
+- Garmin : si vos activités passées ne peuvent pas être chargées, l'application peut désormais demander l'autorisation nécessaire
+- Correction de valeurs minimales parfois affichées à la moitié de la valeur réelle. Les activités passées sont corrigées à leur ouverture
