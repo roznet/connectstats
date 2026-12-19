@@ -204,8 +204,8 @@ git diff {last_tag}..HEAD -- ConnectStats/src | grep -E '^\+.*(print\(|NSLog\(|T
 ### 2g — Unit tests (blocking)
 
 The `ConnectStats` scheme's test action runs `ConnectStatsXCTests` (the UI tests are
-a separate scheme, 2g-bis): 109 tests, ~55 s on the MacBook with warm DerivedData
-(2026-11-21); a cold build takes several minutes, so run it with
+a separate scheme, 2g-bis): 345 tests, ~1 min on the MacBook with warm DerivedData
+(2026-12-19); a cold build takes several minutes, so run it with
 `run_in_background: true`:
 
 ```bash
@@ -220,7 +220,7 @@ xcrun xcresulttool get test-results summary --path "$R"
 
 Read `totalTestCount` / `failedTests` from the summary rather than trusting
 `** TEST SUCCEEDED **`: a run that executes zero tests also "succeeds". Expect
-about 109. Run the tests **signed**, without `CODE_SIGNING_ALLOWED=NO`: the
+at least 345. Run the tests **signed**, without `CODE_SIGNING_ALLOWED=NO`: the
 profile tests use the keychain and fail with `OSStatus -34018` in an unsigned
 build.
 
@@ -228,22 +228,38 @@ build.
 gone; use a job/scratch dir if `$CLAUDE_JOB_DIR` is unset.) On failure, stop and
 show the failing tests. Retry once on a simulator-boot flake before calling it real.
 
+**Finish this run before building the UI test scheme.** Both schemes build the same
+`ConnectStats.app`, and building `ConnectStatsUITests` removes the unit test bundle from
+it. Building both first and then running the unit tests with `test-without-building` fails
+with "Failed to create a bundle instance … ConnectStatsXCTests.xctest" (one "test", one
+failure, 2026-12-19). That error is the build order, not the code: run the command above again.
+
 ### 2g-bis — UI smoke tests (blocking)
 
 The `ConnectStatsUITests` scheme runs the modern UI journeys on the invented showcase
 fixture (`designs/ui-testing.md`): list, detail, map, track graph, laps, stats, calendar
-and settings. Several minutes, so `run_in_background: true`. Run it on
-one iPhone and the iPad (the iPad layout is the split view):
+and settings. Run it on one iPhone and the iPad (the iPad layout is the split view).
+Start it once 2g has finished: one build, then both simulators at the same time (about
+2.5 min, `run_in_background: true`):
 
 ```bash
-for D in 'iPhone 17' 'iPad Pro 13-inch (M5)'; do
-  R="$CLAUDE_JOB_DIR/tmp/release-ui-$(echo $D | tr -cd 'A-Za-z0-9').xcresult"; rm -rf "$R"
-  xcodebuild test -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
-    -destination "platform=iOS Simulator,name=$D" -resultBundlePath "$R" \
-    > "$R.log" 2>&1; echo "$D rc=$?"
+LOG="$CLAUDE_JOB_DIR/tmp/release-ui-build.log"
+ui() {  # device
+  R="$CLAUDE_JOB_DIR/tmp/release-ui-$(echo $1 | tr -cd 'A-Za-z0-9').xcresult"; rm -rf "$R"
+  xcodebuild test-without-building -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
+    -destination "platform=iOS Simulator,name=$1" -resultBundlePath "$R" \
+    > "$R.log" 2>&1; echo "$1 rc=$?"
   xcrun xcresulttool get test-results summary --path "$R"
-done
+}
+if xcodebuild build-for-testing -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
+    -destination 'platform=iOS Simulator,name=iPhone 17' > "$LOG" 2>&1; then
+  (ui 'iPhone 17') & (ui 'iPad Pro 13-inch (M5)') & wait
+else
+  echo "UI test build failed"; grep 'error:' "$LOG" | sort -u | head -20
+fi
 ```
+
+Expect 8 tests on each: 7 passed, 1 skipped.
 
 The store journey (`ScreenshotUITests`) is skipped here; it runs only from
 `scripts/ios_screenshots.py`. On failure, read the failing step's message and the
@@ -286,6 +302,14 @@ Then:
 python3 scripts/bump_version.py --build {NEXT_BUILD} [--marketing {X.Y}]
 git add ConnectStats.xcodeproj/project.pbxproj
 git commit -m "Bump version to {X.Y} (build {N}) for App Store release"
+```
+
+If the notes (Step 6) are already approved, commit them now, after the bump and before
+archiving. Then pin what is being archived:
+
+```bash
+RELEASE_SHA=$(git rev-parse HEAD); echo "$RELEASE_SHA"
+git log --oneline "$PINNED_SHA..$RELEASE_SHA"   # only the bump, and the notes if approved
 ```
 
 Commit **before** archiving so the archive corresponds to a real commit. If HEAD
@@ -333,11 +357,13 @@ run in the background.
 /usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleVersion" "$ARCHIVE_PATH/Info.plist"
 /usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleIdentifier" "$ARCHIVE_PATH/Info.plist"
 git status --porcelain -- ConnectStats ConnectStats.xcodeproj
-[ "$(git rev-parse HEAD~1)" = "$PINNED_SHA" ] && echo "parent is pinned commit"
+[ "$(git rev-parse HEAD)" = "$RELEASE_SHA" ] && echo "HEAD is the archived commit"
+git log --oneline "$PINNED_SHA..HEAD"   # only the bump, and the notes if committed first
 ```
 
 Version, build and `net.ro-z.connectstats` must match Step 3; the tree must be
-clean and HEAD's parent the pinned commit. Otherwise delete the archive and
+clean, and HEAD the commit pinned in Step 3 with nothing but the bump and notes on top of
+the tested commit. Otherwise delete the archive and
 start over from the pre-flight — the binary may mix sources from two commits.
 
 Then check what actually went into the app (blocking):
@@ -355,6 +381,10 @@ archive is **Apple Development**, which is expected. The upload in Step 8
 re-signs it for distribution with the App Store Connect key.
 
 ## Step 6 — Release notes
+
+Draft these while the Step 2 tests run, so the approval doesn't hold up the release. Ask
+about the French version and the screenshots (Step 7b) in the same message. Don't commit
+anything until the tests are done and the bump is committed.
 
 Find the previous version tag. Tags are the plain marketing version (`9.0`,
 `8.0.1`, `7.3` — no prefix):
