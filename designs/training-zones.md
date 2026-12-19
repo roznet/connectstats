@@ -1,7 +1,7 @@
 # Training zones (heart rate and power)
 
-Status: proposal, 2026-12-17. Nothing here is implemented yet. Review of how zones are built
-today, what the training literature does, and a plan for zones that follow the athlete's
+Status: proposal, 2026-12-17, checked against code and FIT samples 2026-12-19. Step 1 of the plan
+(§6) is implemented (#171, see §2.1); the rest is not. Review of how zones were built before it, what the training literature does, and a plan for zones that follow the athlete's
 history, with a modern editor sized for a phone.
 
 ## 1. Summary
@@ -20,7 +20,36 @@ user, from the watch (the FIT file records the zones it used), and from estimato
 user's history. When an estimator finds a better value, the app **suggests** it; it never moves
 the zones silently.
 
-## 2. How zones are built today
+## 2. How zones are built
+
+### 2.1 Since step 1 (#171)
+
+In `GCHealthOrganizer`, shared by the modern and legacy settings:
+
+- **Lookup order:** the chosen source, the source chosen before an edit switched to Manual, then
+  manual, auto, garmin, strava. Garmin and Strava rows are last because nothing updates them, but
+  stay selectable. They have no date, so they can't be dropped by age.
+- **What counts as a choice:** `CONFIG_ZONE_CHOSEN_SOURCE`. The old key
+  `CONFIG_ZONE_PREFERRED_SOURCE` can't tell: `configGetString:defaultValue:` saves the default it
+  returns, so nearly every user has `garmin` there without having chosen it. `garmin` in the old key
+  is therefore ignored (a user who did choose it must choose again); other values are kept. Always
+  go through `preferredSourceKey` / `setPreferredSourceKey:`.
+- **Saving an edit** (`saveManualZoneCalculator:`) makes Manual the choice and remembers the
+  previous one, so fields without a manual copy don't change source.
+- **Refresh** (`forceZoneRefresh`) rebuilds on the worker and swaps on the main thread.
+- **Auto HR:** same percentages of max HR, but the max is the third-highest activity max of the last
+  6 months (second from 5 activities, highest below that), so one glitch doesn't move the zones.
+- **Auto power:** Coggan's 7 zones on FTP = 95 % of the best 20 min, from the monthly best rolling
+  curves of the last 6 months, else the all-time curve. No 20 min effort: no auto power zones. A
+  fallback to max power would be a plausible wrong number. Used for running too, where the same
+  bands are only an approximation until schemes exist (§4.2).
+- The derived curves must load before the health organizer, at launch and on a profile switch.
+- **`zoneIndex` is not a position:** Garmin zones are numbered from 0, automatic ones and their manual
+  copies from 1. Use the place in `calculator.zones`. Laps by zone used the number and were one zone
+  off with automatic zones. Don't renumber: saved rows are keyed by it.
+- Auto zones are not saved, and new activities only count after a relaunch or a refresh.
+
+### 2.2 Before step 1
 
 Code: `GCHealthZone`, `GCHealthZoneCalculator`, `GCHealthOrganizer` (zones section),
 `GCGarminHeartRateZoneParser`, `GCGarminRequestHeartRateZones`, modern UI
@@ -35,7 +64,7 @@ Code: `GCHealthZone`, `GCHealthZoneCalculator`, `GCHealthOrganizer` (zones secti
 - Users: time in zone graph (`TrackGraphSource.zones`), lap by zone
   (`GCActivityAutoLapChoices`), track field choices.
 
-### Automatic zones (`addDefaultZoneCalculatorFromHistoryTo:`)
+#### Automatic zones (`addDefaultZoneCalculatorFromHistoryTo:`)
 
 | Field | How | Problem |
 |---|---|---|
@@ -48,13 +77,13 @@ Code: `GCHealthZone`, `GCHealthZoneCalculator`, `GCHealthOrganizer` (zones secti
 Auto zones are recomputed in memory at each load and not saved, so they shift silently when a new
 spike arrives, and can come out empty if activities are not loaded yet (to check on device).
 
-### Findings (bugs, to confirm on the Mac)
+#### Findings (confirmed in the code, fixed by step 1 except 4)
 
 1. **Manual edits are ignored by default.** The editor saves a `manual` copy, but the lookup
    order puts manual last, after auto, unless the user also picks Manual as preferred source.
    For running and cycling HR and power, auto always exists, so a fresh edit does nothing.
 2. **Garmin and Strava sources are dead.** `GCGarminRequestHeartRateZones` is never scheduled
-   (to confirm: it is imported in `GCWebConnect+Requests.m`, but no caller was found; listed as unreferenced in `swift-modernization.md`), and nothing fills `strava` (the Strava
+   (imported in `GCWebConnect+Requests.m`, but nothing calls it), and nothing fills `strava` (the Strava
    OAuth scope has no `profile:read_all`, which `/athlete/zones` needs). But rows saved years ago
    with source `garmin` are still in `gc_health_zones`, and `garmin` is the default preferred
    source: **a long-time user's zones are probably frozen at whatever Garmin Connect returned
@@ -149,11 +178,17 @@ track field choices keep working. Add `zoneCalculatorForField:date:`; the old me
 ### 4.3 Where anchors come from
 
 1. **Manual.** The user sets a value, optionally from a date ("my LTHR is 168 since 1 Sep").
-2. **Device, from the FIT file.** Garmin activity FIT files usually carry a `zones_target`
-   message: max HR, threshold HR, FTP, and whether the watch used % max, % HRR or % LTHR. Many
-   also carry `hr_zone` / `power_zone` messages with the exact boundaries. This is a free,
-   dated history of what the watch believed, activity by activity, back to the first FIT file.
-   Nobody reads it today (FitFileParser decodes it; the app and the server ignore it).
+2. **Device, from the FIT file.** Read the `time_in_zone` message whose `reference_mesg` is the
+   activity's `session`: max, resting and threshold HR, FTP, the scheme (`hr_calc_type`,
+   `pwr_calc_type`) and the exact boundaries. **Not `zones_target`**: in our samples (2018 to 2023)
+   it contradicts `time_in_zone` in the same file, e.g. max HR 172 with threshold 180 where
+   `time_in_zone` has 203 and 180. `hr_zone` / `power_zone` messages don't occur in the samples, and
+   files before 2018 have no `time_in_zone`. Zero means not set. The scheme is per sport: in the same
+   week the watch used % LTHR for running and % max for cycling.
+   This is a free, dated history of what the watch believed, activity by activity. Nobody reads it
+   today. The app's default `.fast` parse has no `time_in_zone`; it needs `.generic`. The server's
+   `fitjson` has it, but `fit_extract` stores only the first session, so past activities need the
+   stored files reprocessed (same work as connectstats_server#3).
    Two ways in: the app reads it when it parses a downloaded FIT file, or the server extracts it
    at ingestion and adds optional fields to the activity JSON (backward compatible: old builds
    ignore unknown keys). Server-side is better: it also feeds the MCP track.
@@ -166,8 +201,11 @@ track field choices keep working. Add `zoneCalculatorForField:date:`; the old me
      (Friel's test, found in races and hard runs instead of a dedicated test). Only from
      activities where HR rises in step with pace or power, to skip heat and drift days.
    - *Critical power / FTP:* fit the 2-parameter CP model to the mean-maximal power at about
-     3, 5, 12 and 20 min over the last 90 days. The app already keeps monthly best rolling curves
-     (`GCDerivedOrganizer`, `gcDerivedTypeBestRolling`), which are exactly this input. FTP shown
+     3, 5, 12 and 20 min over the last 90 days. The monthly best rolling curves
+     (`GCDerivedOrganizer`, `gcDerivedTypeBestRolling`) have a point every
+     `CONFIG_CRITICAL_CALC_UNIT` seconds, so all four. The standard grid
+     (`standardSerieSampleForXUnit:`) used per activity and for the history has 2, 5, 10, 15 and
+     20 min only: fit on those, or extend it and rebuild. FTP shown
      as CP-derived, with the classic 0.95 x best 20 min as a cross-check.
    - *Threshold pace (critical speed):* the same model on best rolling speed, for runners
      without power.
@@ -235,19 +273,16 @@ accept invalid input and only complain on save.
 creates the dated anchor. Default: from today.
 
 Per-sport vs shared: HR zones default to one set for all sports (as Garmin's "default"), with
-a "Different for cycling" toggle. Power and pace are per sport by nature.
+a "Different for cycling" toggle, on when the watch's own zones differ by sport (§4.3). Power and pace are per sport by nature.
 
 ## 6. Plan
 
 Coarse issues, each shippable on its own:
 
-1. **Fix today's zones** (small, can ship now): manual beats auto in the lookup (or saving a
-   manual copy sets the preferred source), ignore `garmin` / `strava` rows older than a cutoff or
-   offer to clear them, fix Refresh reloading zones, robust max HR (sustained peak, not single
-   sample), and power zones from best 20 min x 0.95 instead of max power.
+1. **Fix today's zones**: done in #171, see §2.1.
 2. **Anchors and schemes model** in the shared Swift package, with golden tests on invented
    fixtures; `zoneCalculatorForField:date:`; migration of existing manual zones to Custom.
-3. **Device anchors from FIT** (`zones_target`, `hr_zone`, `power_zone`): server extraction and
+3. **Device anchors from FIT** (`time_in_zone`): server extraction and
    optional activity JSON fields, app import. Needs a server PR and an app PR.
 4. **Estimators and suggestions** (max HR, threshold HR, CP/FTP, critical speed).
 5. **Zones screen and custom editor** (Section 5), replacing `HealthZonesScreen` and
@@ -265,5 +300,4 @@ Coarse issues, each shippable on its own:
 - Z4. Default schemes: % max HR (familiar, what Garmin shows) or % threshold HR (better
   physiology, needs a threshold)? Proposed: % threshold HR when a threshold anchor exists, else
   % max HR.
-- Z5. Is fix 1 worth shipping in the classic code before the rest, given the modern settings are
-  live?
+- Z5. Settled 2026-12-19: fix 1 ships first, and old Garmin zones rank below Auto.
