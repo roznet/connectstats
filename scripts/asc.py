@@ -693,12 +693,16 @@ class Asc:
                 f"/reviewSubmissions/{submission_id}/items",
                 include="appStoreVersion",
             ).get("data", [])
-        has_version = any(
+        held = [
             (item.get("relationships", {}).get("appStoreVersion", {}).get("data") or {}).get("id")
-            == version_id
             for item in items
-        )
-        if not has_version:
+        ]
+        if any(item_version != version_id for item_version in held):
+            _fail(
+                f"not submitting: the draft review submission {submission_id} also holds "
+                "something other than this version. Remove it in App Store Connect first."
+            )
+        if not held:
             self.request(
                 "POST",
                 "/reviewSubmissionItems",
@@ -1122,7 +1126,7 @@ def submit_blockers(
                 f"the attached build {number} is not the {want_version} ({want_build}) build."
             )
         state_b = attached.get("attributes", {}).get("processingState")
-        if state_b and state_b != "VALID":
+        if state_b != "VALID":
             problems.append(f"the attached build is {state_b}, not VALID.")
     if not localizations:
         problems.append("the version has no localizations.")
