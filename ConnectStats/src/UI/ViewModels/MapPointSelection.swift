@@ -330,15 +330,24 @@ extension MapSelectionData {
     /// (`calculatedRollingLapFor:match:compare:`). Off the main thread.
     func makeFastest(activity: GCActivity, formatter: MetricFormatter) -> FastestWindow? {
         guard distanceUnit != nil, let start = activity.trackpoints?.first?.time else { return nil }
-        // [before the window, the window, after the window]; the window starts at its time
-        // and the one after starts where it ends.
+        // Usually [before the window, the window, after the window]; one legacy error path
+        // returns only [the window, after the window]. Either way the window is the
+        // second to last lap, starting at its time, and the last one starts where it ends.
         let laps: [GCLap]? = activity.calculatedRollingLap(for: fastestMeters,
                                                            match: activity.matchDistanceBlockEqual(),
                                                            compare: activity.compareSpeedBlock())
-        guard let laps = laps, laps.count >= 3, let windowStart = laps[1].time, let windowEnd = laps[2].time else { return nil }
-        return fastest(start: windowStart.timeIntervalSince(start),
-                       end: windowEnd.timeIntervalSince(start),
-                       duration: laps[1].elapsed,
-                       formatter: formatter)
+        guard let laps = laps, laps.count >= 2,
+              let windowStart = laps[laps.count - 2].time, let windowEnd = laps[laps.count - 1].time else {
+            RZSLog.info("no fastest \(fastestMeters) m window for \(activity.activityId)")
+            return nil
+        }
+        let window = fastest(start: windowStart.timeIntervalSince(start),
+                             end: windowEnd.timeIntervalSince(start),
+                             duration: laps[laps.count - 2].elapsed,
+                             formatter: formatter)
+        if window == nil {
+            RZSLog.info("empty fastest \(fastestMeters) m window for \(activity.activityId)")
+        }
+        return window
     }
 }
