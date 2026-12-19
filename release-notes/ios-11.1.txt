@@ -1,0 +1,7 @@
+- Training zones: your edits now apply everywhere, and each field can be reset to automatic
+- Better automatic heart rate zones, which ignore a single sensor glitch, and power zones based on your FTP. Time in zone may change for past activities
+- Map: tap the track to see your values at that point, and highlight your fastest km or mile
+- Swimming: Swolf, strokes per length and number of lengths for Garmin swims, and the stroke for each lap
+- More reliable sync: activities that arrive late are no longer missed
+- Garmin: if your past activities can't be loaded, the app can now ask for the permission it needs
+- Fixed minimum values that could show as half the real value. Past activities are corrected when you open them
