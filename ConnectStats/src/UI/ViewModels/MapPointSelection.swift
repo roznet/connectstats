@@ -26,6 +26,7 @@
 import Foundation
 import CoreLocation
 import RZUtils
+import RZUtilsSwift
 
 // The full map's tap-a-point and fastest km/mile (`designs/ui-modern-foundation.md`, "Full
 // map: tap a point, fastest km/mile"; issue #169). The legacy equivalents are
