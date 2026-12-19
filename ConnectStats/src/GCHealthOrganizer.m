@@ -392,7 +392,7 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 
 -(void)setPreferredSourceKey:(NSString*)sourceKey{
     [[GCAppGlobal profile] configSet:CONFIG_ZONE_CHOSEN_SOURCE stringVal:sourceKey];
-    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREVIOUS_SOURCE stringVal:@""];
+    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREVIOUS_SOURCE stringVal:nil]; // removes it
 }
 
 -(GCHealthZoneCalculator*)editableCopyOfZoneCalculator:(GCHealthZoneCalculator*)calculator{
@@ -407,6 +407,7 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
     }
     NSString * manualKey = [GCHealthZone zoneSourceToKey:gcHealthZoneSourceManual];
     // The choice is for all fields: those without a manual copy must keep the source they had.
+    // garmin in the old key is not a choice (chosenSourceKey), so on purpose it isn't remembered.
     NSString * chosen = [self chosenSourceKey];
     if( ![chosen isEqualToString:manualKey] ){
         [self setPreferredSourceKey:manualKey];
@@ -475,7 +476,7 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
         // Replaced on the main thread, where the screens read them.
         dispatch_async(dispatch_get_main_queue(), ^(){
             if( db != self.db ){
-                return; // other profile by now, it loads its own
+                return; // a profile switch opens another db (updateForNewProfile) and loads its own zones
             }
             // An edit may have been saved or removed while the zones were being built: the
             // manual ones in memory are right, except if nothing was loaded yet.
@@ -562,6 +563,8 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
         if( point.x_data >= 20.*60. ){
             if( point.x_data <= 21.*60. && point.y_data > 0. ){
                 rv = [curve.unit convertDouble:point.y_data toUnit:[GCUnit watt]];
+            }else{
+                RZLog(RZLogWarning, @"%@ no power at 20 minutes, next point %.0f W at %.0f s", derivedSerie.key, point.y_data, point.x_data);
             }
             break;
         }
