@@ -214,7 +214,7 @@
         }
     }else{
         NSArray< GCHealthZoneCalculator*>*calcs = [self calculatorsForSection:indexPath.section];
-        GCHealthZoneCalculator * manual = [GCHealthZoneCalculator manualZoneCalculatorFrom:calcs[indexPath.row]];
+        GCHealthZoneCalculator * manual = [[GCAppGlobal health] editableCopyOfZoneCalculator:calcs[indexPath.row]];
         GCHealthZonesViewController * vc = [[[GCHealthZonesViewController alloc] initWithZone:manual] autorelease];
         [self.navigationController pushViewController:vc animated:YES];
     }

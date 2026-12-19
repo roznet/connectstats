@@ -36,6 +36,11 @@ In `GCHealthOrganizer`, shared by the modern and legacy settings:
   go through `preferredSourceKey` / `setPreferredSourceKey:`.
 - **Saving an edit** (`saveManualZoneCalculator:`) makes Manual the choice and remembers the
   previous one, so fields without a manual copy don't change source.
+- **Opening zones to edit** (`editableCopyOfZoneCalculator:`) starts from the field's manual zones if
+  there are some, whatever row was tapped. The list puts the source in use first and ticks the zones
+  each field really uses.
+- **Reset** in the editor (`removeManualZonesForField:`) deletes the field's manual zones; it goes back
+  to the source chosen before, else automatic. With no edit left, the preferred source does too.
 - **Refresh** (`forceZoneRefresh`) rebuilds on the worker and swaps on the main thread.
 - **Auto HR:** same percentages of max HR, but the max is the third-highest activity max of the last
   6 months (second from 5 activities, highest below that), so one glitch doesn't move the zones.
