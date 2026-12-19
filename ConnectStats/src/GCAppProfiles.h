@@ -75,7 +75,8 @@ extern NSInteger kServiceNoAnchor;
 -(NSInteger)serviceAnchor:(gcService)service;
 -(void)serviceAnchor:(gcService)service set:(NSInteger)anchor;
 /// Sync cursor: the highest server id synced (ConnectStats `activity_id`), 0 when none.
-/// Cleared whenever completedFull is reset (reconnect, reload all).
+/// Cleared whenever completedFull is reset (reload all). Signing out keeps it: what the
+/// server adds later has higher ids.
 -(NSInteger)serviceCursor:(gcService)service;
 -(void)serviceCursor:(gcService)service set:(NSInteger)cursor;
 /// The service can't load past activities until the user allows it (ConnectStats: Garmin's

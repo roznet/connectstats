@@ -310,8 +310,9 @@ stops at the first page of 20 known activities and never sees those.
 - **Cursor**: `GCAppProfiles serviceCursor:` for ConnectStats, the last
   `paging.max_activity_id` stored (never the highest id of the list: the server re-sends
   multisport children with lower ids, and rows without json still move it). Cleared with
-  `serviceCompletedFull:set:NO` (reconnect, reload all) and when a cursor answer has no
-  `max_activity_id` (server rolled back). When none is stored, the first cursor request
+  `serviceCompletedFull:set:NO` (reload all) and when a cursor answer has no
+  `max_activity_id` (server rolled back). Signing out keeps it: a new login is the same
+  server user, and what arrives later has higher ids. When none is stored, the first cursor request
   starts after the highest ConnectStats server id in the organizer
   (`cursorSeedForOrganizer:`): a lower bound of what the app has, so at worst it re-reads
   some known activities.
