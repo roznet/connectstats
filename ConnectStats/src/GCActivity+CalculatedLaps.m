@@ -422,7 +422,7 @@ typedef  NS_ENUM(NSUInteger, gcSkiLapType){
     for (NSUInteger i=0; i<n; i++) {
         GCLapCompound * lap = [[[GCLapCompound alloc] init] autorelease];
         GCHealthZone * zone = (zoneCalc.zones)[i];
-        lap.label = [NSString stringWithFormat:@"Zone %ld: %.0f-%.0f",(long)zone.zoneIndex+1, zone.floor, zone.ceiling ];
+        lap.label = [NSString stringWithFormat:@"Zone %ld: %.0f-%.0f",(long)i+1, zone.floor, zone.ceiling ];
         [rv addObject:lap ];
     }
 
@@ -434,13 +434,15 @@ typedef  NS_ENUM(NSUInteger, gcSkiLapType){
         GCNumberWithUnit * val = [to numberWithUnitForField:zoneCalc.field inActivity:self];
         GCHealthZone * zone = [zoneCalc zoneForNumber:val];
 
-        NSUInteger zoneIdx = zone.zoneIndex;
+        // Position, not zoneIndex: automatic zones and their manual copies are numbered from 1
+        NSUInteger zoneIdx = zone ? [zoneCalc.zones indexOfObjectIdenticalTo:zone] : 0;
 
-        if (idx > 0) {
-            GCLapCompound * lap = zoneIdx < rv.count ? rv[zoneIdx] : rv.lastObject;
-            if (lastZoneLap == nil) {
-                lastZoneLap = lap;
-            }
+        GCLapCompound * lap = zoneIdx < rv.count ? rv[zoneIdx] : rv.lastObject;
+        if (idx == 0) {
+            // The first interval belongs to the zone it starts in, as the others
+            lastZoneIdx = zoneIdx;
+            lastZoneLap = lap;
+        }else{
 
             GCTrackPoint * from = trackpointsCache[(idx-1)];
             if (lastZoneIdx != zoneIdx) {

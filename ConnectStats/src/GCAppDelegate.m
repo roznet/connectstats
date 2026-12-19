@@ -723,8 +723,9 @@ void checkVersion(void){
         }
         [self setupFieldCache];
         [_organizer updateForNewProfile];
-        [_health updateForNewProfile];
+        // Before health: the automatic power zones come from the derived curves.
         [_derived updateForNewProfile];
+        [_health updateForNewProfile];
         [self saveSettings];
         [[NSNotificationCenter defaultCenter] postNotificationName:KalDataSourceChangedNotification object:self];
         [_web servicesResetLogin];

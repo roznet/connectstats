@@ -69,7 +69,12 @@ extern NSString * const  CONFIG_MAIN_ACTIVITY_TYPE_ONLY;
 extern NSString * const  CONFIG_POWER_CURVE_LOG_SCALE;
 extern NSString * const  CONFIG_LANGUAGE_SETTING;
 extern NSString * const  CONFIG_ZONE_GRAPH_HORIZONTAL;
+/// Old key: its default, garmin, was saved on first read, so garmin there is not a choice.
 extern NSString * const  CONFIG_ZONE_PREFERRED_SOURCE;
+/// Source the user chose for the zones; only set by a choice.
+extern NSString * const  CONFIG_ZONE_CHOSEN_SOURCE;
+/// Source chosen before saving an edit moved the choice to manual.
+extern NSString * const  CONFIG_ZONE_PREVIOUS_SOURCE;
 extern NSString * const  CONFIG_WIFI_DOWNLOAD_DETAILS;
 extern NSString * const  CONFIG_SKIN_NAME;
 extern NSString * const  CONFIG_SHOW_PHOTOS;

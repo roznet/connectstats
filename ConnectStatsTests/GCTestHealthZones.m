@@ -7,6 +7,9 @@
 //
 
 #import <XCTest/XCTest.h>
+#import "GCTestCase.h"
+#import "GCDerivedOrganizer.h"
+#import "GCDerivedDataSerie.h"
 #import "GCHealthOrganizer.h"
 #import "GCGarminUserJsonParser.h"
 #import "GCHealthZoneCalculator.h"
@@ -14,7 +17,7 @@
 #import "GCTestsHelper.h"
 #import "GCAppGlobal.h"
 
-@interface GCTestHealthZones : XCTestCase
+@interface GCTestHealthZones : GCTestCase
 @property (nonatomic,retain) GCTestsHelper * helper;
 @end
 
@@ -63,6 +66,8 @@
     for (NSString * key in parser.data) {
         XCTAssertNil(health.zones[key], @"Should start without %@", key);
     }
+    // Garmin rows are only used first if chosen
+    [health setPreferredSourceKey:@"garmin"];
     [health registerZoneCalculators:parser.data];
     XCTAssertTrue(parser.success, @"JsonParser Success");
     GCHealthZoneCalculator * calculator = nil;
@@ -105,7 +110,7 @@
     GCField * runningHr = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_RUNNING];
     GCNumberWithUnit * nu = [GCNumberWithUnit numberWithUnitName:@"bpm" andValue:140.];
 
-    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:@"garmin"];
+    [health setPreferredSourceKey:@"garmin"];
     GCHealthZoneCalculator * chosen = [health zoneCalculatorForField:runningHr];
     XCTAssertEqual(chosen.source, gcHealthZoneSourceGarmin );
     
@@ -121,14 +126,14 @@
     
     // Now Register Manual and switch to that
     [health registerZoneCalculators:@{ [GCHealthZoneCalculator keyForField:runningHr andSource:manual.source]: manual}];
-    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:@"manual"];
+    [health setPreferredSourceKey:@"manual"];
     chosen = [health zoneCalculatorForField:runningHr];
     XCTAssertEqual(chosen.source, gcHealthZoneSourceManual );
     idx = [chosen zoneForNumber:nu].zoneIndex;
     XCTAssertEqual(idx, 2);
 
     // Back to grmin, should be original zone
-    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:@"garmin"];
+    [health setPreferredSourceKey:@"garmin"];
     chosen = [health zoneCalculatorForField:runningHr];
     XCTAssertEqual(chosen.source, gcHealthZoneSourceGarmin );
     idx = [chosen zoneForNumber:nu].zoneIndex;
@@ -157,6 +162,190 @@
         }
         expectedIndex++;
     }
+}
+
+#pragma mark - Source order
+
+-(GCHealthOrganizer*)emptyHealthWithWorker:(dispatch_queue_t)worker{
+    [RZFileOrganizer removeEditableFile:@"test_health_sources.db"];
+    FMDatabase * db = [FMDatabase databaseWithPath:[RZFileOrganizer writeableFilePath:@"test_health_sources.db"]];
+    [db open];
+    [GCHealthOrganizer ensureDbStructure:db];
+    GCHealthOrganizer * rv = [[[GCHealthOrganizer alloc] initTestModeWithDb:db andThread:nil] autorelease];
+    rv.worker = worker;
+    for (NSString * key in @[ CONFIG_ZONE_PREFERRED_SOURCE, CONFIG_ZONE_CHOSEN_SOURCE, CONFIG_ZONE_PREVIOUS_SOURCE ]) {
+        [[GCAppGlobal profile] configSet:key stringVal:@""];
+    }
+    return rv;
+}
+
+-(GCHealthZoneCalculator*)calculatorFor:(GCField*)field source:(gcHealthZoneSource)source{
+    return [GCHealthZoneCalculator zoneCalculatorForValues:@[ @100, @120, @140, @160 ] inUnit:[GCUnit bpm] withNames:@[]
+                                                     field:field forSource:source];
+}
+
+-(void)testZoneSourceOrder{
+    GCHealthOrganizer * health = [self emptyHealthWithWorker:nil];
+    GCField * running = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_RUNNING];
+    GCField * cycling = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_CYCLING];
+    health.zones = @{};
+    for (GCField * field in @[ running, cycling ]) {
+        for (NSNumber * source in @[ @(gcHealthZoneSourceGarmin), @(gcHealthZoneSourceAuto) ]) {
+            GCHealthZoneCalculator * calc = [self calculatorFor:field source:source.intValue];
+            [health registerZoneCalculators:@{ calc.key : calc }];
+        }
+    }
+    // Never chose: garmin in the old key was the default saved on first read, not a choice
+    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:@"garmin"];
+    XCTAssertEqualObjects(health.preferredSourceKey, @"auto");
+    XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceAuto);
+    // Anything else there was chosen
+    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:@"strava"];
+    XCTAssertEqualObjects(health.preferredSourceKey, @"strava");
+
+    // Still selectable
+    [health setPreferredSourceKey:@"garmin"];
+    XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceGarmin);
+
+    // Saving an edit applies it, and the other fields keep the source that was chosen
+    GCHealthZoneCalculator * manual = [GCHealthZoneCalculator manualZoneCalculatorFrom:[health zoneCalculatorForField:running]];
+    [health saveManualZoneCalculator:manual];
+    XCTAssertEqualObjects(health.preferredSourceKey, @"manual");
+    XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceManual);
+    XCTAssertEqual([health zoneCalculatorForField:cycling].source, gcHealthZoneSourceGarmin);
+    // A second save doesn't forget it
+    [health saveManualZoneCalculator:manual];
+    XCTAssertEqual([health zoneCalculatorForField:cycling].source, gcHealthZoneSourceGarmin);
+
+    // A new choice replaces both
+    [health setPreferredSourceKey:@"auto"];
+    XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceAuto);
+    XCTAssertEqual([health zoneCalculatorForField:cycling].source, gcHealthZoneSourceAuto);
+}
+
+/// An edit saved by an older version, which ignored it, applies if no source was chosen.
+-(void)testZoneSourceOldManualEdit{
+    GCHealthOrganizer * health = [self emptyHealthWithWorker:nil];
+    GCField * running = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_RUNNING];
+    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:@"garmin"];
+    health.zones = @{};
+    for (NSNumber * source in @[ @(gcHealthZoneSourceGarmin), @(gcHealthZoneSourceAuto), @(gcHealthZoneSourceManual) ]) {
+        GCHealthZoneCalculator * calc = [self calculatorFor:running source:source.intValue];
+        [health registerZoneCalculators:@{ calc.key : calc }];
+    }
+    XCTAssertEqualObjects(health.preferredSourceKey, @"manual");
+    XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceManual);
+}
+
+/// A manual set replaces the one before entirely, also with fewer zones numbered differently.
+-(void)testManualZonesReplaced{
+    GCHealthOrganizer * health = [self emptyHealthWithWorker:nil];
+    GCField * running = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_RUNNING];
+    GCHealthZoneCalculator * fromZero = [GCHealthZoneCalculator zoneCalculatorForValues:@[ @90, @100, @120, @140, @160 ] inUnit:[GCUnit bpm] withNames:@[]
+                                                                                  field:running forSource:gcHealthZoneSourceGarmin];
+    GCHealthZoneCalculator * fromOne = [GCHealthOrganizer autoZoneCalculatorForField:running anchor:200. percentages:@[ @0.5, @0.75, @1.0 ]];
+    for (GCHealthZoneCalculator * calc in @[ fromZero, fromOne ]) {
+        [health saveManualZoneCalculator:[GCHealthZoneCalculator manualZoneCalculatorFrom:calc]];
+    }
+    [health forceZoneRefresh];
+    GCHealthOrganizer * reloaded = [[[GCHealthOrganizer alloc] initTestModeWithDb:health.db andThread:nil] autorelease];
+    GCHealthZoneCalculator * manual = [reloaded zoneCalculatorForField:running andSource:gcHealthZoneSourceManual];
+    XCTAssertEqual(manual.zones.count, 2);
+    XCTAssertEqual(manual.zones[0].floor, 100.);
+    XCTAssertEqual(manual.zones[1].floor, 150.);
+}
+
+#pragma mark - Refresh
+
+-(void)testZoneRefreshRebuilds{
+    for (id worker in @[ [NSNull null], dispatch_queue_create("test.zones", DISPATCH_QUEUE_SERIAL) ]) {
+        GCHealthOrganizer * health = [self emptyHealthWithWorker:[worker isEqual:[NSNull null]] ? nil : worker];
+        GCField * running = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:GC_TYPE_RUNNING];
+        GCHealthZoneCalculator * garmin = [self calculatorFor:running source:gcHealthZoneSourceGarmin];
+        [health registerZoneCalculators:@{ garmin.key : garmin }];
+
+        [self expectationForNotification:kNotifySettingsChange object:nil handler:nil];
+        [health forceZoneRefresh];
+        // Saved while the worker rebuilds
+        GCHealthZoneCalculator * manual = [GCHealthZoneCalculator manualZoneCalculatorFrom:garmin];
+        [health saveManualZoneCalculator:manual];
+        [self waitForExpectationsWithTimeout:10. handler:nil];
+
+        XCTAssertNotNil(health.zones[garmin.key], @"from the database");
+        XCTAssertNotNil(health.zones[manual.key], @"edit kept");
+        GCField * day = [GCField fieldForFlag:gcFieldFlagCadence andActivityType:GC_TYPE_DAY];
+        XCTAssertNotNil([health zoneCalculatorForField:day andSource:gcHealthZoneSourceAuto], @"automatic zones rebuilt");
+        if( health.worker ){
+            dispatch_sync(health.worker, ^(){}); // saves done before the next database
+        }
+    }
+}
+
+#pragma mark - Automatic zones
+
+-(double)anchorMaxFor:(NSArray<NSNumber*>*)values{
+    GCStatsDataSerie * serie = [[[GCStatsDataSerie alloc] init] autorelease];
+    double x = 0.;
+    for (NSNumber * value in values) {
+        [serie addDataPointWithX:x++ andY:value.doubleValue];
+    }
+    return [GCHealthOrganizer anchorMaxFromActivityMaximums:serie];
+}
+
+-(void)testAnchorMaxIgnoresGlitch{
+    XCTAssertEqual([self anchorMaxFor:@[]], 0.);
+    XCTAssertEqual([self anchorMaxFor:(@[ @0, @0 ])], 0.);
+    XCTAssertEqual([self anchorMaxFor:(@[ @170, @180, @160, @175 ])], 180., @"4: the highest");
+    XCTAssertEqual([self anchorMaxFor:(@[ @170, @215, @160, @175, @180 ])], 180., @"5: second");
+    XCTAssertEqual([self anchorMaxFor:(@[ @170, @215, @160, @175, @180, @0, @0, @0, @0, @0 ])], 180., @"zeros don't count");
+    XCTAssertEqual([self anchorMaxFor:(@[ @170, @215, @160, @175, @180, @182, @185, @165, @150, @155 ])], 182., @"10: third");
+}
+
+-(void)testAutoZonesFromAnchor{
+    GCField * power = [GCField fieldForFlag:gcFieldFlagPower andActivityType:GC_TYPE_CYCLING];
+    NSArray * pcts = @[ @0., @0.55, @1.05, @2. ];
+    XCTAssertNil([GCHealthOrganizer autoZoneCalculatorForField:power anchor:0. percentages:pcts]);
+    GCHealthZoneCalculator * calc = [GCHealthOrganizer autoZoneCalculatorForField:power anchor:200. percentages:pcts];
+    XCTAssertEqual(calc.zones.count, 3);
+    XCTAssertEqual(calc.source, gcHealthZoneSourceAuto);
+    XCTAssertEqualWithAccuracy(calc.zones[1].floor, 110., 1e-9);
+    XCTAssertEqualWithAccuracy(calc.zones[1].ceiling, 210., 1e-9);
+    // Above the top zone's ceiling is still the top zone
+    XCTAssertEqual([calc zoneForNumber:[GCNumberWithUnit numberWithUnit:[GCUnit watt] andValue:900.]].zoneIndex, 3);
+}
+
+-(void)addCurveOf:(double)watts minutes:(double)minutes period:(gcDerivedPeriod)period date:(NSDate*)date to:(GCDerivedOrganizer*)derived{
+    GCField * power = [GCField fieldForFlag:gcFieldFlagPower andActivityType:GC_TYPE_CYCLING];
+    GCStatsDataSerie * serie = [[[GCStatsDataSerie alloc] init] autorelease];
+    // Decreasing, with the given power at exactly 20 minutes
+    for (double x=0.; x<=minutes*60.; x+=10.) {
+        [serie addDataPointWithX:x andY:watts + (1200.-x)/10.];
+    }
+    GCStatsDataSerieWithUnit * curve = [GCStatsDataSerieWithUnit dataSerieWithUnit:[GCUnit watt] xUnit:[GCUnit second] andSerie:serie];
+    [[derived derivedDataSerie:gcDerivedTypeBestRolling field:power period:period forDate:date] operate:gcStatsOperandMax with:curve from:nil];
+}
+
+-(void)testFunctionalThresholdPower{
+    GCField * power = [GCField fieldForFlag:gcFieldFlagPower andActivityType:GC_TYPE_CYCLING];
+    GCField * runningPower = [GCField fieldForFlag:gcFieldFlagPower andActivityType:GC_TYPE_RUNNING];
+    GCDerivedOrganizer * derived = [self createEmptyDerived:@"derived_test_ftp"];
+    NSDate * last = [NSDate dateForRFC3339DateTimeString:@"2026-08-31T10:00:00.000Z"];
+
+    XCTAssertEqual([GCHealthOrganizer functionalThresholdPowerForField:power inDerived:derived to:last], 0., @"no curve");
+    // Only 15 minutes: a sprint doesn't count
+    [self addCurveOf:400. minutes:15. period:gcDerivedPeriodMonth date:last to:derived];
+    XCTAssertEqual([GCHealthOrganizer functionalThresholdPowerForField:power inDerived:derived to:last], 0., @"curve too short");
+    // All time if nothing recent
+    [self addCurveOf:300. minutes:60. period:gcDerivedPeriodAll date:nil to:derived];
+    [self addCurveOf:300. minutes:60. period:gcDerivedPeriodMonth date:[NSDate dateForRFC3339DateTimeString:@"2025-12-10T10:00:00.000Z"] to:derived];
+    XCTAssertEqualWithAccuracy([GCHealthOrganizer functionalThresholdPowerForField:power inDerived:derived to:last], 285., 1e-6);
+    // The best of the last months, including a short one (February) seen from the 31st
+    [self addCurveOf:220. minutes:30. period:gcDerivedPeriodMonth date:[NSDate dateForRFC3339DateTimeString:@"2026-06-10T10:00:00.000Z"] to:derived];
+    XCTAssertEqualWithAccuracy([GCHealthOrganizer functionalThresholdPowerForField:power inDerived:derived to:last], 209., 1e-6);
+    [self addCurveOf:240. minutes:20. period:gcDerivedPeriodMonth date:[NSDate dateForRFC3339DateTimeString:@"2026-02-10T10:00:00.000Z"] to:derived];
+    XCTAssertEqualWithAccuracy([GCHealthOrganizer functionalThresholdPowerForField:power inDerived:derived to:last], 228., 1e-6);
+
+    XCTAssertEqual([GCHealthOrganizer functionalThresholdPowerForField:runningPower inDerived:derived to:last], 0., @"per sport");
 }
 
 @end
