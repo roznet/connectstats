@@ -45,9 +45,8 @@ class GCHealthZonesViewController: UIViewController, RZMultiSliderControlDelegat
     }
 
     @objc func saveButton(){
-        if let key = self.healthZoneCalc.key {
-            let dict = [ key : self.healthZoneCalc ]
-            GCAppGlobal.health().registerZoneCalculators(dict);
+        if self.healthZoneCalc.key != nil {
+            GCAppGlobal.health().saveManualZoneCalculator(self.healthZoneCalc)
             GCAppGlobal.saveSettings(); // force refresh/notify setting change
             _ = self.navigationController?.popViewController(animated: true);
         }

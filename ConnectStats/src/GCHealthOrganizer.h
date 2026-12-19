@@ -30,6 +30,7 @@
 #import "GCHealthZone.h"
 
 @class GCHealthZoneCalculator;
+@class GCDerivedOrganizer;
 
 extern NSString * kNotifyHealthLoadComplete;
 extern NSString * kNotifyHealthLoadNewData;
@@ -41,7 +42,6 @@ extern NSString * kNotifyHealthLoadNewData;
 @property (nonatomic,retain) FMDatabase * db;
 @property (nonatomic,retain) NSArray * sleepBlocks;
 @property (nonatomic,retain) dispatch_queue_t worker;
-@property (nonatomic,assign) gcHealthZoneSource preferredSource;
 
 -(instancetype)init;
 -(GCHealthOrganizer*)initWithDb:(FMDatabase*)db andThread:(dispatch_queue_t)thread NS_DESIGNATED_INITIALIZER;
@@ -74,7 +74,8 @@ extern NSString * kNotifyHealthLoadNewData;
 
 /**
  Find zone calculator for field. Will try matching type or ALL type
- and use first preferred source
+ and use first preferred source, then manual, auto, and last the old garmin and
+ strava rows, which nothing updates any more.
  */
 -(GCHealthZoneCalculator*)zoneCalculatorForField:(GCField*)field;
 
@@ -93,8 +94,42 @@ extern NSString * kNotifyHealthLoadNewData;
 -(BOOL)hasHealthData;
 -(BOOL)hasZoneData;
 
+/**
+ Source the user chose, or if they never did: manual if there are manual zones, else auto.
+ */
+-(NSString*)preferredSourceKey;
+-(void)setPreferredSourceKey:(NSString*)sourceKey;
+
+/**
+ Save an edited copy and make manual the preferred source, so the edit applies.
+ */
+-(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator;
+
 -(void)clearAllZones;
+/**
+ Rebuild the zones from the database and the history, then notify kNotifySettingsChange
+ */
 -(void)forceZoneRefresh;
+
+#pragma mark Automatic zones
+
+/**
+ Maximum to anchor zones on, from the maximum of each activity: third highest from 10
+ activities, second from 5, else the highest, so one sensor glitch doesn't move the zones.
+ 0 if there are no values.
+ */
++(double)anchorMaxFromActivityMaximums:(GCStatsDataSerie*)serie;
+/**
+ 95% of the best 20 minutes power over the 6 months to date, or else of all time.
+ 0 if there is no 20 minutes effort.
+ */
++(double)functionalThresholdPowerForField:(GCField*)field inDerived:(GCDerivedOrganizer*)derived to:(NSDate*)date;
+/**
+ One zone between each consecutive percentages of the anchor, nil if the anchor is not positive
+ */
++(GCHealthZoneCalculator*)autoZoneCalculatorForField:(GCField*)field
+                                               anchor:(double)anchor
+                                          percentages:(NSArray<NSNumber*>*)pcts;
 
 //-(void)defaultZoneCalculatorFromHistory;
 -(void)addDefaultZoneCalculatorTo:(NSMutableDictionary*)dict;

@@ -424,11 +424,11 @@
 }
 
 +(NSString*)preferredZoneSourceKey{
-    return [[GCAppGlobal profile] configGetString:CONFIG_ZONE_PREFERRED_SOURCE defaultValue:@"garmin"];
+    return [[GCAppGlobal health] preferredSourceKey] ?: @"auto";
 }
 
 +(void)setPreferredZoneSourceKey:(NSString*)sourceKey{
-    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:sourceKey];
+    [[GCAppGlobal health] setPreferredSourceKey:sourceKey];
     [GCAppGlobal saveSettings];
 }
 
@@ -461,9 +461,8 @@
 }
 
 +(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator{
-    NSString * key = calculator.key;
-    if (key) {
-        [[GCAppGlobal health] registerZoneCalculators:@{ key : calculator }];
+    if (calculator.key) {
+        [[GCAppGlobal health] saveManualZoneCalculator:calculator];
         [GCAppGlobal saveSettings];
     }
 }

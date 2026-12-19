@@ -436,25 +436,33 @@
     
     XCTAssertGreaterThan(act.trackpoints.count, 1);
     
-    GCTrackStats * trackStats = [[GCTrackStats alloc] init];
-    trackStats.activity = act;
-    
     GCField * hrField = [GCField fieldForFlag:gcFieldFlagWeightedMeanHeartRate andActivityType:act.activityType];
     
-    GCTrackFieldChoiceHolder * holder = [GCTrackFieldChoiceHolder trackFieldChoice:hrField zone:[health zoneCalculatorForField:hrField]];
-    [holder setupTrackStats:trackStats];
-    
-    NSArray * laps = [act compoundLapForZoneCalculator:[health zoneCalculatorForField:hrField]];
-    GCStatsDataSerie * serie = trackStats.data.serie;
-    
-    XCTAssertEqual(laps.count, serie.count, @"Serie and Lap count matched");
-    
-    for (NSUInteger i=0; i<MIN(laps.count,serie.count); i++) {
-        GCLap * lap = laps[i];
-        GCStatsDataPoint * point = [serie dataPointAtIndex:i];
-        XCTAssertEqualWithAccuracy(point.y_data, lap.elapsed, 1.e-5);
+    // Garmin zones are numbered from 0, automatic ones from 1: the laps must not depend on it
+    GCHealthZoneCalculator * garmin = [health zoneCalculatorForField:hrField andSource:gcHealthZoneSourceGarmin];
+    GCHealthZoneCalculator * automatic = [GCHealthOrganizer autoZoneCalculatorForField:hrField anchor:190.
+                                                                           percentages:@[ @0.5, @0.6, @0.7, @0.8, @0.9, @1.0 ]];
+    XCTAssertNotNil(garmin);
+    for (GCHealthZoneCalculator * calculator in @[ garmin, automatic ]) {
+        GCTrackStats * trackStats = [[[GCTrackStats alloc] init] autorelease];
+        trackStats.activity = act;
+        GCTrackFieldChoiceHolder * holder = [GCTrackFieldChoiceHolder trackFieldChoice:hrField zone:calculator];
+        [holder setupTrackStats:trackStats];
+
+        NSArray * laps = [act compoundLapForZoneCalculator:calculator];
+        GCStatsDataSerie * serie = trackStats.data.serie;
+
+        XCTAssertEqual(laps.count, serie.count, @"Serie and Lap count matched");
+
+        for (NSUInteger i=0; i<MIN(laps.count,serie.count); i++) {
+            GCLap * lap = laps[i];
+            GCStatsDataPoint * point = [serie dataPointAtIndex:i];
+            XCTAssertEqualWithAccuracy(point.y_data, lap.elapsed, 1.e-5, @"%@ zone %@", calculator, @(i));
+            NSString * prefix = [NSString stringWithFormat:@"Zone %d:", (int)i+1];
+            XCTAssertTrue([lap.label hasPrefix:prefix], @"%@", lap.label);
+        }
     }
-    
+
     [t1 close];
 
 }
