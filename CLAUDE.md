@@ -32,7 +32,7 @@ Pick a simulator that exists (`xcrun simctl list devices available`).
 xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStats \
   -destination 'generic/platform=iOS Simulator' build
 xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStats \
-  -destination 'platform=iOS Simulator,name=iPhone 17' test     # ~109 tests
+  -destination 'platform=iOS Simulator,name=iPhone 17' test     # ~345 tests
 xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
   -destination 'platform=iOS Simulator,name=iPhone 17' test     # UI journeys, minutes
 xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
