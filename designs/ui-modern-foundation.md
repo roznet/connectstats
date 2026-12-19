@@ -356,16 +356,17 @@ an -Onone test run asserts 10x and prints the time.
 - **Full map: tap a point, fastest km/mile (issue #169):** `MapReader` turns a tap into a
   coordinate, and the provider also converts a point 44 pt away so the tolerance is a
   fingertip at any zoom. `MapPointIndex.nearest` scans every valid trackpoint (equirectangular
-  distance, first passage wins on an out and back, as legacy); off the track clears. The card
+  distance; on an out and back the closest passage wins, the first on a tie); off the track clears. The card
   shows elapsed time and recorded distance at the point and every graphable track field, the
   colour field first, each **averaged over 10 s** around the point (legacy showed the raw
   1-second value of the colour field only; a single GPS second of pace is noise). Pace
-  averages as speed; a stop (no value, or pace 0) and a field with no sample in the window
+  averages as speed (a mean over samples, so approximate for irregular recording); a stop (no value, or pace 0) and a field with no sample in the window
   are left out, never 0. The lookup data is built once per activity on the worker, the card
   is formatted on tap. Fastest km or mile (mile when the distance unit is miles) is a toggle
   in the map menu, computed on the worker with the legacy `calculatedRollingLapFor:` (needs
   `GCActivity+CalculatedLaps.h` in the bridging header); the window is a wide casing under
-  the gradient with flags at both ends and a card with its time and where it starts. The
+  the gradient with flags at both ends and a card with its time and where it starts
+  ("not available" when the activity is too short). The
   point card wins over the fastest card while a point is selected. Camera does not move on
   tap (legacy recentred).
 - Not carried over yet: map lap panel, scrubbing along the track (needs a selection binding

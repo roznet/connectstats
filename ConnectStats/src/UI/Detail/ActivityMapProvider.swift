@@ -25,6 +25,7 @@
 
 import SwiftUI
 import MapKit
+import RZUtilsSwift
 
 /// How a map is shown: an inline card (no interaction, tap opens the full map) or the
 /// full map screen.
@@ -101,12 +102,14 @@ private struct AppleActivityMapView: View {
                     guard options.interactive, let onTap = onTap,
                           let coordinate = proxy.convert(location, from: .local) else { return }
                     // Metres covered by the tolerance at this zoom: convert a point one
-                    // tolerance away and measure.
-                    var tolerance = 0.0
-                    if let edge = proxy.convert(CGPoint(x: location.x + Self.tapTolerance, y: location.y), from: .local) {
-                        tolerance = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-                            .distance(from: CLLocation(latitude: edge.latitude, longitude: edge.longitude))
+                    // tolerance away and measure (the other side if that one can't be converted).
+                    guard let edge = proxy.convert(CGPoint(x: location.x + Self.tapTolerance, y: location.y), from: .local)
+                            ?? proxy.convert(CGPoint(x: location.x - Self.tapTolerance, y: location.y), from: .local) else {
+                        RZSLog.warning("map tap ignored: no scale at \(location)")
+                        return
                     }
+                    let tolerance = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                        .distance(from: CLLocation(latitude: edge.latitude, longitude: edge.longitude))
                     onTap(coordinate, tolerance)
                 }
         }
