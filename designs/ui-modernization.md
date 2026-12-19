@@ -346,6 +346,8 @@ No cut-over in #122 (decided 2026-12-03): default and legacy deletion move to ph
 - **Swim lap screen**: keep lengths list toggle, prev/next.
 - **Map screen**: keep gradient field cycling, map type cycling, lap markers (markers / fastest
   unit / none), tap a point for info, legend, lap panel, wind compass, compare overlay.
+  Tap a point and fastest km/mile are back in the modern full map (issue #169), see
+  `ui-modern-foundation.md`.
 - Dead code: `exportImage` exists but nothing calls it. Delete it with the legacy screen. A real
   share action can be a later feature.
 

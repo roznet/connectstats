@@ -314,4 +314,93 @@ class GCTestActivityDetailBuilder: XCTestCase {
                                                         andSerie: serie))
         XCTAssertEqual(TrackChartBuilder.points(of: hr).map { $0.y }, [150, 152])
     }
+
+    // MARK: - Full map: tap a point, fastest km/mile (#169)
+
+    /// A track going north, one point per second, ~11 m apart, 10 m of distance each.
+    func mapPoints(_ count: Int) -> [MapTrackPoint] {
+        (0..<count).map { i in
+            MapTrackPoint(index: i, coordinate: CLLocationCoordinate2D(latitude: 51.44 + Double(i) * 0.0001, longitude: -0.27),
+                          elapsed: Double(i), distanceMeters: Double(i) * 10)
+        }
+    }
+
+    func selectionData(_ series: [PointValueSeries], points: Int = 100, unit: String = "kilometer") -> MapSelectionData {
+        MapSelectionData(index: MapPointIndex(points: mapPoints(points)), series: series,
+                         distanceUnit: GCUnit(forKey: unit), strings: .forLocale(en))
+    }
+
+    func testMapNearestPointWithinTolerance() throws {
+        let index = MapPointIndex(points: mapPoints(100))
+        // 3 m east of point 40.
+        let near = CLLocationCoordinate2D(latitude: 51.44 + 40 * 0.0001, longitude: -0.27 + 3 / (MapPointIndex.metersPerDegree * cos(51.444 * .pi / 180)))
+        XCTAssertEqual(try XCTUnwrap(index.nearest(to: near, within: 30)).index, 40)
+        XCTAssertNil(index.nearest(to: near, within: 1), "further than the tolerance: no selection")
+        XCTAssertNil(MapPointIndex(points: []).nearest(to: near, within: 30))
+    }
+
+    func testMapNearestPointFirstPassageWins() throws {
+        // Out and back over the same coordinates: the first passage is selected.
+        let out = mapPoints(10)
+        let back = out.reversed().enumerated().map { i, p in
+            MapTrackPoint(index: 10 + i, coordinate: p.coordinate, elapsed: Double(10 + i), distanceMeters: Double(10 + i) * 10)
+        }
+        let index = MapPointIndex(points: out + back)
+        XCTAssertEqual(try XCTUnwrap(index.nearest(to: out[3].coordinate, within: 5)).index, 3)
+    }
+
+    func testMapPointAtElapsedAndWindowTrack() throws {
+        let index = MapPointIndex(points: mapPoints(100))
+        XCTAssertEqual(try XCTUnwrap(index.point(atElapsed: 12.5)).index, 13)
+        XCTAssertEqual(try XCTUnwrap(index.point(atElapsed: 500)).index, 99)
+        XCTAssertEqual(index.coordinates(from: 10, to: 20).count, 11)
+    }
+
+    func testMapPointValueSmoothsPaceAsSpeed() throws {
+        // Paces 4 and 6 min/km either side of t = 10: the 10 s mean is the pace of the
+        // mean speed, 4.8, not 5. A pace of 0 (a stop) and missing values are not values.
+        let pace = PointValueSeries(key: "pace", name: "Pace", unit: try XCTUnwrap(GCUnit(forKey: "minperkm")), betterIsMin: true,
+                                    x: [0, 8, 9, 11, 30], y: [100, 4, 0, 6, nil])
+        XCTAssertEqual(pace.x, [0, 8, 11])
+        XCTAssertEqual(try XCTUnwrap(pace.average(at: 10, window: 10)), 4.8, accuracy: 1e-9)
+        XCTAssertNil(pace.average(at: 30, window: 10), "only missing values near: no value, never 0")
+        let hr = PointValueSeries(key: "hr", name: "HR", unit: try XCTUnwrap(GCUnit(forKey: "bpm")), betterIsMin: false,
+                                  x: [4, 5, 15, 16], y: [140, 150, 160, 170])
+        XCTAssertEqual(try XCTUnwrap(hr.average(at: 10, window: 10)), 155, accuracy: 1e-9, "both ends included")
+        XCTAssertEqual(try XCTUnwrap(hr.average(at: 4, window: 2)), 145, accuracy: 1e-9)
+    }
+
+    func testMapPointCardColourFieldFirstAndMissingLeftOut() throws {
+        let hr = PointValueSeries(key: "hr", name: "Heart Rate", unit: try XCTUnwrap(GCUnit(forKey: "bpm")), betterIsMin: false,
+                                  x: [48, 50, 52], y: [148, 150, 152])
+        let pace = PointValueSeries(key: "pace", name: "Pace", unit: try XCTUnwrap(GCUnit(forKey: "minperkm")), betterIsMin: true,
+                                    x: [50], y: [5])
+        let cadence = PointValueSeries(key: "cad", name: "Cadence", unit: try XCTUnwrap(GCUnit(forKey: "stepsPerMinute")), betterIsMin: false,
+                                       x: [0], y: [170])
+        let data = selectionData([hr, pace, cadence])
+        let formatter = MetricFormatter(system: .metric, locale: en)
+        let point = try XCTUnwrap(data.index.point(atElapsed: 50))
+        let card = data.card(for: point, firstKey: "pace", formatter: formatter)
+        XCTAssertEqual(card.values.map { $0.label }, ["Pace", "Heart Rate"], "colour field first; cadence has no value near")
+        XCTAssertEqual(card.values.last?.value.value.hasPrefix("150"), true, "mean of 148, 150, 152")
+        XCTAssertTrue(card.title.contains(" · ") && card.title.contains("km"), "time and distance at the point: \(card.title)")
+        XCTAssertEqual(card.footnote, "10 s average")
+    }
+
+    func testMapFastestWindowKmAndMile() throws {
+        let formatter = MetricFormatter(system: .metric, locale: en)
+        let km = try XCTUnwrap(selectionData([]).fastest(start: 20, end: 30, duration: 252, formatter: formatter))
+        XCTAssertEqual(km.title, "Fastest km")
+        XCTAssertEqual(km.track.count, 11)
+        XCTAssertEqual(km.start.latitude, 51.44 + 20 * 0.0001, accuracy: 1e-9)
+        XCTAssertEqual(km.end.latitude, 51.44 + 30 * 0.0001, accuracy: 1e-9)
+        XCTAssertTrue(km.subtitle.hasPrefix("From "), km.subtitle)
+        XCTAssertEqual(selectionData([]).fastestMeters, 1_000)
+
+        let mile = selectionData([], unit: "mile")
+        XCTAssertTrue(mile.fastestIsMile)
+        XCTAssertEqual(mile.fastestMeters, 1_609.344, accuracy: 1e-3)
+        XCTAssertEqual(mile.fastest(start: 20, end: 30, duration: 400, formatter: formatter)?.title, "Fastest mile")
+        XCTAssertNil(mile.fastest(start: 30, end: 20, duration: 400, formatter: formatter), "empty window")
+    }
 }
