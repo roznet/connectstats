@@ -49,6 +49,8 @@ struct ActivityFullMapView: View {
     @State private var tapped: MapTrackPoint?
     @State private var showFastest = false
     @State private var fastest: FastestWindow?
+    /// Calculated, and there is none (shorter than a km or mile): the card says so.
+    @State private var fastestMissing = false
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -66,7 +68,9 @@ struct ActivityFullMapView: View {
                 if let card = pointCard {
                     PointCard(card: card) { tapped = nil }
                 } else if showFastest, let fastest = fastest {
-                    FastestCard(fastest: fastest)
+                    FastestCard(title: fastest.title, time: fastest.time, subtitle: fastest.subtitle)
+                } else if showFastest, fastestMissing, let selection = selection {
+                    FastestCard(title: selection.fastestTitle, time: nil, subtitle: selection.strings.fastestNone)
                 }
                 HStack(alignment: .bottom) {
                     if let model = model, let legend = model.legend, let name = model.gradientFieldName {
@@ -105,8 +109,7 @@ struct ActivityFullMapView: View {
                     }
                     Toggle(L10n.string("ui.map.laps"), isOn: $options.showLaps)
                     if let selection = selection, selection.distanceUnit != nil {
-                        Toggle(selection.fastestIsMile ? selection.strings.fastestMile : selection.strings.fastestKm,
-                               isOn: $showFastest)
+                        Toggle(selection.fastestTitle, isOn: $showFastest)
                     }
                 } label: {
                     Image(systemName: "map")
@@ -121,7 +124,7 @@ struct ActivityFullMapView: View {
             await buildSelection()
         }
         .task(id: showFastest) {
-            if showFastest, fastest == nil {
+            if showFastest, fastest == nil, !fastestMissing {
                 await buildFastest()
             }
         }
@@ -197,6 +200,7 @@ struct ActivityFullMapView: View {
             }
         }
         fastest = built
+        fastestMissing = built == nil
     }
 
     /// Last map type chosen on this screen (the modern screen's own setting).
@@ -256,20 +260,24 @@ private struct PointCard: View {
     }
 }
 
-/// The fastest km/mile: its time and where it starts.
+/// The fastest km/mile: its time and where it starts, or that there is none.
 private struct FastestCard: View {
-    let fastest: FastestWindow
+    let title: String
+    let time: String?
+    let subtitle: String
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Text(fastest.title)
+                Text(title)
                     .font(Theme.Font.metricCaption)
                     .foregroundStyle(Theme.Color.textSecondary)
-                Text(fastest.time)
-                    .font(Theme.Font.summaryHeadline)
-                    .foregroundStyle(Theme.Color.textPrimary)
-                Text(fastest.subtitle)
+                if let time = time {
+                    Text(time)
+                        .font(Theme.Font.summaryHeadline)
+                        .foregroundStyle(Theme.Color.textPrimary)
+                }
+                Text(subtitle)
                     .font(Theme.Font.secondary)
                     .foregroundStyle(Theme.Color.textSecondary)
             }

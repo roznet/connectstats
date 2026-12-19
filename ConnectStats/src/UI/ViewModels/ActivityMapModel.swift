@@ -263,7 +263,8 @@ extension ActivityMapModel {
                     while index < count - 1, let p = data[UInt(index)], p.x_data < x {
                         index += 1
                     }
-                    if let p = data[UInt(index)], p.y_data.isFinite {
+                    // A stop has a point with no value (its y is 0): missing, not 0.
+                    if let p = data[UInt(index)], p.hasValue, p.y_data.isFinite {
                         values[i] = p.y_data
                     }
                 }

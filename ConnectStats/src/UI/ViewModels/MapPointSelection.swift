@@ -57,8 +57,8 @@ struct MapPointIndex {
     /// `maxMeters` (a tap off the track clears the selection).
     ///
     /// Equirectangular distance around the target: exact enough at the scale of a tap.
-    /// Where the track passes the same place twice (out and back), the first passage
-    /// wins, as in the legacy map.
+    /// Where the track passes the same place twice (out and back), the closest of the two
+    /// passages wins, and the first one when they are exactly as close.
     func nearest(to target: CLLocationCoordinate2D, within maxMeters: Double) -> MapTrackPoint? {
         guard !points.isEmpty, CLLocationCoordinate2DIsValid(target) else { return nil }
         let cosLat = cos(target.latitude * .pi / 180)
@@ -140,7 +140,8 @@ struct PointValueSeries {
     ///
     /// For a lower-is-better unit (pace) the mean is taken on the inverse and inverted
     /// back, so paces average as the pace of their mean speed. A mean over samples, not
-    /// time weighted: within a 10 s window the samples are close to evenly spaced.
+    /// time weighted: fine at one sample per second, approximate for a device that
+    /// records at irregular intervals.
     func average(at elapsed: TimeInterval, window: TimeInterval) -> Double? {
         guard !x.isEmpty else { return nil }
         let from = elapsed - window / 2
@@ -206,6 +207,7 @@ struct MapSelectionData {
         let average: String
         let fastestKm: String
         let fastestMile: String
+        let fastestNone: String
         let from: String
 
         static func forLocale(_ locale: Locale) -> Strings {
@@ -213,6 +215,7 @@ struct MapSelectionData {
             return Strings(average: L10n.string("ui.map.point.average", bundle: bundle),
                            fastestKm: L10n.string("ui.map.fastest.km", bundle: bundle),
                            fastestMile: L10n.string("ui.map.fastest.mile", bundle: bundle),
+                           fastestNone: L10n.string("ui.map.fastest.none", bundle: bundle),
                            from: L10n.string("ui.map.fastest.from", bundle: bundle))
         }
     }
@@ -249,6 +252,9 @@ struct MapSelectionData {
     /// Whether the fastest window is over a mile (else a km), from the distance unit.
     var fastestIsMile: Bool { distanceUnit?.key == "mile" }
 
+    /// "Fastest km" or "Fastest mile".
+    var fastestTitle: String { fastestIsMile ? strings.fastestMile : strings.fastestKm }
+
     /// Length of the fastest window in metres: 1 km or 1 mile.
     var fastestMeters: Double {
         guard fastestIsMile, let meter = GCUnit(forKey: "meter"), let mile = GCUnit(forKey: "mile") else { return 1_000 }
@@ -265,7 +271,7 @@ struct MapSelectionData {
         guard track.count > 1, let second = GCUnit(forKey: "second"),
               let time = formatter.format(GCNumberWithUnit(unit: second, andValue: duration)) else { return nil }
         let subtitle = String(format: strings.from, position(elapsed: start, meters: first.distanceMeters, formatter: formatter))
-        return FastestWindow(title: fastestIsMile ? strings.fastestMile : strings.fastestKm,
+        return FastestWindow(title: fastestTitle,
                              time: time.text,
                              subtitle: subtitle,
                              track: track,

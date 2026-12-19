@@ -339,7 +339,7 @@ class GCTestActivityDetailBuilder: XCTestCase {
         XCTAssertNil(MapPointIndex(points: []).nearest(to: near, within: 30))
     }
 
-    func testMapNearestPointFirstPassageWins() throws {
+    func testMapNearestPointFirstPassageWinsTie() throws {
         // Out and back over the same coordinates: the first passage is selected.
         let out = mapPoints(10)
         let back = out.reversed().enumerated().map { i, p in
@@ -402,5 +402,81 @@ class GCTestActivityDetailBuilder: XCTestCase {
         XCTAssertEqual(mile.fastestMeters, 1_609.344, accuracy: 1e-3)
         XCTAssertEqual(mile.fastest(start: 20, end: 30, duration: 400, formatter: formatter)?.title, "Fastest mile")
         XCTAssertNil(mile.fastest(start: 30, end: 20, duration: 400, formatter: formatter), "empty window")
+    }
+
+    /// An invented run read through `GCActivity`: 300 s at 3 m/s, 300 s at 5 m/s, 300 s at
+    /// 3 m/s. Heart rate is 100 + seconds / 10, missing for the first 5 s, with a stop at
+    /// 700 s. The first trackpoint is 7 s after the activity's date.
+    func recordedRun(seconds: Int = 900) -> GCActivity {
+        let act = GCActivity()
+        act.activityId = "map_selection_run"
+        act.date = date
+        act.changeActivityType(GCActivityType.running())
+        func field(_ flag: gcFieldFlag) -> GCField { GCField(for: flag, andActivityType: act.activityType)! }
+        func value(_ f: GCField, _ unit: GCUnit, _ v: Double) -> GCActivitySummaryValue {
+            GCActivitySummaryValue(for: f, value: GCNumberWithUnit(unit: unit, andValue: v))
+        }
+        let hr = field(.weightedMeanHeartRate), speed = field(.weightedMeanSpeed), distance = field(.sumDistance)
+        var points: [GCTrackPoint] = []
+        var meters = 0.0
+        for i in 0..<seconds {
+            let mps = (300..<600).contains(i) ? 5.0 : 3.0
+            var values = [speed: value(speed, GCUnit.mps(), mps), distance: value(distance, GCUnit.meter(), meters)]
+            if i >= 5 {
+                values[hr] = value(hr, GCUnit.bpm(), 100 + Double(i) / 10)
+            }
+            let coordinate = CLLocationCoordinate2D(latitude: 51.44 + meters / MapPointIndex.metersPerDegree, longitude: -0.27)
+            if let point = GCTrackPoint(coordinate2D: coordinate, at: date.addingTimeInterval(7 + Double(i)), for: values, in: act) {
+                if i == 700 {
+                    point.recordTrackEventType(.stop, in: act)
+                }
+                points.append(point)
+                act.trackFlags |= point.trackFlags
+            }
+            meters += mps
+        }
+        act.trackpoints = points
+        return act
+    }
+
+    func testMapSelectionSeriesAndPointsShareTheirTimeOrigin() throws {
+        let act = recordedRun()
+        let data = try XCTUnwrap(MapSelectionData.make(activity: act, locale: en))
+        let key = try XCTUnwrap(GCField(for: .weightedMeanHeartRate, andActivityType: act.activityType)).key
+        let hr = try XCTUnwrap(data.series.first { $0.key == key })
+        XCTAssertEqual(data.index.points.first?.elapsed, 0)
+        for elapsed in [50.0, 400, 800] {
+            let point = try XCTUnwrap(data.index.point(atElapsed: elapsed))
+            XCTAssertEqual(point.elapsed, elapsed)
+            XCTAssertEqual(try XCTUnwrap(hr.average(at: point.elapsed, window: 10)), 100 + elapsed / 10, accuracy: 0.01)
+        }
+        XCTAssertNil(hr.average(at: 2, window: 2), "no heart rate yet: missing, not 0")
+        XCTAssertNil(hr.average(at: 700, window: 1), "a stop: missing, not 0")
+    }
+
+    func testMapFastestWindowFromActivity() throws {
+        let formatter = MetricFormatter(system: .metric, locale: en)
+        let act = recordedRun()
+        let data = try XCTUnwrap(MapSelectionData.make(activity: act, locale: en))
+        let fastest = try XCTUnwrap(data.makeFastest(activity: act, formatter: formatter))
+        // 1 km at 5 m/s is 200 s, somewhere in the 5 m/s section (900 m to 2400 m).
+        XCTAssertEqual(Double(fastest.track.count), 201, accuracy: 4)
+        let from = (fastest.start.latitude - 51.44) * MapPointIndex.metersPerDegree
+        let to = (fastest.end.latitude - 51.44) * MapPointIndex.metersPerDegree
+        XCTAssertGreaterThan(from, 880)
+        XCTAssertLessThan(to, 2_420)
+        XCTAssertEqual(to - from, 1_000, accuracy: 20)
+
+        let short = recordedRun(seconds: 100)
+        XCTAssertNil(try XCTUnwrap(MapSelectionData.make(activity: short, locale: en)).makeFastest(activity: short, formatter: formatter),
+                     "300 m: no fastest km")
+    }
+
+    func testMapGradientLeavesOutAStop() throws {
+        let act = recordedRun()
+        let field = try XCTUnwrap(GCField(for: .weightedMeanHeartRate, andActivityType: act.activityType))
+        let model = try XCTUnwrap(ActivityMapModel.make(activity: act, field: field, compare: nil, system: .metric, locale: en))
+        let low = try XCTUnwrap(model.legend).low
+        XCTAssertTrue(low.hasPrefix("10"), "lowest heart rate is about 100, the stop is not 0: \(low)")
     }
 }

@@ -676,6 +676,7 @@
 "ui.map.laps" = "Repères de tours";
 "ui.map.fastest.km" = "Kilomètre le plus rapide";
 "ui.map.fastest.mile" = "Mile le plus rapide";
+"ui.map.fastest.none" = "Non disponible pour cette activité";
 "ui.map.fastest.from" = "Départ à %@";
 "ui.map.point.average" = "Moyenne sur 10 s";
 "ui.map.point.close" = "Fermer";
