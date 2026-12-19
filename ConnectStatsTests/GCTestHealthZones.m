@@ -221,6 +221,7 @@
     [health setPreferredSourceKey:@"auto"];
     XCTAssertEqual([health zoneCalculatorForField:running].source, gcHealthZoneSourceAuto);
     XCTAssertEqual([health zoneCalculatorForField:cycling].source, gcHealthZoneSourceAuto);
+    XCTAssertNil([[GCAppGlobal profile] configHasKey:CONFIG_ZONE_PREVIOUS_SOURCE], @"removed, not left empty");
 }
 
 /// Opened again from the automatic zones, the edit is there, and it is a copy.
@@ -396,6 +397,15 @@
     // Only 15 minutes: a sprint doesn't count
     [self addCurveOf:400. minutes:15. period:gcDerivedPeriodMonth date:last to:derived];
     XCTAssertEqual([GCHealthOrganizer functionalThresholdPowerForField:power inDerived:derived to:last], 0., @"curve too short");
+    // No point near 20 minutes: not the power of a longer effort
+    GCStatsDataSerie * sparse = [[[GCStatsDataSerie alloc] init] autorelease];
+    for (NSNumber * x in @[ @0., @600., @1500. ]) {
+        [sparse addDataPointWithX:x.doubleValue andY:250.];
+    }
+    GCDerivedOrganizer * coarse = [self createEmptyDerived:@"derived_test_ftp_sparse"];
+    [[coarse derivedDataSerie:gcDerivedTypeBestRolling field:power period:gcDerivedPeriodMonth forDate:last]
+        operate:gcStatsOperandMax with:[GCStatsDataSerieWithUnit dataSerieWithUnit:[GCUnit watt] xUnit:[GCUnit second] andSerie:sparse] from:nil];
+    XCTAssertEqual([GCHealthOrganizer functionalThresholdPowerForField:power inDerived:coarse to:last], 0., @"gap at 20 minutes");
     // All time if nothing recent
     [self addCurveOf:300. minutes:60. period:gcDerivedPeriodAll date:nil to:derived];
     [self addCurveOf:300. minutes:60. period:gcDerivedPeriodMonth date:[NSDate dateForRFC3339DateTimeString:@"2025-12-10T10:00:00.000Z"] to:derived];
