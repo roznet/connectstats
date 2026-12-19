@@ -34,11 +34,30 @@ struct ActivityMapOptions: Equatable {
     var showLaps = false
 }
 
+/// What the full map draws on top of the track: the tapped point and the fastest km or
+/// mile (issue #169). Built by `MapSelectionData`, the provider only draws it.
+struct ActivityMapOverlay {
+    var selected: CLLocationCoordinate2D?
+    var fastest: FastestWindow?
+}
+
+/// A tap on the map: where, and how many metres the tap tolerance (about a fingertip)
+/// covers at the current zoom, for `MapPointIndex.nearest(to:within:)`.
+typealias ActivityMapTap = (_ coordinate: CLLocationCoordinate2D, _ toleranceMeters: Double) -> Void
+
 /// Draws an `ActivityMapModel` (`designs/ui-modernization.md` §4.6). Providers only draw:
-/// gradient buckets, lap markers and bounds come from the model's builder, so a Google
-/// provider would be one new type and no screen change.
+/// gradient buckets, lap markers and bounds come from the model's builder, and the
+/// nearest-point lookup from `MapPointIndex`, so a Google provider would be one new type
+/// and no screen change.
 protocol ActivityMapProvider {
-    func view(for model: ActivityMapModel, options: ActivityMapOptions) -> AnyView
+    func view(for model: ActivityMapModel, options: ActivityMapOptions,
+              overlay: ActivityMapOverlay, onTap: ActivityMapTap?) -> AnyView
+}
+
+extension ActivityMapProvider {
+    func view(for model: ActivityMapModel, options: ActivityMapOptions) -> AnyView {
+        view(for: model, options: options, overlay: ActivityMapOverlay(), onTap: nil)
+    }
 }
 
 /// The provider the modern screens use.
@@ -58,22 +77,53 @@ enum ActivityMaps {
 
 /// Apple Maps (MapKit for SwiftUI), the only provider for now.
 struct AppleActivityMap: ActivityMapProvider {
-    func view(for model: ActivityMapModel, options: ActivityMapOptions) -> AnyView {
-        AnyView(AppleActivityMapView(model: model, options: options))
+    func view(for model: ActivityMapModel, options: ActivityMapOptions,
+              overlay: ActivityMapOverlay, onTap: ActivityMapTap?) -> AnyView {
+        AnyView(AppleActivityMapView(model: model, options: options, overlay: overlay, onTap: onTap))
     }
 }
 
 private struct AppleActivityMapView: View {
     let model: ActivityMapModel
     let options: ActivityMapOptions
+    let overlay: ActivityMapOverlay
+    let onTap: ActivityMapTap?
+
+    /// Tap tolerance in points, about a fingertip.
+    private static let tapTolerance: CGFloat = 44
 
     @State private var position: MapCameraPosition = .automatic
 
     var body: some View {
+        MapReader { proxy in
+            map
+                .onTapGesture { location in
+                    guard options.interactive, let onTap = onTap,
+                          let coordinate = proxy.convert(location, from: .local) else { return }
+                    // Metres covered by the tolerance at this zoom: convert a point one
+                    // tolerance away and measure.
+                    var tolerance = 0.0
+                    if let edge = proxy.convert(CGPoint(x: location.x + Self.tapTolerance, y: location.y), from: .local) {
+                        tolerance = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+                            .distance(from: CLLocation(latitude: edge.latitude, longitude: edge.longitude))
+                    }
+                    onTap(coordinate, tolerance)
+                }
+        }
+    }
+
+    private var map: some View {
         Map(position: $position, interactionModes: options.interactive ? .all : []) {
             if let compare = model.compareTrack, compare.count > 1 {
                 MapPolyline(coordinates: compare)
                     .stroke(Theme.Color.textSecondary.opacity(0.7), lineWidth: 3)
+            }
+            // The fastest km/mile: a wide casing under the gradient, so the section stands
+            // out and keeps its colours.
+            if let fastest = overlay.fastest {
+                MapPolyline(coordinates: fastest.track)
+                    .stroke(Theme.Color.textPrimary.opacity(0.85),
+                            style: StrokeStyle(lineWidth: 11, lineCap: .round, lineJoin: .round))
             }
             ForEach(model.segments) { segment in
                 MapPolyline(coordinates: segment.coordinates)
@@ -90,6 +140,24 @@ private struct AppleActivityMapView: View {
                     }
                 }
             }
+            if let fastest = overlay.fastest {
+                Annotation(fastest.title, coordinate: fastest.start) {
+                    FastestFlag(systemImage: "flag")
+                }
+                Annotation("", coordinate: fastest.end) {
+                    FastestFlag(systemImage: "flag.checkered")
+                }
+            }
+            if let selected = overlay.selected {
+                Annotation("", coordinate: selected, anchor: .center) {
+                    Circle()
+                        .fill(Theme.Color.card)
+                        .frame(width: 16, height: 16)
+                        .overlay(Circle().stroke(Theme.Color.accent, lineWidth: 4))
+                        .shadow(radius: 2)
+                        .accessibilityHidden(true)
+                }
+            }
         }
         .mapStyle(mapStyle)
         .onChange(of: model.activityId) {
@@ -103,5 +171,18 @@ private struct AppleActivityMapView: View {
         case .satellite: return .imagery(elevation: .realistic)
         case .hybrid: return .hybrid(elevation: .realistic)
         }
+    }
+}
+
+/// Start and end marker of the fastest km/mile.
+private struct FastestFlag: View {
+    let systemImage: String
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(Theme.Font.pill)
+            .foregroundStyle(Theme.Color.card)
+            .padding(5)
+            .background(Circle().fill(Theme.Color.textPrimary))
     }
 }

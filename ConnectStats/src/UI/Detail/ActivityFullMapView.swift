@@ -24,14 +24,14 @@
 //
 
 import SwiftUI
+import CoreLocation
 import RZUtils
 
 /// The full map screen pushed from the detail's map card (`designs/ui-modernization.md`
 /// §5.2 "Map screen"): gradient field choice, map type, lap markers, legend, compare
-/// overlay, wind.
+/// overlay, wind, tap a point for its values and the fastest km/mile (issue #169).
 ///
-/// Not yet carried over from the legacy map (`GCMapViewController`), see the PR brief:
-/// tap a point for its values, the lap panel, "fastest unit" markers.
+/// Not yet carried over from the legacy map (`GCMapViewController`): the lap panel.
 struct ActivityFullMapView: View {
     let activity: GCActivity
     let compare: GCActivity?
@@ -44,23 +44,38 @@ struct ActivityFullMapView: View {
                                                     showLaps: true)
     @State private var model: ActivityMapModel?
     @State private var fields: [TrackChartModel.FieldChoice] = []
+    /// Tap lookup and values, built once per activity off the main thread.
+    @State private var selection: MapSelectionData?
+    @State private var tapped: MapTrackPoint?
+    @State private var showFastest = false
+    @State private var fastest: FastestWindow?
 
     var body: some View {
         ZStack(alignment: .bottom) {
             if let model = model {
-                ActivityMaps.provider.view(for: model, options: options)
+                ActivityMaps.provider.view(for: model, options: options,
+                                           overlay: ActivityMapOverlay(selected: tapped?.coordinate,
+                                                                       fastest: showFastest ? fastest : nil),
+                                           onTap: onTap)
                     .ignoresSafeArea(edges: .bottom)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            HStack(alignment: .bottom) {
-                if let model = model, let legend = model.legend, let name = model.gradientFieldName {
-                    MapLegend(name: name, low: legend.low, high: legend.high, count: model.bucketCount)
+            VStack(spacing: Theme.Spacing.s) {
+                if let card = pointCard {
+                    PointCard(card: card) { tapped = nil }
+                } else if showFastest, let fastest = fastest {
+                    FastestCard(fastest: fastest)
                 }
-                Spacer()
-                if let wind = wind {
-                    WindBadge(degrees: wind.degrees, text: wind.text)
+                HStack(alignment: .bottom) {
+                    if let model = model, let legend = model.legend, let name = model.gradientFieldName {
+                        MapLegend(name: name, low: legend.low, high: legend.high, count: model.bucketCount)
+                    }
+                    Spacer()
+                    if let wind = wind {
+                        WindBadge(degrees: wind.degrees, text: wind.text)
+                    }
                 }
             }
             .padding(Theme.Spacing.m)
@@ -89,6 +104,10 @@ struct ActivityFullMapView: View {
                         Text(L10n.string("ui.map.type.hybrid")).tag(ActivityMapModel.MapType.hybrid)
                     }
                     Toggle(L10n.string("ui.map.laps"), isOn: $options.showLaps)
+                    if let selection = selection, selection.distanceUnit != nil {
+                        Toggle(selection.fastestIsMile ? selection.strings.fastestMile : selection.strings.fastestKm,
+                               isOn: $showFastest)
+                    }
                 } label: {
                     Image(systemName: "map")
                 }
@@ -97,6 +116,14 @@ struct ActivityFullMapView: View {
         }
         .task(id: fieldKey) {
             await build()
+        }
+        .task {
+            await buildSelection()
+        }
+        .task(id: showFastest) {
+            if showFastest, fastest == nil {
+                await buildFastest()
+            }
         }
         .onAppear {
             if fields.isEmpty {
@@ -128,10 +155,130 @@ struct ActivityFullMapView: View {
         model = built
     }
 
+    /// The card for the tapped point, values formatted now (the colour field first).
+    private var pointCard: MapPointCard? {
+        guard let tapped = tapped, let selection = selection else { return nil }
+        return selection.card(for: tapped, firstKey: fieldKey, formatter: MetricFormatter.current())
+    }
+
+    /// Taps select a point once the lookup is built.
+    private var onTap: ActivityMapTap? {
+        guard selection != nil else { return nil }
+        return { coordinate, tolerance in
+            select(coordinate, tolerance: tolerance)
+        }
+    }
+
+    /// A tap near the track selects the closest point; a tap away from it clears.
+    private func select(_ coordinate: CLLocationCoordinate2D, tolerance: Double) {
+        guard let selection = selection else { return }
+        tapped = selection.index.nearest(to: coordinate, within: tolerance)
+    }
+
+    private func buildSelection() async {
+        guard selection == nil else { return }
+        let activity = activity
+        let locale = Locale.autoupdatingCurrent
+        let built: MapSelectionData? = await withCheckedContinuation { continuation in
+            GCAppGlobal.worker().async {
+                continuation.resume(returning: MapSelectionData.make(activity: activity, locale: locale))
+            }
+        }
+        selection = built
+    }
+
+    private func buildFastest() async {
+        guard let selection = selection else { return }
+        let activity = activity
+        let formatter = MetricFormatter.current()
+        let built: FastestWindow? = await withCheckedContinuation { continuation in
+            GCAppGlobal.worker().async {
+                continuation.resume(returning: selection.makeFastest(activity: activity, formatter: formatter))
+            }
+        }
+        fastest = built
+    }
+
     /// Last map type chosen on this screen (the modern screen's own setting).
     static var storedMapType: ActivityMapModel.MapType {
         get { ActivityMapModel.MapType(rawValue: UserDefaults.standard.integer(forKey: "net.ro-z.connectstats.modern.mapType")) ?? .standard }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "net.ro-z.connectstats.modern.mapType") }
+    }
+}
+
+/// Values at the tapped point.
+private struct PointCard: View {
+    let card: MapPointCard
+    let onClose: () -> Void
+
+    private let columns = [GridItem(.adaptive(minimum: 92), alignment: .leading)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            HStack {
+                Text(card.title)
+                    .font(Theme.Font.cardTitle.monospacedDigit())
+                    .foregroundStyle(Theme.Color.textPrimary)
+                Spacer()
+                Button(action: onClose) {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Theme.Color.textSecondary)
+                }
+                .accessibilityLabel(L10n.string("ui.map.point.close"))
+            }
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Theme.Spacing.s) {
+                ForEach(card.values) { row in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(row.label)
+                            .font(Theme.Font.metricCaption)
+                            .foregroundStyle(Theme.Color.textSecondary)
+                            .lineLimit(1)
+                        HStack(alignment: .firstTextBaseline, spacing: 2) {
+                            Text(row.value.value)
+                                .font(Theme.Font.metricValue)
+                                .foregroundStyle(Theme.Color.textPrimary)
+                            Text(row.value.unit)
+                                .font(Theme.Font.metricUnit)
+                                .foregroundStyle(Theme.Color.textSecondary)
+                        }
+                        .lineLimit(1)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            Text(card.footnote)
+                .font(Theme.Font.secondary)
+                .foregroundStyle(Theme.Color.textSecondary)
+        }
+        .padding(Theme.Spacing.m)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.card).fill(Theme.Color.card))
+        .accessibilityIdentifier("mapPointCard")
+    }
+}
+
+/// The fastest km/mile: its time and where it starts.
+private struct FastestCard: View {
+    let fastest: FastestWindow
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                Text(fastest.title)
+                    .font(Theme.Font.metricCaption)
+                    .foregroundStyle(Theme.Color.textSecondary)
+                Text(fastest.time)
+                    .font(Theme.Font.summaryHeadline)
+                    .foregroundStyle(Theme.Color.textPrimary)
+                Text(fastest.subtitle)
+                    .font(Theme.Font.secondary)
+                    .foregroundStyle(Theme.Color.textSecondary)
+            }
+            Spacer()
+        }
+        .padding(Theme.Spacing.m)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.card).fill(Theme.Color.card))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("mapFastestCard")
     }
 }
 

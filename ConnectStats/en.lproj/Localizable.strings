@@ -674,6 +674,11 @@
 "ui.map.type.satellite" = "Satellite";
 "ui.map.type.hybrid" = "Hybrid";
 "ui.map.laps" = "Lap markers";
+"ui.map.fastest.km" = "Fastest km";
+"ui.map.fastest.mile" = "Fastest mile";
+"ui.map.fastest.from" = "From %@";
+"ui.map.point.average" = "10 s average";
+"ui.map.point.close" = "Close";
 
 /* Stats screen (modern UI) */
 "ui.metric.cadence" = "Cadence";

@@ -67,6 +67,7 @@
 #import "GCHistoryAggregatedStats.h"
 #import "GCActivity+Series.h"
 #import "GCActivity+CalculatedTracks.h"
+#import "GCActivity+CalculatedLaps.h"
 #import "GCActivity+CSSearch.h"
 #import "GCModernDetailBridge.h"
 #import "GCModernStatsBridge.h"
