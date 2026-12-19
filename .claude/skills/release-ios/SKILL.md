@@ -17,7 +17,7 @@ Helper scripts (all in `scripts/`):
 |---|---|
 | `check_credentials.py` | Blocks a build that would ship sample / placeholder API keys |
 | `bump_version.py` | Reads / sets the version of the **ConnectStats target only** |
-| `asc.py` | App Store Connect API: `status`, `latest-build`, `stage` (never submits) |
+| `asc.py` | App Store Connect API: `status`, `latest-build`, `stage` (never submits); `submit` only when the user asks for it |
 
 ## Arguments
 
@@ -434,7 +434,11 @@ Offer `--dry-run` first. For a brand-new version (the usual case) the dry run
 can't create the version, so it skips What's New / review notes and just prints
 the text it would write. That's expected, not a failure. Behaviour (all normal):
 
-- **No submit, by design.** The user presses Submit for Review in the web UI.
+- **No submit.** `stage` and this skill never submit for review. The user presses Submit
+  for Review in the web UI, or asks for it in their own words for that version; only then
+  run `asc.py submit --version {X.Y} --build {N}` (`--dry-run` first). It refuses unless
+  the version, the attached build and What's New all match. Approving the notes, the
+  staging or a push is not asking to submit. Don't offer to run it automatically.
 - **Re-runnable.** Reuses / renames the editable version, overwrites What's New.
 - **Auto-release on approval** (`AFTER_APPROVAL`); pass `--release-type MANUAL` only if asked.
 - **Processing wait** 5–30 min after upload; if it times out run
@@ -455,7 +459,8 @@ that `isGarminSimulatorAccount` accepts.
 - Archive path, version, build
 - Tag created / moved, and whether commits and tag were pushed
 - The approved release notes
-- If staged: final `asc.py status`; remind them to press **Submit for Review**
+- If staged: final `asc.py status`; remind them to press **Submit for Review**,
+  or to ask for `asc.py submit`
 - If not staged: Xcode → Window → Organizer → Distribute App → App Store Connect,
   then paste the notes in by hand
 - Next step for the privacy label if the manifest changed
