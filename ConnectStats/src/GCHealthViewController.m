@@ -135,7 +135,7 @@
             GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
             [cell setupForRows:1 andCols:2];
             [cell labelForRow:0 andCol:0].text = NSLocalizedString(@"Preferred Source", @"Health View");
-            NSString*preferred = [[GCAppGlobal profile] configGetString:CONFIG_ZONE_PREFERRED_SOURCE defaultValue:@"garmin"];
+            NSString*preferred = [[GCAppGlobal health] preferredSourceKey];
             NSString * desc = [GCHealthZone zoneSourceDescription:[GCHealthZone zoneSourceFromKey:preferred]];
             [cell labelForRow:0 andCol:1].text = desc;
             rv = cell;
@@ -192,7 +192,7 @@
             [[GCAppGlobal health] forceZoneRefresh];
             [[GCAppGlobal web] servicesSearchRecentActivities];
         }else if (indexPath.row == GC_PREFERRED_SOURCE){
-            NSString*preferred = [[GCAppGlobal profile] configGetString:CONFIG_ZONE_PREFERRED_SOURCE defaultValue:@"garmin"];
+            NSString*preferred = [[GCAppGlobal health] preferredSourceKey];
             NSUInteger found = 0;
             for (NSString * one in self.zoneSources) {
                 if( [one isEqualToString:preferred]){
@@ -207,7 +207,7 @@
 
             if(found < self.zoneSources.count){
                 preferred = self.zoneSources[found];
-                [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREFERRED_SOURCE stringVal:preferred];
+                [[GCAppGlobal health] setPreferredSourceKey:preferred];
                 [GCAppGlobal saveSettings];
                 [tableView reloadData];
             }

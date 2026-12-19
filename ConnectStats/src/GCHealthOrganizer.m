@@ -30,6 +30,8 @@
 #import "GCHealthSleepBlock.h"
 #import "GCField.h"
 #import "GCActivitiesOrganizer.h"
+#import "GCDerivedOrganizer.h"
+#import "GCDerivedDataSerie.h"
 
 NSString * kNotifyHealthLoadComplete = @"kNotifyHealthLoadComplete";
 NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
@@ -111,6 +113,36 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
         self.measures = nil;
     }
 }
+/// Zones saved in the database plus the automatic ones, which are never saved.
+-(NSDictionary<NSString*,GCHealthZoneCalculator*>*)buildZones{
+    NSMutableDictionary * zon = [NSMutableDictionary dictionaryWithCapacity:5];
+    FMResultSet * res = [self.db executeQuery:@"SELECT * FROM gc_health_zones ORDER BY zoneNumber"];
+    while ([res next]) {
+        GCHealthZone * one = [GCHealthZone zoneWithResultSet:res];
+        if( one){
+            NSString * key = [GCHealthZoneCalculator keyForField:one.field andSource:one.source];
+            NSMutableArray * arr = zon[key];
+            if (!arr) {
+                arr = [NSMutableArray arrayWithCapacity:5];
+                zon[key] = arr;
+            }
+            [arr addObject:one];
+        }
+    }
+    NSMutableDictionary * dict = [NSMutableDictionary dictionaryWithCapacity:zon.count];
+    for (NSString * key in zon) {
+        NSMutableArray * arr = zon[key];
+        if (arr.count>0) {
+            GCHealthZone * first = arr[0];
+            GCHealthZoneCalculator * calc = [GCHealthZoneCalculator zoneCalculatorForZones:arr andField:first.field];
+            dict[key] = calc;
+        }
+    }
+    [self addDefaultZoneCalculatorTo:dict];
+
+    return dict;
+}
+
 -(void)loadFromDb{
     RZPerformance * perf = [RZPerformance start];
     if( self.db == nil){
@@ -143,32 +175,7 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
     }
     self.measures = [NSArray arrayWithArray:meas];
     
-    NSMutableDictionary * zon = [NSMutableDictionary dictionaryWithCapacity:5];
-    res = [self.db executeQuery:@"SELECT * FROM gc_health_zones ORDER BY zoneNumber"];
-    while ([res next]) {
-        GCHealthZone * one = [GCHealthZone zoneWithResultSet:res];
-        if( one){
-            NSString * key = [GCHealthZoneCalculator keyForField:one.field andSource:one.source];
-            NSMutableArray * arr = zon[key];
-            if (!arr) {
-                arr = [NSMutableArray arrayWithCapacity:5];
-                zon[key] = arr;
-            }
-            [arr addObject:one];
-        }
-    }
-    NSMutableDictionary * dict = [NSMutableDictionary dictionaryWithCapacity:zon.count];
-    for (NSString * key in zon) {
-        NSMutableArray * arr = zon[key];
-        if (arr.count>0) {
-            GCHealthZone * first = arr[0];
-            GCHealthZoneCalculator * calc = [GCHealthZoneCalculator zoneCalculatorForZones:arr andField:first.field];
-            dict[key] = calc;
-        }
-    }
-    [self addDefaultZoneCalculatorTo:dict];
-
-    self.zones = dict;
+    self.zones = [self buildZones];
 
     NSMutableArray * blocks = [NSMutableArray arrayWithCapacity:20];
     res = [self.db executeQuery:@"SELECT * FROM gc_health_sleep_blocks ORDER BY startTime"];
@@ -289,6 +296,11 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
     [self.db setShouldCacheStatements:YES];
     for (NSString * key in data) {
         GCHealthZoneCalculator * calc = data[key];
+        // All of them: the set replaced may have more zones, or be numbered from 0 and not 1
+        if( ![self.db executeUpdate:@"DELETE FROM gc_health_zones WHERE activityType = ? AND field = ? AND source = ?",
+              calc.field.activityType, calc.field.key, [GCHealthZone zoneSourceToKey:calc.source]] ){
+            RZLog(RZLogError, @"db error: %@", [self.db lastErrorMessage]);
+        }
         for (GCHealthZone * zone in calc.zones) {
             [zone saveToDb:self.db];
         }
@@ -297,7 +309,7 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 }
 
 -(void)registerZoneCalculators:(NSDictionary<NSString*,GCHealthZoneCalculator*>*)data{
-    self.zones = [self.zones dictionaryByAddingEntriesFromDictionary:data];
+    self.zones = [(self.zones ?: @{}) dictionaryByAddingEntriesFromDictionary:data];
     if(self.worker){
         dispatch_async(self.worker, ^(){
             [self saveCalculatorsToDb:data];
@@ -315,10 +327,13 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 -(GCHealthZoneCalculator*)zoneCalculatorForField:(GCField*)field{
     GCHealthZoneCalculator * rv = nil;
 
-    NSString * preferred = [[GCAppGlobal profile] configGetString:CONFIG_ZONE_PREFERRED_SOURCE defaultValue:@"garmin"];
-    self.preferredSource = [GCHealthZone zoneSourceFromKey:preferred];
-
-    NSArray * sourceOrder = @[ @(self.preferredSource), @(gcHealthZoneSourceGarmin), @(gcHealthZoneSourceStrava), @(gcHealthZoneSourceAuto), @(gcHealthZoneSourceManual)];
+    NSMutableArray<NSNumber*> * sourceOrder = [NSMutableArray arrayWithObject:@([GCHealthZone zoneSourceFromKey:self.preferredSourceKey])];
+    NSString * previous = [[GCAppGlobal profile] configHasKey:CONFIG_ZONE_PREVIOUS_SOURCE];
+    if( previous.length > 0 ){
+        [sourceOrder addObject:@([GCHealthZone zoneSourceFromKey:previous])];
+    }
+    // garmin and strava last: nothing has updated them for years
+    [sourceOrder addObjectsFromArray:@[ @(gcHealthZoneSourceManual), @(gcHealthZoneSourceAuto), @(gcHealthZoneSourceGarmin), @(gcHealthZoneSourceStrava)]];
 
     for (NSNumber * sourceVal in sourceOrder) {
         gcHealthZoneSource source = [sourceVal intValue];
@@ -334,6 +349,51 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 
     return rv;
 }
+/// Source the user really chose, nil if they never did. Not through configGetString, which
+/// saves the default it returns: that is why garmin in the old key doesn't mean a choice.
+-(NSString*)chosenSourceKey{
+    NSString * chosen = [[GCAppGlobal profile] configHasKey:CONFIG_ZONE_CHOSEN_SOURCE];
+    if( chosen.length > 0 ){
+        return chosen;
+    }
+    NSString * old = [[GCAppGlobal profile] configHasKey:CONFIG_ZONE_PREFERRED_SOURCE];
+    if( old.length > 0 && ![old isEqualToString:[GCHealthZone zoneSourceToKey:gcHealthZoneSourceGarmin]] ){
+        return old;
+    }
+    return nil;
+}
+
+-(NSString*)preferredSourceKey{
+    NSString * chosen = [self chosenSourceKey];
+    if( chosen ){
+        return chosen;
+    }
+    BOOL hasManual = [self availableZoneCalculatorsForSource:gcHealthZoneSourceManual].count > 0;
+    return [GCHealthZone zoneSourceToKey:hasManual ? gcHealthZoneSourceManual : gcHealthZoneSourceAuto];
+}
+
+-(void)setPreferredSourceKey:(NSString*)sourceKey{
+    [[GCAppGlobal profile] configSet:CONFIG_ZONE_CHOSEN_SOURCE stringVal:sourceKey];
+    [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREVIOUS_SOURCE stringVal:@""];
+}
+
+-(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator{
+    NSString * key = calculator.key;
+    if( key == nil ){
+        return;
+    }
+    NSString * manualKey = [GCHealthZone zoneSourceToKey:gcHealthZoneSourceManual];
+    // The choice is for all fields: those without a manual copy must keep the source they had.
+    NSString * chosen = [self chosenSourceKey];
+    if( ![chosen isEqualToString:manualKey] ){
+        [self setPreferredSourceKey:manualKey];
+        if( chosen ){
+            [[GCAppGlobal profile] configSet:CONFIG_ZONE_PREVIOUS_SOURCE stringVal:chosen];
+        }
+    }
+    [self registerZoneCalculators:@{ key : calculator }];
+}
+
 -(NSArray<NSString*>*)availableZoneCalculatorsSources{
     NSMutableDictionary * dict = [NSMutableDictionary dictionary];
     for (NSString * key in self.zones) {
@@ -361,7 +421,31 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
 }
 
 -(void)forceZoneRefresh{
-    self.zones = nil;
+    if( self.worker == nil ){
+        self.zones = [self buildZones];
+        [[NSNotificationCenter defaultCenter] postNotificationName:kNotifySettingsChange object:nil];
+        return;
+    }
+    FMDatabase * db = self.db;
+    dispatch_async(self.worker, ^(){
+        NSDictionary<NSString*,GCHealthZoneCalculator*> * built = [self buildZones];
+        // Replaced on the main thread, where the screens read them.
+        dispatch_async(dispatch_get_main_queue(), ^(){
+            if( db != self.db ){
+                return; // other profile by now, it loads its own
+            }
+            // Keep an edit saved while the zones were being built.
+            NSMutableDictionary * zones = [NSMutableDictionary dictionaryWithDictionary:built];
+            for (NSString * key in self.zones) {
+                GCHealthZoneCalculator * calc = self.zones[key];
+                if( calc.source == gcHealthZoneSourceManual ){
+                    zones[key] = calc;
+                }
+            }
+            self.zones = zones;
+            [[NSNotificationCenter defaultCenter] postNotificationName:kNotifySettingsChange object:nil];
+        });
+    });
 }
 
 -(void)clearAllZones{
@@ -393,31 +477,82 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
                                                            ignoreMode:[field.activityType isEqualToString:GC_TYPE_DAY] ? gcIgnoreModeDayFocus : gcIgnoreModeActivityFocus];
         GCStatsDataSerieWithUnit * serie = series[maxField];
         if (serie) {
-            gcStatsRange range = [serie.serie range];
-            double max = range.y_max;
-
-            NSMutableArray * zones = [NSMutableArray arrayWithCapacity:5];
-
-            NSNumber * prev = nil;
-            NSUInteger idx = 1;
-            for (NSNumber * lower in pcts) {
-                if( prev ){
-                    double pct_to   = [lower doubleValue];
-                    double pct_from = [prev doubleValue];
-                    NSString * name= [NSString stringWithFormat:@"Zone %lu", (long unsigned)idx];
-                    GCHealthZone * one = [GCHealthZone zoneForField:field from:pct_from*max to:pct_to*max inUnit:field.unit index:idx name:name andSource:gcHealthZoneSourceAuto];
-                    [zones addObject:one];
-                    idx++;
-                }
-                prev = lower;
-            }
-
-            rv = [GCHealthZoneCalculator zoneCalculatorForZones:zones andField:field];
+            double max = [GCHealthOrganizer anchorMaxFromActivityMaximums:serie.serie];
+            rv = [GCHealthOrganizer autoZoneCalculatorForField:field anchor:max percentages:pcts];
         }
-
     }
     return rv;
+}
 
++(double)anchorMaxFromActivityMaximums:(GCStatsDataSerie*)serie{
+    NSMutableArray<NSNumber*> * values = [NSMutableArray arrayWithCapacity:serie.count];
+    for (GCStatsDataPoint * point in serie) {
+        if( point.y_data > 0. ){ // zero is a missing value
+            [values addObject:@(point.y_data)];
+        }
+    }
+    if( values.count == 0 ){
+        return 0.;
+    }
+    [values sortUsingSelector:@selector(compare:)];
+    NSUInteger skip = values.count >= 10 ? 2 : (values.count >= 5 ? 1 : 0);
+    return values[values.count - 1 - skip].doubleValue;
+}
+
+/// Power at 20 minutes on a best rolling curve, 0 if the curve is shorter.
++(double)best20MinutesPowerIn:(GCDerivedDataSerie*)derivedSerie{
+    if( derivedSerie == nil || derivedSerie.isEmpty ){
+        return 0.;
+    }
+    GCStatsDataSerieWithUnit * curve = derivedSerie.serieWithUnit;
+    double rv = 0.;
+    // The curve has a point every CONFIG_CRITICAL_CALC_UNIT seconds. Take the first one at or
+    // after 20 minutes: an earlier one would be a shorter, higher effort.
+    for (GCStatsDataPoint * point in curve.serie) {
+        if( point.x_data >= 20.*60. ){
+            if( point.x_data <= 21.*60. && point.y_data > 0. ){
+                rv = [curve.unit convertDouble:point.y_data toUnit:[GCUnit watt]];
+            }
+            break;
+        }
+    }
+    return rv;
+}
+
++(double)functionalThresholdPowerForField:(GCField*)field inDerived:(GCDerivedOrganizer*)derived to:(NSDate*)date{
+    double best = 0.;
+    if( date ){
+        // The curves are per calendar month: the month of date and the 6 before.
+        for (int i=0; i<=6; i++) {
+            NSDate * month = i == 0 ? date : [date dateByAddingGregorianComponents:[NSDateComponents dateComponentsFromString:[NSString stringWithFormat:@"-%dm", i]]];
+            NSString * key = [GCDerivedDataSerie derivedDataSerie:gcDerivedTypeBestRolling field:field period:gcDerivedPeriodMonth forDate:month].key;
+            best = MAX(best, [self best20MinutesPowerIn:[derived derivedDataSerieForKey:key]]);
+        }
+    }
+    if( best == 0. ){
+        NSString * key = [GCDerivedDataSerie derivedDataSerie:gcDerivedTypeBestRolling field:field period:gcDerivedPeriodAll forDate:nil].key;
+        best = [self best20MinutesPowerIn:[derived derivedDataSerieForKey:key]];
+    }
+    return best * 0.95;
+}
+
++(GCHealthZoneCalculator*)autoZoneCalculatorForField:(GCField*)field
+                                               anchor:(double)anchor
+                                          percentages:(NSArray<NSNumber*>*)pcts{
+    if( !(anchor > 0.) ){
+        return nil;
+    }
+    NSMutableArray<GCHealthZone*> * zones = [NSMutableArray arrayWithCapacity:pcts.count];
+    for (NSUInteger idx=1; idx<pcts.count; idx++) {
+        [zones addObject:[GCHealthZone zoneForField:field
+                                               from:pcts[idx-1].doubleValue*anchor
+                                                 to:pcts[idx].doubleValue*anchor
+                                             inUnit:field.unit
+                                              index:idx
+                                               name:[NSString stringWithFormat:@"Zone %lu", (long unsigned)idx]
+                                          andSource:gcHealthZoneSourceAuto]];
+    }
+    return [GCHealthZoneCalculator zoneCalculatorForZones:zones andField:field];
 }
 
 -(GCHealthZoneCalculator *)createCalculatorForField:(GCField*)field
@@ -639,22 +774,20 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
         }
     }
 
-    GCField * runningPower = [GCField fieldForFlag:gcFieldFlagPower andActivityType:GC_TYPE_RUNNING];
-    if(!zones[ [GCHealthZoneCalculator keyForField:runningPower andSource:gcHealthZoneSourceAuto]]){
-        NSDate *from=[[[GCAppGlobal organizer] lastActivity].date dateByAddingGregorianComponents:[NSDateComponents dateComponentsFromString:@"-6m"]];
-        NSArray<NSNumber*>*pcts = @[ @(0.5), @(0.6), @(0.7), @(0.8), @(0.9), @(1.0) ];
-        GCHealthZoneCalculator * z = [self createCalculatorFromMaxField:runningPower since:from percentages:pcts];
-        if(z) {
-            [zones setValue:z forKey:[GCHealthZoneCalculator keyForField:runningPower andSource:gcHealthZoneSourceAuto]];
-        }
-    }
-    GCField * cyclingPower = [GCField fieldForFlag:gcFieldFlagPower andActivityType:GC_TYPE_CYCLING];
-    if(!zones[ [GCHealthZoneCalculator keyForField:cyclingPower andSource:gcHealthZoneSourceAuto]]){
-        NSDate *from=[[[GCAppGlobal organizer] lastActivity].date dateByAddingGregorianComponents:[NSDateComponents dateComponentsFromString:@"-6m"]];
-        NSArray<NSNumber*>*pcts = @[ @(0.), @(0.10), @(0.20), @(0.30), @(0.40), @(0.50), @(0.75), @(1.0) ];
-        GCHealthZoneCalculator * z = [self createCalculatorFromMaxField:cyclingPower since:from percentages:pcts];
-        if(z) {
-            [zones setValue:z forKey:[GCHealthZoneCalculator keyForField:cyclingPower andSource:gcHealthZoneSourceAuto]];
+    // Coggan's zones on FTP. The last percentage only closes the top zone, which has no limit.
+    NSArray<NSNumber*>*ftpPcts = @[ @(0.), @(0.55), @(0.75), @(0.90), @(1.05), @(1.20), @(1.50), @(2.0) ];
+    for (NSString * activityType in @[ GC_TYPE_RUNNING, GC_TYPE_CYCLING ]) {
+        GCField * power = [GCField fieldForFlag:gcFieldFlagPower andActivityType:activityType];
+        NSString * key = [GCHealthZoneCalculator keyForField:power andSource:gcHealthZoneSourceAuto];
+        if( zones[key] == nil ){
+            double ftp = [GCHealthOrganizer functionalThresholdPowerForField:power
+                                                                   inDerived:[GCAppGlobal derived]
+                                                                          to:[[GCAppGlobal organizer] lastActivity].date];
+            // No 20 minutes effort, no zones: max power, a sprint, would put them in the wrong place.
+            GCHealthZoneCalculator * z = [GCHealthOrganizer autoZoneCalculatorForField:power anchor:ftp percentages:ftpPcts];
+            if( z ){
+                zones[key] = z;
+            }
         }
     }
 }
