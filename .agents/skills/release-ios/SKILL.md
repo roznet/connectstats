@@ -70,8 +70,11 @@ Report all of these as a checklist before going on. **Stop** on any marked block
 git fetch -q origin
 git status -sb | head -1          # must not say [behind N]
 git rev-parse HEAD origin/main  # should match
-PINNED_SHA=$(git rev-parse HEAD); echo "$PINNED_SHA"
+git rev-parse HEAD | tee "$CLAUDE_JOB_DIR/tmp/pinned_sha"
 ```
+
+Shell variables don't survive from one command to the next, so the commits are kept in
+files and later steps read them back.
 
 - **Behind** `origin/main`: stop; offer `git pull --ff-only`.
 - **Ahead**: unpushed commits will ship. Say so and ask whether to push first.
@@ -244,22 +247,26 @@ Start it once 2g has finished: one build, then both simulators at the same time 
 
 ```bash
 LOG="$CLAUDE_JOB_DIR/tmp/release-ui-build.log"
-ui() {  # device
-  R="$CLAUDE_JOB_DIR/tmp/release-ui-$(echo $1 | tr -cd 'A-Za-z0-9').xcresult"; rm -rf "$R"
+ui() {  # device, name for its files
+  R="$CLAUDE_JOB_DIR/tmp/release-ui-$2.xcresult"; rm -rf "$R"
   xcodebuild test-without-building -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
     -destination "platform=iOS Simulator,name=$1" -resultBundlePath "$R" \
     > "$R.log" 2>&1; echo "$1 rc=$?"
   xcrun xcresulttool get test-results summary --path "$R"
 }
+S="$CLAUDE_JOB_DIR/tmp/release-ui"
 if xcodebuild build-for-testing -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
     -destination 'platform=iOS Simulator,name=iPhone 17' > "$LOG" 2>&1; then
-  (ui 'iPhone 17') & (ui 'iPad Pro 13-inch (M5)') & wait
+  (ui 'iPhone 17' iphone) > "$S-iphone.txt" 2>&1 &
+  (ui 'iPad Pro 13-inch (M5)' ipad) > "$S-ipad.txt" 2>&1 &
+  wait; cat "$S-iphone.txt" "$S-ipad.txt"
 else
   echo "UI test build failed"; grep 'error:' "$LOG" | sort -u | head -20
 fi
 ```
 
-Expect 8 tests on each: 7 passed, 1 skipped.
+Expect 8 tests on each: 7 passed, 1 skipped. The block's own exit code says nothing about
+the tests (`wait` drops it): both `rc=` lines must be 0.
 
 The store journey (`ScreenshotUITests`) is skipped here; it runs only from
 `scripts/ios_screenshots.py`. On failure, read the failing step's message and the
@@ -298,6 +305,7 @@ upload, so the fix is to re-run with a higher number.
 Then:
 
 ```bash
+PINNED_SHA=$(cat "$CLAUDE_JOB_DIR/tmp/pinned_sha")
 [ "$(git rev-parse HEAD)" = "$PINNED_SHA" ] || echo "HEAD MOVED since pre-flight — stop"
 python3 scripts/bump_version.py --build {NEXT_BUILD} [--marketing {X.Y}]
 git add ConnectStats.xcodeproj/project.pbxproj
@@ -308,12 +316,12 @@ If the notes (Step 6) are already approved, commit them now, after the bump and 
 archiving. Then pin what is being archived:
 
 ```bash
-RELEASE_SHA=$(git rev-parse HEAD); echo "$RELEASE_SHA"
-git log --oneline "$PINNED_SHA..$RELEASE_SHA"   # only the bump, and the notes if approved
+git rev-parse HEAD | tee "$CLAUDE_JOB_DIR/tmp/release_sha"
+git log --oneline "$(cat "$CLAUDE_JOB_DIR/tmp/pinned_sha")..HEAD"   # only the bump, and the notes if approved
 ```
 
 Commit **before** archiving so the archive corresponds to a real commit. If HEAD
-moved, stop, show `git log --oneline $PINNED_SHA..HEAD`, and re-run the pre-flight.
+moved, stop, show the commits since the pinned one, and re-run the pre-flight.
 
 **Xcode Cloud:** an Xcode Cloud setup exists (`xcshareddata/xcodecloud/`), but
 up to 9.0 every App Store build was archived locally with the project's own
@@ -340,7 +348,7 @@ xcodebuild archive \
   -allowProvisioningUpdates \
   > "$LOG" 2>&1; echo rc=$?
 tail -3 "$LOG"; grep -E 'error:' "$LOG" | sort -u | head -20
-echo "$ARCHIVE_PATH"
+echo "$ARCHIVE_PATH" | tee "$CLAUDE_JOB_DIR/tmp/archive_path"
 ```
 
 Keep the full log in a file: `| tail -20` loses the first error when a build
@@ -353,12 +361,13 @@ run in the background.
 ## Step 5 — Verify the archive
 
 ```bash
+ARCHIVE_PATH=$(cat "$CLAUDE_JOB_DIR/tmp/archive_path")
 /usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleShortVersionString" "$ARCHIVE_PATH/Info.plist"
 /usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleVersion" "$ARCHIVE_PATH/Info.plist"
 /usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleIdentifier" "$ARCHIVE_PATH/Info.plist"
 git status --porcelain -- ConnectStats ConnectStats.xcodeproj
-[ "$(git rev-parse HEAD)" = "$RELEASE_SHA" ] && echo "HEAD is the archived commit"
-git log --oneline "$PINNED_SHA..HEAD"   # only the bump, and the notes if committed first
+[ "$(git rev-parse HEAD)" = "$(cat "$CLAUDE_JOB_DIR/tmp/release_sha")" ] && echo "HEAD is the archived commit"
+git log --oneline "$(cat "$CLAUDE_JOB_DIR/tmp/pinned_sha")..HEAD"   # only the bump, and the notes if committed first
 ```
 
 Version, build and `net.ro-z.connectstats` must match Step 3; the tree must be
@@ -369,6 +378,7 @@ start over from the pre-flight — the binary may mix sources from two commits.
 Then check what actually went into the app (blocking):
 
 ```bash
+ARCHIVE_PATH=$(cat "$CLAUDE_JOB_DIR/tmp/archive_path")
 APP="$ARCHIVE_PATH/Products/Applications/ConnectStats.app"
 cmp -s "$APP/credentials.json" ConnectStats/credentials.json && echo "credentials: real" || echo "credentials: NOT the real file — stop"
 ls "$APP/PrivacyInfo.xcprivacy" && ls "$ARCHIVE_PATH/dSYMs/ConnectStats.app.dSYM" > /dev/null && echo "privacy manifest + dSYM present"
@@ -452,7 +462,7 @@ source venv/bin/activate
 python3 scripts/asc.py status
 python3 scripts/asc.py stage \
   --version {X.Y} --build {N} \
-  --archive "$ARCHIVE_PATH" \
+  --archive "$(cat "$CLAUDE_JOB_DIR/tmp/archive_path")" \
   --notes-file release-notes/ios-{X.Y}.txt
   # + --screenshots build/appstore-screenshots   if Step 7b said yes
 ```

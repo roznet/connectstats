@@ -672,6 +672,9 @@ class Asc:
             submission_id = drafts[0]["id"]
             print(f"  reusing draft review submission {submission_id}")
         else:
+            for rejected in self.review_submissions("UNRESOLVED_ISSUES"):
+                print(f"  note: submission {rejected['id']} was rejected and is still open. "
+                      "If Apple refuses the new one, resubmit or cancel it in App Store Connect.")
             created = self.request(
                 "POST",
                 "/reviewSubmissions",
@@ -1432,7 +1435,7 @@ def main() -> None:
         return
 
     if args.command == "submit":
-        for version in asc.versions(limit=5):
+        for version in asc.versions(limit=20):
             state = asc.state_of(version)
             if state in {"WAITING_FOR_REVIEW", "IN_REVIEW"}:
                 _fail(
