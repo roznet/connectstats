@@ -93,7 +93,7 @@ extension LapDetailInput {
         if activity.garminSwimAlgorithm, let points = activity.trackpoints {
             func field(_ flag: gcFieldFlag) -> GCField? { GCField(for: flag, andActivityType: type) }
             let lengthsField = GCField(forKey: "SumNumLengths", andActivityType: GC_TYPE_SWIMMING)
-            lengths = points.filter { Int($0.lapIndex) == lapIndex }.map { point in
+            lengths = points.filter { $0.lapNumber == lapIndex }.map { point in
                 func value(_ field: GCField?) -> GCNumberWithUnit? {
                     field.flatMap { point.numberWithUnit(for: $0, in: activity) }
                 }

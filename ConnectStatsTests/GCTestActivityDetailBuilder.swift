@@ -439,6 +439,41 @@ class GCTestActivityDetailBuilder: XCTestCase {
         return act
     }
 
+    /// Laps by heart rate zone: a point on a lap boundary, as the first one, belongs to no
+    /// lap (`lapIndex` -1). Reading it crashed the map and the track graph.
+    func testZoneLapsWithPointsInNoLap() throws {
+        let act = recordedRun()
+        let hr = try XCTUnwrap(GCField(for: .weightedMeanHeartRate, andActivityType: act.activityType))
+        let calculator = try XCTUnwrap(GCHealthZoneCalculator(forValues: [100, 130, 160, 200], in: GCUnit.bpm(),
+                                                              withNames: [], field: hr, for: .manual))
+        act.registerLaps(act.compoundLap(for: calculator), forName: "zones")
+        XCTAssertTrue(act.useLaps("zones"))
+        let points = try XCTUnwrap(act.trackpoints)
+        XCTAssertNil(points[0].lapNumber, "the first point is on the boundary")
+        XCTAssertEqual(points[100].lapNumber, 0)
+        XCTAssertEqual(points[850].lapNumber, 2)
+
+        let map = try XCTUnwrap(ActivityMapModel.make(activity: act, field: hr, compare: nil, system: .metric, locale: en))
+        XCTAssertEqual(map.laps.map { $0.id }, [0, 1, 2], "one marker per zone, none for no lap")
+
+        var config = TrackGraphConfig(fieldKey: hr.key)
+        config.showLaps = true
+        XCTAssertNotNil(TrackGraphSource.data(activity: act, config: config, compare: nil))
+        XCTAssertNotNil(LapDetailInput(activity: act, lapIndex: 1))
+    }
+
+    func testMapMarksALapOnceAndSkipsPointsInNoLap() {
+        // Zones 0, 1, then 0 again, with boundary points in no lap.
+        let indices: [Int?] = [nil, 0, 0, nil, 1, 1, nil, 0, 0]
+        let laps = indices.enumerated().map { i, lap in
+            TrackSample(coordinate: CLLocationCoordinate2D(latitude: 51.44 + Double(i) * 0.0001, longitude: -0.27),
+                        lapIndex: lap, value: 1)
+        }
+        let out = ActivityMapBuilder().build(laps)
+        XCTAssertEqual(out.laps.map { $0.index }, [0, 1])
+        XCTAssertEqual(out.laps.first?.coordinate.latitude ?? 0, 51.4401, accuracy: 1e-9)
+    }
+
     func testMapSelectionSeriesAndPointsShareTheirTimeOrigin() throws {
         let act = recordedRun()
         let data = try XCTUnwrap(MapSelectionData.make(activity: act, locale: en))
