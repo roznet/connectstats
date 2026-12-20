@@ -48,7 +48,7 @@ enum TrackGraphSource {
         }
 
         let end = trackX.last ?? 0
-        let lapStarts = lapStarts(lapIndices: points.map { Int($0.lapIndex) }, trackX: trackX,
+        let lapStarts = lapStarts(lapIndices: points.map { $0.lapNumber ?? -1 }, trackX: trackX,
                                   lapCount: Int(activity.lapCount()), end: end)
 
         var lengths: [TrackChartSpecBuilder.Length] = []

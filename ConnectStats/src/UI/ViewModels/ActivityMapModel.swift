@@ -76,10 +76,21 @@ struct ActivityMapModel {
     }
 }
 
+extension GCTrackPoint {
+    /// Index of the point's lap, `nil` when it is in no lap. Read this, never
+    /// `Int(lapIndex)`: `remapLapIndex:` stores -1 in the unsigned `lapIndex` for a point
+    /// outside every compound lap (zones, best rolling), which traps in `Int(_:)`.
+    var lapNumber: Int? {
+        let index = Int(bitPattern: lapIndex)
+        return index >= 0 ? index : nil
+    }
+}
+
 /// One track point as the map builder sees it.
 struct TrackSample {
     let coordinate: CLLocationCoordinate2D
-    let lapIndex: Int
+    /// `nil` when the point is in no lap.
+    let lapIndex: Int?
     /// Gradient field value in its display unit, `nil` when missing.
     let value: Double?
 }
@@ -139,12 +150,14 @@ struct ActivityMapBuilder {
             ne.longitude = max(ne.longitude, p.coordinate.longitude)
         }
 
-        // Lap markers at the first point of each lap.
+        // Lap markers at the first point of each lap. A zone is entered many times, but is
+        // one lap: one marker.
         var laps: [(index: Int, coordinate: CLLocationCoordinate2D)] = []
-        var lastLap = -1
-        for p in points where p.lapIndex != lastLap {
-            laps.append((p.lapIndex, p.coordinate))
-            lastLap = p.lapIndex
+        var marked: Set<Int> = []
+        for p in points {
+            if let lap = p.lapIndex, marked.insert(lap).inserted {
+                laps.append((lap, p.coordinate))
+            }
         }
 
         // Gradient: smoothed values, quantile thresholds, one bucket per point.
@@ -272,7 +285,7 @@ extension ActivityMapModel {
         }
         let samples = points.enumerated().compactMap { i, point -> TrackSample? in
             guard point.validCoordinate else { return nil }
-            return TrackSample(coordinate: point.coordinate2D, lapIndex: Int(point.lapIndex), value: values[i])
+            return TrackSample(coordinate: point.coordinate2D, lapIndex: point.lapNumber, value: values[i])
         }
         let output = builder.build(samples)
         guard !output.segments.isEmpty else {
