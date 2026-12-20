@@ -156,7 +156,7 @@ Individual time-series data points for GPS and sensor data.
 // Extensions
 @property NSDictionary *calculated;  // Computed fields
 @property NSDictionary *extra;       // Non-standard fields
-@property NSInteger lapIndex;        // Lap association
+@property NSUInteger lapIndex;       // Lap association; -1 (wrapped) = in no lap, Swift reads lapNumber
 @property NSUInteger trackFlags;     // Available data bitfield
 
 @end
