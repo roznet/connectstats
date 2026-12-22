@@ -48,12 +48,13 @@ struct ClaudePendingLogout: Codable, Equatable {
 
     /// Where the pending ones survive the app being closed. They hold tokens: the keychain
     struct Storage {
-        var load: () -> String?
+        /// Throws when it can't be read, which isn't the same as empty
+        var load: () throws -> String?
         var save: (String?) -> Void
 
         static let keychain: Storage = {
             let item = GCAppPasswordManager(forService: "ConnectStatsPendingLogout", andUsername: "all")
-            return Storage(load: { item.retrievePassword() },
+            return Storage(load: { try item.readPassword() },
                            save: { value in
                 if let value { item.savePassword(value) } else { item.clearPassword() }
             })
@@ -73,6 +74,8 @@ struct ClaudePendingLogout: Codable, Equatable {
     private var sending: Set<UUID> = []
     private var retryDelay = GCClaudeLogout.firstRetry
     private var retryScheduled = false
+    /// What was saved is in `pending`. Until then nothing is written, or it would be lost
+    private var loaded = false
 
     init(storage: Storage = .keychain, session: URLSession = ClaudeAccessClient.defaultSession, now: @escaping () -> Date = { Date() },
          schedule: @escaping (TimeInterval, @escaping () -> Void) -> Void = { delay, block in
@@ -110,14 +113,23 @@ struct ClaudePendingLogout: Codable, Equatable {
         pending.forEach { send($0) }
     }
 
-    // The keychain can't be read before the phone's first unlock: empty isn't final
     private func loadIfNeeded() {
-        guard pending.isEmpty, let saved = storage.load(), !saved.isEmpty else { return }
-        pending = (try? JSONDecoder().decode([ClaudePendingLogout].self, from: Data(saved.utf8))) ?? []
+        guard !loaded else { return }
+        do {
+            let saved = try storage.load() ?? ""
+            loaded = true
+            let logouts = (try? JSONDecoder().decode([ClaudePendingLogout].self, from: Data(saved.utf8))) ?? []
+            pending = logouts + pending
+        } catch {
+            RZSLog.warning("Pending logouts can't be read yet: \(error)")
+        }
     }
 
     private func save() {
-        if pending.isEmpty {
+        loadIfNeeded()
+        if !loaded {
+            // Only in memory for now: each try saves again
+        } else if pending.isEmpty {
             storage.save(nil)
         } else if let data = try? JSONEncoder().encode(pending) {
             storage.save(String(decoding: data, as: UTF8.self))
@@ -152,6 +164,8 @@ struct ClaudePendingLogout: Codable, Equatable {
                 // Both final (api-endpoints.md): the login is already gone, or can't have paired
                 RZSLog.info("Logout: nothing left to end with this login")
             } catch {
+                // Anything else, even a refusal the contract doesn't have: giving up could leave
+                // access open without a word
                 done = false
             }
             self.sending.remove(logout.id)

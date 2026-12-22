@@ -340,10 +340,14 @@ class GCTestConnectClaude: XCTestCase {
     // MARK: - Logout
 
     private var stored: String?
+    private var storageLocked = false
     private var retries: [(TimeInterval, () -> Void)] = []
 
     private func queue() -> GCClaudeLogout {
-        GCClaudeLogout(storage: .init(load: { [unowned self] in self.stored }, save: { [unowned self] in self.stored = $0 }),
+        GCClaudeLogout(storage: .init(load: { [unowned self] in
+            if self.storageLocked { throw URLError(.noPermissionsToReadFile) }
+            return self.stored
+        }, save: { [unowned self] in self.stored = $0 }),
                        session: GCTestMockServer.session(), now: { [unowned self] in self.clock },
                        schedule: { [unowned self] in self.retries.append(($0, $1)) })
     }
@@ -435,6 +439,41 @@ class GCTestConnectClaude: XCTestCase {
             XCTAssertFalse(open)
             XCTAssertNil(stored, "final: not tried again")
         }
+    }
+
+    func testLogoutRefusedForAnotherReasonIsKept() async throws {
+        for answer in [(403, #"{"error": "not_allowed"}"#), (404, #"{"error": "not_found"}"#), (404, ""), (400, #"{"error": "bad_request"}"#)] {
+            signIn()
+            try connected()
+            stored = nil
+            retries = []
+            answers["mcp_logout"] = answer
+            let queue = queue()
+            let open = await logout(queue)
+            XCTAssertTrue(open, "\(answer)")
+            XCTAssertNotNil(stored)
+            XCTAssertEqual(retries.count, 1)
+        }
+    }
+
+    func testUnreadableKeychainLosesNothing() async throws {
+        let old = ClaudePendingLogout(baseUrl: "https://example.test", tokenId: 1, serverToken: "old", date: clock, mayHaveConnections: true)
+        stored = String(decoding: try JSONEncoder().encode([old]), as: UTF8.self)
+        let before = stored
+        try connected()
+        noNetwork = true
+        storageLocked = true
+        let queue = queue()
+        _ = await logout(queue)
+        XCTAssertEqual(stored, before, "not overwritten")
+        XCTAssertEqual(queue.pending.map(\.tokenId), [tokenId])
+
+        storageLocked = false
+        queue.retryNow()
+        XCTAssertEqual(queue.pending.map(\.tokenId), [1, tokenId])
+        await wait { queue.pending.allSatisfy(\.failed) }
+        let saved = try JSONDecoder().decode([ClaudePendingLogout].self, from: Data(try XCTUnwrap(stored).utf8))
+        XCTAssertEqual(saved.map(\.tokenId), [1, tokenId])
     }
 
     func testLogoutWithoutConnectionIsSentButDoesNotWarn() async throws {

@@ -271,7 +271,8 @@ final class ConnectClaudeStore {
             do {
                 let code = try await client.start(scopes: scopes)
                 self.phase = .code(code, expires: self.now().addingTimeInterval(code.expiresIn))
-                // From here a connection may exist that no answer has told us about
+                // A known 0 becomes "not known", on purpose: from here a connection may exist that
+                // no answer has told us about, and a logout must warn about it
                 self.status.connections = self.status.connections.flatMap { $0 > 0 ? $0 : nil }
                 self.status.save()
             } catch {

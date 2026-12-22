@@ -312,7 +312,9 @@ Pairs Claude with the user's activities on the server, and ends it (#177). Contr
   `seconds_ago` so that what was paired since stays. Dropped after 180 days, the life of a connection.
 - A late one still works after a new login: each OAuth 2.0 login gets its own `token_id`.
 - It is sent whatever the app knows (the server asks for that), but the user is warned ("Claude may
-  still have access", an alert then a row) only if there may be a connection.
+  still have access", an alert then a row) only if there may be a connection. The row can't be
+  dismissed: it's true until the server confirms. Leaving a login for a new one shows the row only,
+  as an alert would cover Garmin's page.
 - Not covered: deleting a profile that is still signed in, which never signed out either.
 
 ### Request Classes

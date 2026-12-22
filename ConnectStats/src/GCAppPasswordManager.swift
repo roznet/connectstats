@@ -23,6 +23,11 @@ class GCAppPasswordManager : NSObject {
         super.init()
     }
     
+    /// Throws when the keychain can't be read, before the first unlock for example. nil: no such item
+    func readPassword() throws -> String? {
+        return try keychain.get(key)
+    }
+
     @objc public func retrievePassword() -> String? {
         do {
             return try keychain.get(key)
