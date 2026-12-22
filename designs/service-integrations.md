@@ -263,11 +263,57 @@ answer. Absent or any other value means nothing to say; older servers never send
   "Not now" isn't final: while the flag is set the modern services screen has a row with the
   same choice. The legacy screen doesn't, as it is about to be deleted.
 - **"Allow access"** (`GCConnectStatsRequest allowHistoricalData`) signs out and logs in
-  again: the one route tried on a device. `signout` is local, neither Garmin nor the server is
-  told, so a login without it should show the same Garmin page, and cancelling it would keep
-  the user signed in. Not tried yet; that method is the place to change it.
+  again: the one route tried on a device. It is a logout for our server too, so Claude has to
+  be connected again (see [Connect Claude](#connect-claude)); Garmin isn't told. A login without
+  signing out first should show the same Garmin page, and cancelling it would keep the user
+  signed in. Not tried yet; that method is the place to change it.
 - Once allowed, the server starts the backfill by itself. The activities have new server ids,
   so the sync cursor picks them up whatever their date.
+
+### Connect Claude
+
+Pairs Claude with the user's activities on the server, and ends it (#177). Contract:
+`designs/api-endpoints.md` in connectstats_server, "Connect Claude"; why: `mcp-auth.md` there.
+
+| Part | Where |
+|---|---|
+| Answers, client for `mcp_*`, availability | `GCClaudeAccess.swift` (`ClaudeAccessStatus`, `ClaudeAccessClient`) |
+| Telling the server about a logout | `GCClaudeLogout.swift`, `GCConnectStatsRequest logoutWithCompletion:` |
+| Pairing steps and connections, screen, opening from a push | `ConnectClaudeStore`, `ConnectClaudeScreen`, `ConnectClaudePresenter` (`UI/Settings/`) |
+
+- **Shown only when the server says so**: field `mcp` of `validateuser`, saved per profile for one
+  `token_id`. Absent also means "database failed" or "taken off the list", so known connections
+  keep the row. An OAuth 1.0 login gets the row only if new logins are OAuth 2.0
+  (`GCGarminLoginSetting.isOAuth2`), else signing in again would change nothing.
+- **Nothing is approved from a push, link or QR code.** A push only opens the screen, which asks
+  `mcp_state`. Allow exists only in the `typed` state, needs Face ID or the passcode (no passcode:
+  refused), and is off when the client's name is missing or a permission is unknown. Refuse
+  asks for nothing. Don't add a shortcut.
+- The code is only in memory and on screen: never log it, nor the answer of `mcp_start`. After
+  the app was closed, a code not typed yet can't be shown again; a new one replaces it.
+- These requests don't use the `GCWebConnect` queue: they poll every 2 s, and a queue stuck behind
+  a sync would outlive the code.
+- The screen over a push is presented modally on whatever is there, so it also works in the
+  legacy UI, which has no row for it.
+
+**Logging out.** `signout` only forgets the login on the phone. `logoutWithCompletion:` also calls
+`mcp_logout`, never `user_disconnect` (that removes the user at Garmin, for all devices):
+
+| Caller | Which | Why |
+|---|---|---|
+| Sign out, modern and legacy | logout | The user leaves |
+| `signIn:` (both screens), `allowHistoricalData` | logout | Leaves a login for a new one, maybe another user's. Nobody could end its connections later. Pairing again is accepted |
+| `checkNoErrors` on a 401 | `signout` | The server already refuses this login |
+| No `server_token` (OAuth 1.0) | `signout` | Can't have paired |
+
+- `GCClaudeLogout` copies the token to its own keychain item **before** `signout` clears it, so the
+  phone never waits. Kept until the server answers 200, 401 or `login_needed`; anything else is
+  tried again after 60 s (doubling to 15 min) and each time the app becomes active, with
+  `seconds_ago` so that what was paired since stays. Dropped after 180 days, the life of a connection.
+- A late one still works after a new login: each OAuth 2.0 login gets its own `token_id`.
+- It is sent whatever the app knows (the server asks for that), but the user is warned ("Claude may
+  still have access", an alert then a row) only if there may be a connection.
+- Not covered: deleting a profile that is still signed in, which never signed out either.
 
 ### Request Classes
 
@@ -463,6 +509,7 @@ The earlier cache mode (`downloadAndCache` / `processCache`, used when the organ
 
 ### Notifications in the app
 
+- Tap on a push with `mcp` (`asks`, `connected`): opens [Connect Claude](#connect-claude).
 - Tap (`GCNotificationRouter`): opens the activity for `activity_id` (`GCService.activityIdFromServiceId`), as soon as it is in the organizer (waits up to 60 s for the load or the refresh to bring it).
 - In the foreground: banner, list and sound (only for users who granted sound: permission asked before this version was alert and badge only); the background sync runs as for any push.
 - Badge: set by the server, cleared when the scene becomes active.

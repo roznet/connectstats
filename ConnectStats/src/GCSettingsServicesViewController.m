@@ -955,12 +955,25 @@
         [alert addCancelAction];
         [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Logout",@"Service View") style:UIAlertActionStyleDefault handler:^(UIAlertAction * action){
             RZLog(RZLogInfo, @"Log out of %@", serviceName);
-            [reqCls signout];
+            if( service == gcServiceConnectStats ){
+                [GCConnectStatsRequest logoutWithCompletion:^(BOOL accessMayBeOpen){
+                    if( accessMayBeOpen ){
+                        [self presentSimpleAlertWithTitle:NSLocalizedString(@"ui.claude.logout.title", @"Service View")
+                                                  message:NSLocalizedString(@"ui.claude.logout.message", @"Service View")];
+                    }
+                }];
+            }else{
+                [reqCls signout];
+            }
         }]];
         [self presentViewController:alert animated:YES completion:nil];
 
     }else{
-        [reqCls signout];
+        if( service == gcServiceConnectStats ){
+            [GCConnectStatsRequest logoutWithCompletion:nil];
+        }else{
+            [reqCls signout];
+        }
         if (service == gcServiceStrava) {
             [GCStravaRequestBase requestSignIn];
         }

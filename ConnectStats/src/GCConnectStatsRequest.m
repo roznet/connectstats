@@ -94,8 +94,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
     self.userId = [[GCAppGlobal profile] configGetInt:CONFIG_CONNECTSTATS_USER_ID defaultValue:0];
     self.tokenId = [[GCAppGlobal profile] configGetInt:CONFIG_CONNECTSTATS_TOKEN_ID defaultValue:0];
     
-    NSString * serverToken = self.tokenId != 0 ? [serverTokenKeychain(self.tokenId) retrievePassword] : nil;
-    self.serverToken = serverToken.length > 0 ? serverToken : nil;
+    self.serverToken = [GCConnectStatsRequest serverTokenForTokenId:self.tokenId];
 
     if( self.serverToken ){
         self.oauthToken = nil;
@@ -113,6 +112,11 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
 }
 
 
++(NSString*)serverTokenForTokenId:(NSUInteger)tokenId{
+    NSString * serverToken = tokenId != 0 ? [serverTokenKeychain(tokenId) retrievePassword] : nil;
+    return serverToken.length > 0 ? serverToken : nil;
+}
+
 +(void)signout{
     NSUInteger tokenId = [[GCAppGlobal profile] configGetInt:CONFIG_CONNECTSTATS_TOKEN_ID defaultValue:0];
     if( tokenId != 0 ){
@@ -127,10 +131,10 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
 }
 
 +(void)allowHistoricalData{
-    // Garmin's page is the only place to allow it, and opens with a new login. Signing out is
-    // local to the app: neither our server nor Garmin is told.
+    // Garmin's page is the only place to allow it, and opens with a new login. Garmin isn't told
+    // of the sign out; our server is, which ends Claude's access: it has to be connected again.
     RZLog(RZLogInfo, @"New Garmin login to allow historical data");
-    [GCConnectStatsRequest signout];
+    [GCConnectStatsRequest logoutWithCompletion:nil];
     [GCAppGlobal searchRecentActivities];
 }
 
@@ -176,7 +180,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
 -(BOOL)checkNoErrors{
     if( self.delegate.lastStatusCode == 401){
         self.status = GCWebStatusLoginFailed;
-        // force login next time
+        // force login next time. Only on the phone: the server would refuse this login's logout too
         [GCConnectStatsRequest signout];
     }
     return self.status == GCWebStatusOK;

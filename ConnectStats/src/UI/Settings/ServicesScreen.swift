@@ -29,6 +29,7 @@ import SwiftUI
 struct ServicesActions {
     var openHelp: () -> Void = {}
     var openHealthKitSource: () -> Void = {}
+    var openConnectClaude: () -> Void = {}
 }
 
 /// The modern services settings (`designs/ui-modernization.md` §5.5): accounts, download
@@ -80,7 +81,14 @@ struct ServicesScreen: View {
     }
 
     private func signOutMessage(_ row: ServicesRow) -> String {
-        String(format: L10n.string("ui.services.signout.message"), store.accountName(row))
+        let message = String(format: L10n.string("ui.services.signout.message"), store.accountName(row))
+        guard row == .connectStatsAccount, store.claudeMayBeConnected else { return message }
+        return message + "\n\n" + L10n.string("ui.claude.logout.also")
+    }
+
+    private var historyMessage: String {
+        let message = L10n.string("ui.services.history.message")
+        return store.claudeMayBeConnected ? message + "\n\n" + L10n.string("ui.claude.logout.also") : message
     }
 
     private func withAlerts<Content: View>(_ content: Content) -> some View {
@@ -101,7 +109,12 @@ struct ServicesScreen: View {
                 Button(L10n.string("ui.services.history.later"), role: .cancel) {}
                 Button(L10n.string("ui.services.history.allow")) { store.allowHistoricalData() }
             } message: {
-                Text(L10n.string("ui.services.history.message"))
+                Text(historyMessage)
+            }
+            .alert(L10n.string("ui.claude.logout.title"), isPresented: $store.claudeLogoutFailed) {
+                Button(L10n.string("ui.stats.done"), role: .cancel) {}
+            } message: {
+                Text(L10n.string("ui.claude.logout.message"))
             }
     }
 
@@ -131,6 +144,10 @@ struct ServicesScreen: View {
             switch row {
             case .garminLogin: garminLoginRows
             case .historyPermission: linkRow(title(row), value: nil) { askHistoryPermission = true }
+            case .connectClaude:
+                linkRow(title(row), value: store.claudeConnections.map(String.init), action: actions.openConnectClaude)
+                    .accessibilityIdentifier("services.claude")
+            case .claudeLogoutPending: claudeLogoutRow
             case .garminHelp: linkRow(title(row), value: nil, action: actions.openHelp)
             case .healthKitSource: linkRow(title(row), value: store.healthKitSource, action: actions.openHealthKitSource)
             case .forceReload: linkRow(title(row), value: nil) { confirmReload = true }
@@ -138,6 +155,18 @@ struct ServicesScreen: View {
                 Text(title(row))
                     .foregroundStyle(Theme.Color.textSecondary)
             }
+        }
+    }
+
+    private var claudeLogoutRow: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            Label(L10n.string("ui.claude.logout.title"), systemImage: "exclamationmark.triangle.fill")
+                .font(.body.weight(.semibold))
+            Text(L10n.string("ui.claude.logout.message"))
+                .font(.footnote)
+                .foregroundStyle(Theme.Color.textSecondary)
+            Button(L10n.string("ui.claude.logout.retry")) { store.retryClaudeLogout() }
+                .buttonStyle(.borderless)
         }
     }
 

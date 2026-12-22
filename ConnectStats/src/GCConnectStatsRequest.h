@@ -50,7 +50,11 @@ typedef NS_ENUM(NSUInteger, gcWebConnectStatsMode) {
 
 -(BOOL)isSignedIn;
 -(void)signIn;
+/// Forgets the login on this phone only. For a user's logout, or before a new login, call
+/// `logoutWithCompletion:` (GCClaudeLogout.swift): it also ends Claude's access on the server.
 +(void)signout;
+/// The token of an OAuth 2.0 login, nil for an OAuth 1.0 one or when signed out.
++(nullable NSString*)serverTokenForTokenId:(NSUInteger)tokenId NS_SWIFT_NAME(serverToken(forTokenId:));
 // Save the result of a new OAuth 2.0 login, returns false if it could not be saved
 -(BOOL)completeOAuth2Login:(GCGarminOAuth2Credentials*)credentials;
 

@@ -26,6 +26,7 @@
 import Foundation
 import Observation
 import RZUtils
+import RZUtilsSwift
 
 /// One account row: what it says and what a tap does.
 struct ServicesAccountState: Hashable {
@@ -53,9 +54,16 @@ final class ServicesStore {
     private(set) var healthKitSource = ""
     private(set) var garminLoginName = ""
     private(set) var garminPasswordSet = false
+    /// Connections known, for the row. nil: none or not known
+    private(set) var claudeConnections: Int?
+    /// Logging out also ends Claude's access: say so before
+    private(set) var claudeMayBeConnected = false
+    /// Set when a logout made here couldn't be told to the server
+    var claudeLogoutFailed = false
 
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
+    @ObservationIgnored private var logoutTask: Task<Void, Never>?
 
     init() {
         reload()
@@ -63,6 +71,7 @@ final class ServicesStore {
 
     deinit {
         changesTask?.cancel()
+        logoutTask?.cancel()
     }
 
     func start() {
@@ -72,6 +81,12 @@ final class ServicesStore {
         let changes = observer.changes
         changesTask = Task { [weak self] in
             for await _ in changes {
+                guard let self = self else { return }
+                self.reload()
+            }
+        }
+        logoutTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: GCClaudeLogout.changed).map({ _ in () }) {
                 guard let self = self else { return }
                 self.reload()
             }
@@ -86,6 +101,13 @@ final class ServicesStore {
         flags.garminCredentials = GCModernServicesBridge.showsGarminCredentials()
         flags.connectStatsAccount = GCModernServicesBridge.showsConnectStatsAccount()
         flags.historyPermission = GCModernServicesBridge.needsHistoryPermission()
+        let claude = ClaudeAccessStatus.current
+        // Signing in again helps only when the server gives the new login a token
+        flags.connectClaude = !claude.offeredScopes.isEmpty || (claude.connections ?? 0) > 0
+            || (claude.kind == .loginNeeded && GCGarminLoginSetting.isOAuth2)
+        flags.claudeLogoutPending = GCClaudeLogout.shared.accessMayBeOpen
+        claudeConnections = claude.connections.flatMap { $0 > 0 ? $0 : nil }
+        claudeMayBeConnected = claude.mayHaveConnections
         flags.healthKit = GCModernServicesBridge.showsHealthKit()
         flags.healthKitSupported = GCModernServicesBridge.healthKitSupported()
         sections = ServicesModel.sections(flags)
@@ -150,8 +172,20 @@ final class ServicesStore {
 
     func signOut(_ row: ServicesRow) {
         guard let account = ServicesModel.account(row) else { return }
-        GCModernServicesBridge.signOut(account)
+        if account == .connectStats {
+            RZSLog.info("Log out of \(accountName(row))")
+            GCConnectStatsRequest.logout { [weak self] accessMayBeOpen in
+                self?.claudeLogoutFailed = accessMayBeOpen
+                self?.reload()
+            }
+        } else {
+            GCModernServicesBridge.signOut(account)
+        }
         reload()
+    }
+
+    func retryClaudeLogout() {
+        GCClaudeLogout.shared.retryNow()
     }
 
     func allowHistoricalData() {

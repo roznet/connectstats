@@ -60,6 +60,8 @@ NSString * GCWebConnectStatsWeather(gcWebConnectStatsConfig config);
 NSString * GCWebConnectStatsApiCheck(gcWebConnectStatsConfig config);
 NSString * GCWebConnectStatsRegisterUser( gcWebConnectStatsConfig config, NSString * accessToken, NSString * accessTokenSecret);
 NSString * GCWebConnectStatsRegisterUserOAuth2( gcWebConnectStatsConfig config );
+/// Where the app API is, without the endpoint: validateuser, mcp_start, ...
+NSString * GCWebConnectStatsApiPrefix( gcWebConnectStatsConfig config );
 NSString * GCWebConnectStatsRegisterNotification(gcWebConnectStatsConfig config);
 
 NSString * GCWebConnectStatsBugReport( gcWebConnectStatsConfig config );

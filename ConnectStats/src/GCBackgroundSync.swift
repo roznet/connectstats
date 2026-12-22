@@ -436,7 +436,8 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
 }
 
 /// Notification presentation and taps (`UNUserNotificationCenterDelegate`).
-/// The server puts `activity_id` (its own id) in each "new activity" push.
+/// The server puts `activity_id` (its own id) in each "new activity" push, `mcp` in those
+/// about connecting Claude.
 @objc final class GCNotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     @objc static let shared = GCNotificationRouter()
 
@@ -446,6 +447,7 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
     // Seams for tests (GCTestNotifications): where the activity is looked up and opened
     var hasActivity: (String) -> Bool = { GCAppGlobal.organizer().activity(forId: $0) != nil }
     var openActivity: (String) -> Void = { GCAppGlobal.focus(onActivityId: $0) }
+    var openClaude: (ConnectClaudePresenter.Push) -> Void = { push in MainActor.assumeIsolated { ConnectClaudePresenter.shared.open(push) } }
     var now: () -> Date = { Date() }
 
     // main thread only
@@ -477,7 +479,12 @@ extension GCBackgroundSync: URLSessionDownloadDelegate {
     // Tap: open the activity
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         let userInfo = response.notification.request.content.userInfo
-        if response.actionIdentifier == UNNotificationDefaultActionIdentifier, let activityId = Self.activityId(from: userInfo) {
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier, let push = ConnectClaudePresenter.Push(userInfo: userInfo) {
+            // Only opens the screen: the server says what is waiting
+            DispatchQueue.main.async {
+                self.openClaude(push)
+            }
+        } else if response.actionIdentifier == UNNotificationDefaultActionIdentifier, let activityId = Self.activityId(from: userInfo) {
             DispatchQueue.main.async {
                 self.focus(activityId: activityId)
             }
