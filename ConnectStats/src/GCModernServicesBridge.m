@@ -403,7 +403,8 @@
         [GCStravaRequestBase signout];
         [GCStravaRequestBase requestSignIn];
     }else{
-        [GCConnectStatsRequest signout];
+        // A login may be left over: leaving it for a new one, maybe another user's, is a logout
+        [GCConnectStatsRequest logoutWithCompletion:nil];
     }
     [GCAppGlobal searchRecentActivities];
 }
@@ -413,7 +414,7 @@
     if( account == gcModernServicesAccountStrava ){
         [GCStravaRequestBase signout];
     }else{
-        [GCConnectStatsRequest signout];
+        [GCConnectStatsRequest logoutWithCompletion:nil];
     }
 }
 

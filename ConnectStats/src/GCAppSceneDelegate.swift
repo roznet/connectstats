@@ -92,6 +92,8 @@ import UserNotifications
             GCAppGlobal.health().ensureDetailsLoaded()
         }
         UNUserNotificationCenter.current().setBadgeCount(0)
+        // a logout the server hasn't confirmed: Claude may still have access
+        GCClaudeLogout.shared.retryNow()
 
         handlePendingLaunchActions()
     }

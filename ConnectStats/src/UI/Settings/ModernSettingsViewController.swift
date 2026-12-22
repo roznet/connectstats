@@ -115,6 +115,12 @@ final class ModernSettingsViewController: UIViewController {
             actions.openHealthKitSource = { [weak self] in
                 self?.pushHosted(HealthKitSourceScreen(), title: "ui.services.source")
             }
+            actions.openConnectClaude = { [weak self] in
+                guard let self else { return }
+                self.push(ConnectClaudePresenter.shared.controller(onSignIn: { [weak self] in
+                    self?.navigationController?.popViewController(animated: true)
+                }))
+            }
             pushHosted(ServicesScreen(store: ServicesStore(), actions: actions), title: "ui.settings.row.services")
         case .profiles:
             let screen = ProfilesScreen(openCache: { [weak self] in

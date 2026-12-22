@@ -54,6 +54,16 @@ class GCTestServicesModel: XCTestCase {
                        [.garminDownload, .notifications, .connectStatsAccount, .historyPermission, .garminHelp])
     }
 
+    func testClaudeRows() {
+        var flags = ServicesFlags()
+        flags.connectClaude = true
+        XCTAssertFalse(ServicesModel.sections(flags)[0].rows.contains(.connectClaude), "only with the ConnectStats account")
+        flags.claudeLogoutPending = true
+        XCTAssertTrue(ServicesModel.sections(flags)[0].rows.contains(.claudeLogoutPending), "the warning stays in every case")
+        flags.connectStatsAccount = true
+        XCTAssertTrue(ServicesModel.sections(flags)[0].rows.contains(.connectClaude))
+    }
+
     func testDebugRowsNeedDebugMode() {
         var flags = ServicesFlags()
         flags.hasDebugKeys = true
@@ -91,6 +101,8 @@ class GCTestServicesModel: XCTestCase {
         flags.garminCredentials = true
         flags.connectStatsAccount = true
         flags.historyPermission = true
+        flags.connectClaude = true
+        flags.claudeLogoutPending = true
         flags.healthKit = true
         flags.healthKitSupported = true
         let rows = ServicesModel.sections(flags).flatMap(\.rows)

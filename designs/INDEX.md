@@ -14,8 +14,8 @@ Key exports: `GCActivity`, `GCField`, `GCTrackPoint`, `GCLap`, `GCActivitySummar
 → Full doc: data-model.md
 
 ### service-integrations
-Garmin, Strava, HealthKit, and ConnectStats Server sync. Auth flows, request handling, multi-service duplicate merging, and error recovery.
-Key exports: `GCWebConnect`, `GCGarminReqBase`, `GCConnectStatsRequest`
+Garmin, Strava, HealthKit, and ConnectStats Server sync. Auth flows, request handling, multi-service duplicate merging, and error recovery. Connect Claude (pairing, connections) and what a logout tells the server.
+Key exports: `GCWebConnect`, `GCGarminReqBase`, `GCConnectStatsRequest`, `ClaudeAccessClient`, `GCClaudeLogout`, `ConnectClaudeStore`
 → Full doc: service-integrations.md
 
 ### database-schema
