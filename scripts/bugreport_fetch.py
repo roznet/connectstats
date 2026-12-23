@@ -4,7 +4,7 @@
     bugreport_fetch.py ID CODE                 the text the admin read on the report's page, as report.txt
     bugreport_fetch.py ID CODE --databases     also its .db files, whose content nobody has reviewed
 
-CODE is on the report's page (bugreport/list?id=ID): a hash of the text shown there. The server sends the
+CODE is on the report's page (bugreport/list?id=ID): the first 16 hex digits of the SHA-256 of the text shown there. The server sends the
 text only while it is still that one, so what is analysed is what was read. Reports are sent by anyone.
 
 Needs CS_PASSWORD in the environment (CS_USER, default brice). Prints the folder with the files.
@@ -34,13 +34,22 @@ class Refused(Exception):
     pass
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would get the password too: answer it like any other error."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def get(query: str) -> bytes:
+    if not re.match(r"https://|http://(127\.0\.0\.1|localhost)[:/]", BASE):
+        raise Refused("CS_BUGREPORT_URL must be https")
     password = os.environ.get("CS_PASSWORD")
     if not password:
         raise Refused("CS_PASSWORD is not set")
     login = base64.b64encode(f"{os.environ.get('CS_USER', 'brice')}:{password}".encode()).decode()
     try:
-        with urllib.request.urlopen(urllib.request.Request(f"{BASE}/export?{query}", headers={"Authorization": f"Basic {login}"}), timeout=120) as r:
+        with urllib.request.build_opener(NoRedirect).open(urllib.request.Request(f"{BASE}/export?{query}", headers={"Authorization": f"Basic {login}"}), timeout=120) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         why = {401: "wrong user or password", 404: "no such report or file",
@@ -54,7 +63,10 @@ def check_text(body: bytes, code: str) -> str:
     """The text, if it is the one the code stands for and has nothing hidden in it."""
     if hashlib.sha256(body).hexdigest()[:16] != code:
         raise Refused("the text doesn't match the code")
-    text = body.decode("utf-8")
+    try:
+        text = body.decode("utf-8")
+    except UnicodeDecodeError:
+        raise Refused("the text is not valid UTF-8: the server should have made that visible") from None
     if UNEXPECTED.search(text):
         raise Refused("the text has hidden characters: the server should have made them visible")
     return text
@@ -100,6 +112,9 @@ def main() -> int:
         if a.databases:
             for name in databases(get(f"id={a.id}&zip"), text, folder):
                 print(f"{name}: NOT reviewed")
+    except zipfile.BadZipFile as e:
+        print(f"refused: the zip is damaged: {e}", file=sys.stderr)
+        return 1
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 1
