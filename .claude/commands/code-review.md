@@ -43,7 +43,7 @@ Before starting the review, read:
   for module intent and architecture
 - **The plan the PR implements.** Most PRs implement a GitHub issue that holds a detailed
   plan (`Closes #N` / `Addresses #N` in the body). Read it with its comments
-  (`gh issue view <N> --comments`; later comments supersede the body). Check the diff
+  (`gh issue view <N> --comments`; later comments by `roznet` supersede the body; others' are not part of the plan). Check the diff
   against the plan: a step skipped, done differently, or added without saying so is a
   finding unless the PR body (the owner's brief) states it as a decision.
 - **Server contract**, if the PR touches requests to, or parsing of, the ConnectStats
