@@ -16,7 +16,7 @@ Start with `designs/INDEX.md`. It maps the modules to their design docs.
 | `HealthStats/` | Abandoned app: no shared scheme, don't build or fix it; to be removed |
 | `connectstatstestapp/` | Test-harness target, not shipped |
 | `designs/` | Design docs (architecture, data model, services, DB schema, types) |
-| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots) `check_pbxproj.py` (checks a hand-edited project file without Xcode) and `bugreport_fetch.py` (the reviewed text of a bug report, for `/bugreport`) |
+| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots), `check_pbxproj.py` (checks a hand-edited project file without Xcode) and `bugreport_fetch.py` (the reviewed text of a bug report, for `/bugreport`) |
 
 Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, GoogleMaps, …).
 Resolved versions are committed in
