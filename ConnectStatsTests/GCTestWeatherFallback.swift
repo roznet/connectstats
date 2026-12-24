@@ -257,7 +257,7 @@ class GCTestWeatherFallback: XCTestCase {
         await settle()
         XCTAssertNotNil(act.weather)
         act.recordWeather(appleWeather())
-        act.weather?.save(to: db, forActivityId: act.activityId)
+        act.weather?.save(toDb: db, forActivityId: act.activityId)
         XCTAssertEqual(savedWeatherCount(), 0)
 
         // Next launch: asked again
@@ -302,7 +302,7 @@ class GCTestWeatherFallback: XCTestCase {
     func testSourceIsSavedAndInferredForOlderRows() throws {
         for (id, source) in [("a", nil), ("b", "openMeteo")] as [(String, String?)] {
             let weather: GCWeather = try XCTUnwrap(GCWeather(data: serverWeather(source: source)))
-            weather.save(to: db, forActivityId: id)
+            weather.save(toDb: db, forActivityId: id)
         }
         // As saved before the column was added
         XCTAssertTrue(db.executeUpdate("UPDATE gc_activities_weather_detail SET weatherSource = NULL WHERE activityId = 'a'", withArgumentsIn: []))
