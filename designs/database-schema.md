@@ -249,6 +249,29 @@ CREATE TABLE gc_laps_info (
 );
 ```
 
+### gc_sets
+
+The `set` messages of a strength activity's FIT file, one row per set **or rest**, raw (#180).
+
+```sql
+CREATE TABLE gc_sets (
+    idx INTEGER PRIMARY KEY,  -- order of start_time
+    Time REAL, duration REAL,
+    setType TEXT,             -- active, rest
+    repetitions REAL, weight REAL, weightUnit TEXT,  -- kg; 0 = none entered
+    category TEXT, categorySubtype TEXT,             -- "squat|squat|squat", "20|20|20"
+    workoutStep INTEGER
+);
+```
+
+- **Table absent = never read for sets; empty = read, has none.** So it is only created by a FIT
+  import that looked for sets, and `createTrackDb:` neither creates nor drops it: a save made
+  while the sets aren't in memory keeps them.
+- No migration: `readStrengthSetsFromCachedFile` fills it when the modern detail opens an older
+  strength activity whose `track_cs_<id>.fit` is still on the phone. Else pull to refresh.
+- What the rows mean (skipped, which exercise) is decided when they are read, so a better rule
+  needs no re-import.
+
 ### gc_track_extra_idx
 
 Index for non-standard trackpoint fields.

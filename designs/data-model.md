@@ -228,6 +228,20 @@ Activities can have multiple lap sets:
 - (NSUInteger)lapCount;
 ```
 
+## Strength sets
+
+`GCActivity.strengthSetRows` (raw rows of `gc_sets`; `strengthSetMessages` typed in Swift) holds
+the `set` messages of the FIT file: `nil` = never read, empty = none. `StrengthSession(activity:)`
+interprets them (modern UI). Not `GCLap`: laps store numbers only, and a lap runs until the next
+one, so the rest would count in the set before it.
+
+- Read in `GCActivity+StrengthSets.swift`, by a second parse with `.generic`, only for sport
+  `training`. `.fast` empties or drops `set` messages, so their absence there means nothing.
+  Everything else still comes from `.fast`. Multisport: a leg gets its own sets, the parent none.
+- Every FIT import path must call `updateStrengthSetsFromActivity:` before it saves.
+- `GCActivityType.strength_training()` has a misspelt key (`stength_training`, used by the
+  HealthKit import only): compare with `GCActivity.strengthTypeKey`.
+
 ## Activity Types (GCActivityType)
 
 Immutable value object with type hierarchy.

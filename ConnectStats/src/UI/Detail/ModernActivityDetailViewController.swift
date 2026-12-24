@@ -60,6 +60,7 @@ final class ModernActivityDetailViewController: UIViewController {
         actions.openMap = { [weak self] in self?.openMap() }
         actions.openTrackGraph = { [weak self] key in self?.openTrackGraph(fieldKey: key) }
         actions.openLap = { [weak self] index in self?.openLap(index) }
+        actions.openSet = { [weak self] index in self?.openSet(index) }
         actions.showText = { [weak self] title, text in self?.showText(title: title, text: text) }
 
         let host = UIHostingController(rootView: ActivityDetailScreen(store: store, actions: actions))
@@ -131,6 +132,15 @@ final class ModernActivityDetailViewController: UIViewController {
         var config = TrackGraphConfig()
         config.fieldKey = store.chart?.fieldKey
         config.lapIndex = index
+        push(TrackGraphStore(activity: activity, compare: store.compareActivity(), config: config))
+    }
+
+    /// The set screen of a strength activity: heart rate with the set highlighted.
+    private func openSet(_ index: Int) {
+        guard let activity = store.activity else { return }
+        var config = TrackGraphConfig()
+        config.fieldKey = GCField(for: .weightedMeanHeartRate, andActivityType: activity.activityType)?.key
+        config.setIndex = index
         push(TrackGraphStore(activity: activity, compare: store.compareActivity(), config: config))
     }
 

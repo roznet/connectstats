@@ -122,6 +122,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     [_trackpointsCache release];
     [_calculatedTrackPoints release];
     [_lapsCache release];
+    [_strengthSetRows release];
     [_metaData release];
 
     [_date release];
@@ -909,12 +910,75 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
             [lap saveToDb:aDb];
         }
     }
+    [self writeStrengthSetsToDb:aDb];
     if(![aDb commit]){
         RZLog(RZLogError, @"trackdb commit %@",[aDb lastErrorMessage]);
     }
     //[aDb setShouldCacheStatements:NO];
     [self notifyForString:kGCActivityNotifyTrackpointReady];
 
+}
+
+#pragma mark - Strength sets
+
++(NSArray<NSString*>*)strengthSetColumns{
+    return @[ @"Time", @"duration", @"setType", @"repetitions", @"weight", @"weightUnit", @"category", @"categorySubtype", @"workoutStep"];
+}
+
+-(void)updateStrengthSetsFromActivity:(GCActivity*)other{
+    NSArray * rows = other.strengthSetRows;
+    if( rows != nil && other != self){
+        self.strengthSetRows = rows;
+    }
+}
+
+/// Rewrites gc_sets, within the transaction of the caller. When the sets are not in memory the table is
+/// left alone: createTrackDb: doesn't drop it, so saving trackpoints or laps can't lose the sets.
+-(void)writeStrengthSetsToDb:(FMDatabase*)trackdb{
+    NSArray<NSDictionary<NSString*,id>*> * rows = self.strengthSetRows;
+    if( rows == nil ){
+        return;
+    }
+    RZEXECUTEUPDATE(trackdb, @"DROP TABLE IF EXISTS gc_sets");
+    RZEXECUTEUPDATE(trackdb, @"CREATE TABLE gc_sets (idx INTEGER PRIMARY KEY, Time REAL, duration REAL, setType TEXT, repetitions REAL, weight REAL, weightUnit TEXT, category TEXT, categorySubtype TEXT, workoutStep INTEGER)");
+    NSUInteger idx = 0;
+    for (NSDictionary<NSString*,id> * row in rows) {
+        NSMutableArray * values = [NSMutableArray arrayWithObject:@(idx++)];
+        for (NSString * column in [GCActivity strengthSetColumns]) {
+            [values addObject:row[column] ?: [NSNull null]];
+        }
+        if( ![trackdb executeUpdate:@"INSERT INTO gc_sets (idx,Time,duration,setType,repetitions,weight,weightUnit,category,categorySubtype,workoutStep) VALUES (?,?,?,?,?,?,?,?,?,?)" withArgumentsInArray:values]){
+            RZLog(RZLogError, @"db error %@", [trackdb lastErrorMessage]);
+        }
+    }
+}
+
+-(void)saveStrengthSetsToDb:(FMDatabase*)trackdb{
+    [trackdb beginTransaction];
+    [self writeStrengthSetsToDb:trackdb];
+    if(![trackdb commit]){
+        RZLog(RZLogError, @"trackdb commit %@",[trackdb lastErrorMessage]);
+    }
+}
+
+-(void)loadStrengthSetsFromDb:(FMDatabase*)trackdb{
+    if( ![trackdb tableExists:@"gc_sets"]){
+        self.strengthSetRows = nil;
+        return;
+    }
+    NSMutableArray * rows = [NSMutableArray array];
+    FMResultSet * res = [trackdb executeQuery:@"SELECT * FROM gc_sets ORDER BY idx"];
+    while( [res next]){
+        NSMutableDictionary * row = [NSMutableDictionary dictionary];
+        for (NSString * column in [GCActivity strengthSetColumns]) {
+            if( ![res columnIsNull:column]){
+                row[column] = [res objectForColumn:column];
+            }
+        }
+        [rows addObject:row];
+    }
+    [res close];
+    self.strengthSetRows = rows;
 }
 
 /// Update trackpoints and laps in memory.
@@ -1224,12 +1288,14 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     [self setLapsCache:nil];
     [self setCalculatedLaps:nil];
     [self setCachedCalculatedTracks:nil];
+    [self setStrengthSetRows:nil];
     [RZFileOrganizer removeEditableFile:[NSString stringWithFormat:@"track_%@.db",_activityId]];
 
     _downloadRequested = false;
 }
 
 -(void)loadTrackPointsFromDb:(FMDatabase*)trackdb{
+    [self loadStrengthSetsFromDb:trackdb];
     [self loadTrackPointsGPS:trackdb];
     
     [GCFieldsCalculated addCalculatedFieldsToLaps:self.lapsCache forActivity:self];
@@ -1686,6 +1752,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     [self setTrackpointsCache:nil];
     [self setLapsCache:nil];
     [self setCachedCalculatedTracks:nil];
+    [self setStrengthSetRows:nil];
     [self setUseTrackDb:nil];
 }
 

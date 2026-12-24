@@ -41,6 +41,8 @@ struct TrackGraphConfig: Hashable {
     var showLaps = false
     /// The lap of a lap screen: highlighted, and the summary below is this lap's.
     var lapIndex: Int?
+    /// The set of a set screen (`StrengthSet.id`), as `lapIndex` for a lap.
+    var setIndex: Int?
 
     static let smoothingChoices: [Smoothing] = [.auto, .off, .samples(10), .samples(30), .samples(60),
                                                 .samples(120), .samples(300), .samples(600)]
@@ -113,6 +115,8 @@ struct TrackGraphData {
     /// Samples per 10 s, the `.auto` window, when the main field is noisy.
     let autoWindow: Int
     let views: [TrackGraphConfig.View]
+    /// Where the set of a set screen is on the x axis.
+    var focus: ClosedRange<Double>?
     /// The legacy analyses of the other views, already computed.
     var scatter: (xy: GCStatsDataSerieWithUnit, regression: TrackGraphSeries?)?
     var rollingBest: (curve: TrackGraphSeries, standardized: TrackGraphSeries?)?
@@ -196,6 +200,11 @@ struct TrackGraphBuilder {
                                                         highlight: config.lapIndex, all: config.showLaps && !isSwim) {
                     String(format: lapFormat, $0)
                 }
+            }
+            if let focus = data.focus, let index = config.setIndex, focus.upperBound > focus.lowerBound {
+                bands.append(BandSpec(id: "set\(index)", name: String(format: s("ui.strength.set"), index + 1),
+                                      start: focus.lowerBound, end: focus.upperBound,
+                                      colorIndex: TrackChartSpecBuilder.Palette.highlight))
             }
             let role: TrackChartSpecBuilder.Second = config.secondRole == .axis ? .axis : .color
             spec = TrackChartSpecBuilder.line(mainInput, second: second, as: role,

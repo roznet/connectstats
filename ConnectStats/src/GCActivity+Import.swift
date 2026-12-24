@@ -15,14 +15,15 @@ extension GCActivity {
     @objc convenience init?(withId activityId:String, fitFileData:Data, fitFilePath:String, startTime: Date?){
         if let fit = FitFile(data: fitFileData, fileURL: URL(fileURLWithPath: fitFilePath)) {
             self.init(withId: activityId, fitFile: fit, startTime: startTime)
+            self.readStrengthSets(fitFile: fit, data: fitFileData, startTime: startTime)
         }else{
             return nil
         }
     }
 
     @objc convenience init?(withId activityId:String, fitFilePath:String, startTime: Date?){
-        if let fit = FitFile(file: URL(fileURLWithPath: fitFilePath)) {
-            self.init(withId: activityId, fitFile: fit, startTime: startTime)
+        if let data = try? Data(contentsOf: URL(fileURLWithPath: fitFilePath)) {
+            self.init(withId: activityId, fitFileData: data, fitFilePath: fitFilePath, startTime: startTime)
         }else{
             return nil
         }

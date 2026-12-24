@@ -26,7 +26,7 @@
   `Double.random(using:)`, whose output Swift doesn't promise).
 - **Place: Sydney.** Runs and rides on Centennial Park's Grand Drive (an oval, ~3.6 km)
   and an inner loop, hikes in the Blue Mountains (Wentworth Falls), ski days at Thredbo
-  (no GPS), swims and strength in "Sydney" (no GPS). Chosen because the leak guard
+  (no GPS), swims and strength in "Sydney" (no GPS; recent strength has sets and heart rate). Chosen because the leak guard
   rejected New York, San Francisco and Vancouver: the real sample data has activities
   within 50 km of each. Routes are drawn in a local km frame (`Route`), not on real paths,
   so at close zoom a track can cut a corner.
@@ -39,7 +39,7 @@
 - **Ids** `__connectstats__9000001`..., `downloadMethod = FitFile`: the activities look like
   ConnectStats ones, and an activity without a track db never tries to download one.
   Locations are set, so the reverse geocoder never runs. Device meta: "Pacer 9".
-- **Tracks only for the last 42 days** (~23 activities): older ones are summary only (no
+- **Tracks only for the last 42 days** (28 activities): older ones are summary only (no
   map). Keeps the fixture ~3 MB; the screenshots use recent activities.
 - **Settings**: one profile, no service, startup refresh off (profile), modern UI
   (`CONFIG_LEGACY_UI = 0`, the default, written so a fixture never opens the legacy UI),
@@ -76,7 +76,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   never run on whatever the simulator had.
 - **Dates move by whole days** so the newest activity is today (yesterday if its time of
   day is still to come): `gc_activities.BeginTimestamp` and in each track db `gc_track`,
-  `gc_laps`, `gc_track_extra` `Time`. Add a column there if the fixture ever stores another
+  `gc_laps`, `gc_track_extra`, `gc_sets` `Time`. Add a column there if the fixture ever stores another
   date (weather, health).
 - Gated while active: `handleAppRating`, the App Store review prompt
   (`startSuccessfulSwift`), `requireLogin`, background sync, push registration, remote
@@ -89,13 +89,13 @@ migration matters to a screen; the app migrates the fixture on open like any use
 ## Journeys
 
 - Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `weekSummaryCard`,
-  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `trackGraph`, `fullMap`,
+  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `trackGraph`, `fullMap`,
   `statsScreen`, `calendarScreen`, `settingsScreen`, and `tab.activities|details|calendar|stats|settings`
   on the iPhone tab items and on the iPad list's bar buttons (same ids, one helper).
 - Launch: orientation pinned (iPhone portrait; iPad landscape, the iPad app is landscape
   only), `TZ=Australia/Sydney` (the fixture's zone, so times of day are
   as generated), `en-GB` language and locale (with the fixture's metric units).
-- `SmokeUITests`: list, detail + track graph + lap screen, full map, stats, calendar,
+- `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, full map, stats, calendar,
   settings. On iPhone through the tab bar, on iPad through the list's bar buttons in the
   two-column split.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.

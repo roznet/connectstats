@@ -56,6 +56,46 @@ final class SmokeUITests: ConnectStatsUITestCase {
         waitFor(app, "trackGraph", "a lap should open the lap screen")
     }
 
+    /// A strength activity, layer by layer (#180): exercises, the sets of one, one set.
+    @MainActor
+    func testStrengthSets() {
+        let app = launchFixtureApp()
+        waitForList(app)
+        let card = element(app, "activityCard-__connectstats__9000498")
+        scroll(app.collectionViews.firstMatch, to: card)
+        card.tap()
+        waitFor(app, "activityDetail", "the strength activity should open")
+
+        let detail = element(app, "activityDetail")
+        let exercise = element(app, "exerciseRow-0")
+        scroll(detail, to: exercise)
+        XCTAssertTrue(exercise.waitForExistence(timeout: Self.uiTimeout), "the exercises should be listed")
+        XCTAssertFalse(element(app, "lapRow-0").exists, "the file has no laps")
+        attachScreenshot(app, "strength-exercises")
+
+        XCTAssertFalse(element(app, "setRow-1").exists, "sets are closed at first")
+        exercise.tap()
+        let set = element(app, "setRow-1")
+        XCTAssertTrue(set.waitForExistence(timeout: Self.uiTimeout), "an exercise should open its sets")
+        attachScreenshot(app, "strength-sets")
+        scroll(detail, to: set)
+        set.tap()
+
+        waitFor(app, "trackGraph", "a set should open the set screen")
+        waitFor(app, "setPosition", "the set screen should say which set it is")
+        let position = element(app, "setPosition").label
+        attachScreenshot(app, "strength-set")
+        app.buttons["Next set"].firstMatch.tap()
+        let moved = NSPredicate(format: "label != %@", position)
+        expectation(for: moved, evaluatedWith: element(app, "setPosition"))
+        waitForExpectations(timeout: Self.uiTimeout)
+
+        let recorded = element(app, "setRecorded")
+        scroll(element(app, "trackGraph"), to: recorded)
+        XCTAssertTrue(recorded.exists, "what the file recorded should be shown")
+        attachScreenshot(app, "strength-recorded")
+    }
+
     @MainActor
     func testFullMap() {
         let app = launchFixtureApp()

@@ -31,6 +31,7 @@ struct ActivityDetailActions {
     var openMap: () -> Void = {}
     var openTrackGraph: (_ fieldKey: String) -> Void = { _ in }
     var openLap: (_ index: Int) -> Void = { _ in }
+    var openSet: (_ index: Int) -> Void = { _ in }
     var showText: (_ title: String, _ text: String) -> Void = { _, _ in }
 }
 
@@ -122,6 +123,11 @@ struct ActivityDetailContent: View {
                 // (`ActivityDetailModel.HealthItem`, `HealthItemSource`).
                 if !model.health.isEmpty {
                     HealthCard(items: model.health)
+                }
+                if let strength = model.strength {
+                    ExercisesCard(strength: strength, sportColor: sportColor, onOpenSet: actions.openSet)
+                        // The order and the open exercises are of this activity
+                        .id(model.activityId)
                 }
                 if let laps = model.laps {
                     LapsCard(laps: laps, sportColor: sportColor,

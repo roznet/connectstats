@@ -96,6 +96,7 @@ BOOL kOpenTemporary = false;
         }else{
             
             [self.organizer registerActivity:fitAct forActivityId:fitAct.activityId];
+            [[self.organizer activityForId:fitAct.activityId] updateStrengthSetsFromActivity:fitAct];
             [self.organizer registerActivity:fitAct withTrackpoints:fitAct.trackpoints andLaps:fitAct.laps];
         }
         dispatch_async(dispatch_get_main_queue(), ^(){

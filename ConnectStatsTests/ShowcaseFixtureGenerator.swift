@@ -172,7 +172,7 @@ final class ShowcaseFixtureGenerator {
         count += 1
         let id = "__connectstats__\(ShowcaseFixtureGenerator.idBase + count)"
         let f = fitness(planned.start)
-        let session: Session
+        var session: Session
         switch planned.kind {
         case .easyRun:
             session = run(name: "Easy loops", route: CentennialPark.grandDrive, distance: rng.uniform(8_400, 10_400),
@@ -210,8 +210,11 @@ final class ShowcaseFixtureGenerator {
                                   distance: (rng.uniform(2_000, 3_000) / 100).rounded() * 100, speed: 0.86 * f,
                                   heartRate: 132, location: "Sydney")
         case .strength:
-            session = summaryOnly(name: "Strength", type: GCActivityType.strength_training(), distance: nil,
+            session = summaryOnly(name: "Strength", type: GCActivityType(forKey: GCActivity.strengthTypeKey), distance: nil,
                                   duration: rng.uniform(2_400, 3_300), heartRate: 108, location: "Sydney")
+            if withTrack {
+                addSets(to: &session, seed: UInt64(count))
+            }
         case .hike:
             session = hike()
         case .ski:
@@ -233,6 +236,9 @@ final class ShowcaseFixtureGenerator {
         var laps: [Double]           // lap start distances in meters, after 0
         var summary: [gcFieldFlag: Double] = [:]
         var extra: [String: (Double, String)] = [:]  // field key -> (value, unit key)
+        /// Strength only: the sets and rests, `start` counted from 1970, and heart rate every 4 s.
+        var sets: [StrengthSetMessage] = []
+        var setHeartRates: [Double] = []
     }
 
     struct Sample {
@@ -330,6 +336,55 @@ final class ShowcaseFixtureGenerator {
         return session
     }
 
+    /// A planned workout of six exercises, the last one skipped. Its own random stream: the other
+    /// activities stay as they were.
+    func addSets(to session: inout Session, seed: UInt64) {
+        var rng = SeededGenerator(seed: ShowcaseFixtureGenerator.seed &+ seed &* 7_919)
+        struct Exercise { let category: String; let number: Int; let reps: [Int?]; let weight: Double }
+        let plan = [
+            Exercise(category: "squat", number: 37, reps: [12, 12, 10], weight: 16),       // goblet_squat
+            Exercise(category: "push_up", number: 77, reps: [15, 12, 12], weight: 0),      // push_up
+            Exercise(category: "row", number: 13, reps: [10, 10, 10], weight: 14),         // one_arm_bent_over_row
+            Exercise(category: "plank", number: 43, reps: [nil, nil], weight: 0),          // plank
+            Exercise(category: "deadlift", number: 0, reps: [8, 8, 6], weight: 60),        // barbell_deadlift
+            Exercise(category: "lunge", number: 21, reps: [0], weight: 0),                 // dumbbell_lunge, skipped
+        ]
+        var t = 0.0
+        func add(_ type: String, _ seconds: Double, _ fill: (inout StrengthSetMessage) -> Void = { _ in }) {
+            // Milliseconds as in a FIT file; starts in whole seconds
+            let duration = (seconds * 1_000).rounded() / 1_000
+            var message = StrengthSetMessage(setType: type, start: Date(timeIntervalSince1970: t.rounded(.down)), duration: duration)
+            fill(&message)
+            session.sets.append(message)
+            t += duration
+        }
+        for (step, exercise) in plan.enumerated() {
+            for reps in exercise.reps {
+                let seconds = reps.map { $0 == 0 ? 3 : Double($0) * rng.uniform(2.8, 3.6) } ?? rng.uniform(40, 60)
+                add("active", seconds) {
+                    $0.repetitions = reps.map(Double.init)
+                    $0.weight = exercise.weight
+                    $0.weightUnit = "kilogram"
+                    $0.category = Array(repeating: exercise.category, count: 3).joined(separator: "|")
+                    $0.categorySubtype = Array(repeating: "\(exercise.number)", count: 3).joined(separator: "|")
+                    $0.workoutStep = step
+                }
+                add("rest", rng.uniform(50, 95))
+            }
+        }
+        // Heart rate climbs in a set and falls back in a rest
+        var heartRate = 92.0
+        for at in stride(from: 0.0, through: t, by: 4) {
+            let current = session.sets.last { $0.start!.timeIntervalSince1970 <= at }
+            heartRate += ((current?.isRest == false ? 142 : 96) - heartRate) * 0.07
+            session.setHeartRates.append((heartRate + rng.gaussian()).rounded())
+        }
+        session.summary[.sumDuration] = t.rounded()
+        session.summary[.weightedMeanHeartRate] = (session.setHeartRates.reduce(0, +) / Double(session.setHeartRates.count)).rounded()
+        session.extra["MaxHeartRate"] = (session.setHeartRates.max()!, "bpm")
+        session.extra["SumEnergy"] = ((t / 60 * 6).rounded(), "kilocalorie")
+    }
+
     // MARK: - Save
 
     func field(_ flag: gcFieldFlag, _ type: String) -> GCField {
@@ -425,12 +480,27 @@ final class ShowcaseFixtureGenerator {
         guard organizer.registerActivity(act, forActivityId: id) else {
             throw NSError(domain: "ShowcaseFixture", code: 1, userInfo: [NSLocalizedDescriptionKey: "not registered: \(id) \(session.name)"])
         }
-        guard withTrack, !session.samples.isEmpty else { return }
+        guard withTrack, !session.samples.isEmpty || !session.sets.isEmpty else { return }
 
         let trackdb = FMDatabase(path: output.appendingPathComponent("track_\(id).db").path)
         trackdb.open()
         act.trackdb = trackdb
         var points: [GCTrackPoint] = []
+        for (i, bpm) in session.setHeartRates.enumerated() {
+            let hr = field(.weightedMeanHeartRate, type)
+            if let point = GCTrackPoint(coordinate2D: CLLocationCoordinate2D(latitude: 0, longitude: 0),
+                                        at: start.addingTimeInterval(Double(i) * 4), for: [hr: value(hr, "bpm", bpm)], in: act) {
+                points.append(point)
+                act.trackFlags |= point.trackFlags
+            }
+        }
+        if !session.sets.isEmpty {
+            act.strengthSetMessages = session.sets.map {
+                var message = $0
+                message.start = $0.start.map { start.addingTimeInterval($0.timeIntervalSince1970) }
+                return message
+            }
+        }
         for sample in session.samples {
             let pointValues: [GCField: GCActivitySummaryValue] = [
                 field(.sumDistance, type): value(field(.sumDistance, type), "meter", sample.s),

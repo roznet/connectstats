@@ -264,6 +264,7 @@
 
             [self.activity updateSummaryDataFromActivity:fitAct];
             [self.activity updateTrackpointsFromActivity:fitAct];
+            [self.activity updateStrengthSetsFromActivity:fitAct];
             [self.activity saveTrackpoints:fitAct.trackpoints andLaps:fitAct.laps];
             // don't go further if successful
             self.shouldCheckForAlternativeWhenEmpty = false;
