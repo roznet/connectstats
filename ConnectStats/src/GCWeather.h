@@ -42,13 +42,11 @@
 extern NSString * kGCWeatherProviderDarkSky;
 extern NSString * kGCWeatherProviderVisualCrossing;
 
-NS_ASSUME_NONNULL_BEGIN
 // Where the weather came from, to credit it (GCWeatherCredit). The provider above only says
 // which format the server's json is in: Open-Meteo comes in Visual Crossing's.
 extern NSString * const kGCWeatherSourceVisualCrossing;
 extern NSString * const kGCWeatherSourceOpenMeteo;
 extern NSString * const kGCWeatherSourceApple;
-NS_ASSUME_NONNULL_END
 
 @interface GCWeather : NSObject
 
