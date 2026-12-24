@@ -263,8 +263,8 @@ answer. Absent or any other value means nothing to say; older servers never send
   "Not now" isn't final: while the flag is set the modern services screen has a row with the
   same choice. The legacy screen doesn't, as it is about to be deleted.
 - **"Allow access"** (`GCConnectStatsRequest allowHistoricalData`) signs out and logs in
-  again: the one route tried on a device. It is a logout for our server too, so Claude has to
-  be connected again (see [Connect Claude](#connect-claude)); Garmin isn't told. A login without
+  again: the one route tried on a device. It is a logout for our server too, so the AI assistants
+  have to be connected again (see [Connect Claude](#connect-claude)); Garmin isn't told. A login without
   signing out first should show the same Garmin page, and cancelling it would keep the user
   signed in. Not tried yet; that method is the place to change it.
 - Once allowed, the server starts the backfill by itself. The activities have new server ids,
@@ -272,7 +272,9 @@ answer. Absent or any other value means nothing to say; older servers never send
 
 ### Connect Claude
 
-Pairs Claude with the user's activities on the server, and ends it (#177). Contract:
+*AI Assistants* in the app (#177, #181): pairs Claude, Google Antigravity or whatever the server
+accepts later with the user's data on the server, and ends it. The code, the `ui.claude.*` keys and the
+server's docs keep the first name, *Connect Claude*; no text the user sees does. Contract:
 `designs/api-endpoints.md` in connectstats_server, "Connect Claude"; why: `mcp-auth.md` there.
 
 | Part | Where |
@@ -289,6 +291,21 @@ Pairs Claude with the user's activities on the server, and ends it (#177). Contr
   `mcp_state`. Allow exists only in the `typed` state, needs Face ID or the passcode (no passcode:
   refused), and is off when the client's name is missing or a permission is unknown. Refuse
   asks for nothing. Don't add a shortcut.
+- **Names come from the server** (`client` in `mcp_state` and `mcp_connections`), never from a list in
+  the app: `Phase` carries it from the request to the end, `ConnectClaudeText` puts it in the texts.
+  Before it is known, or for all of them, "AI assistant"; missing, "Your AI assistant", never Claude. Only
+  two texts name products, always both: who the data goes to, and what it works with. A client added
+  on the server means checking those two (`share.footer`, `address.help`). No "MCP" in the texts.
+- **Two warnings, for every client**: started by you, else refuse (Allow screen, just above the
+  buttons), and never send the code a page shows (Allow screen and after Allow). Antigravity's
+  sign-in ends on a page with such a code, and whoever gets it reads the user's data. The server says
+  `used` as the browser leaves for that page, *before* the code is pasted, so the second warning has
+  to stay on the "connected" screen too: "finishing" lasts seconds.
+- **Everything offered starts on, health included** (#181; it was off before). Health is only offered to
+  users with health data on. The store keeps what was turned *off*, so a refresh of `status` turns on a
+  permission offered later but never one the user turned off. Not saved: a screen opened again starts
+  with everything on. Whether a switch already on is explicit consent (GDPR) is to settle in
+  connectstats_server#6 before this opens to other users.
 - The code is only in memory and on screen: never log it, nor the answer of `mcp_start`. After
   the app was closed, a code not typed yet can't be shown again; a new one replaces it.
 - These requests don't use the `GCWebConnect` queue: they poll every 2 s, and a queue stuck behind
@@ -311,8 +328,8 @@ Pairs Claude with the user's activities on the server, and ends it (#177). Contr
   tried again after 60 s (doubling to 15 min) and each time the app becomes active, with
   `seconds_ago` so that what was paired since stays. Dropped after 180 days, the life of a connection.
 - A late one still works after a new login: each OAuth 2.0 login gets its own `token_id`.
-- It is sent whatever the app knows (the server asks for that), but the user is warned ("Claude may
-  still have access", an alert then a row) only if there may be a connection. The row can't be
+- It is sent whatever the app knows (the server asks for that), but the user is warned ("Your AI
+  assistants may still have access", an alert then a row) only if there may be a connection. The row can't be
   dismissed: it's true until the server confirms. Leaving a login for a new one shows the row only,
   as an alert would cover Garmin's page.
 - Not covered: deleting a profile that is still signed in, which never signed out either.

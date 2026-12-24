@@ -28,7 +28,20 @@ import UIKit
 import UniformTypeIdentifiers
 import RZUtilsSwift
 
-/// *Connect Claude*: choose what to share, the code, Allow or Refuse, and the connections.
+/// The texts that name what is connecting. The name is always the server's (`mcp_state`,
+/// `mcp_connections`), never from a list here; without one it's "your AI assistant", never a guess.
+enum ConnectClaudeText {
+    private static func text(_ key: String, _ client: String?, _ bundle: Bundle) -> String {
+        String(format: L10n.string(key, bundle: bundle), client ?? L10n.string("ui.claude.client.yours", bundle: bundle))
+    }
+
+    static func authenticateToAllow(_ client: String?, bundle: Bundle = .main) -> String { text("ui.claude.auth.allow", client, bundle) }
+    static func startedByYou(_ client: String?, bundle: Bundle = .main) -> String { text("ui.claude.ask.warning", client, bundle) }
+    static func finishing(_ client: String?, bundle: Bundle = .main) -> String { text("ui.claude.finishing", client, bundle) }
+    static func connected(_ client: String?, bundle: Bundle = .main) -> String { text("ui.claude.ended.connected", client, bundle) }
+}
+
+/// *AI Assistants*: choose what to share, the code, Allow or Refuse, and the connections.
 struct ConnectClaudeScreen: View {
     @Bindable var store: ConnectClaudeStore
     /// Set when a push opened it
@@ -39,6 +52,7 @@ struct ConnectClaudeScreen: View {
     @State private var confirmDisconnect: ClaudeConnection?
     @State private var copied: String?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Form {
@@ -83,7 +97,7 @@ struct ConnectClaudeScreen: View {
         case .idle: idle
         case .code(let code, let expires): codeSections(code, expires: expires)
         case .asking(let request): asking(request)
-        case .finishing: finishing
+        case .finishing(_, let client, _): finishing(client)
         case .ended(let outcome): ended(outcome)
         }
     }
@@ -100,8 +114,7 @@ struct ConnectClaudeScreen: View {
         } else if !store.status.offeredScopes.isEmpty {
             Section {
                 ForEach(store.status.offeredScopes) { scope in
-                    Toggle(isOn: Binding(get: { store.selected.contains(scope) },
-                                         set: { if $0 { store.selected.insert(scope) } else { store.selected.remove(scope) } })) {
+                    Toggle(isOn: Binding(get: { store.isOn(scope) }, set: { store.set(scope, on: $0) })) {
                         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                             Text(L10n.string(Self.scopeKey(scope)))
                             footnote(L10n.string(Self.scopeKey(scope) + ".detail"))
@@ -133,8 +146,7 @@ struct ConnectClaudeScreen: View {
             copyRow(code.code, font: .largeTitle.monospaced().weight(.bold), expires: expires)
                 .accessibilityIdentifier("claude.code")
             timeLeft(expires)
-            Label(L10n.string("ui.claude.code.warning"), systemImage: "hand.raised.fill")
-                .font(.callout.weight(.semibold))
+            warning(L10n.string("ui.claude.code.warning"))
         } header: {
             Text(L10n.string("ui.claude.code"))
         }
@@ -171,9 +183,19 @@ struct ConnectClaudeScreen: View {
         } footer: {
             Text(L10n.string(request.canAllow ? "ui.claude.ask.footer" : "ui.claude.ask.unknown"))
         }
+        if request.canAllow {
+            // Just above the buttons, whatever the text size
+            Section {
+                warning(ConnectClaudeText.startedByYou(request.client))
+                warning(L10n.string("ui.claude.page.code"))
+            }
+        }
         offlineSection
         Section {
-            HStack(spacing: Theme.Spacing.m) {
+            // Side by side, "Refuser" and "Autoriser" don't fit at the largest text sizes
+            let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Theme.Spacing.m))
+                : AnyLayout(HStackLayout(spacing: Theme.Spacing.m))
+            layout {
                 answerButton("ui.claude.ask.refuse", id: "claude.refuse") { await store.answer(allow: false) }
                     .disabled(store.busy)
                 answerButton("ui.claude.ask.allow", id: "claude.allow") { await store.answer(allow: true) }
@@ -193,26 +215,37 @@ struct ConnectClaudeScreen: View {
         .accessibilityIdentifier(id)
     }
 
-    @ViewBuilder private var finishing: some View {
+    @ViewBuilder private func finishing(_ client: String?) -> some View {
         Section {
             HStack(spacing: Theme.Spacing.m) {
                 ProgressView()
-                Text(L10n.string("ui.claude.finishing"))
+                Text(ConnectClaudeText.finishing(client))
             }
+            warning(L10n.string("ui.claude.page.code"))
         }
         offlineSection
     }
 
     private func ended(_ outcome: ConnectClaudeStore.Outcome) -> some View {
-        let (key, symbol): (String, String) = switch outcome {
-        case .connected: ("ui.claude.ended.connected", "checkmark.circle.fill")
-        case .refused: ("ui.claude.ended.refused", "xmark.circle.fill")
-        case .expired: ("ui.claude.ended.expired", "clock.badge.xmark")
+        let (text, symbol, connected): (String, String, Bool) = switch outcome {
+        case .connected(let client): (ConnectClaudeText.connected(client), "checkmark.circle.fill", true)
+        case .refused: (L10n.string("ui.claude.ended.refused"), "xmark.circle.fill", false)
+        case .expired: (L10n.string("ui.claude.ended.expired"), "clock.badge.xmark", false)
         }
         return Section {
-            Label(L10n.string(key), systemImage: symbol)
-            Button(L10n.string(outcome == .connected ? "ui.stats.done" : "ui.claude.again")) { store.startOver() }
+            Label(text, systemImage: symbol)
+            if connected {
+                // The server says "used" just before the browser shows the code to copy, if there
+                // is one: this is the screen the user has in front of them at that moment
+                warning(L10n.string("ui.claude.page.code"))
+            }
+            Button(L10n.string(connected ? "ui.stats.done" : "ui.claude.again")) { store.startOver() }
         }
+    }
+
+    private func warning(_ text: String) -> some View {
+        Label(text, systemImage: "hand.raised.fill")
+            .font(.callout.weight(.semibold))
     }
 
     @ViewBuilder private var offlineSection: some View {
@@ -243,7 +276,7 @@ struct ConnectClaudeScreen: View {
                 .speechSpellsOutCharacters(expires != nil)
             Spacer()
             Button(L10n.string(copied == text ? "ui.claude.copied" : "ui.claude.copy")) {
-                // The code leaves the clipboard when it stops working. Handoff stays on: Claude may be on a Mac
+                // The code leaves the clipboard when it stops working. Handoff stays on: the assistant may be on a Mac
                 let options: [UIPasteboard.OptionsKey: Any] = expires.map { [.expirationDate: $0] } ?? [:]
                 UIPasteboard.general.setItems([[UTType.plainText.identifier: text]], options: options)
                 copied = text
@@ -319,7 +352,7 @@ struct ConnectClaudeScreen: View {
     }
 }
 
-/// Opens *Connect Claude* over whatever is on screen, after a tap on one of its pushes. It
+/// Opens *AI Assistants* over whatever is on screen, after a tap on one of its pushes. It
 /// works in the legacy UI too, which has no row for it.
 @MainActor
 final class ConnectClaudePresenter: NSObject {

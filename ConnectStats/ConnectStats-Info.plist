@@ -76,7 +76,7 @@
 		<dict/>
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>To make sure it is you who connects Claude to your activities</string>
+	<string>To make sure it is you who connects an AI assistant to your data</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Use Health Data in plots and statistics</string>
 	<key>NSHealthUpdateUsageDescription</key>
