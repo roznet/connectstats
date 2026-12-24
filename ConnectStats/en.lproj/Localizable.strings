@@ -999,7 +999,7 @@
 "ui.claude.auth.start" = "Connect an AI assistant to your data";
 "ui.claude.auth.allow" = "Allow %@ to read your data";
 "ui.claude.address" = "1. Address";
-"ui.claude.address.help" = "In your assistant's settings, add a custom connector with this address, then connect it. A page opens and asks for the code. Check that the page is at this address. Works with Claude and Google Antigravity.";
+"ui.claude.address.help" = "In your assistant's settings, add this address as a custom connector or server, then connect it. A page opens and asks for the code. Check that the page is at this address. Works with Claude and Google Antigravity.";
 "ui.claude.code" = "2. Code";
 "ui.claude.code.help" = "Type it on that page, then come back here to allow the connection.";
 "ui.claude.code.warning" = "Never give this code to anyone.";
