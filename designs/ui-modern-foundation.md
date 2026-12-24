@@ -373,6 +373,25 @@ an -Onone test run asserts 10x and prints the time.
   on rzutils `ChartView`), single-lap map on the lap screen, inline graph style cycling and swipe; the list's long-press preview is still the
   legacy one; detail snapshot tests.
 
+## Strength sets (issue #180)
+
+Layers: header tiles (sets, reps, work time "of" duration, HR) → exercises card → sets of an
+exercise → set screen (`TrackGraphScreen` with `setIndex`) → "as recorded in the file".
+`ViewModels/StrengthSession.swift` (raw messages → sets), `ViewModels/StrengthModel.swift`
+(`StrengthBuilder`), `Detail/StrengthViews.swift`.
+
+- **Skipped** (owner's decision): 0 reps recorded **and** under 10 s (`StrengthSet.skippedBelow`).
+  Shown as "Skipped – 0 reps", never hidden, so that a user can report a wrong one; left out of
+  the totals. 0 reps for longer is a hold. No reps recorded is not 0.
+- **Exercise**: rules ported from the server (`exercise_view` in `connectstats_mcp/detail.py`; keep
+  them the same). Candidates and unknown are never merged with a named exercise.
+- **Names**: `ConnectStats/exercise_names.json`, English only, a copy of the server's. To update:
+  `python3 mcp_server/make_exercise_names.py <FitFileParser>/python/Profile.xlsx` there, then copy.
+- **Weight** is shown in the unit of the file (`weightUnit`), not the app's: plates are kg or lb.
+- **Heart rate** of a set: trackpoints in its time, weighted by time, a sample holding at most
+  30 s. The server uses the watch's `split` instead, so it can differ by a beat or two.
+- The laps card still shows if such a file has laps.
+
 ## Track graph, lap and swim lap screens (issue #122, second PR)
 
 Spec: `ui-modernization.md` §5.2, decided with Brice 2026-12-03. One SwiftUI screen

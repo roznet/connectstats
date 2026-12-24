@@ -22,6 +22,7 @@ final class TrackGraphStore {
     private(set) var config: TrackGraphConfig
     private(set) var model: TrackGraphModel?
     private(set) var lap: LapDetailModel?
+    private(set) var set: StrengthSetDetailModel?
     /// A build is running; the last model stays on screen meanwhile.
     private(set) var isBuilding = false
     /// The last build found nothing to draw (no track for the field).
@@ -76,19 +77,31 @@ final class TrackGraphStore {
         rebuild()
     }
 
-    var canGoToPreviousLap: Bool { (config.lapIndex ?? 0) > 0 }
+    /// The previous and next lap, or set on a set screen.
+    var canGoToPreviousLap: Bool { (config.setIndex ?? config.lapIndex ?? 0) > 0 }
     var canGoToNextLap: Bool {
+        if let index = config.setIndex {
+            return index + 1 < (set?.count ?? 0)
+        }
         guard let index = config.lapIndex else { return false }
         return index + 1 < Int(activity.lapCount())
     }
 
     func previousLap() {
-        guard canGoToPreviousLap, let index = config.lapIndex else { return }
+        guard canGoToPreviousLap else { return }
+        if let index = config.setIndex {
+            update { $0.setIndex = index - 1 }
+        }
+        guard let index = config.lapIndex else { return }
         update { $0.lapIndex = index - 1 }
     }
 
     func nextLap() {
-        guard canGoToNextLap, let index = config.lapIndex else { return }
+        guard canGoToNextLap else { return }
+        if let index = config.setIndex {
+            update { $0.setIndex = index + 1 }
+        }
+        guard let index = config.lapIndex else { return }
         update { $0.lapIndex = index + 1 }
     }
 
@@ -115,18 +128,24 @@ final class TrackGraphStore {
             let model = data.map { TrackGraphBuilder(locale: locale).model($0, config: config) }
             let lap = config.lapIndex.flatMap { LapDetailInput(activity: activity, lapIndex: $0) }
                 .map { LapDetailBuilder(system: system, locale: locale).model(for: $0) }
+            let set = config.setIndex.flatMap { index in
+                StrengthSession(activity: activity).flatMap {
+                    StrengthBuilder(system: system, locale: locale).detail(for: $0, index: index)
+                }
+            }
             Task { @MainActor [weak self] in
-                self?.publish(model: model, lap: lap, generation: gen)
+                self?.publish(model: model, lap: lap, set: set, generation: gen)
             }
         }
     }
 
     /// Not private for tests, which replay a build that finishes late.
-    func publish(model: TrackGraphModel?, lap: LapDetailModel?, generation gen: Int) {
+    func publish(model: TrackGraphModel?, lap: LapDetailModel?, set: StrengthSetDetailModel? = nil, generation gen: Int) {
         guard gen == generation else { return }
         isBuilding = false
         self.model = model
         self.lap = lap
+        self.set = set
         isEmpty = model?.spec == nil
     }
 }

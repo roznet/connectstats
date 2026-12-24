@@ -108,7 +108,7 @@ extension UITestFixture {
     /// Every date the fixture stores, as `(table, column)`, in `activities.db` and in each
     /// `track_<id>.db`. All are `REAL` seconds since 1970 (FMDB's date format).
     static let activityDateColumns = [("gc_activities", "BeginTimestamp")]
-    static let trackDateColumns = [("gc_track", "Time"), ("gc_laps", "Time"), ("gc_track_extra", "Time")]
+    static let trackDateColumns = [("gc_track", "Time"), ("gc_laps", "Time"), ("gc_track_extra", "Time"), ("gc_sets", "Time")]
 
     /// Number of whole days that moves the newest activity to the day of `now`, or to the
     /// day before when its time of day is still to come (an activity is never in the future).

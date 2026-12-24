@@ -43,9 +43,18 @@ struct TrackGraphScreen: View {
                         LapRow(lap: row, sportColor: Theme.color(.chart1))
                     }
                 }
+                if let set = store.set {
+                    Text(set.subtitle)
+                        .font(Theme.Font.cardSubtitle)
+                        .foregroundStyle(Theme.Color.textSecondary)
+                        .accessibilityIdentifier("setPosition")
+                }
                 chartCard
                 if let lap = store.lap {
                     LapValues(lap: lap)
+                }
+                if let set = store.set {
+                    StrengthSetValues(set: set)
                 }
             }
             .padding(.horizontal, Theme.Spacing.l)
@@ -62,6 +71,9 @@ struct TrackGraphScreen: View {
     private var title: String {
         if let lap = store.lap, let row = lap.row {
             return row.title
+        }
+        if let set = store.set {
+            return set.title
         }
         return store.model?.title ?? L10n.string("ui.graph.title")
     }
@@ -113,6 +125,7 @@ struct TrackGraphScreen: View {
         let view: TrackGraphConfig.View
         let distanceAxis: Bool
         let lapIndex: Int?
+        let setIndex: Int?
 
         init(activityId: String, config: TrackGraphConfig) {
             self.activityId = activityId
@@ -122,6 +135,7 @@ struct TrackGraphScreen: View {
             view = config.view
             distanceAxis = config.distanceAxis
             lapIndex = config.lapIndex
+            setIndex = config.setIndex
         }
     }
 
@@ -191,14 +205,15 @@ struct TrackGraphScreen: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        if store.config.lapIndex != nil {
+        if store.config.lapIndex != nil || store.config.setIndex != nil {
+            let isSet = store.config.setIndex != nil
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button { store.previousLap() } label: { Image(systemName: "chevron.left") }
                     .disabled(!store.canGoToPreviousLap)
-                    .accessibilityLabel(L10n.string("ui.lap.previous"))
+                    .accessibilityLabel(L10n.string(isSet ? "ui.strength.previous" : "ui.lap.previous"))
                 Button { store.nextLap() } label: { Image(systemName: "chevron.right") }
                     .disabled(!store.canGoToNextLap)
-                    .accessibilityLabel(L10n.string("ui.lap.next"))
+                    .accessibilityLabel(L10n.string(isSet ? "ui.strength.next" : "ui.lap.next"))
             }
         }
         ToolbarItem(placement: .topBarTrailing) {

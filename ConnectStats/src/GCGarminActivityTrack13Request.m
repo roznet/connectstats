@@ -322,6 +322,7 @@
         GCActivity * fitAct = RZReturnAutorelease([[GCActivity alloc] initWithId:self.activityId fitFilePath:[RZFileOrganizer writeableFilePath:fn] startTime:self.activity.date]);
         
         [self.activity updateTrackpointsFromActivity:fitAct];
+        [self.activity updateStrengthSetsFromActivity:fitAct];
         
     }
 }
@@ -362,6 +363,7 @@
                 
                 [act updateSummaryDataFromActivity:fitAct];
                 [act updateTrackpointsFromActivity:fitAct];
+                [act updateStrengthSetsFromActivity:fitAct];
                 [act saveTrackpoints:act.trackpoints andLaps:act.laps];
             }
             return act;

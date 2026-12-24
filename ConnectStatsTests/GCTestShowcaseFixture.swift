@@ -96,7 +96,7 @@ class GCTestShowcaseFixture: XCTestCase {
         XCTAssertLessThanOrEqual(newest.date, now)
 
         let types = Set(activities.map { $0.activityTypeDetail.primary().key })
-        for type in [GC_TYPE_RUNNING, GC_TYPE_CYCLING, GC_TYPE_SWIMMING, GC_TYPE_HIKING, GCActivityType.strength_training().key] {
+        for type in [GC_TYPE_RUNNING, GC_TYPE_CYCLING, GC_TYPE_SWIMMING, GC_TYPE_HIKING, GCActivityType(forKey: GCActivity.strengthTypeKey).primary().key] {
             XCTAssertTrue(types.contains(type), "missing \(type) in \(types)")
         }
         XCTAssertTrue(activities.contains { $0.activityTypeDetail.isSki() }, "missing ski days in \(types)")
@@ -112,6 +112,15 @@ class GCTestShowcaseFixture: XCTestCase {
         XCTAssertTrue(points[0].validCoordinate)
         XCTAssertTrue(Calendar.current.isDate(points[0].time, inSameDayAs: run.date), "track dates moved too")
         XCTAssertGreaterThan(run.laps()?.count ?? 0, 3)
+
+        let strength = try XCTUnwrap(withTrack.first { $0.activityTypeDetail.key == GCActivity.strengthTypeKey })
+        strength.trackdb = FMDatabase(path: folder.appendingPathComponent("track_\(strength.activityId).db").path)
+        strength.trackdb.open()
+        XCTAssertTrue(strength.trackpointsReadyOrLoad())
+        let session = try XCTUnwrap(StrengthSession(activity: strength))
+        XCTAssertEqual(session.sets.count, 15)
+        XCTAssertEqual(session.done.count, 14, "one is skipped")
+        XCTAssertTrue(session.done.allSatisfy { $0.maxHeartRate != nil }, "set dates moved with the track")
 
         let settings = try XCTUnwrap(NSDictionary(contentsOf: folder.appendingPathComponent("settings.plist")))
         XCTAssertEqual(settings[CONFIG_LEGACY_UI] as? Int, 0)

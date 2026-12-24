@@ -230,9 +230,15 @@ final class ActivityDetailStore {
         queuedCompareId = compare?.activityId
         let system = GCUnit.getGlobalSystem()
         let locale = Locale.autoupdatingCurrent
+        // As of the summary on screen, so also right when an earlier build, superseded by this
+        // one, was the one that loaded them.
         let wasReady = activity.trackpointsReadyNoLoad()
+        let hadSets = activity.strengthSetRows != nil
         GCAppGlobal.worker().async { [weak self] in
             _ = activity.trackpointsReadyOrLoad()
+            // An activity saved before the app read sets
+            activity.readStrengthSetsFromCachedFile()
+            let readSets = !hadSets && activity.strengthSetRows != nil
             let gradient = fieldKey.flatMap { key in
                 ActivityMapModel.gradientFields(for: activity).first(where: { $0.key == key })
             } ?? TrackChartBuilder.defaultField(in: ActivityMapModel.gradientFields(for: activity),
@@ -244,7 +250,7 @@ final class ActivityDetailStore {
             let nowReady = activity.trackpointsReadyNoLoad()
             Task { @MainActor [weak self] in
                 self?.publishTrack(map: map, chart: chart, generation: gen, activity: activity,
-                                   becameReady: !wasReady && nowReady)
+                                   becameReady: (!wasReady && nowReady) || readSets)
             }
         }
     }
@@ -259,7 +265,7 @@ final class ActivityDetailStore {
             endRefresh()
         }
         if becameReady {
-            // Laps and graphable groups need the track: rebuild the summary once.
+            // Laps, sets and graphable groups need the track: rebuild the summary once.
             rebuild(withTrack: false)
         }
     }

@@ -85,6 +85,8 @@ struct ActivityDetailInput {
     let lapChoiceName: String
     let lapChoices: [String]
     let lapChoiceSelected: Int
+    /// `nil` while the track loads, and for an activity without sets.
+    var strength: StrengthSession? = nil
 }
 
 extension ActivityDetailModel.HealthItem {
@@ -236,7 +238,8 @@ extension ActivityDetailInput {
             laps: trackReady ? LapRowInput.inputs(for: activity) : nil,
             lapChoiceName: lapChoiceName,
             lapChoices: lapChoices,
-            lapChoiceSelected: lapSelected
+            lapChoiceSelected: lapSelected,
+            strength: trackReady ? StrengthSession(activity: activity) : nil
         )
     }
 }
@@ -272,8 +275,14 @@ struct ActivityDetailBuilder {
             (s("ui.metric.power"), input.power),
             (s("ui.metric.calories"), input.calories),
         ]
-        var kpis: [ActivityRowModel.Metric] = []
+        let strength = input.strength.map {
+            StrengthBuilder(system: system, locale: locale).model(for: $0, duration: input.duration?.convert(to: GCUnit.second()).value)
+        }
+        // Sets, reps and work time first; the work time tile also shows the duration.
+        var kpis: [ActivityRowModel.Metric] = strength?.kpis ?? []
+        let hasWorkTime = input.strength?.workTime != nil
         for (caption, number) in candidates where kpis.count < ActivityDetailBuilder.maxKpis {
+            if hasWorkTime, number === input.duration { continue }
             if let value = present(number) {
                 kpis.append(ActivityRowModel.Metric(caption: caption, value: value))
             }
@@ -353,7 +362,8 @@ struct ActivityDetailBuilder {
             info: input.info.map { ActivityDetailModel.InfoRow(key: $0.key, label: $0.label, text: $0.text) },
             weather: weather,
             health: health,
-            laps: laps
+            laps: laps,
+            strength: strength
         )
     }
 

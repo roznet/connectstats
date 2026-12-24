@@ -121,4 +121,6 @@ struct ActivityDetailModel {
     let health: [HealthItem]
     /// `nil` while the track is loading or when the activity has no laps.
     let laps: Laps?
+    /// Exercises and sets, when the activity's FIT file has some.
+    var strength: StrengthModel?
 }

@@ -325,6 +325,26 @@ typedef NS_ENUM(NSUInteger, gcDownloadMethod) {
 -(void)clearCalculatedLaps;
 -(void)focusOnLapIndex:(NSUInteger)lapIndex;//cheat/hint for lapcoumpound with several point in same lap
 
+#pragma mark - Strength sets
+
+/**
+ The `set` messages of the FIT file, one row per set or rest, as stored in the `gc_sets` table
+ of the track db (keys are its columns; a missing key is a value the file doesn't have).
+ nil: no FIT file was read for sets. Empty: one was, and it has none.
+ Swift reads them typed, see GCActivity+StrengthSets.swift
+ */
+@property (nullable,atomic,retain) NSArray<NSDictionary<NSString*,id>*> * strengthSetRows;
+
+/**
+ Take the sets of another copy of this activity, just read from its FIT file. Keeps the current
+ ones if the other copy wasn't read for sets.
+ */
+-(void)updateStrengthSetsFromActivity:(GCActivity*)other;
+/**
+ Save only the sets, for a track db written before sets were read
+ */
+-(void)saveStrengthSetsToDb:(FMDatabase*)trackdb;
+
 -(void)purgeCache;
 -(BOOL)validCoordinate;
 

@@ -89,6 +89,10 @@ enum TrackGraphSource {
                                   main: main, second: second, compare: compareRows, trackX: trackX,
                                   lapStarts: lapStarts, end: end, lengths: lengths, autoWindow: autoWindow, views: views)
 
+        if let index = config.setIndex {
+            data.focus = focus(on: index, activity: activity, times: points.map(\.time), trackX: trackX)
+        }
+
         switch views.contains(config.view) ? config.view : .line {
         case .line:
             if config.secondRole == .scatter, let second {
@@ -138,6 +142,29 @@ enum TrackGraphSource {
             }
         }
         return starts.map { $0 ?? end }
+    }
+
+    // MARK: Sets
+
+    /// The part of the x axis a set covers. `nil` when it is outside the track.
+    static func focus(on index: Int, activity: GCActivity, times: [Date], trackX: [Double]) -> ClosedRange<Double>? {
+        let sets = (activity.strengthSetMessages ?? []).filter { !$0.isRest }
+        guard sets.indices.contains(index), let start = sets[index].start, let duration = sets[index].duration else { return nil }
+        return focus(from: start, to: start.addingTimeInterval(duration), times: times, trackX: trackX)
+    }
+
+    /// x at both times, between the trackpoints around them, within the track.
+    static func focus(from: Date, to: Date, times: [Date], trackX: [Double]) -> ClosedRange<Double>? {
+        guard let first = times.first, let last = times.last, to > first, from < last, times.count == trackX.count else { return nil }
+        func x(at time: Date) -> Double {
+            guard let after = times.firstIndex(where: { $0 >= time }) else { return trackX[trackX.count - 1] }
+            guard after > 0 else { return trackX[0] }
+            let span = times[after].timeIntervalSince(times[after - 1])
+            let part = span > 0 ? time.timeIntervalSince(times[after - 1]) / span : 1
+            return trackX[after - 1] + (trackX[after] - trackX[after - 1]) * part
+        }
+        let (low, high) = (x(at: from), x(at: to))
+        return low <= high ? low...high : nil
     }
 
     // MARK: Series
