@@ -37,6 +37,8 @@ class GCTestConnectClaude: XCTestCase {
     /// Answers by endpoint; no entry: 404 without a body, as a server without the feature
     private var answers: [String: (Int, String)] = [:]
     private var noNetwork = false
+    /// What Face ID was asked for
+    private var reasons: [String] = []
 
     override func setUp() async throws {
         let profile = GCAppGlobal.profile()
@@ -79,7 +81,7 @@ class GCTestConnectClaude: XCTestCase {
 
     private func store(auth: ClaudeAuthentication.Result = .ok) -> ConnectClaudeStore {
         let client = self.client
-        return ConnectClaudeStore(client: { client }, authenticate: { _ in auth }, now: { [unowned self] in self.clock })
+        return ConnectClaudeStore(client: { client }, authenticate: { [unowned self] in self.reasons.append($0); return auth }, now: { [unowned self] in self.clock })
     }
 
     private func requests(_ endpoint: String) -> [String] {
@@ -152,7 +154,7 @@ class GCTestConnectClaude: XCTestCase {
         guard case .code(let code, let expires) = store.phase else { return XCTFail("\(store.phase)") }
         XCTAssertEqual(code.code, "K7QF-2MXR")
         XCTAssertEqual(expires, clock.addingTimeInterval(180))
-        XCTAssertEqual(requests("mcp_start"), ["token_id=\(tokenId)&scopes=activities%3Aread"], "health isn't on by default")
+        XCTAssertEqual(requests("mcp_start"), ["token_id=\(tokenId)&scopes=activities%3Aread"], "only what is offered")
         XCTAssertTrue(ClaudeAccessStatus.current.mayHaveConnections, "one may be made from now on")
         let request = try XCTUnwrap(GCTestMockServer.requests.last { $0.url?.lastPathComponent == "mcp_start" })
         XCTAssertEqual(request.httpMethod, "POST")
@@ -177,9 +179,145 @@ class GCTestConnectClaude: XCTestCase {
         answers["mcp_state"] = (200, #"{"pairing_id": 42, "state": "used"}"#)
         answers["mcp_connections"] = (200, #"{"connections": [{"connection_id": 7, "client": "Claude"}]}"#)
         await store.poll()
-        XCTAssertEqual(store.phase, .ended(.connected))
+        XCTAssertEqual(store.phase, .ended(.connected(client: "Claude")), "the name is kept when the answer has none")
         XCTAssertEqual(store.connections?.map(\.id), [7])
         XCTAssertEqual(ClaudeAccessStatus.current.connections, 1)
+    }
+
+    // MARK: - Names (issue #181)
+
+    private let antigravity = "Google Antigravity"
+
+    private func state(_ state: String, client: String?) -> (Int, String) {
+        let name = client.map { #", "client": "\#($0)""# } ?? ""
+        return (200, #"{"pairing_id": 42, "state": "\#(state)", "scopes": ["activities:read"], "expires_in": 100\#(name)}"#)
+    }
+
+    func testNameOfAnotherAssistantIsKept() async {
+        let store = await startedStore()
+        XCTAssertNil(store.phase.client, "not known before the code is typed")
+        answers["mcp_state"] = state("typed", client: antigravity)
+        await store.poll()
+        XCTAssertEqual(store.phase.client, antigravity)
+
+        answers["mcp_answer"] = (200, #"{"state": "allowed"}"#)
+        await store.answer(allow: true)
+        guard case .finishing(_, antigravity, _) = store.phase else { return XCTFail("\(store.phase)") }
+        XCTAssertEqual(reasons, [L10n.string("ui.claude.auth.start"), ConnectClaudeText.authenticateToAllow(antigravity)])
+        XCTAssertTrue(reasons.last?.contains(antigravity) ?? false)
+
+        for polled in ["allowed", "used"] {
+            answers["mcp_state"] = state(polled, client: nil)
+            await store.poll()
+            XCTAssertEqual(store.phase.client, antigravity, polled)
+        }
+        XCTAssertEqual(store.phase, .ended(.connected(client: antigravity)))
+    }
+
+    /// Opened again after Allow: the name comes from `mcp_state`
+    func testNameWhenOpenedAgain() async {
+        for (name, expected) in [(antigravity, antigravity), (nil, nil)] as [(String?, String?)] {
+            answers["validateuser"] = (200, available)
+            answers["mcp_connections"] = (200, #"{"connections": []}"#)
+            answers["mcp_state"] = state("allowed", client: name)
+            let store = store()
+            await store.load()
+            guard case .finishing = store.phase else { return XCTFail("\(store.phase)") }
+            XCTAssertEqual(store.phase.client, expected)
+            answers["mcp_state"] = state("used", client: name)
+            await store.poll()
+            XCTAssertEqual(store.phase, .ended(.connected(client: expected)))
+        }
+    }
+
+    private func bundle(_ language: String) -> Bundle {
+        L10n.bundle(for: Locale(identifier: language))
+    }
+
+    func testTextsNameTheClient() {
+        let texts: [(String?, Bundle) -> String] = [
+            { ConnectClaudeText.authenticateToAllow($0, bundle: $1) }, { ConnectClaudeText.startedByYou($0, bundle: $1) },
+            { ConnectClaudeText.finishing($0, bundle: $1) }, { ConnectClaudeText.connected($0, bundle: $1) },
+        ]
+        for language in ["en", "fr"] {
+            for text in texts {
+                let named = text(antigravity, bundle(language))
+                XCTAssertTrue(named.contains(antigravity), named)
+                for shown in [named, text(nil, bundle(language))] {
+                    XCTAssertFalse(shown.contains("Claude") || shown.contains("%@") || shown.contains("ui.claude"), shown)
+                }
+            }
+        }
+        XCTAssertEqual(ConnectClaudeText.connected(nil, bundle: bundle("en")), "Your AI assistant is connected.")
+        XCTAssertEqual(ConnectClaudeText.connected(nil, bundle: bundle("fr")), "Votre assistant IA est connecté.")
+    }
+
+    /// Claude is only named where the assistants that work are listed
+    func testNoTextIsAboutClaudeOnly() throws {
+        var formats: [[String: Int]] = []
+        for language in ["en", "fr"] {
+            let url = try XCTUnwrap(bundle(language).url(forResource: "Localizable", withExtension: "strings"))
+            let all = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+            let texts = all.filter { $0.key.hasPrefix("ui.claude.") }
+            XCTAssertGreaterThan(texts.count, 50)
+            for (key, text) in texts {
+                XCTAssertFalse(text.contains("MCP"), key)
+                if text.contains("Claude") || text.contains("Anthropic") {
+                    XCTAssertTrue(["ui.claude.share.footer", "ui.claude.address.help"].contains(key), "\(language) \(key)")
+                    XCTAssertTrue(text.contains("Antigravity"), "\(language) \(key)")
+                }
+            }
+            formats.append(texts.mapValues { $0.components(separatedBy: "%@").count - 1 })
+        }
+        XCTAssertEqual(formats[0], formats[1], "same texts and same names to fill in, in both languages")
+    }
+
+    // MARK: - What to share
+
+    private func offering(_ scopes: [String]) -> (Int, String) {
+        let list = scopes.map { "\"\($0)\"" }.joined(separator: ", ")
+        return (200, #"{"cs_user_id": 1, "mcp": {"status": "available", "scopes": [\#(list)], "connections": 0}}"#)
+    }
+
+    func testEverythingOfferedStartsOn() async {
+        answers["mcp_start"] = (200, start)
+        answers["validateuser"] = offering(["activities:read", "health:read", "new:read"])
+        let store = store()
+        await store.load()
+        XCTAssertEqual(store.scopesToAsk, [.activities, .health])
+        await store.start()
+        XCTAssertEqual(requests("mcp_start"), ["token_id=\(tokenId)&scopes=activities%3Aread%20health%3Aread"])
+    }
+
+    func testTurnedOffStaysOff() async {
+        answers["validateuser"] = offering(["activities:read"])
+        let store = store()
+        await store.load()
+        XCTAssertEqual(store.scopesToAsk, [.activities], "not offered: not asked")
+
+        // Offered while the screen is open
+        answers["validateuser"] = offering(["activities:read", "health:read"])
+        await store.load()
+        XCTAssertEqual(store.scopesToAsk, [.activities, .health])
+
+        store.set(.health, on: false)
+        await store.load()
+        XCTAssertEqual(store.scopesToAsk, [.activities])
+        // Not offered for a while, then again
+        answers["validateuser"] = offering(["activities:read"])
+        await store.load()
+        answers["validateuser"] = offering(["activities:read", "health:read"])
+        await store.load()
+        XCTAssertEqual(store.scopesToAsk, [.activities])
+        store.startOver()
+        XCTAssertFalse(store.isOn(.health))
+
+        store.set(.health, on: true)
+        XCTAssertEqual(store.scopesToAsk, [.activities, .health])
+        store.set(.health, on: false)
+        store.set(.activities, on: false)
+        await store.start()
+        XCTAssertEqual(requests("mcp_start"), [], "nothing chosen")
     }
 
     func testNothingWithoutAuthentication() async {

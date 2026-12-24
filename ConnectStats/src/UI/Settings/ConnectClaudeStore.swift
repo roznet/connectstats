@@ -28,7 +28,7 @@ import LocalAuthentication
 import Observation
 import RZUtilsSwift
 
-/// Face ID, Touch ID or the passcode. A phone without a passcode can't connect Claude.
+/// Face ID, Touch ID or the passcode. A phone without a passcode can't connect an assistant.
 enum ClaudeAuthentication {
     enum Result { case ok, cancelled, notAvailable }
 
@@ -42,7 +42,7 @@ enum ClaudeAuthentication {
     }
 }
 
-/// State of the *Connect Claude* screen: pairing step by step, and the connections
+/// State of the *AI Assistants* screen: pairing step by step, and the connections
 /// (`designs/service-integrations.md`, "Connect Claude"). What is waiting always comes from the
 /// server: a push only opens the screen, and Allow needs a code that was typed in the browser.
 @MainActor
@@ -64,14 +64,18 @@ final class ConnectClaudeStore {
         }
     }
 
-    enum Outcome: Equatable { case connected, refused, expired }
+    enum Outcome: Equatable {
+        /// The client's name, when the server gave one
+        case connected(client: String?)
+        case refused, expired
+    }
 
     enum Phase: Equatable {
         case idle
         case code(ClaudePairingCode, expires: Date)
         case asking(Request)
         /// Allowed here, the browser hasn't come back yet
-        case finishing(pairingId: Int, expires: Date)
+        case finishing(pairingId: Int, client: String?, expires: Date)
         case ended(Outcome)
 
         var pairingId: Int? {
@@ -79,15 +83,24 @@ final class ConnectClaudeStore {
             case .idle, .ended: return nil
             case .code(let code, _): return code.pairingId
             case .asking(let request): return request.pairingId
-            case .finishing(let pairingId, _): return pairingId
+            case .finishing(let pairingId, _, _): return pairingId
             }
         }
 
         var expires: Date? {
             switch self {
             case .idle, .ended: return nil
-            case .code(_, let expires), .finishing(_, let expires): return expires
+            case .code(_, let expires), .finishing(_, _, let expires): return expires
             case .asking(let request): return request.expires
+            }
+        }
+
+        /// What is connecting, as the server named it. nil until a code was typed
+        var client: String? {
+            switch self {
+            case .asking(let request): return request.client
+            case .finishing(_, let client, _), .ended(.connected(let client)): return client
+            case .idle, .code, .ended: return nil
             }
         }
     }
@@ -118,8 +131,9 @@ final class ConnectClaudeStore {
     /// The last poll got no answer: the screen may be behind
     private(set) var offline = false
     var message: Message?
-    /// Health is never on by default
-    var selected: Set<ClaudeScope> = [.activities]
+    /// Everything offered starts on, health included, also what is offered later. So what is kept
+    /// is what the user turned off: a refresh of `status` can't turn it back on
+    private(set) var turnedOff: Set<ClaudeScope> = []
 
     @ObservationIgnored private let client: () -> ClaudeAccessClient?
     @ObservationIgnored private let authenticate: (String) async -> ClaudeAuthentication.Result
@@ -137,7 +151,15 @@ final class ConnectClaudeStore {
     }
 
     var scopesToAsk: [ClaudeScope] {
-        status.offeredScopes.filter(selected.contains)
+        status.offeredScopes.filter(isOn)
+    }
+
+    func isOn(_ scope: ClaudeScope) -> Bool {
+        !turnedOff.contains(scope)
+    }
+
+    func set(_ scope: ClaudeScope, on: Bool) {
+        if on { turnedOff.remove(scope) } else { turnedOff.insert(scope) }
     }
 
     // MARK: - Reading
@@ -227,12 +249,13 @@ final class ConnectClaudeStore {
                 expireIfLate()
             }
         }
-        if phase == .ended(.connected) {
+        if case .ended(.connected) = phase {
             await loadConnections()
         }
     }
 
     private func apply(_ state: ClaudePairingState, pairingId: Int) {
+        let client = state.client ?? phase.client
         let expires = state.expiresIn.map { now().addingTimeInterval($0) } ?? phase.expires ?? now().addingTimeInterval(120)
         switch state.state {
         case .waiting:
@@ -243,9 +266,9 @@ final class ConnectClaudeStore {
             phase = .asking(Request(pairingId: pairingId, client: state.client, browser: state.browser,
                                     returnsTo: state.returnsTo, scopes: state.scopes, expires: expires))
         case .allowed:
-            phase = .finishing(pairingId: pairingId, expires: expires)
+            phase = .finishing(pairingId: pairingId, client: client, expires: expires)
         case .used:
-            phase = .ended(.connected)
+            phase = .ended(.connected(client: client))
         case .refused:
             phase = .ended(.refused)
         case .expired:
@@ -267,7 +290,7 @@ final class ConnectClaudeStore {
         let scopes = scopesToAsk
         guard !busy, !scopes.isEmpty, let client = client() else { return }
         await step {
-            guard await self.confirmed("ui.claude.auth.start") else { return }
+            guard await self.confirmed(L10n.string("ui.claude.auth.start")) else { return }
             do {
                 let code = try await client.start(scopes: scopes)
                 self.phase = .code(code, expires: self.now().addingTimeInterval(code.expiresIn))
@@ -291,12 +314,12 @@ final class ConnectClaudeStore {
         guard !busy, case .asking(let request) = phase, !allow || request.canAllow, let client = client() else { return }
         await step {
             if allow {
-                guard await self.confirmed("ui.claude.auth.allow") else { return }
+                guard await self.confirmed(ConnectClaudeText.authenticateToAllow(request.client)) else { return }
             }
             do {
                 let state = try await client.answer(pairingId: request.pairingId, allow: allow)
                 switch state {
-                case .allowed: self.phase = .finishing(pairingId: request.pairingId, expires: request.expires)
+                case .allowed: self.phase = .finishing(pairingId: request.pairingId, client: request.client, expires: request.expires)
                 case .refused: self.phase = .ended(.refused)
                 default: break // the next poll tells
                 }
@@ -357,8 +380,8 @@ final class ConnectClaudeStore {
         busy = false
     }
 
-    private func confirmed(_ key: String) async -> Bool {
-        switch await authenticate(L10n.string(key)) {
+    private func confirmed(_ reason: String) async -> Bool {
+        switch await authenticate(reason) {
         case .ok: return true
         case .cancelled: return false
         case .notAvailable:
