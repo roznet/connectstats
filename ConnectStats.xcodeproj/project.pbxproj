@@ -714,6 +714,8 @@
 		4281AF5122F7329500BFE408 /* GCDebugServiceKeys.m in Sources */ = {isa = PBXBuildFile; fileRef = 424FBFF822EC328400E2059A /* GCDebugServiceKeys.m */; };
 		4281AF5C22F732A900BFE408 /* GCConnectStatsRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B85886229DB6D9009E309A /* GCConnectStatsRequest.m */; };
 		A1120000000000000000B001 /* GCGarminOAuth2Login.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1120000000000000000F001 /* GCGarminOAuth2Login.swift */; };
+		F3B7A9A2FEC98EDBE123EE0F /* GCWeatherFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF71E6EAA32EE5333D77A056 /* GCWeatherFallback.swift */; };
+		9128E22B39804CD2E809178C /* GCWeatherCredit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099DD5517A437985E389F84 /* GCWeatherCredit.swift */; };
 		A1770000000000000002B001 /* GCClaudeLogout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F002 /* GCClaudeLogout.swift */; };
 		A1770000000000000001B001 /* GCClaudeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F001 /* GCClaudeAccess.swift */; };
 		4281AF5D22F732AD00BFE408 /* GCConnectStatsRequestLogin.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B8588A229DB716009E309A /* GCConnectStatsRequestLogin.m */; };
@@ -1063,10 +1065,14 @@
 		42B6D5281D70D4090071A924 /* GCActivityListOptionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B6D5271D70D4090071A924 /* GCActivityListOptionViewController.swift */; };
 		42B85887229DB6D9009E309A /* GCConnectStatsRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B85886229DB6D9009E309A /* GCConnectStatsRequest.m */; };
 		A1120000000000000000B002 /* GCGarminOAuth2Login.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1120000000000000000F001 /* GCGarminOAuth2Login.swift */; };
+		892D119021083B392E1B60E2 /* GCWeatherFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF71E6EAA32EE5333D77A056 /* GCWeatherFallback.swift */; };
+		E25F1280C0B02A63063448C3 /* GCWeatherCredit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099DD5517A437985E389F84 /* GCWeatherCredit.swift */; };
 		A1770000000000000002B002 /* GCClaudeLogout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F002 /* GCClaudeLogout.swift */; };
 		A1770000000000000001B002 /* GCClaudeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F001 /* GCClaudeAccess.swift */; };
 		42B85888229DB6D9009E309A /* GCConnectStatsRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B85886229DB6D9009E309A /* GCConnectStatsRequest.m */; };
 		A1120000000000000000B003 /* GCGarminOAuth2Login.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1120000000000000000F001 /* GCGarminOAuth2Login.swift */; };
+		462F6EDC1EEF244D7AB33E1D /* GCWeatherFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF71E6EAA32EE5333D77A056 /* GCWeatherFallback.swift */; };
+		2F4E9845F1794B69EA08CCBE /* GCWeatherCredit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099DD5517A437985E389F84 /* GCWeatherCredit.swift */; };
 		A1770000000000000002B003 /* GCClaudeLogout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F002 /* GCClaudeLogout.swift */; };
 		A1770000000000000001B003 /* GCClaudeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F001 /* GCClaudeAccess.swift */; };
 		42B8588B229DB716009E309A /* GCConnectStatsRequestLogin.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B8588A229DB716009E309A /* GCConnectStatsRequestLogin.m */; };
@@ -1406,6 +1412,7 @@
 		1C9B5AC08E95C79279A262F5 /* GCModernDetailBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */; };
 		BB8725935310CE428A51F897 /* GCTestActivityDetailBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */; };
 		C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */; };
+		A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */; };
 		C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */; };
 		C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */; };
 		3915AE7441C7EAA792FECCEB /* UITestFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F3E2827060C0389C4CB8B8 /* UITestFixture.swift */; };
@@ -2398,6 +2405,8 @@
 		42E226BB16599AB2008FFD68 /* GCWebReverseGeocode.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCWebReverseGeocode.m; path = src/GCWebReverseGeocode.m; sourceTree = "<group>"; };
 		42E231722AD36628009E9CDE /* GCConnectStatsRequestAPICheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCConnectStatsRequestAPICheck.swift; path = src/GCConnectStatsRequestAPICheck.swift; sourceTree = "<group>"; };
 		A1120000000000000000F001 /* GCGarminOAuth2Login.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCGarminOAuth2Login.swift; path = src/GCGarminOAuth2Login.swift; sourceTree = "<group>"; };
+		CF71E6EAA32EE5333D77A056 /* GCWeatherFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCWeatherFallback.swift; path = src/GCWeatherFallback.swift; sourceTree = "<group>"; };
+		D099DD5517A437985E389F84 /* GCWeatherCredit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCWeatherCredit.swift; path = src/GCWeatherCredit.swift; sourceTree = "<group>"; };
 		A1770000000000000000F002 /* GCClaudeLogout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCClaudeLogout.swift; path = src/GCClaudeLogout.swift; sourceTree = "<group>"; };
 		A1770000000000000000F001 /* GCClaudeAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCClaudeAccess.swift; path = src/GCClaudeAccess.swift; sourceTree = "<group>"; };
 		42E4D330232E7158002F114C /* GCSettingsServicesViewConstants.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = GCSettingsServicesViewConstants.h; path = src/GCSettingsServicesViewConstants.h; sourceTree = "<group>"; };
@@ -2465,6 +2474,7 @@
 		B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernDetailBridge.m; path = src/GCModernDetailBridge.m; sourceTree = "<group>"; };
 		BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityDetailBuilder.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityDetailStore.swift; sourceTree = "<group>"; };
+		F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestWeatherFallback.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackChartSpecBuilder.swift; sourceTree = "<group>"; };
 		7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackGraph.swift; sourceTree = "<group>"; };
 		A2F3E2827060C0389C4CB8B8 /* UITestFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UITestFixture.swift; path = src/UITestFixture.swift; sourceTree = "<group>"; };
@@ -3872,6 +3882,7 @@
 				256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */,
 				BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */,
 				C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */,
+				F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */,
 				C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */,
 				7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */,
 				A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */,
@@ -4603,6 +4614,8 @@
 				42863D61264695B900A3FCB5 /* GCConnectStatsRequestRegisterNotifications.swift */,
 				42E231722AD36628009E9CDE /* GCConnectStatsRequestAPICheck.swift */,
 				A1120000000000000000F001 /* GCGarminOAuth2Login.swift */,
+				CF71E6EAA32EE5333D77A056 /* GCWeatherFallback.swift */,
+				D099DD5517A437985E389F84 /* GCWeatherCredit.swift */,
 				A1770000000000000000F002 /* GCClaudeLogout.swift */,
 				A1770000000000000000F001 /* GCClaudeAccess.swift */,
 			);
@@ -5865,6 +5878,8 @@
 				422FAF3B19A1DD6000D09773 /* GCActivitySwimLapViewController.m in Sources */,
 				4281AF5C22F732A900BFE408 /* GCConnectStatsRequest.m in Sources */,
 				A1120000000000000000B001 /* GCGarminOAuth2Login.swift in Sources */,
+				F3B7A9A2FEC98EDBE123EE0F /* GCWeatherFallback.swift in Sources */,
+				9128E22B39804CD2E809178C /* GCWeatherCredit.swift in Sources */,
 				A1770000000000000002B001 /* GCClaudeLogout.swift in Sources */,
 				A1770000000000000001B001 /* GCClaudeAccess.swift in Sources */,
 				422FAF3E19A1DD6000D09773 /* GCGarminActivityDetailJsonParser.m in Sources */,
@@ -6150,6 +6165,8 @@
 				429889A41D90371700A22571 /* GCAppDelegate+Swift.m in Sources */,
 				42B85887229DB6D9009E309A /* GCConnectStatsRequest.m in Sources */,
 				A1120000000000000000B002 /* GCGarminOAuth2Login.swift in Sources */,
+				892D119021083B392E1B60E2 /* GCWeatherFallback.swift in Sources */,
+				E25F1280C0B02A63063448C3 /* GCWeatherCredit.swift in Sources */,
 				A1770000000000000002B002 /* GCClaudeLogout.swift in Sources */,
 				A1770000000000000001B002 /* GCClaudeAccess.swift in Sources */,
 				42D8AEFE1B22D1BD00ADDD31 /* GCHealthKitSamplesToPointsParser.m in Sources */,
@@ -6375,6 +6392,7 @@
 				8512504214A44070FF53403A /* GCTestShowcaseFixture.swift in Sources */,
 				BB8725935310CE428A51F897 /* GCTestActivityDetailBuilder.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */,
+				A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */,
 				C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */,
 				C239B70CB8E34844546B0AD8 /* GCTestModernStats.swift in Sources */,
@@ -6615,6 +6633,8 @@
 				42B5E2CB1BA5B216000FAE4E /* GCHistoryPerformanceAnalysis.m in Sources */,
 				42B85888229DB6D9009E309A /* GCConnectStatsRequest.m in Sources */,
 				A1120000000000000000B003 /* GCGarminOAuth2Login.swift in Sources */,
+				462F6EDC1EEF244D7AB33E1D /* GCWeatherFallback.swift in Sources */,
+				2F4E9845F1794B69EA08CCBE /* GCWeatherCredit.swift in Sources */,
 				A1770000000000000002B003 /* GCClaudeLogout.swift in Sources */,
 				A1770000000000000001B003 /* GCClaudeAccess.swift in Sources */,
 				42E1A758242784B3006C868A /* GCActivity+TrackTransform.m in Sources */,

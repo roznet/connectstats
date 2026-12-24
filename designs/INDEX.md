@@ -23,6 +23,11 @@ SQLite persistence layer and migrations. How activities, tracks, and health data
 Key exports: `GCDerivedOrganizer`, `FMDatabase`
 → Full doc: database-schema.md
 
+### weather
+Where an activity's weather comes from: our server first, then Apple's WeatherKit on the phone. Why Apple's is never saved, what is remembered, and who must be credited.
+Key exports: `GCWeather`, `WeatherFallback`, `WeatherCredit`, `AppleWeather`
+→ Full doc: weather.md
+
 ### ui-architecture
 ViewControllers, navigation, and adaptive layout. Patterns for table-based UI and cell data sources.
 Key exports: `GCCellGrid`, `GCSimpleGraphCachedDataSource`, `GCStatsMultiFieldViewController`

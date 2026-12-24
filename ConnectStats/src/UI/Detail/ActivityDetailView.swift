@@ -454,8 +454,22 @@ private struct WeatherCard: View {
                 .font(Theme.Font.secondary)
                 .foregroundStyle(Theme.Color.textSecondary)
             }
+            .accessibilityElement(children: .combine)
+            if let credit = weather.credit {
+                WeatherCreditLink(credit: credit)
+            }
         }
-        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Required by the weather sources, wherever their data is shown.
+struct WeatherCreditLink: View {
+    let credit: WeatherCredit
+
+    var body: some View {
+        Link(credit.text, destination: credit.url)
+            .font(.caption)
+            .foregroundStyle(Theme.Color.textSecondary)
     }
 }
 

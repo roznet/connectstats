@@ -18,7 +18,7 @@ ConnectStats uses two SQLite databases:
 │  │     gc_activities_meta        │  │
 │  │     gc_activities_calculated  │  │
 │  │     gc_activities_data        │  │
-│  │     gc_activities_weather     │  │
+│  │     gc_activities_weather_*   │  │
 │  │     gc_activities_sync        │  │
 │  └───────────────────────────────┘  │
 └─────────────────────────────────────┘
@@ -125,20 +125,35 @@ CREATE TABLE gc_activities_data (
 );
 ```
 
-### gc_activities_weather
+### gc_activities_weather_detail
 
-Weather data per activity.
+Weather per activity (`GCWeather`, see `weather.md`). `gc_activities_weather` is an older key/value table, empty in
+new databases.
 
 ```sql
-CREATE TABLE gc_activities_weather (
+CREATE TABLE gc_activities_weather_detail (
     activityId TEXT PRIMARY KEY,
-    temperature REAL,
-    humidity REAL,
-    windSpeed REAL,
-    windDirection REAL,
-    weatherDescription TEXT,
-    icon TEXT,
-    weatherData BLOB    -- Full serialized GCWeather
+    weatherDate REAL,
+    weatherType INT DEFAULT 0,      -- 0: no usable weather, 1: Visual Crossing format, others choose an icon
+    weatherTypeDesc TEXT,
+    temperature REAL, apparentTemperature REAL, relativeHumidity REAL,
+    windDirection REAL, windSpeed REAL, windDirectionCompassPoint TEXT,
+    weatherStationId TEXT, weatherStationName TEXT,
+    latitude REAL, longitude REAL,
+    weatherSource TEXT              -- added for #184, NULL in older rows
+);
+```
+
+### gc_activities_weather_none
+
+Sources that had no weather for an activity, so they aren't asked again.
+
+```sql
+CREATE TABLE gc_activities_weather_none (
+    activityId TEXT,
+    source TEXT,        -- 'connectstats' or 'appleWeather'
+    asked REAL,
+    PRIMARY KEY (activityId, source)
 );
 ```
 

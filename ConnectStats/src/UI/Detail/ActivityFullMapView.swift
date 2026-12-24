@@ -36,7 +36,7 @@ struct ActivityFullMapView: View {
     let activity: GCActivity
     let compare: GCActivity?
     /// Wind direction (degrees, where it comes from) and its text, when recorded.
-    let wind: (degrees: Double, text: String)?
+    let wind: (degrees: Double, text: String, credit: WeatherCredit?)?
 
     @State private var fieldKey: String?
     @State private var options = ActivityMapOptions(interactive: true,
@@ -78,7 +78,7 @@ struct ActivityFullMapView: View {
                     }
                     Spacer()
                     if let wind = wind {
-                        WindBadge(degrees: wind.degrees, text: wind.text)
+                        WindBadge(degrees: wind.degrees, text: wind.text, credit: wind.credit)
                     }
                 }
             }
@@ -325,19 +325,25 @@ private struct MapLegend: View {
 private struct WindBadge: View {
     let degrees: Double
     let text: String
+    let credit: WeatherCredit?
 
     var body: some View {
-        HStack(spacing: Theme.Spacing.s) {
-            // The arrow points where the wind blows to.
-            Image(systemName: "location.north.fill")
-                .rotationEffect(.degrees(degrees + 180))
-                .foregroundStyle(Theme.Color.accentInk)
-            Text(text)
-                .font(Theme.Font.secondary)
-                .foregroundStyle(Theme.Color.textPrimary)
+        VStack(alignment: .trailing, spacing: 2) {
+            HStack(spacing: Theme.Spacing.s) {
+                // The arrow points where the wind blows to.
+                Image(systemName: "location.north.fill")
+                    .rotationEffect(.degrees(degrees + 180))
+                    .foregroundStyle(Theme.Color.accentInk)
+                Text(text)
+                    .font(Theme.Font.secondary)
+                    .foregroundStyle(Theme.Color.textPrimary)
+            }
+            .accessibilityElement(children: .combine)
+            if let credit {
+                WeatherCreditLink(credit: credit)
+            }
         }
         .padding(Theme.Spacing.s)
         .background(RoundedRectangle(cornerRadius: Theme.Radius.pill).fill(Theme.Color.card))
-        .accessibilityElement(children: .combine)
     }
 }

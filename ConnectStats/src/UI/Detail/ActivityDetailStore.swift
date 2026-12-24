@@ -50,6 +50,8 @@ final class ActivityDetailStore {
 
     @ObservationIgnored private let organizer: GCActivitiesOrganizer
     @ObservationIgnored private let web: GCWebConnect?
+    /// Asked for the weather of an opened activity that has none.
+    @ObservationIgnored private let weatherFallback: WeatherFallback?
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     /// Number of the last track build queued: only that one is published.
@@ -62,7 +64,8 @@ final class ActivityDetailStore {
     @ObservationIgnored private var refreshToken = 0
     @ObservationIgnored private var refreshWaiters: [CheckedContinuation<Void, Never>] = []
 
-    init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil) {
+    init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil, weatherFallback: WeatherFallback? = nil) {
+        self.weatherFallback = weatherFallback
         self.organizer = organizer
         self.web = web
     }
@@ -136,6 +139,9 @@ final class ActivityDetailStore {
         }
         let trackShown = chart != nil && queuedCompareId == compareActivity()?.activityId
         rebuild(withTrack: forceTrack || !trackShown)
+        if let activity {
+            weatherFallback?.activityOpened(activity)
+        }
     }
 
     func compareActivity() -> GCActivity? {
@@ -155,6 +161,8 @@ final class ActivityDetailStore {
         activity.forceReloadTrackPoints()
         refreshWaitsForWeb = web?.isProcessing() == true
         rebuild()
+        // The reload cleared the weather.
+        weatherFallback?.activityOpened(activity)
         guard isRefreshing else { return }
         // Safety net: a download whose end is never notified must not hold the spinner.
         refreshToken += 1

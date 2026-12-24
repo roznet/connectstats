@@ -52,6 +52,8 @@ struct ActivityDetailInput {
         let windSpeed: GCNumberWithUnit?
         let windCompassPoint: String?
         let icon: UIImage?
+        /// `kGCWeatherSource...`, or nil when not known.
+        let source: String?
     }
 
     let id: String
@@ -190,7 +192,8 @@ extension ActivityDetailInput {
                               humidity: w.relativeHumidity,
                               windSpeed: w.windSpeed?.convert(to: GCUnit.kph()),
                               windCompassPoint: compass,
-                              icon: w.weatherIcon())
+                              icon: w.weatherIcon(),
+                              source: w.source)
         }
 
         var lapChoiceName = L10n.string("ui.detail.laps.recorded")
@@ -313,7 +316,8 @@ struct ActivityDetailBuilder {
                 feelsLike: w.feelsLike.flatMap { formatter.format($0) },
                 humidity: present(w.humidity),
                 wind: wind,
-                icon: w.icon)
+                icon: w.icon,
+                credit: WeatherCredit.credit(forSource: w.source))
         }
 
         let dayFormatter = DateFormatter()

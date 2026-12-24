@@ -65,6 +65,11 @@ struct ServicesScreen: View {
                     header(section.kind)
                 }
             }
+            Section(L10n.string("ui.detail.weather")) {
+                ForEach(WeatherCredit.all, id: \.source) { credit in
+                    Link(credit.text, destination: credit.url)
+                }
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)

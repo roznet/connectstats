@@ -39,6 +39,7 @@
 #import "GCStatsMultiFieldConfig.h"
 #import "GCStatsCalendarAggregationConfig.h"
 #import "GCHistoryFieldSummaryDataHolder.h"
+#import "ConnectStats-Swift.h"
 
 const CGFloat kGC_WIDE_SIZE = 420.0f;
 
@@ -73,6 +74,10 @@ const CGFloat kGC_WIDE_SIZE = 420.0f;
             [self setIconImage:nil];
             [self labelForRow:0 andCol:1].attributedText = [NSAttributedString attributedString:[GCViewConfig attribute16]
                                                                                      withString:[weather weatherDisplayField:GC_WEATHER_ICON]];
+        }
+        GCWeatherCredit * credit = [GCWeatherCredit creditForSource:weather.source];
+        if (credit) {
+            [self labelForRow:1 andCol:1].attributedText = [GCViewConfig attributedString:credit.text attribute:@selector(attribute14Gray)];
         }
         [GCViewConfig setupGradientForDetails:self];
     }

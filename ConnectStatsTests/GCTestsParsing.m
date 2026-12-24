@@ -641,7 +641,7 @@
         NSArray * dataArray = json[@"weather"];
         // change later
         for (NSDictionary * weatherData in dataArray) {
-            for (NSString * provider in @[ kGCWeatherProviderDarkSky, kGCWeatherProviderVisualCrossing, kGCWeatherProviderOpenWeatherMap] ) {
+            for (NSString * provider in @[ kGCWeatherProviderDarkSky, kGCWeatherProviderVisualCrossing] ) {
                 NSString * aId = weatherData[@"file_id"];
                 if (![aId isKindOfClass:[NSNull class]]) {
                     aId = [aId.description stringByAppendingString:provider];

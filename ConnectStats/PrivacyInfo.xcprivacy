@@ -65,7 +65,8 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- GPS tracks inside those activities -->
+		<!-- GPS tracks inside those activities. The start of one without weather, rounded to
+		     about 1 km, also goes from the phone to Apple's WeatherKit (GCWeatherFallback) -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypePreciseLocation</string>

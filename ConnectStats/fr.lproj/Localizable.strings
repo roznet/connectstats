@@ -610,6 +610,8 @@
 "ui.detail.info" = "Infos";
 "ui.detail.weather" = "Météo";
 "ui.detail.weather.feelslike" = "Ressenti %@";
+"ui.weather.credit" = "Données météo : %@";
+"ui.weather.sources" = "Sources des données";
 "ui.detail.health" = "Santé";
 "ui.detail.health.weight" = "Poids";
 "ui.detail.laps.recorded" = "Tels qu’enregistrés";

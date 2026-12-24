@@ -39,9 +39,16 @@
 @class FMResultSet;
 @class FMDatabase;
 
-extern NSString * kGCWeatherProviderOpenWeatherMap;
 extern NSString * kGCWeatherProviderDarkSky;
 extern NSString * kGCWeatherProviderVisualCrossing;
+
+NS_ASSUME_NONNULL_BEGIN
+// Where the weather came from, to credit it (GCWeatherCredit). The provider above only says
+// which format the server's json is in: Open-Meteo comes in Visual Crossing's.
+extern NSString * const kGCWeatherSourceVisualCrossing;
+extern NSString * const kGCWeatherSourceOpenMeteo;
+extern NSString * const kGCWeatherSourceApple;
+NS_ASSUME_NONNULL_END
 
 @interface GCWeather : NSObject
 
@@ -60,13 +67,29 @@ extern NSString * kGCWeatherProviderVisualCrossing;
 
 @property (nonatomic,retain) NSString * weatherTypeDesc;
 
+/// One of kGCWeatherSource..., or nil when not known (saved before it was recorded, or Dark Sky)
+@property (nonatomic,retain) NSString * source;
+
 +(GCWeather*)weatherWithData:(NSDictionary*)dict;
 +(GCWeather*)weatherWithData:(NSDictionary*)dict preferredProvider:(NSArray<NSString*>*)providers;
 +(GCWeather*)weatherWithResultSet:(FMResultSet*)res;
+/// From WeatherKit. Never saved, see isTemporary
++(GCWeather*)appleWeatherWithDate:(NSDate*)date
+                                     type:(NSUInteger)type
+                                  summary:(NSString*)summary
+                                  celsius:(double)celsius
+                          apparentCelsius:(double)apparentCelsius
+                          humidityPercent:(double)humidityPercent
+                                  windKph:(double)windKph
+                            windDirection:(double)windDirection
+                               coordinate:(CLLocationCoordinate2D)coordinate
+    NS_SWIFT_NAME(appleWeather(with:type:summary:celsius:apparentCelsius:humidityPercent:windKph:windDirection:coordinate:));
 +(void)ensureDbStructure:(FMDatabase*)db;
 -(void)saveToDb:(FMDatabase*)db forActivityId:(NSString*)aId;
 
 -(BOOL)valid;
+/// Apple's weather may only be kept temporarily (developer agreement, Attachment 8, 1.6): saveToDb: skips it
+-(BOOL)isTemporary;
 -(RZImage*)weatherIcon;
 -(NSString*)weatherDisplayField:(NSString*)key;
 -(BOOL)weatherCompleteForDisplay;

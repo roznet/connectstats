@@ -339,7 +339,7 @@
         [gridcell labelForRow:0 andCol:1].attributedText = [NSAttributedString attributedString:[GCViewConfig attribute16]
                                                                                      withString:method];
         if( source == gcGarminDownloadSourceBoth || source == gcGarminDownloadSourceConnectStats){
-            [gridcell labelForRow:1 andCol:0].attributedText = [NSAttributedString attributedString:[GCViewConfig attribute14Gray] withString:@"Weather Powered by DarkSky.net"];
+            [gridcell labelForRow:1 andCol:0].attributedText = [NSAttributedString attributedString:[GCViewConfig attribute14Gray] withString:[GCWeatherCredit summary]];
         }
         rv = gridcell;
     }else if (indexPath.row == GC_GARMIN_USERNAME){
