@@ -58,9 +58,15 @@ NSString * kGCWeatherIconThunderstorm = @"thunderstorm";
 NSString * kGCWeatherIconTornado = @"tornado";
 NSString * kGCWeatherIconHurricane = @"hurricane";
 
-NSString * kGCWeatherProviderOpenWeatherMap = @"openWeatherMap";
 NSString * kGCWeatherProviderDarkSky = @"darkSky";
 NSString * kGCWeatherProviderVisualCrossing = @"visualCrossing";
+
+NSString * const kGCWeatherSourceVisualCrossing = @"visualCrossing";
+NSString * const kGCWeatherSourceOpenMeteo = @"openMeteo";
+NSString * const kGCWeatherSourceApple = @"appleWeather";
+
+// The weatherType of parseVisualCrossing, that no other format uses
+static const NSUInteger kGCWeatherTypeVisualCrossing = 1;
 
 
 NS_INLINE double degreesToRadians(double x) { return (x * M_PI / 180.0); };
@@ -226,10 +232,7 @@ NSString * windDirectionToCompassPoint(double bearing){
                 break;
             }else if ([provider isEqualToString:kGCWeatherProviderVisualCrossing] && dict[kGCWeatherProviderVisualCrossing] != nil){
                 [self parseVisualCrossing:dict[kGCWeatherProviderVisualCrossing]];
-                done = true;
-                break;
-            }else if ([provider isEqualToString:kGCWeatherProviderOpenWeatherMap] && dict[kGCWeatherProviderOpenWeatherMap] != nil){
-                [self parseOpenWeatherMap:dict[kGCWeatherProviderOpenWeatherMap]];
+                self.source = [GCWeather sourceFromServer:data[@"source"] ?: dict[@"source"]];
                 done = true;
                 break;
             }
@@ -243,6 +246,24 @@ NSString * windDirectionToCompassPoint(double bearing){
 
 
 
+/// The server's source field, in any case and with or without separators. Without one, the
+/// weather is from before Open-Meteo was added: Visual Crossing.
++(NSString*)sourceFromServer:(id)value{
+    if( ![value isKindOfClass:[NSString class]] || [value length] == 0 ){
+        return kGCWeatherSourceVisualCrossing;
+    }
+    NSArray<NSString*> * parts = [[value lowercaseString] componentsSeparatedByCharactersInSet:[NSCharacterSet alphanumericCharacterSet].invertedSet];
+    NSString * name = [parts componentsJoinedByString:@""];
+    for (NSString * source in @[ kGCWeatherSourceVisualCrossing, kGCWeatherSourceOpenMeteo ]) {
+        if( [name isEqualToString:source.lowercaseString] ){
+            return source;
+        }
+    }
+    RZLog(RZLogWarning, @"Unknown weather source %@", value);
+    return nil;
+}
+
+// Server rows were cleaned of Dark Sky in November 2026, remove this once a count on production confirms it.
 -(void)parseDarkSky:(NSDictionary*)dict{
     NSNumber * innumber = nil;
     NSString * instring = nil;
@@ -304,73 +325,6 @@ NSString * windDirectionToCompassPoint(double bearing){
     }
 }
 
--(void)parseOpenWeatherMap:(NSDictionary*)dict{
-    NSNumber * innumber = nil;
-    NSString * instring = nil;
-    
-    NSDictionary * current = dict[ @"current" ];
-    
-    NSArray * weather = current[@"weather"];
-    self.weatherType = 0;
-    self.weatherTypeDesc = nil;
-    if( [weather isKindOfClass:[NSArray class]] ){
-        if( weather.count > 0 ){
-            NSDictionary * info = weather[0];
-            if( [info isKindOfClass:[NSDictionary class]] ){
-                innumber = info[@"id"];
-                self.weatherType = innumber.integerValue;
-                instring = info[@"description"];
-                if (instring && [instring isKindOfClass:[NSString class]]) {
-                    self.weatherTypeDesc = instring;
-                }
-            }
-        }
-    }
-
-    innumber = current[@"dt"];
-    if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-        self.weatherDate = [NSDate dateWithTimeIntervalSince1970:innumber.doubleValue];
-    }
-
-    innumber = current[@"temp"];
-    if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-        self.temperature = [[GCNumberWithUnit numberWithUnitName:@"celsius" andValue:innumber.doubleValue] convertToUnitName:STOREUNIT_TEMPERATURE];
-    }
-
-    innumber = current[@"feels_like"];
-    if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-        self.apparentTemperature = [[GCNumberWithUnit numberWithUnitName:@"celsius" andValue:innumber.doubleValue] convertToUnitName:STOREUNIT_TEMPERATURE];
-    }
-
-    innumber = current[@"wind_deg"];
-    if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-        self.windDirection = innumber;
-        self.windDirectionCompassPoint = windDirectionToCompassPoint(innumber.doubleValue);
-    }
-
-    innumber = current[@"wind_speed"];
-    if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-        self.windSpeed = [[GCNumberWithUnit numberWithUnitName:@"mps" andValue:innumber.doubleValue] convertToUnitName:STOREUNIT_SPEED];
-    }
-
-    innumber = current[@"humidity"];
-    if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-        self.relativeHumidity = [GCNumberWithUnit numberWithUnitName:@"percent" andValue:innumber.doubleValue];
-    }
-
-    CLLocationCoordinate2D coord;
-    innumber = dict[@"lat"];
-    if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-        coord.latitude = innumber.doubleValue;
-        innumber = dict[@"long"];
-        if (innumber && [innumber isKindOfClass:[NSNumber class]]) {
-            coord.longitude = innumber.doubleValue;
-            self.weatherStationLocation = coord;
-        }
-    }
-}
-
-
 -(void)parseVisualCrossing:(NSDictionary*)dict{
     NSNumber * innumber = nil;
     NSString * instring = nil;
@@ -388,7 +342,7 @@ NSString * windDirectionToCompassPoint(double bearing){
     instring = values[@"conditions"];
     self.weatherType = 0;
     if (instring && [instring isKindOfClass:[NSString class]]) {
-        self.weatherType = 1;
+        self.weatherType = kGCWeatherTypeVisualCrossing;
         self.weatherTypeDesc = instring;
     }else{
         self.weatherTypeDesc = nil;
@@ -426,7 +380,7 @@ NSString * windDirectionToCompassPoint(double bearing){
 +(GCWeather*)weatherWithData:(NSDictionary*)dict{
     GCWeather * rv = [[[GCWeather alloc] init] autorelease];
     if (rv) {
-        [rv parseConnectStats:dict preferredProvider:@[ kGCWeatherProviderDarkSky, kGCWeatherProviderVisualCrossing, kGCWeatherProviderOpenWeatherMap]];
+        [rv parseConnectStats:dict preferredProvider:@[ kGCWeatherProviderDarkSky, kGCWeatherProviderVisualCrossing]];
     }
     return rv;
 }
@@ -449,8 +403,35 @@ NSString * windDirectionToCompassPoint(double bearing){
     [_windSpeed release];
     [_windDirectionCompassPoint release];
     [_weatherTypeDesc release];
+    [_source release];
     [super dealloc];
 }
++(GCWeather*)appleWeatherWithDate:(NSDate*)date
+                             type:(NSUInteger)type
+                          summary:(NSString*)summary
+                          celsius:(double)celsius
+                  apparentCelsius:(double)apparentCelsius
+                  humidityPercent:(double)humidityPercent
+                          windKph:(double)windKph
+                    windDirection:(double)windDirection
+                       coordinate:(CLLocationCoordinate2D)coordinate{
+    GCWeather * rv = RZReturnAutorelease([[GCWeather alloc] init]);
+    if (rv) {
+        rv.source = kGCWeatherSourceApple;
+        rv.weatherDate = date;
+        rv.weatherType = type;
+        rv.weatherTypeDesc = summary;
+        rv.temperature = [[GCNumberWithUnit numberWithUnitName:@"celsius" andValue:celsius] convertToUnitName:STOREUNIT_TEMPERATURE];
+        rv.apparentTemperature = [[GCNumberWithUnit numberWithUnitName:@"celsius" andValue:apparentCelsius] convertToUnitName:STOREUNIT_TEMPERATURE];
+        rv.relativeHumidity = [GCNumberWithUnit numberWithUnitName:@"percent" andValue:humidityPercent];
+        rv.windSpeed = [[GCNumberWithUnit numberWithUnitName:@"kph" andValue:windKph] convertToUnitName:STOREUNIT_SPEED];
+        rv.windDirection = @(windDirection);
+        rv.windDirectionCompassPoint = windDirectionToCompassPoint(windDirection);
+        rv.weatherStationLocation = coordinate;
+    }
+    return rv;
+}
+
 +(GCWeather*)weatherWithResultSet:(FMResultSet*)res{
     GCWeather * rv = [[[GCWeather alloc] init] autorelease];
     if (rv) {
@@ -476,14 +457,21 @@ NSString * windDirectionToCompassPoint(double bearing){
         coord.longitude = [res doubleForColumn:@"longitude"];
         rv.weatherStationLocation = coord;
 
+        // Databases that weren't opened since the column was added don't have it
+        if( res.columnNameToIndexMap[@"weathersource"] ){
+            rv.source = [res stringForColumn:@"weatherSource"];
+        }
+        if( rv.source == nil && rv.weatherType == kGCWeatherTypeVisualCrossing ){
+            rv.source = kGCWeatherSourceVisualCrossing;
+        }
     }
     return rv;
 }
 
 -(void)saveToDb:(FMDatabase*)db forActivityId:(NSString*)aId{
-    if (aId) {
+    if (aId && !self.isTemporary) {
         
-        RZEXECUTEUPDATE(db, @"INSERT OR REPLACE INTO gc_activities_weather_detail (activityId, weatherDate, weatherType, weatherTypeDesc, temperature, apparentTemperature, relativeHumidity, windDirection, windSpeed, windDirectionCompassPoint, weatherStationId, weatherStationName, latitude, longitude) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        RZEXECUTEUPDATE(db, @"INSERT OR REPLACE INTO gc_activities_weather_detail (activityId, weatherDate, weatherType, weatherTypeDesc, temperature, apparentTemperature, relativeHumidity, windDirection, windSpeed, windDirectionCompassPoint, weatherStationId, weatherStationName, latitude, longitude, weatherSource) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         aId,
                         self.weatherDate ? self.weatherDate : [NSNull null],
                         @(self.weatherType),
@@ -497,7 +485,8 @@ NSString * windDirectionToCompassPoint(double bearing){
                         [NSNull null],
                         [NSNull null],
                         @(self.weatherStationLocation.latitude),
-                        @(self.weatherStationLocation.longitude)
+                        @(self.weatherStationLocation.longitude),
+                        self.source ?: [NSNull null]
                         
                         );
         
@@ -536,10 +525,21 @@ NSString * windDirectionToCompassPoint(double bearing){
         RZEXECUTEUPDATE(db, @"CREATE TABLE gc_activities_weather_detail (activityId TEXT PRIMARY KEY, weatherDate REAL, weatherType INT DEFAULT 0, weatherTypeDesc TEXT, temperature REAL, apparentTemperature REAL, relativeHumidity REAL, windDirection REAL, windSpeed REAL, windDirectionCompassPoint TEXT, weatherStationId TEXT, weatherStationName TEXT, latitude REAL, longitude REAL)");
 
     }
+    if (![db columnExists:@"weatherSource" inTableWithName:@"gc_activities_weather_detail"]) {
+        RZEXECUTEUPDATE(db, @"ALTER TABLE gc_activities_weather_detail ADD COLUMN weatherSource TEXT");
+    }
+    // Sources that had no weather for an activity, not to ask them again (GCWeatherFallback)
+    if (![db tableExists:@"gc_activities_weather_none"]) {
+        RZEXECUTEUPDATE(db, @"CREATE TABLE gc_activities_weather_none (activityId TEXT, source TEXT, asked REAL, PRIMARY KEY (activityId, source))");
+    }
 }
 
 -(BOOL)valid{
     return true;
+}
+
+-(BOOL)isTemporary{
+    return [self.source isEqualToString:kGCWeatherSourceApple];
 }
 
 -(NSString*)weatherDisplayField:(NSString*)key{

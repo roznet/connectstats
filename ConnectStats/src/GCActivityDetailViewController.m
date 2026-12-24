@@ -189,6 +189,7 @@
     if( [NSThread isMainThread]){
         [self selectNewActivity:[[GCAppGlobal organizer] currentActivity]];
         [self.activity forceReloadTrackPoints];
+        [self fillMissingWeather];
         dispatch_async(dispatch_get_main_queue(), ^(){
             self.waitingForUpdate = true;
             [self.activity trackpoints];
@@ -611,6 +612,11 @@
         [self.navigationController pushViewController:ctl animated:YES];
         [self.navigationController setNavigationBarHidden:NO animated:YES];
         [ctl release];
+    }else if( indexPath.section == GCVIEW_DETAIL_WEATHER_SECTION){
+        GCWeatherCredit * credit = [GCWeatherCredit creditForSource:self.activity.weather.source];
+        if (credit) {
+            [[UIApplication sharedApplication] openURL:credit.url options:@{} completionHandler:nil];
+        }
     }else if( indexPath.section == GCVIEW_DETAIL_HEALTH_SECTION){
 
     }else if( indexPath.section == GCVIEW_DETAIL_LAPS_HEADER){
@@ -823,6 +829,7 @@
     self.autolapChoice = nil;
     
     if( activityIsChanging ){
+        [self fillMissingWeather];
         // If no trackpoint load on worker thread
         if( ! act.trackpointsReadyNoLoad ){
             dispatch_async([GCAppGlobal worker], ^(){
@@ -840,6 +847,15 @@
         }
     }else{
         [self tableReloadData];
+    }
+}
+
+-(void)fillMissingWeather{
+    GCActivity * act = self.activity;
+    if( act && ![GCUITestFixture isActive] ){
+        dispatch_async(dispatch_get_main_queue(), ^(){
+            [[GCWeatherFallback shared] activityOpened:act];
+        });
     }
 }
 

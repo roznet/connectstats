@@ -364,16 +364,6 @@ if (activity.parentId != nil) {
 
 ## Weather (GCWeather)
 
-Optional weather data attached to activities:
-
-```objc
-@interface GCWeather : NSObject
-@property double temperature;
-@property double humidity;
-@property double windSpeed;
-@property double windDirection;
-@property NSString *weatherDescription;
-@end
-```
-
-Weather is stored in `gc_activities_weather` table and loaded on demand.
+Optional weather attached to an activity (`activity.weather`): conditions, temperature, humidity, wind, and the
+`source` to credit. Loaded with the activities from `gc_activities_weather_detail`. Apple's is only in memory.
+See `weather.md`.

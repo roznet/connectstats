@@ -74,6 +74,8 @@ struct ActivityDetailModel {
         let wind: String?
         /// The legacy weather icon (asset image), when there is one for the type.
         let icon: UIImage?
+        /// Who the weather comes from, when known.
+        let credit: WeatherCredit?
     }
 
     /// Metadata line: event type, description, device, service.

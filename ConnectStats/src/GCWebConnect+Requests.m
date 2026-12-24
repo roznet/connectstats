@@ -328,6 +328,7 @@
     if( [[GCAppGlobal profile] serviceSuccess:gcServiceConnectStats] || [[GCAppGlobal profile] configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:NO] ){
         dispatch_async(dispatch_get_main_queue(), ^(){
             if( [GCAppGlobal currentNavigationController] ){
+                [[GCWeatherFallback shared] serverRequested:act];
                 [self addRequest:[GCConnectStatsRequestWeather requestWithActivity:act andNavigationController:[GCAppGlobal currentNavigationController]]];
             };
         });

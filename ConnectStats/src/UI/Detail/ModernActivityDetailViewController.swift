@@ -39,7 +39,8 @@ final class ModernActivityDetailViewController: UIViewController {
     private var userActivityId: String?
 
     @objc convenience init() {
-        self.init(store: ActivityDetailStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web()))
+        self.init(store: ActivityDetailStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web(),
+                                             weatherFallback: UITestFixture.isActive ? nil : WeatherFallback.shared))
     }
 
     init(store: ActivityDetailStore) {
@@ -107,10 +108,10 @@ final class ModernActivityDetailViewController: UIViewController {
 
     private func openMap() {
         guard let activity = store.activity else { return }
-        var wind: (degrees: Double, text: String)?
+        var wind: (degrees: Double, text: String, credit: WeatherCredit?)?
         if activity.hasWeather(), let weather = activity.weather, let direction = weather.windDirection,
            let text = store.model?.weather?.wind {
-            wind = (direction.doubleValue, text)
+            wind = (direction.doubleValue, text, store.model?.weather?.credit)
         }
         let screen = ActivityFullMapView(activity: activity, compare: store.compareActivity(), wind: wind)
         let host = UIHostingController(rootView: screen)

@@ -30,6 +30,8 @@
 #import "GCActivity.h"
 #import "GCService.h"
 #import "GCAppGlobal.h"
+#import "GCWeather.h"
+#import "ConnectStats-Swift.h"
 
 @interface GCConnectStatsRequestWeather ()
 @property (nonatomic,retain) GCActivity * activity;
@@ -145,6 +147,8 @@
 }
 
 -(void)processParse{
+    BOOL answered = false; // false: the request failed, which says nothing on the weather
+    BOOL hasWeather = false;
     if( [self checkNoErrors]){
         
         NSData * data = self.weatherData;;
@@ -158,6 +162,7 @@
                     BOOL done = false;
                     NSArray<NSDictionary*>*found = json[@"weather"];
                     if( [found isKindOfClass:[NSArray class]]){
+                        answered = true;
                         for (NSDictionary * one in found) {
                             NSString * aId = one[@"activity_id"];
                             
@@ -168,6 +173,7 @@
                                     [[GCAppGlobal organizer] notifyForString:self.activity.activityId];
                                 });
                                 done = true;
+                                hasWeather = weather.weatherCompleteForDisplay;
                             }
                         }
                         if( ! done ){
@@ -183,6 +189,9 @@
             }
         }
     }
+    dispatch_async(dispatch_get_main_queue(), ^(){
+        [[GCWeatherFallback shared] serverReplied:self.activity answered:answered hasWeather:hasWeather];
+    });
     [self processDone];
 }
 

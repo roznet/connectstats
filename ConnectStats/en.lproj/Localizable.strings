@@ -610,6 +610,8 @@
 "ui.detail.info" = "Info";
 "ui.detail.weather" = "Weather";
 "ui.detail.weather.feelslike" = "Feels like %@";
+"ui.weather.credit" = "Weather data by %@";
+"ui.weather.sources" = "Data sources";
 "ui.detail.health" = "Health";
 "ui.detail.health.weight" = "Weight";
 "ui.detail.laps.recorded" = "As Recorded";
