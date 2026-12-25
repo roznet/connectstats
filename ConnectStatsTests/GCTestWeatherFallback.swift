@@ -321,6 +321,26 @@ class GCTestWeatherFallback: XCTestCase {
         XCTAssertNil(WeatherCredit.credit(forSource: found["c"]), "a source this version doesn't know credits nobody")
     }
 
+    func testSavedHumidityIsReadBack() throws {
+        let saved: GCWeather = try XCTUnwrap(GCWeather(data: serverWeather()))
+        saved.save(toDb: db, forActivityId: "a")
+        saved.save(toDb: db, forActivityId: "b")
+        XCTAssertTrue(db.executeUpdate("UPDATE gc_activities_weather_detail SET relativeHumidity = NULL WHERE activityId = 'b'", withArgumentsIn: []))
+        var found: [String: GCNumberWithUnit?] = [:]
+        let res = try XCTUnwrap(db.executeQuery("SELECT * FROM gc_activities_weather_detail", withArgumentsIn: []))
+        while res.next() {
+            let weather: GCWeather = try XCTUnwrap(GCWeather(resultSet: res))
+            let humidity: GCNumberWithUnit? = weather.relativeHumidity
+            found[res.string(forColumn: "activityId") ?? ""] = .some(humidity)
+        }
+        res.close()
+        let humidity = try XCTUnwrap(found["a"] ?? nil)
+        XCTAssertEqual(humidity.value, 70, accuracy: 1e-6)
+        XCTAssertEqual(humidity.unit.key, "percent")
+        XCTAssertEqual(found.count, 2)
+        XCTAssertNil(found["b"] ?? nil, "missing isn't zero")
+    }
+
     func testExistingDatabaseGetsTheNewColumn() throws {
         XCTAssertTrue(db.executeUpdate("DROP TABLE gc_activities_weather_detail", withArgumentsIn: []))
         XCTAssertTrue(db.executeUpdate("CREATE TABLE gc_activities_weather_detail (activityId TEXT PRIMARY KEY, weatherDate REAL, weatherType INT DEFAULT 0, weatherTypeDesc TEXT, temperature REAL, apparentTemperature REAL, relativeHumidity REAL, windDirection REAL, windSpeed REAL, windDirectionCompassPoint TEXT, weatherStationId TEXT, weatherStationName TEXT, latitude REAL, longitude REAL)", withArgumentsIn: []))

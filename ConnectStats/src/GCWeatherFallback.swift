@@ -47,6 +47,8 @@ final class WeatherFallback: NSObject {
         askServer: { activity in
             // Only with a login that works: opening an activity must not ask to sign in.
             guard GCAppGlobal.profile().serviceSuccess(gcService.connectStats) else { return false }
+            // Without it the request isn't queued, and no answer would ever come.
+            guard GCAppGlobal.currentNavigationController() != nil else { return false }
             GCAppGlobal.web().connectStatsDownloadWeather(activity)
             return true
         },

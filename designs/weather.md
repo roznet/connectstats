@@ -62,5 +62,6 @@ WeatherKit needs `com.apple.developer.weatherkit` in the entitlements, and Weath
 developer portal, under both *Capabilities* and *App Services*. Without it every request fails, which only logs a
 warning.
 
-`GCTestWeatherFallback` injects the server and Apple, so no test calls WeatherKit. The UI test fixture has no
+`GCTestWeatherFallback` injects the server and Apple, so no test calls WeatherKit. The app that hosts the unit tests
+can, for an activity already on the simulator: an "Apple weather failed" in a test log is that. The UI test fixture has no
 fallback at all.

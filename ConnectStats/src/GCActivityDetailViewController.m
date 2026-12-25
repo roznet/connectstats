@@ -189,6 +189,7 @@
     if( [NSThread isMainThread]){
         [self selectNewActivity:[[GCAppGlobal organizer] currentActivity]];
         [self.activity forceReloadTrackPoints];
+        // After the reload, which clears the weather
         [self fillMissingWeather];
         dispatch_async(dispatch_get_main_queue(), ^(){
             self.waitingForUpdate = true;

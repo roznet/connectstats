@@ -444,7 +444,11 @@ NSString * windDirectionToCompassPoint(double bearing){
         rv.weatherTypeDesc = [res stringForColumn:@"weatherTypeDesc"];
         rv.temperature = [GCNumberWithUnit numberWithUnitName:STOREUNIT_TEMPERATURE andValue:[res doubleForColumn:@"temperature"]];
         rv.apparentTemperature = [GCNumberWithUnit numberWithUnitName:STOREUNIT_TEMPERATURE andValue:[res doubleForColumn:@"apparentTemperature"]];
-        rv.relativeHumidity = [GCNumberWithUnit numberWithUnitName:@"percentage" andValue:[res doubleForColumn:@"relativeHumidity"]];
+        if ([res columnIsNull:@"relativeHumidity"]) {
+            rv.relativeHumidity = nil;
+        }else{
+            rv.relativeHumidity = [GCNumberWithUnit numberWithUnitName:@"percent" andValue:[res doubleForColumn:@"relativeHumidity"]];
+        }
         if ([res columnIsNull:@"windDirection"]) {
             rv.windDirection = nil;
         }else{
