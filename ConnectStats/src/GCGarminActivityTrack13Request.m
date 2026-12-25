@@ -323,7 +323,8 @@
         
         [self.activity updateTrackpointsFromActivity:fitAct];
         [self.activity updateStrengthSetsFromActivity:fitAct];
-        
+        // processSaving saved the activity before this merge
+        [self.activity saveStrengthSetsToDb:self.activity.trackdb];
     }
 }
 
