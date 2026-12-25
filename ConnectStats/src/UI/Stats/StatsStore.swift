@@ -93,9 +93,10 @@ final class StatsStore {
                 }
             }
         }
-        health?.rebuild()
         if dashboard == nil && fieldSections.isEmpty && calendarRows.isEmpty {
             rebuild()
+        } else {
+            health?.rebuild()
         }
     }
 

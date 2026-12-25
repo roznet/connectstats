@@ -26,6 +26,7 @@
 import Foundation
 import Observation
 import RZUtils
+import UIKit
 
 /// Health as a choice beside the sports of the Stats tab. Apart from `StatsControls`, whose sport is
 /// handed to the legacy engine: health is no sport.
