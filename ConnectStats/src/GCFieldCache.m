@@ -29,6 +29,7 @@
 #import "GCField.h"
 #import "GCHealthMeasure.h"
 #import "GCActivityType.h"
+#import <os/lock.h>
 // Only if iPhone/ConnectStats on mac, no calculated fields
 #if TARGET_OS_IPHONE
 #import "GCFieldsCalculated.h"
@@ -38,19 +39,32 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
     return activityType ?:@"NIL";
 }
 
-@interface GCFieldCache ()
+@interface GCFieldCache (){
+    /// For `cache` and `missing`, which any thread fills when it looks up a field. Only held around
+    /// the dictionaries, never while calling anything else.
+    os_unfair_lock _lock;
+}
 /**
  * Cache that was build dynamically during execution
  */
 @property (nonatomic,retain) NSMutableDictionary<GCField*,GCFieldInfo*>*cache;
 @property (nonatomic,retain) NSMutableDictionary<GCField*,GCFieldInfo*>*missing;
-@property (nonatomic,retain) NSDictionary<GCField*,GCFieldInfo*>*predefinedFieldCache;
+/// Never changed, only replaced: atomic so that a reader keeps the one it got
+@property (atomic,retain) NSDictionary<GCField*,GCFieldInfo*>*predefinedFieldCache;
 @property (nonatomic,retain) NSDictionary<NSString*,GCFieldInfo*>*predefinedActivityTypeCache;
 @property (nonatomic,retain) FMDatabase * db;
 @property (nonatomic,retain) dispatch_queue_t worker;
 @end
 
 @implementation GCFieldCache
+
+-(instancetype)init{
+    self = [super init];
+    if (self) {
+        _lock = OS_UNFAIR_LOCK_INIT;
+    }
+    return self;
+}
 #if !__has_feature(objc_arc)
 -(void)dealloc{
     [_db release];
@@ -82,7 +96,7 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
     for (GCFieldInfo * key in self.predefinedFieldCache.allValues) {
         [rv addObject:key.field];
     }
-    for(GCFieldInfo * key in self.cache.allValues){
+    for(GCFieldInfo * key in [self cachedInfos].allValues){
         [rv addObject:key.field];
     }
     return rv.allObjects;
@@ -190,13 +204,34 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
 }
 #pragma mark - Query Cache
 
+-(GCFieldInfo*)cachedInfoForField:(GCField*)field{
+    os_unfair_lock_lock(&_lock);
+    GCFieldInfo * rv = _cache[field];
+    RZRetain(rv);
+    os_unfair_lock_unlock(&_lock);
+    return RZReturnAutorelease(rv);
+}
+
+-(void)cacheInfo:(GCFieldInfo*)info forField:(GCField*)field{
+    os_unfair_lock_lock(&_lock);
+    _cache[field] = info;
+    os_unfair_lock_unlock(&_lock);
+}
+
+/// As it is now, to go through it
+-(NSDictionary<GCField*,GCFieldInfo*>*)cachedInfos{
+    os_unfair_lock_lock(&_lock);
+    NSDictionary * rv = [_cache copy];
+    os_unfair_lock_unlock(&_lock);
+    return RZReturnAutorelease(rv);
+}
 
 -(GCFieldInfo*)infoForField:(GCField*)field{
-    GCFieldInfo * rv = self.cache[field];
+    GCFieldInfo * rv = [self cachedInfoForField:field];
     if( rv != nil){
         return rv;
     }
-    rv = self.cache[ field.correspondingFieldTypeAll ];
+    rv = [self cachedInfoForField:field.correspondingFieldTypeAll];
     if( rv != nil ){
         return rv;
     }
@@ -205,13 +240,13 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
     if (rv == nil) {
         rv = self.predefinedFieldCache[ field.correspondingFieldTypeAll ];
         if( rv ){
-            self.cache[field] = rv;
+            [self cacheInfo:rv forField:field];
         }
     }
     if( rv == nil && [field isHealthField]){
         rv = [GCHealthMeasure fieldInfoFromField:field];
         if (rv) {
-            self.cache[ field ] = rv;
+            [self cacheInfo:rv forField:field];
         }
     }
 // Only if iPhone/ConnectStats on mac, no calculated fields
@@ -219,13 +254,21 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
     if( rv == nil && [field isCalculatedField]){
         rv = [GCFieldsCalculated fieldInfoForCalculatedField:field];
         if (rv) {
-            self.cache[field] = rv;
+            [self cacheInfo:rv forField:field];
         }
     }
 #endif
     if( rv == nil){
-        if( self.missing[field] == nil){
-            self.missing[field] = [GCFieldInfo fieldInfoFor:field displayName:field.key andUnits:@{@(gcUnitSystemMetric):[GCUnit dimensionless]}];
+        os_unfair_lock_lock(&_lock);
+        BOOL known = _missing[field] != nil;
+        os_unfair_lock_unlock(&_lock);
+        if( !known ){
+            GCFieldInfo * info = [GCFieldInfo fieldInfoFor:field displayName:field.key andUnits:@{@(gcUnitSystemMetric):[GCUnit dimensionless]}];
+            os_unfair_lock_lock(&_lock);
+            if( _missing[field] == nil ){
+                _missing[field] = info;
+            }
+            os_unfair_lock_unlock(&_lock);
         }
     }
     return rv;
@@ -241,8 +284,9 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
 -(NSArray<NSString*>*)knownFieldsMatching:(NSString*)str{
     NSMutableDictionary<NSString*,GCFieldInfo*> * rv = [NSMutableDictionary dictionary];
     NSString * exact = nil;
-    for (GCField * field in _cache) {
-        GCFieldInfo * info = _cache[field];
+    NSDictionary<GCField*,GCFieldInfo*> * cached = [self cachedInfos];
+    for (GCField * field in cached) {
+        GCFieldInfo * info = cached[field];
         if ([info match:str]) {
             rv[info.field.key] = info;
             if ([str compare:info.displayName options:NSCaseInsensitiveSearch] == NSOrderedSame ){
@@ -252,8 +296,9 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
             }
         }
     }
-    for (GCField * field in _predefinedFieldCache) {
-        GCFieldInfo * info = self.predefinedFieldCache[field];
+    NSDictionary<GCField*,GCFieldInfo*> * predefined = self.predefinedFieldCache;
+    for (GCField * field in predefined) {
+        GCFieldInfo * info = predefined[field];
         if ([info match:str] && !rv[info.field.key]) {
             rv[info.field.key] = info;
             if ([str compare:info.displayName options:NSCaseInsensitiveSearch] == NSOrderedSame ){
@@ -292,7 +337,10 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
 }
 
 -(NSDictionary<GCField*,GCFieldInfo*>*)missingPredefinedField{
-    return self.missing;
+    os_unfair_lock_lock(&_lock);
+    NSDictionary * rv = [_missing copy];
+    os_unfair_lock_unlock(&_lock);
+    return RZReturnAutorelease(rv);
 }
 
 -(void)registerFields:(NSDictionary<GCField*,GCFieldInfo*>*)info{
@@ -322,8 +370,10 @@ NS_INLINE NSString * cacheActivityTypeKey(NSString*activityType){
                 displayName = [GCField displayNameImpliedByFieldKey:field.key];
             }
             GCFieldInfo * newInfo = [GCFieldInfo fieldInfoFor:field displayName:displayName andUnits:@{@(gcUnitSystemDefault):[GCUnit unitForKey:uom]}];
-            self.cache[field] = newInfo;
-            self.missing[field] = newInfo;
+            os_unfair_lock_lock(&_lock);
+            _cache[field] = newInfo;
+            _missing[field] = newInfo;
+            os_unfair_lock_unlock(&_lock);
         }
     }
 }

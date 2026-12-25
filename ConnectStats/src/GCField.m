@@ -28,42 +28,61 @@
 #import "GCHealthMeasure.h"
 #import "GCFieldCache.h"
 #import "GCActivityType.h"
+#import <os/lock.h>
 
 #define GC_TYPE_NULL @"<NULL>"
 
 static NSMutableDictionary<id<NSCopying>,NSMutableDictionary*> * _cache = nil;
 static GCFieldCache * _fieldCache = nil;
 
+// Fields are looked up, and so registered, from any thread: the lists and stats are built off main,
+// sometimes two at once. Only held around the dictionaries, never while calling anything else.
+static os_unfair_lock _cacheLock = OS_UNFAIR_LOCK_INIT;
+
+static GCField * cachedField(id<NSCopying> key, NSString * activityType){
+    os_unfair_lock_lock(&_cacheLock);
+    // Retained under the lock: another thread can replace it in the cache
+    GCField * rv = _cache[key][activityType ?: GC_TYPE_NULL];
+    RZRetain(rv);
+    os_unfair_lock_unlock(&_cacheLock);
+    return RZReturnAutorelease(rv);
+}
+
 static void registerInCache(GCField*field){
+    NSString * aType = field.activityType ?: GC_TYPE_NULL;
+    GCField * before = nil;
+
+    os_unfair_lock_lock(&_cacheLock);
     if (_cache == nil) {
-        _cache = [NSMutableDictionary dictionary];
-        RZRetain(_cache);
+        _cache = [[NSMutableDictionary alloc] init];
     }
     NSMutableDictionary * dict = _cache[field.key];
-    NSString * aType = field.activityType ?: GC_TYPE_NULL;
     if (!dict) {
-        dict = [NSMutableDictionary dictionaryWithDictionary:@{aType:field}];
+        dict = [NSMutableDictionary dictionary];
         _cache[field.key] = dict;
-    }else{
-        if(field){
-            dict[aType] = field;
-        }
     }
+    dict[aType] = field;
+
     if (field.fieldFlag != gcFieldFlagNone) {
-        if( field.fieldFlag == gcFieldFlagCadence && [field.key isEqualToString:@"WeightedMeanCadence"]){
-            RZLog(RZLogWarning, @"Registering %@ for cadence", field);
-        }
         dict = _cache[@(field.fieldFlag)];
         if (!dict) {
-            dict = [NSMutableDictionary dictionaryWithDictionary:@{aType:field}];
-            _cache[@(field.fieldFlag)]=dict;
-        }else{
-            if (dict[aType]) {
-                RZLog(RZLogWarning, @"Duplicate now:%@, before:%@", field, dict[aType]);
-            }
-            dict[aType] = field;
+            dict = [NSMutableDictionary dictionary];
+            _cache[@(field.fieldFlag)] = dict;
         }
+        before = dict[aType];
+        RZRetain(before);
+        dict[aType] = field;
     }
+    os_unfair_lock_unlock(&_cacheLock);
+
+    if( field.fieldFlag == gcFieldFlagCadence && [field.key isEqualToString:@"WeightedMeanCadence"]){
+        RZLog(RZLogWarning, @"Registering %@ for cadence", field);
+    }
+    // The same field is only two threads that registered it at the same time
+    if (before && ![before isEqualToField:field]) {
+        RZLog(RZLogWarning, @"Duplicate now:%@, before:%@", field, before);
+    }
+    RZRelease(before);
 }
 @interface GCField ()
 
@@ -186,7 +205,7 @@ static void registerInCache(GCField*field){
         return nil;
     }
 
-    GCField * rv =  _cache[field][activityType?:GC_TYPE_NULL];
+    GCField * rv = cachedField(field, activityType);
     if (!rv) {
         rv = RZReturnAutorelease([[GCField alloc] init]);
         if (rv) {
@@ -205,7 +224,7 @@ static void registerInCache(GCField*field){
     if (fieldFlag == gcFieldFlagNone) {
         return nil;
     }
-    GCField * rv = _cache[@(fieldFlag)][activityType?:GC_TYPE_NULL];
+    GCField * rv = cachedField(@(fieldFlag), activityType);
 
     if (!rv) {
         rv = RZReturnAutorelease([[GCField alloc] init]);
@@ -224,7 +243,8 @@ static void registerInCache(GCField*field){
 -(gcFieldFlag)derivedFieldFlag{
     gcFieldFlag rv = gcFieldFlagNone;
     static NSDictionary * dict = nil;
-    if (!dict) {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
         dict = @{GC_TYPE_RUNNING:@{ @"WeightedMeanPace":@(gcFieldFlagWeightedMeanSpeed),
                                     @"WeightedMeanSpeed":@(gcFieldFlagNone),// not preferred
                                     @"WeightedMeanRunCadence":          @(gcFieldFlagCadence),
@@ -263,7 +283,7 @@ static void registerInCache(GCField*field){
                  GC_TYPE_SKI_XC: @{@"WeightedMeanCadence": @(gcFieldFlagCadence)},
                  };
         RZRetain(dict);
-    }
+    });
     if (self.activityType && self.key) {
         NSNumber * found = dict[self.activityType][self.key];
         if (!found) {
@@ -536,13 +556,15 @@ static void registerInCache(GCField*field){
 
 -(NSArray*)fieldCategoryAndOrder{
     static NSMutableDictionary * cache = nil;
-    if (!cache) {
-        cache = [NSMutableDictionary dictionary];
-        RZRetain(cache);
-    }
+    static os_unfair_lock lock = OS_UNFAIR_LOCK_INIT;
 
     NSString * activityType = self.activityType ?: GC_TYPE_ALL;
+    os_unfair_lock_lock(&lock);
+    // The tables themselves don't change once they are in the cache
     NSMutableDictionary * rv = cache[ activityType ];
+    RZRetain(rv);
+    os_unfair_lock_unlock(&lock);
+    RZAutorelease(rv);
 
     if (!rv) {
         FMDatabase * fdb = [FMDatabase databaseWithPath:[RZFileOrganizer bundleFilePath:@"fields.db"]];
@@ -576,9 +598,12 @@ static void registerInCache(GCField*field){
         }
 
         [fdb close];
-        if (rv && activityType) {
-            cache[activityType] = rv;
+        os_unfair_lock_lock(&lock);
+        if (!cache) {
+            cache = [[NSMutableDictionary alloc] init];
         }
+        cache[activityType] = rv;
+        os_unfair_lock_unlock(&lock);
     }
     return rv[self.key];
 }

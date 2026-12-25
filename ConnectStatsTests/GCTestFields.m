@@ -45,6 +45,40 @@
     XCTAssertNotEqual(other, fSumDistance);
 }
 
+/// The lists and stats look up fields off main, two builds at once at times: it crashed when
+/// both registered new fields.
+-(void)testFieldsFromManyThreads{
+    GCFieldCache * cache = [GCFieldCache cacheWithDb:nil andLanguage:@"en"];
+    NSArray * types = @[ GC_TYPE_RUNNING, GC_TYPE_CYCLING, GC_TYPE_SWIMMING, GC_TYPE_HIKING ];
+    __block _Atomic(int) wrong = 0;
+
+    dispatch_apply(20000, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^(size_t i){
+        @autoreleasepool {
+            // Each new key comes from several threads at about the same time
+            NSString * key = [NSString stringWithFormat:@"TestThreads%zu", i / 8];
+            NSString * type = types[i % types.count];
+            GCField * field = [GCField fieldForKey:key andActivityType:type];
+            if( ![field.key isEqualToString:key] || ![field.activityType isEqualToString:type] ){
+                wrong++;
+            }
+            (void)[cache infoForField:field];
+            [cache registerMissingField:field displayName:@"Test" andUnitName:@"kph"];
+            if( ![[cache infoForField:field].displayName isEqualToString:@"Test"] ){
+                wrong++;
+            }
+            GCField * speed = [GCField fieldForFlag:gcFieldFlagWeightedMeanSpeed andActivityType:type];
+            if( speed.fieldFlag != gcFieldFlagWeightedMeanSpeed || [cache infoForField:speed] == nil ){
+                wrong++;
+            }
+            if( i % 500 == 0 ){
+                (void)cache.availableFields;
+                (void)cache.missingPredefinedField;
+            }
+        }
+    });
+    XCTAssertEqual(wrong, 0);
+}
+
 -(void)testFieldCache{
     NSString * fn = @"test_field_cache.db";
     [RZFileOrganizer removeEditableFile:fn];

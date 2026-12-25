@@ -257,6 +257,8 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 - `ActivityListStore.reload()` still reads `GCActivity` values off main while the organizer
   may update them (rows, `GCActivitySearch.match`, and now `GCHistoryAggregatedStats` for
   one week): an open question (thread safety vs the 8 ms budget), not fixed yet.
+  What it shares with every other build, the caches of `GCField` and `GCFieldCache`, is locked: two
+  reloads close together do run at the same time, and crashed when both registered a field.
 
 ## "This week" card
 
