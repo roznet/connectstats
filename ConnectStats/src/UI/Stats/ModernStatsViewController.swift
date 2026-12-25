@@ -20,7 +20,7 @@ final class ModernStatsViewController: UIViewController {
     private let store: StatsStore
 
     @objc convenience init() {
-        self.init(store: StatsStore(organizer: GCAppGlobal.organizer()))
+        self.init(store: StatsStore(organizer: GCAppGlobal.organizer(), health: HealthStatsStore.current()))
     }
 
     init(store: StatsStore) {
