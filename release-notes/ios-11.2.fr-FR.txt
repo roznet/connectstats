@@ -1,0 +1,5 @@
+- Musculation : retrouvez vos exercices, séries, répétitions et charges pour les activités enregistrées avec une montre Garmin, par exercice ou dans l'ordre
+- Touchez une série pour la voir sur le graphique, avec votre fréquence cardiaque pendant cette série
+- Météo : il manquait à certaines activités une météo pourtant disponible. Elle se charge désormais à leur ouverture
+- Météo : l'humidité s'affiche à nouveau pour les activités déjà enregistrées, et la source de la météo est maintenant indiquée
+- Correction d'un plantage à l'affichage des intervalles par zone

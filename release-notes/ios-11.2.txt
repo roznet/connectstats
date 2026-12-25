@@ -1,0 +1,5 @@
+- Strength training: see your exercises, sets, reps and weight for activities recorded with a Garmin watch, by exercise or in order
+- Tap a set to see it on the graph, with your heart rate during that set
+- Weather: some activities were missing weather that was available. It now loads when you open them
+- Weather: humidity shows again on activities you saved earlier, and the source of the weather is now credited
+- Fixed a crash when viewing an activity's laps by zone
