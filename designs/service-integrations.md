@@ -351,7 +351,7 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
 - **Never somebody else's data**: `days` compares the login (database path and user) at each read and is empty when it
   changed. The login is checked again after each answer, before storing. Signed out: nothing is shown, the
   file stays for the same user.
-- Needs a `server_token` login (OAuth 2.0), like *Connect Claude*. Health answers are never logged or saved to a file.
+- Needs a `server_token` login (OAuth 2.0), like *Connect Claude*. Health answers are never logged, and kept in the health database only.
 - **7 and 28-day averages are computed here** (`GarminHealthAverage`), not sent: a correction of one day changes the
   averages of 28. The definition and `ConnectStatsTests/health_cases/averages.json` are the server's
   (`setup/health_cases/`), which computes them for Claude: change both or neither.

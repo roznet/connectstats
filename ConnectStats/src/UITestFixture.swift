@@ -130,6 +130,22 @@ extension UITestFixture {
         answer["days"] = days
         guard let page = GarminHealthPage(answer: answer) else { throw FixtureError.missing("days in \(file.path)") }
         try GarminHealthDatabase(path: documents.appendingPathComponent("health_activities.db").path).store(page, userId: 0)
+        if var detail = answer["detail"] as? [String: Any], var day = detail["day"] as? [String: Any] {
+            // The curves of the last day
+            let date = GarminHealthDate.string(now, in: timeZone)
+            func moved(_ value: Any?) -> Any { GarminHealthDay.number(value).map { $0 + delta } ?? NSNull() }
+            day["date"] = date
+            for key in ["sleep_start_ts", "sleep_end_ts"] { day[key] = moved(day[key]) }
+            detail["day"] = day
+            for key in ["day_start_ts", "day_data_until_ts"] { detail[key] = moved(detail[key]) }
+            detail["sleep_stages"] = (detail["sleep_stages"] as? [[String: Any]] ?? []).map {
+                ["stage": $0["stage"] ?? "", "start_ts": moved($0["start_ts"]), "end_ts": moved($0["end_ts"])]
+            }
+            detail["body_battery"] = (detail["body_battery"] as? [[Any]] ?? []).map { [moved($0.first), $0.last ?? NSNull()] }
+            let text = String(decoding: try JSONSerialization.data(withJSONObject: detail), as: UTF8.self)
+            try GarminHealthDatabase(path: documents.appendingPathComponent("health_activities.db").path)
+                .store(detail: text, date: date, userId: 0)
+        }
     }
 
     /// Every date the fixture stores, as `(table, column)`, in `activities.db` and in each

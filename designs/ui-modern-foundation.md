@@ -211,6 +211,7 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 Garmin's nights as slim rows between the activities, iPhone only (`ViewModels/NightRow.swift`,
 `Components/NightRowView.swift`). Data: `GarminHealth.shared.days`, see `service-integrations.md`.
 
+- A tap opens the [Day screen](#day-screen-issue-188).
 - **A night is not an activity.** `ActivityListStore.ids` stays activities only (filters, stats, calendar, chips,
   compare, empty state); `items` is what the list shows, with ids `night-<date>`. Hence no swipe action, preview,
   comparison or total can meet one.
@@ -223,6 +224,20 @@ Garmin's nights as slim rows between the activities, iPhone only (`ViewModels/Ni
 - Score and word are Garmin's and are said to be by VoiceOver. No good or bad colour on HRV or resting HR.
 - A row is built when its cell shows (`nightRow(_:)`): the list build only places them, in the 50 ms budget.
 - An Apple Health day row of the same date stays as it was: the night row has no steps, nothing is counted twice.
+
+## Day screen (issue #188)
+
+`Health/HealthDay*.swift`, builder `ViewModels/HealthDayModel.swift`. One date of Garmin's health data around its night, with
+the day's activities. Pushed over the list (a night row) and the calendar (the night of the selected day, hidden while a
+sport is chosen: `CalendarStore.night`).
+
+- Numbers come from the synced days, so they are there offline. Curves (stages through the night, Body Battery) come from
+  `health_day`: the kept answer first, then the server unless the day is complete. Without either the screen says so.
+- **The day is the watch's** (`day_start_ts`): it decides which activities belong to it and the clock of the curves. The night has its
+  own time zone. Without the server's answer, the phone's calendar.
+- Points more than 30 minutes apart aren't joined; `unmeasurable` stages are a hole.
+- Each value stands beside its 28-day average with the number of values. The score says "Garmin".
+- The screen closes when the profile or the user changes (`HealthDayStore.onClose`).
 
 ## Search, chips, quick filter (issue #121)
 

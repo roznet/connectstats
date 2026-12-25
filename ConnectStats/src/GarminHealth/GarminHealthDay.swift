@@ -114,6 +114,11 @@ struct GarminHealthDay: Equatable, Sendable {
         }
     }
 
+    /// Whether anything was measured. The server also names days it has nothing for.
+    var hasData: Bool {
+        Self.numbers.contains { self[keyPath: $0.path] != nil }
+    }
+
     static func isValid(date: String) -> Bool {
         let bytes = Array(date.utf8)
         guard bytes.count == 10 else { return false }
@@ -170,6 +175,57 @@ struct GarminHealthPage {
             guard let entry = entry as? [String: Any], let day = GarminHealthDay(answer: entry) else { return nil }
             return State(date: day.date, night: day.night, isComplete: day.isComplete)
         }
+    }
+}
+
+/// One answer of `health_day`: the curves of a day, for its screen.
+struct GarminHealthDetail: Equatable, Sendable {
+    enum Stage: String, Sendable {
+        case deep, light, rem, awake
+        /// The watch couldn't tell
+        case unmeasurable
+    }
+
+    struct Block: Equatable, Sendable {
+        let stage: Stage
+        let start: Double
+        let end: Double
+    }
+
+    struct Point: Equatable, Sendable {
+        let time: Double
+        let value: Double
+    }
+
+    let day: GarminHealthDay
+    let dayStart: Double?
+    /// Time zone of the day, for its curves. The night has its own (`GarminHealthDay.sleepUTCOffset`)
+    let dayUTCOffset: Double?
+    /// How far the watch has sent the day
+    let dataUntil: Double?
+    /// In time order, without the ones this version doesn't know
+    let stages: [Block]
+    /// Starts with the night, so on the evening before
+    let bodyBattery: [Point]
+
+    init?(answer: [String: Any]) {
+        guard let entry = answer["day"] as? [String: Any], let day = GarminHealthDay(answer: entry) else { return nil }
+        self.day = day
+        dayStart = GarminHealthDay.number(answer["day_start_ts"])
+        dayUTCOffset = GarminHealthDay.number(answer["day_utc_offset_s"])
+        dataUntil = GarminHealthDay.number(answer["day_data_until_ts"])
+        stages = (answer["sleep_stages"] as? [Any] ?? []).compactMap { entry -> Block? in
+            guard let entry = entry as? [String: Any],
+                  let stage = (entry["stage"] as? String).flatMap(Stage.init(rawValue:)),
+                  let start = GarminHealthDay.number(entry["start_ts"]), let end = GarminHealthDay.number(entry["end_ts"]),
+                  end > start else { return nil }
+            return Block(stage: stage, start: start, end: end)
+        }.sorted { $0.start < $1.start }
+        bodyBattery = (answer["body_battery"] as? [Any] ?? []).compactMap { entry -> Point? in
+            guard let pair = entry as? [Any], pair.count == 2,
+                  let time = GarminHealthDay.number(pair[0]), let value = GarminHealthDay.number(pair[1]) else { return nil }
+            return Point(time: time, value: value)
+        }.sorted { $0.time < $1.time }
     }
 }
 

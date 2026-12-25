@@ -434,6 +434,170 @@ class GCTestGarminHealth: XCTestCase {
         XCTAssertTrue(NightRowBuilder(locale: Locale(identifier: "en_GB"), calendar: calendar, now: now).row(for: pending).isPending)
     }
 
+    // MARK: - Day screen
+
+    /// An invented day: slept 23:10 to 06:34 in a zone an hour ahead of UTC, off the wrist from 9 to 10.
+    func detailAnswer(date: String = "2026-12-18", complete: Bool = false) -> [String: Any] {
+        let start = moment("\(date)T00:00:00+01:00").timeIntervalSince1970
+        let battery: [[Any]] = [(-3_000, 40), (0, 45), (23_640, 84), (32_400, 80), (36_000, 70), (37_000, 69)].map { [start + $0.0, $0.1] }
+        return ["day": ["date": date, "night": "recorded", "day_complete": complete], "day_start_ts": start,
+                "day_utc_offset_s": 3_600, "day_data_until_ts": start + 37_000,
+                "sleep_stages": [["stage": "deep", "start_ts": start, "end_ts": start + 3_600],
+                                 ["stage": "light", "start_ts": start - 3_000, "end_ts": start],
+                                 ["stage": "unmeasurable", "start_ts": start + 3_600, "end_ts": start + 3_900],
+                                 ["stage": "later", "start_ts": start + 3_900, "end_ts": start + 4_000]],
+                "body_battery": battery, "hrv_ms": [[Any]]()]
+    }
+
+    func dayModel(_ day: GarminHealthDay, others: [GarminHealthDay] = [], detail: GarminHealthDetail? = nil,
+                  activities: [HealthDayActivity] = [], now: String = "2026-12-18T20:00:00Z", fahrenheit: Bool = false) -> HealthDayModel {
+        HealthDayBuilder(locale: Locale(identifier: "en_GB"), calendar: calendar, now: moment(now), fahrenheit: fahrenheit)
+            .model(date: day.date, days: [day] + others, detail: detail, activities: activities)
+    }
+
+    func testDayNumbers() {
+        var day = night("2026-12-18", wake: "2026-12-18T05:34:00Z", offset: 3_600)
+        day.sleepStart = moment("2026-12-17T22:10:00Z").timeIntervalSince1970
+        day.sleepScore = 82
+        day.sleepQuality = "GOOD"
+        day.rem = 6_240
+        day.awake = 0
+        day.nap = 0
+        day.hrv = 46
+        day.skinTemperatureDeviation = 0.5
+        var before = GarminHealthDay(date: "2026-12-17")
+        before.hrv = 40
+        var tooOld = GarminHealthDay(date: "2026-11-20")
+        tooOld.hrv = 200
+        let model = dayModel(day, others: [before, tooOld])
+        XCTAssertEqual(model.title, "Today")
+        XCTAssertNotNil(model.note, "today still changes")
+        XCTAssertEqual(model.night?.duration, "7h 24m")
+        XCTAssertEqual(model.night?.times, "23:10 to 06:34")
+        XCTAssertEqual(model.night?.score, "82")
+        XCTAssertEqual(model.night?.scoreCaption, "Garmin · Good")
+        XCTAssertEqual(model.night?.stageTimes.map(\.text), ["0h 00m", "1h 44m"], "0 awake is a value, deep and light are missing")
+        XCTAssertNil(model.night?.nap)
+        XCTAssertEqual(model.tiles.map(\.id), ["hrv", "skin"], "no tile without a value")
+        XCTAssertEqual(model.tiles[0].detail, "28-day average 43 (2 values)")
+        XCTAssertEqual(model.tiles[1].value, "+0.5")
+        XCTAssertNil(model.battery, "offline: numbers without curves")
+        XCTAssertEqual(dayModel(day, fahrenheit: true).tiles[1].value, "+0.9")
+    }
+
+    func testDayWithoutANight() {
+        var day = GarminHealthDay(date: "2026-12-17")
+        day.night = .noData
+        day.steps = 4_000
+        var model = dayModel(day)
+        XCTAssertEqual(model.title, "Yesterday")
+        XCTAssertNil(model.night)
+        XCTAssertEqual(model.nightMessage, "No sleep recorded")
+        XCTAssertNotNil(model.note, "not wholly sent")
+        day.isComplete = true
+        day.night = .notSynced
+        model = dayModel(day)
+        XCTAssertNil(model.note)
+        XCTAssertEqual(model.nightMessage, "Last night isn't synced yet")
+    }
+
+    func testDayCurves() throws {
+        let detail = try XCTUnwrap(GarminHealthDetail(answer: detailAnswer()))
+        XCTAssertEqual(detail.stages.map(\.stage), [.light, .deep, .unmeasurable])
+        var day = night("2026-12-18", wake: "2026-12-18T05:34:00Z", offset: 3_600)
+        day.sleepStart = moment("2026-12-17T22:10:00Z").timeIntervalSince1970
+        day.bodyBatteryAtWake = 84
+        let run = HealthDayActivity(id: "run", name: "Lunch run", sport: .running, start: moment("2026-12-18T11:00:00Z").timeIntervalSince1970, duration: 2_400)
+        let yesterday = HealthDayActivity(id: "ride", name: "Ride", sport: .cycling, start: moment("2026-12-17T10:00:00Z").timeIntervalSince1970, duration: 3_600)
+        let model = dayModel(day, detail: detail, activities: [run, yesterday])
+        XCTAssertEqual(model.night?.blocks.map(\.stage), [.light, .deep])
+        let battery = try XCTUnwrap(model.battery)
+        XCTAssertEqual(battery.points.map(\.piece), [0, 1, 2, 3, 4, 4], "no line where nothing was measured")
+        XCTAssertEqual(battery.last, "69 at 10:16")
+        XCTAssertEqual(battery.wake?.label, "84 at wake")
+        XCTAssertEqual(battery.activities.map(\.id), ["run"])
+        XCTAssertEqual(battery.ticks.map(\.label), ["00:00", "06:00", "12:00", "18:00"])
+        XCTAssertEqual(battery.start, moment("2026-12-17T22:10:00Z").timeIntervalSince1970)
+        XCTAssertEqual(battery.end, moment("2026-12-18T23:00:00Z").timeIntervalSince1970)
+    }
+
+    func testDayInterval() throws {
+        var zurich = Calendar(identifier: .gregorian)
+        zurich.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Zurich"))
+        let builder = HealthDayBuilder(locale: Locale(identifier: "en_GB"), calendar: zurich, now: moment("2026-12-18T20:00:00Z"))
+        // Clocks go back: the day has 25 hours
+        XCTAssertEqual(builder.interval(of: "2026-10-25", detail: nil)?.duration, 25 * 3_600)
+        XCTAssertEqual(builder.interval(of: "2026-10-25", detail: nil)?.start, moment("2026-10-24T22:00:00Z"))
+        let detail = try XCTUnwrap(GarminHealthDetail(answer: detailAnswer()))
+        XCTAssertEqual(builder.interval(of: "2026-12-18", detail: detail)?.start, moment("2026-12-17T23:00:00Z"))
+        zurich.timeZone = utc
+        let elsewhere = HealthDayBuilder(locale: Locale(identifier: "en_GB"), calendar: zurich, now: moment("2026-12-18T20:00:00Z"))
+        XCTAssertEqual(elsewhere.interval(of: "2026-12-18", detail: detail)?.start, moment("2026-12-17T23:00:00Z"), "the day of the watch")
+    }
+
+    /// The calendar has the night of the selected day, and its dots don't know about it.
+    func testCalendarNight() throws {
+        let db = FMDatabase(path: nil)
+        XCTAssertTrue(db.open())
+        defer { db.close() }
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        let organizer = GCActivitiesOrganizer(testModeWithDb: db)
+        var day = night("2026-12-18", wake: "2026-12-18T06:48:00Z")
+        day.steps = 1
+        var empty = GarminHealthDay(date: "2026-12-17")
+        empty.night = .noData
+        let store = CalendarStore(organizer: organizer, now: moment("2026-12-18T12:00:00Z"), health: { [day, empty] })
+        store.rebuild()
+        XCTAssertEqual(store.night?.date, "2026-12-18")
+        XCTAssertTrue(store.markers.isEmpty)
+        store.select(day: moment("2026-12-17T12:00:00Z"))
+        XCTAssertNil(store.night)
+        store.select(day: moment("2026-12-18T12:00:00Z"))
+        store.selectType(GC_TYPE_RUNNING)
+        XCTAssertNil(store.night, "not while a sport is chosen")
+    }
+
+    // MARK: - Kept days
+
+    func testKeptDetail() async throws {
+        let phone = Phone(GarminHealth.Login(path: path, userId: 1, tokenId: 11))
+        let health = makeHealth(phone)
+        serve([(200, answer(days: [["date": "2026-12-18"]], reset: true)), (200, detailAnswer(complete: true)), (503, [:])])
+        await health.sync()
+        let none = await health.keptDetail("2026-12-18")
+        XCTAssertNil(none)
+        let fetched = await health.fetchDetail("2026-12-18")
+        XCTAssertEqual(fetched?.bodyBattery.count, 6)
+        let kept = await health.keptDetail("2026-12-18")
+        XCTAssertEqual(kept, fetched)
+        let failed = await health.fetchDetail("2026-12-17")
+        XCTAssertNil(failed)
+
+        phone.login = GarminHealth.Login(path: path, userId: 2, tokenId: 12)
+        let others = await health.keptDetail("2026-12-18")
+        XCTAssertNil(others, "another user")
+        phone.login = GarminHealth.Login(path: path, userId: 1, tokenId: 11)
+
+        // The day changed: its curves are asked again
+        serve([(200, answer(days: [["date": "2026-12-18", "steps": 10]], cursor: "c2"))])
+        await health.sync()
+        let stale = await health.keptDetail("2026-12-18")
+        XCTAssertNil(stale)
+    }
+
+    func testOnlyTheLastOpenedDaysAreKept() throws {
+        let database = GarminHealthDatabase(path: path)
+        try database.store(try page(answer(days: [], reset: true)), userId: 1)
+        let dates = (0...GarminHealthDatabase.keptDetails).compactMap { GarminHealthDate.adding($0, to: "2026-10-01") }
+        for date in dates {
+            let data = try JSONSerialization.data(withJSONObject: detailAnswer(date: date))
+            try database.store(detail: String(decoding: data, as: UTF8.self), date: date, userId: 1)
+        }
+        XCTAssertNil(try database.detail(dates[0], userId: 1))
+        XCTAssertNotNil(try database.detail(dates[1], userId: 1))
+        XCTAssertNotNil(try database.detail(try XCTUnwrap(dates.last), userId: 1))
+    }
+
     /// The setting is only there with something to show or hide.
     func testSettingsRow() {
         func rows(_ healthData: Bool) -> [SettingsRow] {
@@ -455,6 +619,9 @@ class GCTestGarminHealth: XCTestCase {
         let days = try GarminHealthDatabase(path: folder.appendingPathComponent("health_activities.db").path).days(userId: 0)
         XCTAssertEqual(days.first?.date, "2027-03-02")
         XCTAssertGreaterThan(days.count, 40)
+        let detail = try GarminHealthDatabase(path: folder.appendingPathComponent("health_activities.db").path).detail("2027-03-02", userId: 0)
+        XCTAssertGreaterThan(detail?.bodyBattery.count ?? 0, 100)
+        XCTAssertGreaterThan(detail?.stages.count ?? 0, 10)
         for day in days {
             let wake = Date(timeIntervalSince1970: try XCTUnwrap(day.sleepEnd))
             XCTAssertEqual(GarminHealthDate.string(wake, in: TimeZone(secondsFromGMT: 39_600)!), day.date)

@@ -1395,10 +1395,18 @@
 		67EE78D350DCD3CDEA24FF63 /* ActivityDetailBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91497703169EA4BA2FCF72D3 /* ActivityDetailBuilder.swift */; };
 		71C79A21480363FFECD3BF30 /* LapRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F912F1E3B8E349D343FD609 /* LapRowModel.swift */; };
 		F65C7CA3FAB344A3B6B18B18 /* StrengthModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95A739F59D44432A4096DBF /* StrengthModel.swift */; };
+		EFF89C4F79AA955923E53459 /* HealthDayViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246E32BA9043DDA4C6A3F8A5 /* HealthDayViewController.swift */; };
+		24DCBABCDCA4C62A41EDF176 /* HealthDayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF3378BBBD95F3AE4B8BF9CB /* HealthDayScreen.swift */; };
+		5C68BB415295A50A61D2D91E /* HealthDayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D202CA2B9D25884BF898267 /* HealthDayStore.swift */; };
+		0455F6076610F90AD2233A2B /* HealthDayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B80550A2D10C18F2048C6FA /* HealthDayModel.swift */; };
 		ED2DB35799419A412A6BF498 /* NightRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8093F91A957B4B694A814FAC /* NightRow.swift */; };
 		AA2FE965EC8AD20A1C6E916F /* StrengthSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B73C4CDB6951CD8663730A /* StrengthSession.swift */; };
 		5A7CA78B93E75F6FC7CB85D3 /* LapRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F912F1E3B8E349D343FD609 /* LapRowModel.swift */; };
 		32CD8A41A711D71A001DD2D1 /* StrengthModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95A739F59D44432A4096DBF /* StrengthModel.swift */; };
+		1EE3F6163AB9E7A0F6937A93 /* HealthDayViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246E32BA9043DDA4C6A3F8A5 /* HealthDayViewController.swift */; };
+		6CB7148F4EABE25ABF210271 /* HealthDayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF3378BBBD95F3AE4B8BF9CB /* HealthDayScreen.swift */; };
+		9EE94A465007E4DF77056A42 /* HealthDayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D202CA2B9D25884BF898267 /* HealthDayStore.swift */; };
+		945F6460466FD3292097E20C /* HealthDayModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B80550A2D10C18F2048C6FA /* HealthDayModel.swift */; };
 		B322F110B38D166E6EDCF322 /* NightRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8093F91A957B4B694A814FAC /* NightRow.swift */; };
 		30C13A97784731D27E699782 /* StrengthSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B73C4CDB6951CD8663730A /* StrengthSession.swift */; };
 		60D4303282162CA69F227F35 /* MapPointSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41FBF9F14A6FC82E7C5A35CA /* MapPointSelection.swift */; };
@@ -2489,6 +2497,10 @@
 		91497703169EA4BA2FCF72D3 /* ActivityDetailBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityDetailBuilder.swift; sourceTree = "<group>"; };
 		1F912F1E3B8E349D343FD609 /* LapRowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LapRowModel.swift; sourceTree = "<group>"; };
 		A95A739F59D44432A4096DBF /* StrengthModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrengthModel.swift; sourceTree = "<group>"; };
+		246E32BA9043DDA4C6A3F8A5 /* HealthDayViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDayViewController.swift; sourceTree = "<group>"; };
+		EF3378BBBD95F3AE4B8BF9CB /* HealthDayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDayScreen.swift; sourceTree = "<group>"; };
+		6D202CA2B9D25884BF898267 /* HealthDayStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDayStore.swift; sourceTree = "<group>"; };
+		5B80550A2D10C18F2048C6FA /* HealthDayModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDayModel.swift; sourceTree = "<group>"; };
 		8093F91A957B4B694A814FAC /* NightRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightRow.swift; sourceTree = "<group>"; };
 		76B73C4CDB6951CD8663730A /* StrengthSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrengthSession.swift; sourceTree = "<group>"; };
 		41FBF9F14A6FC82E7C5A35CA /* MapPointSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapPointSelection.swift; sourceTree = "<group>"; };
@@ -2762,6 +2774,7 @@
 				91497703169EA4BA2FCF72D3 /* ActivityDetailBuilder.swift */,
 				1F912F1E3B8E349D343FD609 /* LapRowModel.swift */,
 				A95A739F59D44432A4096DBF /* StrengthModel.swift */,
+				5B80550A2D10C18F2048C6FA /* HealthDayModel.swift */,
 				8093F91A957B4B694A814FAC /* NightRow.swift */,
 				76B73C4CDB6951CD8663730A /* StrengthSession.swift */,
 				99EEAF60A2E5DBD725798AC6 /* ActivityMapModel.swift */,
@@ -2825,6 +2838,16 @@
 			path = Stats;
 			sourceTree = "<group>";
 		};
+		7AC6396155FD29507639ECFE /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				6D202CA2B9D25884BF898267 /* HealthDayStore.swift */,
+				EF3378BBBD95F3AE4B8BF9CB /* HealthDayScreen.swift */,
+				246E32BA9043DDA4C6A3F8A5 /* HealthDayViewController.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
 		CB9B43129A51A6B2D6C23926 /* Components */ = {
 			isa = PBXGroup;
 			children = (
@@ -2847,6 +2870,7 @@
 				AAED3BB6C354CCBBED223665 /* Detail */,
 				569FB8185ED72F3706B646EE /* Stats */,
 				CB9B43129A51A6B2D6C23926 /* Components */,
+				7AC6396155FD29507639ECFE /* Health */,
 			);
 			name = ModernUI;
 			path = src/UI;
@@ -5711,6 +5735,10 @@
 				D443A28F83680E97E4DD5CE8 /* ActivityDetailBuilder.swift in Sources */,
 				71C79A21480363FFECD3BF30 /* LapRowModel.swift in Sources */,
 				F65C7CA3FAB344A3B6B18B18 /* StrengthModel.swift in Sources */,
+				EFF89C4F79AA955923E53459 /* HealthDayViewController.swift in Sources */,
+				24DCBABCDCA4C62A41EDF176 /* HealthDayScreen.swift in Sources */,
+				5C68BB415295A50A61D2D91E /* HealthDayStore.swift in Sources */,
+				0455F6076610F90AD2233A2B /* HealthDayModel.swift in Sources */,
 				ED2DB35799419A412A6BF498 /* NightRow.swift in Sources */,
 				AA2FE965EC8AD20A1C6E916F /* StrengthSession.swift in Sources */,
 				06CA801AF78E9E9EE1B50679 /* ActivityMapModel.swift in Sources */,
@@ -6130,6 +6158,10 @@
 				67EE78D350DCD3CDEA24FF63 /* ActivityDetailBuilder.swift in Sources */,
 				5A7CA78B93E75F6FC7CB85D3 /* LapRowModel.swift in Sources */,
 				32CD8A41A711D71A001DD2D1 /* StrengthModel.swift in Sources */,
+				1EE3F6163AB9E7A0F6937A93 /* HealthDayViewController.swift in Sources */,
+				6CB7148F4EABE25ABF210271 /* HealthDayScreen.swift in Sources */,
+				9EE94A465007E4DF77056A42 /* HealthDayStore.swift in Sources */,
+				945F6460466FD3292097E20C /* HealthDayModel.swift in Sources */,
 				B322F110B38D166E6EDCF322 /* NightRow.swift in Sources */,
 				30C13A97784731D27E699782 /* StrengthSession.swift in Sources */,
 				9EA6FE269E10758F99C65D66 /* ActivityMapModel.swift in Sources */,

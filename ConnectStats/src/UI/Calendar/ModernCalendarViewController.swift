@@ -36,7 +36,10 @@ final class ModernCalendarViewController: UIViewController {
     private let store: CalendarStore
 
     @objc convenience init() {
-        self.init(store: CalendarStore(organizer: GCAppGlobal.organizer()))
+        self.init(store: CalendarStore(organizer: GCAppGlobal.organizer(), health: {
+            // iPhone only for now
+            UIDevice.current.userInterfaceIdiom == .phone ? GarminHealth.shared.days : []
+        }))
     }
 
     init(store: CalendarStore) {
@@ -55,6 +58,9 @@ final class ModernCalendarViewController: UIViewController {
 
         var actions = CalendarActions()
         actions.openActivity = { id in GCAppGlobal.focus(onActivityId: id) }
+        actions.openDay = { [weak self] date in
+            self?.navigationController?.pushViewController(HealthDayViewController(date: date), animated: true)
+        }
         actions.filterList = { [weak self] kind, date in self?.filterList(kind, date: date) }
 
         let host = UIHostingController(rootView: CalendarScreen(store: store, actions: actions))

@@ -206,6 +206,8 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
     @objc(focusOnFilter:)
     func focus(onFilter filter: String?) {
         loadViewIfNeeded()
+        // A day may be open over the list
+        navigationController?.popToViewController(self, animated: false)
         store.setQuery(filter)
         searchController.searchBar.text = store.query
     }
@@ -417,14 +419,15 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
 
     // MARK: - UICollectionViewDelegate
 
-    /// A night row isn't an activity: nothing to open, compare or preview.
-    func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
-        dataSource.itemIdentifier(for: indexPath).map { !NightPlacement.isNight($0) } ?? false
-    }
-
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        guard let id = dataSource.itemIdentifier(for: indexPath), !NightPlacement.isNight(id) else {
+        guard let id = dataSource.itemIdentifier(for: indexPath) else {
+            return
+        }
+        if NightPlacement.isNight(id) {
+            // Not an activity: it opens its day
+            let day = HealthDayViewController(date: String(id.dropFirst(NightPlacement.idPrefix.count)))
+            navigationController?.pushViewController(day, animated: true)
             return
         }
         GCAppGlobal.focus(onActivityId: id)
