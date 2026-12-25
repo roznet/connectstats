@@ -68,9 +68,9 @@ final class HealthStatsStore {
                          latestWeight: {
             let health = GCAppGlobal.health()
             guard health.hasHealthData(), let measure = health.measure(for: Date(), field: GCHealthMeasure.weight()),
-                  let value = measure.value, let date = measure.date else { return nil }
-            let text = MetricFormatter(system: GCUnit.getGlobalSystem(), locale: .autoupdatingCurrent).format(value).text
-            return Weight(value: text, date: date.formatted(date: .abbreviated, time: .omitted))
+                  let value = measure.value, let date = measure.date,
+                  let text = MetricFormatter(system: GCUnit.getGlobalSystem(), locale: .autoupdatingCurrent).format(value) else { return nil }
+            return Weight(value: text.text, date: date.formatted(date: .abbreviated, time: .omitted))
         })
     }
 
