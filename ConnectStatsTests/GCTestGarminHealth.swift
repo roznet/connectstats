@@ -535,6 +535,92 @@ class GCTestGarminHealth: XCTestCase {
         XCTAssertEqual(elsewhere.interval(of: "2026-12-18", detail: detail)?.start, moment("2026-12-17T23:00:00Z"), "the day of the watch")
     }
 
+    // MARK: - Stats
+
+    /// `nights` before 2026-12-18, all alike but what `change` does to the one so many days back.
+    func history(_ nights: Int, change: (Int, inout GarminHealthDay) -> Void = { _, _ in }) -> [GarminHealthDay] {
+        (0..<nights).map { back in
+            var day = GarminHealthDay(date: GarminHealthDate.adding(-back, to: "2026-12-18")!)
+            day.night = .recorded
+            day.sleep = 25_200
+            day.hrv = 50
+            day.restingHR = 48
+            change(back, &day)
+            return day
+        }
+    }
+
+    func stats(_ days: [GarminHealthDay], _ range: HealthStatsModel.Range = .fourWeeks) -> HealthStatsModel {
+        HealthStatsBuilder(locale: Locale(identifier: "en_GB"), calendar: calendar, now: moment("2026-12-18T20:00:00Z"))
+            .model(days: days, range: range)
+    }
+
+    func testStatsWithMissingNights() throws {
+        let days = history(40) { back, day in
+            if back == 0 { day = GarminHealthDay(date: day.date); day.night = .notSynced }
+            if back == 5 { day = GarminHealthDay(date: day.date); day.night = .noData }
+            if back == 1 { day.sleep = 25_200 + 26 * 60; day.hrv = 56 }
+        }.filter { $0.date != "2026-12-10" }
+        let model = stats(days)
+        XCTAssertEqual(model.axis.days, 28)
+        XCTAssertEqual(model.axis.ticks.map(\.label), ["21 Nov", "4 Dec", "18 Dec"])
+        let sleep = try XCTUnwrap(model.sleep)
+        XCTAssertEqual(sleep.bars.count, 25)
+        XCTAssertFalse(sleep.bars.contains { $0.id == 19 || $0.id == 22 || $0.id == 27 }, "gaps, not zeros")
+        XCTAssertEqual(sleep.headline, "7h 01m", "26 minutes more in one of 25 nights")
+        XCTAssertEqual(sleep.caption, "Average, nights: 25, missing: 2", "last night isn't missing, only late")
+        let hrv = try XCTUnwrap(model.trends.first)
+        XCTAssertEqual(hrv.headline, "51 ms", "(56 + 4 x 50) / 5")
+        XCTAssertEqual(hrv.caption, "7-day average, nights: 5. Dots are nights")
+        XCTAssertEqual(hrv.dots.count, 25)
+        XCTAssertEqual(Set(hrv.line.map(\.piece)).count, 1, "there are enough nights around each gap")
+    }
+
+    func testStatsWithLittleHistory() throws {
+        let model = stats(history(10), .year)
+        XCTAssertEqual(model.axis.days, 14)
+        XCTAssertEqual(model.sleep?.caption, "Average, nights: 10. Each bar is the average of a week", "nothing was missed before the first night")
+        XCTAssertEqual(model.sleep?.bars.map(\.length), [7, 7])
+        let hrv = try XCTUnwrap(model.trends.first)
+        XCTAssertEqual(hrv.dots.map(\.id), Array(4..<14))
+        XCTAssertEqual(hrv.line.map(\.id), Array(6..<14), "no average of one or two nights")
+        XCTAssertLessThan(hrv.low, hrv.high)
+        XCTAssertTrue(stats([]).isEmpty)
+    }
+
+    func testStatsOverAYear() {
+        let model = stats(history(500), .year)
+        XCTAssertEqual(model.axis.days, 364)
+        XCTAssertEqual(model.sleep?.bars.count, 52)
+        XCTAssertEqual(stats(history(500), .threeMonths).sleep?.bars.count, 91)
+        XCTAssertEqual(model.trends.last?.headline, "48 bpm")
+    }
+
+    func testStatsAfterAWeekWithoutTheWatch() throws {
+        let model = stats(history(30).filter { $0.date < "2026-12-11" })
+        let hrv = try XCTUnwrap(model.trends.first)
+        XCTAssertNil(hrv.headline)
+        XCTAssertEqual(hrv.caption, "No value in the last 7 days")
+    }
+
+    // MARK: - Calendar
+
+    func testHealthIsOnlyOfferedWithData() {
+        final class Source { var days: [GarminHealthDay] = [] }
+        let source = Source()
+        let store = HealthStatsStore(days: { source.days })
+        store.show(true)
+        XCTAssertFalse(store.isShown)
+        source.days = history(3)
+        store.rebuild()
+        XCTAssertTrue(store.isShown)
+        XCTAssertNotNil(store.model)
+        source.days = []
+        store.rebuild()
+        XCTAssertFalse(store.isShown, "another profile: back to its sports")
+        XCTAssertNil(store.model)
+    }
+
     /// The calendar has the night of the selected day, and its dots don't know about it.
     func testCalendarNight() throws {
         let db = FMDatabase(path: nil)

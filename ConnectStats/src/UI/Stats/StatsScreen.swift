@@ -36,13 +36,17 @@ struct StatsScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                if let filter = store.filterText, !filter.isEmpty {
-                    filterBanner(filter)
-                }
-                switch store.controls.view {
-                case .dashboard: dashboard
-                case .fields: fields
-                case .calendar: calendar
+                if let health = store.health, health.isShown {
+                    HealthStatsView(store: health)
+                } else {
+                    if let filter = store.filterText, !filter.isEmpty {
+                        filterBanner(filter)
+                    }
+                    switch store.controls.view {
+                    case .dashboard: dashboard
+                    case .fields: fields
+                    case .calendar: calendar
+                    }
                 }
             }
             .padding(.horizontal, Theme.Spacing.l)
@@ -54,7 +58,7 @@ struct StatsScreen: View {
             StatsControlBar(store: store, showOptions: $showOptions)
         }
         .overlay(alignment: .top) {
-            if store.isBuilding {
+            if store.isBuilding, store.health?.isShown != true {
                 ProgressView().padding(.top, 120)
             }
         }
@@ -271,6 +275,32 @@ private struct StatsControlBar: View {
     @Binding var showOptions: Bool
 
     var body: some View {
+        Group {
+            if let health = store.health, health.isShown {
+                HStack(spacing: Theme.Spacing.s) {
+                    typeMenu
+                    healthRange(health)
+                }
+            } else {
+                sportControls
+            }
+        }
+        .padding(.horizontal, Theme.Spacing.l)
+        .padding(.vertical, Theme.Spacing.s)
+        .background(.bar)
+    }
+
+    private func healthRange(_ health: HealthStatsStore) -> some View {
+        Picker(L10n.string("ui.stats.period"), selection: Binding(get: { health.range }, set: { health.range = $0 })) {
+            ForEach(HealthStatsModel.Range.allCases, id: \.self) { range in
+                Text(L10n.string("ui.healthstats.range.\(range.rawValue)")).tag(range)
+            }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("healthStatsRange")
+    }
+
+    private var sportControls: some View {
         VStack(spacing: Theme.Spacing.s) {
             HStack(spacing: Theme.Spacing.s) {
                 typeMenu
@@ -299,21 +329,32 @@ private struct StatsControlBar: View {
                 .accessibilityLabel(L10n.string("ui.stats.options"))
             }
         }
-        .padding(.horizontal, Theme.Spacing.l)
-        .padding(.vertical, Theme.Spacing.s)
-        .background(.bar)
     }
 
     private var typeMenu: some View {
         Menu {
             ForEach(store.typeChoices) { choice in
-                Button { store.update { $0.typeKey = choice.key } } label: {
-                    if choice.key == store.controls.typeKey {
+                Button {
+                    store.health?.show(false)
+                    store.update { $0.typeKey = choice.key }
+                } label: {
+                    if choice.key == store.controls.typeKey, store.health?.isShown != true {
                         Label(choice.name, systemImage: "checkmark")
                     } else {
                         Text(choice.name)
                     }
                 }
+            }
+            if let health = store.health, health.isAvailable {
+                Divider()
+                Button { health.show(true) } label: {
+                    if health.isShown {
+                        Label(L10n.string("ui.healthstats.title"), systemImage: "checkmark")
+                    } else {
+                        Text(L10n.string("ui.healthstats.title"))
+                    }
+                }
+                .accessibilityIdentifier("statsHealth")
             }
         } label: {
             HStack(spacing: 4) {
@@ -329,10 +370,15 @@ private struct StatsControlBar: View {
             .overlay(Capsule().strokeBorder(Theme.Color.cardBorder, lineWidth: 1))
         }
         .accessibilityLabel(L10n.string("ui.stats.type"))
+        .accessibilityValue(typeName)
+        .accessibilityIdentifier("statsType")
     }
 
     private var typeName: String {
-        store.typeChoices.first { $0.key == store.controls.typeKey }?.name
+        if store.health?.isShown == true {
+            return L10n.string("ui.healthstats.title")
+        }
+        return store.typeChoices.first { $0.key == store.controls.typeKey }?.name
             ?? GCActivityType(forKey: store.controls.typeKey).displayName()
     }
 }

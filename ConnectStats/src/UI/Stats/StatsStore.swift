@@ -42,6 +42,9 @@ final class StatsStore {
     /// The field of the best rolling and derived history cards; the first available if nil.
     private(set) var bestRollingKey: String?
 
+    /// Garmin's health data, a choice beside the sports. nil where it isn't offered
+    let health: HealthStatsStore?
+
     @ObservationIgnored private(set) var config: GCStatsMultiFieldConfig
     @ObservationIgnored private(set) var allFields: [GCField] = []
     @ObservationIgnored private let organizer: GCActivitiesOrganizer
@@ -53,8 +56,9 @@ final class StatsStore {
     /// What the cards on screen were built for: other sports or searches clear them.
     @ObservationIgnored private var analysesScope: String?
 
-    init(organizer: GCActivitiesOrganizer, config: GCStatsMultiFieldConfig? = nil) {
+    init(organizer: GCActivitiesOrganizer, config: GCStatsMultiFieldConfig? = nil, health: HealthStatsStore? = nil) {
         self.organizer = organizer
+        self.health = health
         // Same start as the legacy tab: the current activity's sport.
         var start = config.map { StatsControls(config: $0) } ?? StatsControls()
         if config == nil, let current = organizer.currentActivity() {
@@ -81,12 +85,15 @@ final class StatsStore {
                     switch change {
                     case .activitiesChanged, .settingsChanged, .derivedChanged:
                         self.rebuild()
+                    case .healthChanged:
+                        self.health?.rebuild()
                     default:
                         break
                     }
                 }
             }
         }
+        health?.rebuild()
         if dashboard == nil && fieldSections.isEmpty && calendarRows.isEmpty {
             rebuild()
         }
@@ -119,6 +126,8 @@ final class StatsStore {
     // MARK: - Build
 
     func rebuild() {
+        // Another profile, unit or day
+        health?.rebuild()
         generation += 1
         let gen = generation
         let controls = self.controls

@@ -138,6 +138,21 @@ final class SmokeUITests: ConnectStatsUITestCase {
         waitFor(app, "statsScreen", "the modern stats should show")
     }
 
+    /// Garmin health beside the sports of the stats.
+    @MainActor
+    func testHealthStats() throws {
+        try XCTSkipIf(isPad, "health is on iPhone only for now")
+        let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
+        waitForList(app)
+        select(app, tab: "stats")
+        waitFor(app, "statsType", "the sport menu")
+        element(app, "statsType").tap()
+        waitFor(app, "statsHealth", "health should be offered")
+        element(app, "statsHealth").tap()
+        waitFor(app, "healthStatsSleep", "the sleep of the last weeks")
+        attachScreenshot(app, "health-stats")
+    }
+
     @MainActor
     func testCalendar() {
         let app = launchFixtureApp()

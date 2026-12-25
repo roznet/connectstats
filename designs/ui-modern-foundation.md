@@ -239,6 +239,21 @@ sport is chosen: `CalendarStore.night`).
 - Each value stands beside its 28-day average with the number of values. The score says "Garmin".
 - The screen closes when the profile or the user changes (`HealthDayStore.onClose`).
 
+## Health in Stats (issue #188)
+
+A choice at the end of the sport menu, only there when there are health days (`Stats/HealthStatsStore.swift`,
+`HealthStatsView.swift`, builder `ViewModels/HealthStatsModel.swift`). Apart from `StatsControls`: its sport goes to
+the legacy engine, and health is no sport.
+
+- 4 weeks, 3 months or a year, ending today. Sleep is a bar per night with the average of the nights, a bar per week over a year.
+  HRV and resting HR are dots with the 7-day average (`GarminHealthAverage`).
+- **A missing night is a gap**, never 0, and is counted in the caption. Not counted as missing: the nights before the first one, and
+  last night when it isn't synced yet.
+- The 7-day line needs 3 values, else it only follows the dots. The number on top is the average up to today, with how many
+  nights it has.
+- With little history the axis starts at the first day, with at least 14 days.
+- Weight is Apple Health's latest, as in the activity detail.
+
 ## Search, chips, quick filter (issue #121)
 
 - **The organizer filter is shared state**: stats ("use filter", title = `lastSearchString`)
