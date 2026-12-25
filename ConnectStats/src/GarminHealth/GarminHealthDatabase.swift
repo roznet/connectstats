@@ -86,9 +86,10 @@ struct GarminHealthDatabase {
         try open { db in
             guard db.beginTransaction() else { throw Failure.sql(db.lastErrorMessage()) }
             do {
-                let sameUser = try Self.info("user", db: db) == String(userId)
-                guard page.reset || sameUser else { throw Failure.notContinuing }
-                if page.reset || !sameUser {
+                if !page.reset {
+                    // Without a cursor of this user the server always answers with a reset
+                    guard try Self.info("user", db: db) == String(userId) else { throw Failure.notContinuing }
+                } else {
                     try db.executeUpdate("DELETE FROM gc_garmin_health_days", values: nil)
                     try db.executeUpdate("DELETE FROM gc_garmin_health_info", values: nil)
                 }

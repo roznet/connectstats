@@ -27,6 +27,7 @@
 #import "GCAppProfiles.h"
 #import "GCService.h"
 #import "GCAppProfiles+Swift.h"
+#import "ConnectStats-Swift.h"
 
 
 #define kSOURCE_IDENTIFER @"identifer"
@@ -351,7 +352,7 @@ NSInteger kServiceNoAnchor = 0;
             [self addOrSelectProfile:@"Default"];
         }
         [RZFileOrganizer removeEditableFile:dbname];
-        [RZFileOrganizer removeEditableFile:[GCAppProfiles healthDatabasePathFor:dbname]];
+        [GCGarminHealth deleteFileAtPath:[RZFileOrganizer writeableFilePath:[GCAppProfiles healthDatabasePathFor:dbname]]];
         [self notify];
     }
 

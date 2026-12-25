@@ -159,6 +159,9 @@ final class GarminHealth: NSObject {
         case "off":
             Task { await self.delete(login) }
         default:
+            if status != nil {
+                RZSLog.warning("Garmin health: unknown state in the answer, ignored")
+            }
             // Not offered, an older server, or its database failed: keep what was known of this user
             Task { _ = await self.perform("clean up") { try GarminHealthDatabase(path: login.path).deleteIfNotOf(userId: login.userId) } }
         }
@@ -179,7 +182,10 @@ final class GarminHealth: NSObject {
             for _ in 0..<Self.maxPages {
                 let page = try await client.days(since: cursor)
                 // Signed out, or another profile or user, while it was on its way
-                guard login == self.login() else { return }
+                guard login == self.login() else {
+                    RZSLog.info("Garmin health: sync dropped, the login changed")
+                    return
+                }
                 try await onQueue { try database.store(page, userId: login.userId) }
                 stored += page.days.count
                 guard page.more, page.cursor != cursor else { break }
@@ -201,6 +207,17 @@ final class GarminHealth: NSObject {
     private func delete(_ login: Login) async {
         guard await perform("delete", { try GarminHealthDatabase(path: login.path).delete() }) != nil else { return }
         await reload(login)
+    }
+
+    /// The profile of this file is deleted. Waits for its turn: what a sync was still storing goes too
+    func deleteFile(at path: String) {
+        queue.sync {
+            do {
+                try GarminHealthDatabase(path: path).delete()
+            } catch {
+                RZSLog.error("Garmin health delete failed: \(error)")
+            }
+        }
     }
 
     // MARK: - Queue
@@ -225,6 +242,10 @@ final class GarminHealth: NSObject {
 @objc final class GCGarminHealth: NSObject {
     @objc(recordAnswer:tokenId:) static func record(answer: [AnyHashable: Any], tokenId: UInt) {
         record(status: answer["health"] as? String, tokenId: tokenId)
+    }
+
+    @MainActor @objc(deleteFileAtPath:) static func deleteFile(at path: String) {
+        GarminHealth.shared.deleteFile(at: path)
     }
 
     static func record(status: String?, tokenId: UInt) {
