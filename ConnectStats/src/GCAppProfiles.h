@@ -40,6 +40,8 @@ extern NSInteger kServiceNoAnchor;
 
 -(NSString*)currentDatabasePath;
 -(NSString*)currentTennisDatabasePath;
+/// Garmin's health days (`GarminHealthDatabase`), never in `currentDatabasePath`: a bug report uploads that one
+-(NSString*)currentHealthDatabasePath;
 -(NSString*)currentDerivedDatabasePath;
 -(NSString*)currentDerivedFilePrefix;
 -(NSString*)currentQueryAnchorFilePathForClass:(Class)cls;

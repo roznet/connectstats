@@ -89,9 +89,14 @@ final class ActivityListStore {
         var search: GCActivitySearch?
         /// Chips and "this week" card. Off only in tests that time the rows alone.
         var withHeader = true
+        /// The nights that may have a row between the activities.
+        var nights: [GarminHealthDay] = []
     }
 
+    /// The activities, and nothing else: filters, stats, compare and the empty state go by these.
     private(set) var ids: [String] = []
+    /// What the list shows: `ids`, with the night rows between them while nothing narrows the list.
+    private(set) var items: [String] = []
     private(set) var rows: [String: ActivityRowModel] = [:]
     /// False until the first build has been published.
     private(set) var isLoaded = false
@@ -115,6 +120,9 @@ final class ActivityListStore {
     private let organizer: GCActivitiesOrganizer
     private let web: GCWebConnect?
     private let environment: () -> BuildEnvironment
+    private let nights: () -> [GarminHealthDay]
+    @ObservationIgnored private var nightDays: [String: GarminHealthDay] = [:]
+    @ObservationIgnored private var nightBuilder: NightRowBuilder?
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private var queryTask: Task<Void, Never>?
@@ -124,13 +132,22 @@ final class ActivityListStore {
     /// Every activity id at the last build, matched or not.
     @ObservationIgnored private var knownIds: Set<String> = []
 
-    /// - Parameter web: `GCAppGlobal.web()` for refresh status and errors; `nil` in tests.
+    /// - Parameters:
+    ///   - web: `GCAppGlobal.web()` for refresh status and errors; `nil` in tests.
+    ///   - nights: the health days to place between the activities. None by default.
     init(organizer: GCActivitiesOrganizer,
          web: GCWebConnect? = nil,
-         environment: @escaping () -> BuildEnvironment = BuildEnvironment.current) {
+         environment: @escaping () -> BuildEnvironment = BuildEnvironment.current,
+         nights: @escaping () -> [GarminHealthDay] = { [] }) {
         self.organizer = organizer
         self.web = web
         self.environment = environment
+        self.nights = nights
+    }
+
+    /// The row of a night in `items`, built when its cell shows.
+    func nightRow(_ id: String) -> NightRowModel? {
+        nightDays[id].flatMap { nightBuilder?.row(for: $0) }
     }
 
     deinit {
@@ -175,7 +192,7 @@ final class ActivityListStore {
 
     func handle(_ change: ModelChange) {
         switch change {
-        case .activitiesChanged, .settingsChanged:
+        case .activitiesChanged, .settingsChanged, .healthChanged:
             reload()
         case .activityUpdated(let id):
             updateRow(id)
@@ -385,16 +402,19 @@ final class ActivityListStore {
         let activities = organizer.activities
         let env = environment()
         let filter = currentFilter()
-        let request = Request(filter: filter, search: filter.parsedSearch())
+        let request = Request(filter: filter, search: filter.parsedSearch(), nights: nights())
         Task.detached(priority: .userInitiated) { [weak self] in
             let built = ActivityListStore.build(activities, environment: env, request: request)
-            await self?.publish(built, generation: generation, builtAt: env.now)
+            await self?.publish(built, generation: generation, environment: env)
         }
     }
 
     /// The result of a full build, indexed off main so publishing is only assignments.
     struct Built {
         var ids: [String] = []
+        /// `ids` with the night rows
+        var items: [String] = []
+        var nights: [String: GarminHealthDay] = [:]
         var rows: [String: ActivityRowModel] = [:]
         /// The ids that pass the filter, `nil` when there is no filter.
         var matched: Set<String>?
@@ -428,6 +448,23 @@ final class ActivityListStore {
             built.rows[row.id] = row
             built.ids.append(row.id)
         }
+        built.items = built.ids
+        // A search, a chip or the quick filter asks for some activities: nights would only be in the way.
+        if request.filter.isEmpty, !request.nights.isEmpty {
+            var places: [(id: String, moment: Date)] = []
+            for day in request.nights {
+                if let moment = NightPlacement.moment(of: day, now: environment.now, calendar: environment.calendar) {
+                    let id = NightPlacement.id(day)
+                    places.append((id: id, moment: moment))
+                    built.nights[id] = day
+                }
+            }
+            var seen = Set<String>()
+            let dated = shown.compactMap { activity -> (id: String, date: Date)? in
+                seen.insert(activity.activityId).inserted ? (id: activity.activityId, date: activity.date) : nil
+            }
+            built.items = NightPlacement.items(activities: dated, nights: places)
+        }
         built.matched = request.filter.isEmpty ? nil : Set(built.ids)
         built.allIds = Set(activities.map { $0.activityId })
 
@@ -447,18 +484,22 @@ final class ActivityListStore {
         return built
     }
 
-    private func publish(_ built: Built, generation: Int, builtAt: Date) {
+    private func publish(_ built: Built, generation: Int, environment env: BuildEnvironment) {
         guard generation == self.generation else {
             return
         }
         self.ids = built.ids
+        self.items = built.items
+        self.nightDays = built.nights
+        self.nightBuilder = built.nights.isEmpty ? nil
+            : NightRowBuilder(locale: env.locale, calendar: env.calendar, now: env.now)
         self.rows = built.rows
         self.knownIds = built.allIds
         self.header = built.header
         self.chipKeys = built.chipKeys
         applyToOrganizer(built.filter, matched: built.matched)
         self.compareId = readCompareId()
-        self.builtForDay = builtAt
+        self.builtForDay = env.now
         self.isLoaded = true
         onUpdate?(.list)
     }

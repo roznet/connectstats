@@ -59,6 +59,9 @@ enum Theme {
         case chart1 = "ThemeChart1"
         case chart2 = "ThemeChart2"
         case chart3 = "ThemeChart3"
+        /// Deep and light sleep. REM is `chart2`, awake is `chart3`.
+        case sleepDeep = "ThemeSleepDeep"
+        case sleepLight = "ThemeSleepLight"
     }
 
     static func uiColor(_ token: ColorToken) -> UIColor {
@@ -84,7 +87,16 @@ enum Theme {
         static var accent: SwiftUI.Color { Theme.color(.accent) }
         static var accentInk: SwiftUI.Color { Theme.color(.accentInk) }
         static var onAccent: SwiftUI.Color { Theme.color(.onAccent) }
+        static var sleepLight: SwiftUI.Color { Theme.color(.sleepLight) }
         static func sport(_ sport: Sport) -> SwiftUI.Color { Theme.color(sport.colorToken) }
+        static func sleep(_ stage: NightRowModel.Stage) -> SwiftUI.Color {
+            switch stage {
+            case .deep: return Theme.color(.sleepDeep)
+            case .light: return Theme.color(.sleepLight)
+            case .rem: return Theme.color(.chart2)
+            case .awake: return Theme.color(.chart3)
+            }
+        }
     }
 
     // MARK: - Contrast requirements
@@ -132,6 +144,10 @@ enum Theme {
         for chart in [ColorToken.chart1, .chart2, .chart3] {
             pairs.append(ContrastPair(foreground: chart, background: .card, use: .graphic))
         }
+        // The stage bar of a night row, which has no card around it.
+        for stage in [ColorToken.sleepDeep, .sleepLight, .chart2, .chart3] {
+            pairs.append(ContrastPair(foreground: stage, background: .background, use: .graphic))
+        }
         return pairs
     }()
 
@@ -165,6 +181,8 @@ enum Theme {
         static let metricValue = SwiftUI.Font.body.weight(.bold).monospacedDigit()
         static let metricUnit = SwiftUI.Font.caption.weight(.medium)
         static let secondary = SwiftUI.Font.caption.weight(.medium).monospacedDigit()
+        static let nightTitle = SwiftUI.Font.subheadline.weight(.semibold).monospacedDigit()
+        static let nightScore = SwiftUI.Font.subheadline.weight(.medium).monospacedDigit()
         static let chip = SwiftUI.Font.footnote.weight(.semibold)
         static let summaryKicker = SwiftUI.Font.caption2.weight(.semibold)
         static let summaryHeadline = SwiftUI.Font.title3.weight(.bold).monospacedDigit()

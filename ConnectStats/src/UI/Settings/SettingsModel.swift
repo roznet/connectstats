@@ -31,7 +31,7 @@ enum SettingsRow: String, Hashable, Sendable {
     // Accounts
     case services, profiles, health, blog
     // Preferences
-    case refreshOnStartup, units, firstDayOfWeek, period, toDateLastActivity, filter, laps, stride
+    case refreshOnStartup, units, firstDayOfWeek, period, toDateLastActivity, filter, laps, stride, nightRows
     // Other
     case help, bugReport, includeData
     // Advanced
@@ -58,11 +58,12 @@ enum SettingsModel {
     ///   - fullVersion: `GCAppGlobal.connectStatsVersion()`; the reduced set otherwise.
     ///   - testerBuild: shows the debug mode switch.
     ///   - debugMode: shows the debug section and keeps the switch to turn it off.
+    ///   - healthData: there are nights to show in the list, or to hide.
     ///
     /// Not carried over from the legacy screen (presentation of legacy screens only, or
     /// no effect in the modern UI): skin, font style, extended display, show download
     /// icon, map provider, map gradient in tables. They stay in the legacy settings.
-    static func sections(fullVersion: Bool, testerBuild: Bool, debugMode: Bool) -> [SettingsSection] {
+    static func sections(fullVersion: Bool, testerBuild: Bool, debugMode: Bool, healthData: Bool = false) -> [SettingsSection] {
         var rv: [SettingsSection] = []
         if debugMode {
             rv.append(SettingsSection(kind: .debug, rows: [.log, .debugActions]))
@@ -70,10 +71,13 @@ enum SettingsModel {
         rv.append(SettingsSection(kind: .accounts, rows: fullVersion
                                   ? [.services, .profiles, .blog, .health]
                                   : [.services, .profiles, .blog]))
-        rv.append(SettingsSection(kind: .preferences, rows: fullVersion
-                                  ? [.refreshOnStartup, .units, .firstDayOfWeek, .period, .toDateLastActivity,
-                                     .filter, .laps, .stride]
-                                  : [.refreshOnStartup, .units, .firstDayOfWeek, .stride]))
+        var preferences: [SettingsRow] = fullVersion
+            ? [.refreshOnStartup, .units, .firstDayOfWeek, .period, .toDateLastActivity, .filter, .laps, .stride]
+            : [.refreshOnStartup, .units, .firstDayOfWeek, .stride]
+        if healthData {
+            preferences.append(.nightRows)
+        }
+        rv.append(SettingsSection(kind: .preferences, rows: preferences))
         rv.append(SettingsSection(kind: .other, rows: [.help, .bugReport, .includeData]))
         if fullVersion {
             var advanced: [SettingsRow] = [.language, .inlineGraphs, .lapOverlay, .fastMap, .continueOnError, .derived]
@@ -100,6 +104,7 @@ enum SettingsModel {
         case .derived: return .derived
         case .modernUI: return .modernUI
         case .debugMode: return .debugMode
+        case .nightRows: return .nightRows
         default: return nil
         }
     }

@@ -1,0 +1,21 @@
+{
+ "about": "Missing values, and the first and last days of each window: 2026-12-11 is outside the 7 days of the 18th, 2026-11-20 outside its 28",
+ "now": 1797595200,
+ "days": [
+  {"date": "2026-11-20", "hrv_ms": 100},
+  {"date": "2026-11-21", "hrv_ms": 40, "resting_hr_bpm": 52},
+  {"date": "2026-12-11", "hrv_ms": 200},
+  {"date": "2026-12-12", "hrv_ms": 63},
+  {"date": "2026-12-13", "hrv_ms": 55},
+  {"date": "2026-12-14", "hrv_ms": 48},
+  {"date": "2026-12-16", "hrv_ms": 60, "resting_hr_bpm": null},
+  {"date": "2026-12-17", "hrv_ms": null, "resting_hr_bpm": 50},
+  {"date": "2026-12-18", "hrv_ms": 52, "resting_hr_bpm": 49}
+ ],
+ "dailies": [],
+ "expected": [
+  {"date": "2026-12-03", "hrv_7d_avg_ms": null, "hrv_7d_nights": 0, "hrv_28d_avg_ms": 70.0, "hrv_28d_nights": 2, "resting_hr_7d_avg_bpm": null, "resting_hr_7d_days": 0, "resting_hr_28d_avg_bpm": 52.0, "resting_hr_28d_days": 1},
+  {"date": "2026-12-17", "hrv_7d_avg_ms": 85.2, "hrv_7d_nights": 5, "hrv_28d_avg_ms": 80.9, "hrv_28d_nights": 7, "resting_hr_7d_avg_bpm": 50.0, "resting_hr_7d_days": 1, "resting_hr_28d_avg_bpm": 51.0, "resting_hr_28d_days": 2},
+  {"date": "2026-12-18", "hrv_7d_avg_ms": 55.6, "hrv_7d_nights": 5, "hrv_28d_avg_ms": 74.0, "hrv_28d_nights": 7, "resting_hr_7d_avg_bpm": 49.5, "resting_hr_7d_days": 2, "resting_hr_28d_avg_bpm": 50.3, "resting_hr_28d_days": 3}
+ ]
+}

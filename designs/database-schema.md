@@ -4,10 +4,11 @@
 
 ## Database Architecture
 
-ConnectStats uses two SQLite databases:
+ConnectStats uses these SQLite databases:
 
 1. **Main Database** (`activities.db`) - Activity metadata, summaries, settings
 2. **Track Database** (per-activity) - GPS trackpoints and laps
+3. **Garmin Health Database** (`health_<main database>`, per profile) - Garmin's sleep and other daily values
 
 ```
 ┌─────────────────────────────────────┐
@@ -316,6 +317,27 @@ CREATE TABLE gc_track_extra (
 
 ---
 
+## Garmin Health Database
+
+`GarminHealthDatabase` (`src/GarminHealth/`). One file per profile, `GCAppProfiles.currentHealthDatabasePath`
+(`health_activities.db`), deleted with the profile.
+
+**Why not a table of `activities.db`:** a bug report uploads that file, and health isn't covered by what the
+user agrees to there. A file of its own is also deleted at once when health is turned off, and isn't in the
+phone's backup (the server sends it again).
+
+| Table | |
+|---|---|
+| `gc_garmin_health_days` | `date` (`YYYY-MM-DD`, primary key, the day of waking up), `night`, `day_complete`, `sleep_quality`, then a `REAL` column per entry of `GarminHealthDay.numbers`, named as in the server's answer. NULL is "not measured", never 0 |
+| `gc_garmin_health_info` | `key`, `value`: `user` (whose days these are), `cursor`, `data_since`, `watch_synced_until` |
+
+- Days, cursor and user are written in one transaction, so they can't disagree.
+- Read with another user than `user`, it is empty; when another user logs in, it is deleted or replaced.
+- Migration: missing columns are added when the file is opened. A new number is one line in
+  `GarminHealthDay.numbers`. The server answers `reset` when its fields change, so old days get it too.
+
+---
+
 ## Field Reference Database
 
 **Location:** `ConnectStats/sqlite/`
@@ -430,6 +452,7 @@ if (self.activityTypeDetail == nil && self.activityType != nil) {
 ```
 App Documents/
 ├── activities.db           # Main database
+├── health_activities.db    # Garmin's health days (not in bug reports, not backed up)
 ├── activities/
 │   ├── {activityId}.db    # Track database per activity
 │   └── ...

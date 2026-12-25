@@ -84,6 +84,7 @@ extern NSString * const  CONFIG_FEATURES_SEEN;
 extern NSString * const  CONFIG_CELL_EXTENDED_DISPLAY;
 /// Modern UI for the whole app, 0 = off (GCModernUI). Tester builds only.
 extern NSString * const  CONFIG_MODERN_UI;
+extern NSString * const  CONFIG_LIST_NIGHT_ROWS;
 extern NSString * const  CONFIG_LEGACY_UI;
 extern NSString * const  CONFIG_CALENDAR_SEGMENT;
 extern NSString * const  CONFIG_CALENDAR_COMPARISON;

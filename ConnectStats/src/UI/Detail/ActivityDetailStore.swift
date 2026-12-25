@@ -117,7 +117,7 @@ final class ActivityDetailStore {
                 endRefresh()
                 rebuild()
             }
-        case .derivedChanged:
+        case .derivedChanged, .healthChanged:
             break
         }
     }

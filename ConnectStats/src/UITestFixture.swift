@@ -41,6 +41,9 @@ final class UITestFixture: NSObject {
 
     static let activeKey = "CS_UITEST"
     static let folderKey = "CS_FIXTURE"
+    /// Optional: a file of invented Garmin nights to add. Only the health tests ask for it, so the
+    /// App Store screenshots stay as they are.
+    static let healthKey = "CS_HEALTH"
 
     /// True only in a Debug build **on a simulator** launched by a UI test. Gates every
     /// network, login, notification and rating call made at startup. Never on a device:
@@ -67,6 +70,9 @@ final class UITestFixture: NSObject {
         do {
             let days = try install(from: URL(fileURLWithPath: path), into: documents, now: Date(), calendar: Calendar.current)
             RZSLog.info("UI test fixture installed from \(path), dates moved by \(days) days")
+            if let health = ProcessInfo.processInfo.environment[healthKey], !health.isEmpty {
+                try installHealth(from: URL(fileURLWithPath: health), into: documents, now: Date(), timeZone: .current)
+            }
         } catch {
             fatalError("UI test fixture \(path): \(error)")
         }
@@ -103,6 +109,27 @@ extension UITestFixture {
             try fm.copyItem(at: item, to: documents.appendingPathComponent(item.lastPathComponent))
         }
         return try shiftDates(in: documents, now: now, calendar: calendar)
+    }
+
+    /// Add the nights of an answer of `health_days`, moved by whole days so that the last one is
+    /// today's. They belong to user 0, as the fixture is signed out.
+    static func installHealth(from file: URL, into documents: URL, now: Date, timeZone: TimeZone) throws {
+        guard var answer = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any],
+              var days = answer["days"] as? [[String: Any]],
+              let last = days.compactMap({ $0["date"] as? String }).max().flatMap(GarminHealthDate.noon),
+              let today = GarminHealthDate.noon(GarminHealthDate.string(now, in: timeZone)) else {
+            throw FixtureError.missing(file.path)
+        }
+        let delta = today.timeIntervalSince(last)
+        for i in days.indices {
+            days[i]["date"] = (days[i]["date"] as? String).flatMap { GarminHealthDate.adding(Int(delta / 86_400), to: $0) }
+            for key in ["sleep_start_ts", "sleep_end_ts"] {
+                days[i][key] = GarminHealthDay.number(days[i][key]).map { $0 + delta }
+            }
+        }
+        answer["days"] = days
+        guard let page = GarminHealthPage(answer: answer) else { throw FixtureError.missing("days in \(file.path)") }
+        try GarminHealthDatabase(path: documents.appendingPathComponent("health_activities.db").path).store(page, userId: 0)
     }
 
     /// Every date the fixture stores, as `(table, column)`, in `activities.db` and in each

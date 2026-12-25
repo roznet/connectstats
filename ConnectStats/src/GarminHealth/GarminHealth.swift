@@ -1,0 +1,235 @@
+//  MIT License
+//
+//  Created on 25/12/2026 for ConnectStats
+//
+//  Copyright (c) 2026 Brice Rosenzweig
+//
+//  Permission is hereby granted, free of charge, to any person obtaining a copy
+//  of this software and associated documentation files (the "Software"), to deal
+//  in the Software without restriction, including without limitation the rights
+//  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+//  copies of the Software, and to permit persons to whom the Software is
+//  furnished to do so, subject to the following conditions:
+//
+//  The above copyright notice and this permission notice shall be included in all
+//  copies or substantial portions of the Software.
+//
+//  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+//  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+//  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+//  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+//  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+//  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+//  SOFTWARE.
+//
+
+import Foundation
+import RZUtils
+import RZUtilsSwift
+
+enum GarminHealthError: Error, Equatable {
+    /// Health is off for the user, maybe from another device: the server has nothing
+    case off
+    /// No network, 401, 503, an older server, or anything not in the contract: nothing is known
+    case unavailable
+}
+
+/// The app's side of the health endpoints, for one login with a `server_token`.
+/// An answer is never logged nor written to a debug file: it is health data.
+struct GarminHealthClient {
+    let access: ClaudeAccessClient
+
+    func days(since cursor: String?) async throws -> GarminHealthPage {
+        guard let page = GarminHealthPage(answer: try await get("health_days", fields: cursor.map { [("since", $0)] } ?? [])) else {
+            throw GarminHealthError.unavailable
+        }
+        return page
+    }
+
+    private func get(_ endpoint: String, fields: [(String, String)]) async throws -> [String: Any] {
+        guard let request = access.request(endpoint, post: false, fields: fields),
+              let (data, response) = try? await access.session.data(for: request) else {
+            throw GarminHealthError.unavailable
+        }
+        let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+        let answer = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        if statusCode == 403, answer?["error"] as? String == "health_off" {
+            throw GarminHealthError.off
+        }
+        guard statusCode == 200, let answer else {
+            RZSLog.warning("\(endpoint) answered \(statusCode)")
+            throw GarminHealthError.unavailable
+        }
+        return answer
+    }
+}
+
+/// Garmin's health data on the phone: the days of the current profile and login, and their sync
+/// (`designs/service-integrations.md`, "Garmin health").
+///
+/// - The sync runs beside the web queue, never in it: a failure shows nothing and never fails,
+///   delays or retries the sync of the activities. The next one starts from the same cursor.
+/// - `days` is empty as soon as the profile or the user isn't the one they were read for, so no
+///   screen can show somebody else's, whoever forgets to tell this class.
+@MainActor
+final class GarminHealth: NSObject {
+
+    static let shared = GarminHealth(login: { .current },
+                                     client: { _ in ClaudeAccessClient.forCurrentLogin().map(GarminHealthClient.init(access:)) })
+
+    /// Posted on main when `days` changed
+    nonisolated static let didChange = Notification.Name("GarminHealthDidChange")
+
+    /// Whose data it is, and where it is
+    struct Login: Equatable, Sendable {
+        let path: String
+        /// 0: signed out
+        let userId: Int
+        let tokenId: UInt
+
+        @MainActor static var current: Login {
+            let profile = GCAppGlobal.profile()
+            return Login(path: RZFileOrganizer.writeableFilePath(profile.currentHealthDatabasePath()),
+                         userId: profile.configGetInt(CONFIG_CONNECTSTATS_USER_ID, defaultValue: 0),
+                         tokenId: ClaudeAccessStatus.currentTokenId)
+        }
+
+        /// A new login of the same user has the same data
+        func hasSameData(as other: Login) -> Bool {
+            path == other.path && userId == other.userId
+        }
+    }
+
+    /// More would be a server that never says it is done
+    static let maxPages = 100
+
+    private let login: @MainActor () -> Login
+    private let client: @MainActor (Login) -> GarminHealthClient?
+    /// Every access to a database file
+    private let queue = DispatchQueue(label: "net.ro-z.connectstats.garminhealth", qos: .userInitiated)
+
+    private var loaded: (login: Login, days: [GarminHealthDay])?
+    private var loading: Login?
+    private var syncing: Login?
+
+    init(login: @escaping @MainActor () -> Login, client: @escaping @MainActor (Login) -> GarminHealthClient?) {
+        self.login = login
+        self.client = client
+        super.init()
+    }
+
+    // MARK: - Reading
+
+    /// Newest first. The first call for a login reads them in the background: they come with `didChange`.
+    var days: [GarminHealthDay] {
+        let now = login()
+        if let loaded, loaded.login.hasSameData(as: now) {
+            return loaded.days
+        }
+        if loading.map({ $0.hasSameData(as: now) }) != true {
+            loading = now
+            Task { await self.reload(now) }
+        }
+        return []
+    }
+
+    private func reload(_ login: Login) async {
+        let days = await perform("read") { try GarminHealthDatabase(path: login.path).days(userId: login.userId) } ?? []
+        if loading == login {
+            loading = nil
+        }
+        guard login.hasSameData(as: self.login()) else { return }
+        let before = loaded.flatMap { $0.login.hasSameData(as: login) ? $0.days : nil } ?? []
+        loaded = (login, days)
+        if days != before {
+            NotificationCenter.default.post(name: Self.didChange, object: self)
+        }
+    }
+
+    // MARK: - Sync
+
+    /// The `health` field of an answer to this login: `validateuser` in the app, `search` in the background.
+    func record(status: String?, tokenId: UInt) {
+        let login = self.login()
+        guard login.tokenId == tokenId, login.userId != 0 else { return }
+        switch status {
+        case "on", "needs_permission":
+            // needs_permission: nothing new arrives, but what is there can be read
+            Task { await self.sync() }
+        case "off":
+            Task { await self.delete(login) }
+        default:
+            // Not offered, an older server, or its database failed: keep what was known of this user
+            Task { _ = await self.perform("clean up") { try GarminHealthDatabase(path: login.path).deleteIfNotOf(userId: login.userId) } }
+        }
+    }
+
+    /// Get what changed since the last time. Ignored while one runs for the same login.
+    func sync() async {
+        let login = self.login()
+        guard login.userId != 0, login.tokenId != 0, syncing != login, let client = client(login) else { return }
+        syncing = login
+        defer {
+            if syncing == login { syncing = nil }
+        }
+        let database = GarminHealthDatabase(path: login.path)
+        do {
+            var cursor = try await onQueue { try database.cursor(userId: login.userId) }
+            var stored = 0
+            for _ in 0..<Self.maxPages {
+                let page = try await client.days(since: cursor)
+                // Signed out, or another profile or user, while it was on its way
+                guard login == self.login() else { return }
+                try await onQueue { try database.store(page, userId: login.userId) }
+                stored += page.days.count
+                guard page.more, page.cursor != cursor else { break }
+                cursor = page.cursor
+            }
+            RZSLog.info("Garmin health: \(stored) days changed")
+        } catch GarminHealthError.off {
+            guard login == self.login() else { return }
+            await delete(login)
+            return
+        } catch {
+            RZSLog.warning("Garmin health sync failed: \(error)")
+        }
+        // Also after a failure: the pages before it are stored
+        await reload(login)
+    }
+
+    /// Delete the health data on the phone: it was turned off
+    private func delete(_ login: Login) async {
+        guard await perform("delete", { try GarminHealthDatabase(path: login.path).delete() }) != nil else { return }
+        await reload(login)
+    }
+
+    // MARK: - Queue
+
+    private func onQueue<T: Sendable>(_ block: @escaping @Sendable () throws -> T) async throws -> T {
+        try await withCheckedThrowingContinuation { continuation in
+            queue.async { continuation.resume(with: Result(catching: block)) }
+        }
+    }
+
+    private func perform<T: Sendable>(_ what: String, _ block: @escaping @Sendable () throws -> T) async -> T? {
+        do {
+            return try await onQueue(block)
+        } catch {
+            RZSLog.error("Garmin health \(what) failed: \(error)")
+            return nil
+        }
+    }
+}
+
+/// For the Obj-C requests, from any thread
+@objc final class GCGarminHealth: NSObject {
+    @objc(recordAnswer:tokenId:) static func record(answer: [AnyHashable: Any], tokenId: UInt) {
+        record(status: answer["health"] as? String, tokenId: tokenId)
+    }
+
+    static func record(status: String?, tokenId: UInt) {
+        Task { @MainActor in
+            GarminHealth.shared.record(status: status, tokenId: tokenId)
+        }
+    }
+}
