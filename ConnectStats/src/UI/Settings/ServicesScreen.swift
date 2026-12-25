@@ -30,6 +30,7 @@ struct ServicesActions {
     var openHelp: () -> Void = {}
     var openHealthKitSource: () -> Void = {}
     var openConnectClaude: () -> Void = {}
+    var openGarminHealth: () -> Void = {}
 }
 
 /// The modern services settings (`designs/ui-modernization.md` §5.5): accounts, download
@@ -149,6 +150,9 @@ struct ServicesScreen: View {
             switch row {
             case .garminLogin: garminLoginRows
             case .historyPermission: linkRow(title(row), value: nil) { askHistoryPermission = true }
+            case .garminHealth:
+                linkRow(title(row), value: healthValue, action: actions.openGarminHealth)
+                    .accessibilityIdentifier("services.health")
             case .connectClaude:
                 linkRow(title(row), value: store.claudeConnections.map(String.init), action: actions.openConnectClaude)
                     .accessibilityIdentifier("services.claude")
@@ -160,6 +164,15 @@ struct ServicesScreen: View {
                 Text(title(row))
                     .foregroundStyle(Theme.Color.textSecondary)
             }
+        }
+    }
+
+    private var healthValue: String? {
+        switch store.healthState {
+        case .on?: return L10n.string("ui.healthswitch.value.on")
+        case .off?: return L10n.string("ui.healthswitch.value.off")
+        case .needsPermission?: return L10n.string("ui.healthswitch.value.permission")
+        case nil: return nil
         }
     }
 

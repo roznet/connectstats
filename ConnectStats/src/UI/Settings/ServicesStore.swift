@@ -27,6 +27,7 @@ import Foundation
 import Observation
 import RZUtils
 import RZUtilsSwift
+import UIKit
 
 /// One account row: what it says and what a tap does.
 struct ServicesAccountState: Hashable {
@@ -54,6 +55,8 @@ final class ServicesStore {
     private(set) var healthKitSource = ""
     private(set) var garminLoginName = ""
     private(set) var garminPasswordSet = false
+    /// The user's Garmin health switch, for the row
+    private(set) var healthState: GarminHealthState?
     /// Connections known, for the row. nil: none or not known
     private(set) var claudeConnections: Int?
     /// Logging out also ends Claude's access: say so before
@@ -101,6 +104,9 @@ final class ServicesStore {
         flags.garminCredentials = GCModernServicesBridge.showsGarminCredentials()
         flags.connectStatsAccount = GCModernServicesBridge.showsConnectStatsAccount()
         flags.historyPermission = GCModernServicesBridge.needsHistoryPermission()
+        healthState = GarminHealth.shared.state
+        // Health shows on iPhone only for now, but what is on can be turned off anywhere
+        flags.garminHealth = healthState.map { $0 != .off || UIDevice.current.userInterfaceIdiom == .phone } ?? false
         let claude = ClaudeAccessStatus.current
         // Signing in again helps only when the server gives the new login a token
         flags.connectClaude = !claude.offeredScopes.isEmpty || (claude.connections ?? 0) > 0

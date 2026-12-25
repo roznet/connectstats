@@ -80,6 +80,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Settings/SettingsModel.swift` | Sections and rows of the settings form (full, reduced, debug), `DebugTapCounter` |
 | `Settings/SettingsStore.swift`, `Settings/SettingsScreen.swift` | Settings form and its store |
 | `Settings/ServicesModel.swift`, `ServicesStore.swift`, `ServicesScreen.swift` | Services and accounts form, HealthKit source picker |
+| `Settings/HealthSwitchStore.swift`, `HealthSwitchScreen.swift` | Garmin health switch: consent, new login, deletion |
 | `Settings/ProfilesScreen.swift`, `HealthZonesScreen.swift`, `LogScreen.swift`, `DebugActionsScreen.swift`, `CacheScreen.swift`, `FilterSettingsScreen.swift` | Settings sub-screens |
 | `Settings/ModernSettingsViewController.swift` | Settings tab host: pushes the sub-screens, help and blog in Safari, bug report flow |
 | `../GCModernSettingsBridge.{h,m}`, `../GCModernServicesBridge.{h,m}` | Obj-C: every settings / services read and write with the legacy side effects, sign in and out through the unchanged request classes |

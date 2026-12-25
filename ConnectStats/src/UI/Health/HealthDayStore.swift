@@ -117,7 +117,8 @@ final class HealthDayStore {
             guard !Task.isCancelled else { return }
             if let kept {
                 self?.publish(kept, for: date)
-                if kept.day.isComplete { return }
+                // An answer that was on its way during a sync may be older than the day synced
+                if kept.day.isComplete, kept.day == health.days.first(where: { $0.date == date }) { return }
             }
             let fetched = await health.fetchDetail(date)
             guard !Task.isCancelled else { return }
@@ -136,9 +137,14 @@ final class HealthDayStore {
         rebuild()
     }
 
+    /// Nothing kept, nothing from the server: curves still on screen are of the day before a sync changed it
     private func failed(_ date: String) {
-        guard date == self.date, detail == nil else { return }
+        guard date == self.date else { return }
         curves = .unavailable
+        if detail != nil {
+            detail = nil
+            rebuild()
+        }
     }
 
     private func rebuild() {

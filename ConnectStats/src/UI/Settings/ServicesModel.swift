@@ -28,7 +28,7 @@ import Foundation
 /// One row of the modern services screen.
 enum ServicesRow: Hashable {
     case garminDownload, garminSource, connectStatsConfig, debugKey, garminLogin
-    case notifications, connectStatsAccount, claudeLogoutPending, historyPermission, connectClaude, garminHelp
+    case notifications, connectStatsAccount, claudeLogoutPending, historyPermission, garminHealth, connectClaude, garminHelp
     case stravaDownload, stravaAccount
     case healthKitEnable, healthKitDaily, healthKitWorkout, healthKitSource, healthKitUnsupported
     case downloadDetails, duplicateImport, duplicateLoad, forceReload
@@ -50,6 +50,8 @@ struct ServicesFlags: Hashable {
     var garminCredentials = false
     var connectStatsAccount = false
     var historyPermission = false
+    /// The server offers Garmin health to the user
+    var garminHealth = false
     /// Claude can be connected, or has connections to look at
     var connectClaude = false
     /// The server hasn't confirmed a logout: Claude may still have access
@@ -60,7 +62,7 @@ struct ServicesFlags: Hashable {
 
 /// The rows of the services screen, the same set the legacy `GCSettingsServicesViewController`
 /// shows (its `buildRemap`), all expanded instead of behind a tap on the service name.
-/// `historyPermission`, `connectClaude` and `claudeLogoutPending` are new here.
+/// `historyPermission`, `garminHealth`, `connectClaude` and `claudeLogoutPending` are new here.
 enum ServicesModel {
 
     static func sections(_ flags: ServicesFlags) -> [ServicesSection] {
@@ -81,6 +83,9 @@ enum ServicesModel {
             garmin.append(contentsOf: [.notifications, .connectStatsAccount])
             if flags.historyPermission {
                 garmin.append(.historyPermission)
+            }
+            if flags.garminHealth {
+                garmin.append(.garminHealth)
             }
             if flags.connectClaude {
                 garmin.append(.connectClaude)
@@ -155,6 +160,7 @@ enum ServicesModel {
         case .debugKey: return "ui.services.debugKey"
         case .notifications: return "ui.services.notifications"
         case .historyPermission: return "ui.services.history.title"
+        case .garminHealth: return "ui.healthswitch.title"
         case .connectClaude: return "ui.claude.title"
         case .claudeLogoutPending: return "ui.claude.logout.title"
         case .garminHelp: return "ui.services.help"

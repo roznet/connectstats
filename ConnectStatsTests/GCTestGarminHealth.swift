@@ -297,6 +297,133 @@ class GCTestGarminHealth: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: path))
     }
 
+    // MARK: - Switch
+
+    let loggedIn = GarminHealth.Login(path: RZFileOrganizer.writeableFilePath("test_garmin_health.db"), userId: 1, tokenId: 11)
+
+    func testStateIsForOneLogin() async {
+        let phone = Phone(loggedIn)
+        let health = makeHealth(phone)
+        serve([])
+        XCTAssertNil(health.state, "nothing known, or not offered")
+        for (status, state) in [("off", GarminHealthState.off), ("needs_permission", .needsPermission), ("on", .on)] {
+            health.record(status: status, tokenId: 11)
+            _ = await settledDays(health)
+            XCTAssertEqual(health.state, state)
+        }
+        for status in [nil, "later"] {
+            health.record(status: status, tokenId: 11)
+            XCTAssertEqual(health.state, .on, "the server's database may have failed: keep what was known")
+        }
+        phone.login = GarminHealth.Login(path: path, userId: 1, tokenId: 12)
+        XCTAssertNil(health.state)
+    }
+
+    func testTurnOnAndOff() async throws {
+        let health = makeHealth(Phone(loggedIn))
+        serve([(200, ["health": "on"]), (200, answer(days: [["date": "2026-12-17", "sleep_s": 26_000]], reset: true))])
+        try await health.turn(on: true)
+        XCTAssertEqual(health.state, .on)
+        XCTAssertEqual(GCTestMockServer.requests.first?.httpMethod, "POST")
+        XCTAssertEqual(GCTestMockServer.requests.first?.url?.lastPathComponent, "health_switch")
+        XCTAssertEqual(GCTestMockServer.bodies.first, "token_id=11&enabled=1")
+        let days = await settledDays(health)
+        XCTAssertEqual(days.count, 1)
+
+        // No answer: nothing is known to have changed, so nothing is deleted
+        serve([(503, ["error": "database"])])
+        await assertThrows(.unavailable) { try await health.turn(on: false) }
+        XCTAssertEqual(health.state, .on)
+        XCTAssertEqual(health.days.count, 1)
+        serve([(200, ["health": "on"])])
+        await assertThrows(.unavailable) { try await health.turn(on: false) }
+        XCTAssertEqual(health.days.count, 1)
+
+        serve([(200, ["health": "off"])])
+        try await health.turn(on: false)
+        XCTAssertEqual(GCTestMockServer.bodies.first, "token_id=11&enabled=0&confirm=delete")
+        XCTAssertEqual(health.state, .off)
+        XCTAssertEqual(health.days, [])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path))
+    }
+
+    func assertThrows(_ expected: GarminHealthError, _ block: () async throws -> Void) async {
+        do {
+            try await block()
+            XCTFail("should throw \(expected)")
+        } catch {
+            XCTAssertEqual(error as? GarminHealthError, expected)
+        }
+    }
+
+    /// A page asked for before health was turned off must not bring the data back.
+    func testPageOnItsWayIsNotStoredAfterTurningOff() async throws {
+        let health = makeHealth(Phone(loggedIn))
+        let asked = expectation(description: "asked")
+        let goOn = DispatchSemaphore(value: 0)
+        let data = try JSONSerialization.data(withJSONObject: answer(days: [["date": "2026-12-17"]], reset: true))
+        GCTestMockServer.reset { _ in
+            asked.fulfill()
+            _ = goOn.wait(timeout: .now() + 5)
+            return (200, data, nil)
+        }
+        let sync = Task { await health.sync() }
+        await fulfillment(of: [asked], timeout: 5)
+        health.record(status: "off", tokenId: 11)
+        _ = await settledDays(health)
+        goOn.signal()
+        await sync.value
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path))
+        XCTAssertEqual(health.state, .off)
+    }
+
+    func testSwitchScreen() async {
+        let health = makeHealth(Phone(loggedIn))
+        serve([])
+        health.record(status: "off", tokenId: 11)
+        _ = await settledDays(health)
+        let store = HealthSwitchStore(health: health, mayHaveAssistants: { true })
+        XCTAssertFalse(store.isOn)
+
+        serve([(403, ["error": "login_needed"])])
+        await store.turn(on: true)
+        XCTAssertFalse(store.isOn)
+        XCTAssertTrue(store.offersLogin)
+        XCTAssertNil(store.message)
+
+        serve([(500, [:])])
+        await store.turn(on: true)
+        XCTAssertEqual(store.message, .unavailable)
+        XCTAssertFalse(store.offersLogin)
+
+        serve([(200, ["health": "needs_permission"])])
+        await store.turn(on: true)
+        XCTAssertTrue(store.isOn)
+        XCTAssertTrue(store.offersLogin)
+        XCTAssertTrue(store.showsReconnect, "assistants connected before don't get health")
+        XCTAssertNil(store.message)
+        // The sync that follows
+        _ = await settledDays(health)
+
+        serve([(200, ["health": "off"])])
+        await store.turn(on: false)
+        XCTAssertFalse(store.isOn)
+        XCTAssertFalse(store.showsReconnect)
+
+        serve([(403, ["error": "not_allowed"])])
+        await store.turn(on: true)
+        XCTAssertEqual(store.message, .notAllowed)
+        XCTAssertNil(store.state, "not offered any more")
+    }
+
+    func testSwitchTexts() {
+        let en = Locale(identifier: "en_GB")
+        XCTAssertTrue(HealthSwitchScreen.offMessage(firstDay: "2026-11-20", locale: en).contains("20 November 2026"))
+        XCTAssertFalse(HealthSwitchScreen.offMessage(firstDay: nil, locale: en).contains("%@"))
+    }
+
+    // MARK: - Profiles
+
     func testDeletedProfileLeavesNoFile() throws {
         let path = FileManager.default.temporaryDirectory.appendingPathComponent("health_\(UUID().uuidString).db").path
         for file in [path, path + "-journal"] {
@@ -513,6 +640,7 @@ class GCTestGarminHealth: XCTestCase {
         XCTAssertEqual(model.night?.blocks.map(\.stage), [.light, .deep])
         let battery = try XCTUnwrap(model.battery)
         XCTAssertEqual(battery.points.map(\.piece), [0, 1, 2, 3, 4, 4], "no line where nothing was measured")
+        XCTAssertEqual(battery.lonePoints.map(\.piece), [0, 1, 2, 3], "shown as dots")
         XCTAssertEqual(battery.last, "69 at 10:16")
         XCTAssertEqual(battery.wake?.label, "84 at wake")
         XCTAssertEqual(battery.activities.map(\.id), ["run"])

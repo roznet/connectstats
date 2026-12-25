@@ -65,6 +65,21 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
+		<!-- Garmin health data (sleep, heart rate, HRV, weight, blood pressure...) stored on the
+		     connectstats.app server, only when the user turns "Garmin health" on. HealthKit data
+		     never leaves the device -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeHealth</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
 		<!-- GPS tracks inside those activities. The start of one without weather, rounded to
 		     about 1 km, also goes from the phone to Apple's WeatherKit (GCWeatherFallback) -->
 		<dict>
