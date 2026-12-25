@@ -271,6 +271,11 @@ private struct BodyBatteryCard: View {
                     .foregroundStyle(Theme.Color.accentInk)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineJoin: .round))
             }
+            ForEach(battery.lonePoints) { point in
+                PointMark(x: .value("time", point.time), y: .value("Body Battery", point.value))
+                    .foregroundStyle(Theme.Color.accentInk)
+                    .symbolSize(12)
+            }
             if let wake = battery.wake {
                 PointMark(x: .value("time", wake.time), y: .value("Body Battery", wake.value))
                     .foregroundStyle(Theme.Color.accentInk)

@@ -83,6 +83,8 @@
 		A1770000000000000004B001 /* ConnectClaudeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F004 /* ConnectClaudeScreen.swift */; };
 		AB3CED8984FB833909884EEF /* ServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2411C967935408227998CB65 /* ServicesStore.swift */; };
 		A1770000000000000003B001 /* ConnectClaudeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F003 /* ConnectClaudeStore.swift */; };
+		72403A0641D2C99AF0D9ECAF /* HealthSwitchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */; };
+		3B23BD01187CAFB7369BF321 /* HealthSwitchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */; };
 		E93111B8677FF94E7E1E3F35 /* ServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */; };
 		817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
@@ -104,6 +106,8 @@
 		A1770000000000000004B002 /* ConnectClaudeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F004 /* ConnectClaudeScreen.swift */; };
 		C2787C0AE755872B2D880BBE /* ServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2411C967935408227998CB65 /* ServicesStore.swift */; };
 		A1770000000000000003B002 /* ConnectClaudeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F003 /* ConnectClaudeStore.swift */; };
+		300A1E2BD25CE15CC9EF03D7 /* HealthSwitchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */; };
+		9490B017B2A49531D34EB9B0 /* HealthSwitchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */; };
 		011C7807C0CBD393680BE201 /* ServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */; };
 		5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
@@ -1598,6 +1602,8 @@
 		A1770000000000000000F004 /* ConnectClaudeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectClaudeScreen.swift; sourceTree = "<group>"; };
 		2411C967935408227998CB65 /* ServicesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesStore.swift; sourceTree = "<group>"; };
 		A1770000000000000000F003 /* ConnectClaudeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectClaudeStore.swift; sourceTree = "<group>"; };
+		56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSwitchStore.swift; sourceTree = "<group>"; };
+		75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSwitchScreen.swift; sourceTree = "<group>"; };
 		D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesModel.swift; sourceTree = "<group>"; };
 		070B2B7D9D455CFB71219822 /* CacheScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheScreen.swift; sourceTree = "<group>"; };
 		DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugActionsScreen.swift; sourceTree = "<group>"; };
@@ -2746,6 +2752,8 @@
 				A1770000000000000000F004 /* ConnectClaudeScreen.swift */,
 				2411C967935408227998CB65 /* ServicesStore.swift */,
 				A1770000000000000000F003 /* ConnectClaudeStore.swift */,
+				56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */,
+				75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */,
 				D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */,
 				070B2B7D9D455CFB71219822 /* CacheScreen.swift */,
 				DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */,
@@ -5808,6 +5816,8 @@
 				A1770000000000000004B001 /* ConnectClaudeScreen.swift in Sources */,
 				AB3CED8984FB833909884EEF /* ServicesStore.swift in Sources */,
 				A1770000000000000003B001 /* ConnectClaudeStore.swift in Sources */,
+				72403A0641D2C99AF0D9ECAF /* HealthSwitchStore.swift in Sources */,
+				3B23BD01187CAFB7369BF321 /* HealthSwitchScreen.swift in Sources */,
 				E93111B8677FF94E7E1E3F35 /* ServicesModel.swift in Sources */,
 				817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */,
 				A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */,
@@ -6234,6 +6244,8 @@
 				A1770000000000000004B002 /* ConnectClaudeScreen.swift in Sources */,
 				C2787C0AE755872B2D880BBE /* ServicesStore.swift in Sources */,
 				A1770000000000000003B002 /* ConnectClaudeStore.swift in Sources */,
+				300A1E2BD25CE15CC9EF03D7 /* HealthSwitchStore.swift in Sources */,
+				9490B017B2A49531D34EB9B0 /* HealthSwitchScreen.swift in Sources */,
 				011C7807C0CBD393680BE201 /* ServicesModel.swift in Sources */,
 				5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */,
 				4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */,

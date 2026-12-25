@@ -32,6 +32,18 @@ enum GarminHealthError: Error, Equatable {
     case off
     /// No network, 401, 503, an older server, or anything not in the contract: nothing is known
     case unavailable
+    /// The login is an OAuth 1.0 one: the switch needs a new one. Not a sign out
+    case loginNeeded
+    /// Health isn't offered to the user (any more)
+    case notAllowed
+}
+
+/// The user's switch, as the server says it. It is one for the user, not for the phone.
+enum GarminHealthState: String, Sendable {
+    case off
+    case on
+    /// On, but Garmin sends nothing until a new login allows it
+    case needsPermission = "needs_permission"
 }
 
 /// The app's side of the health endpoints, for one login with a `server_token`.
@@ -57,15 +69,34 @@ struct GarminHealthClient {
         return (detail, String(decoding: data, as: UTF8.self))
     }
 
+    /// Turning on is the user's consent. Turning off deletes all their health data on the server.
+    func turn(on: Bool) async throws -> GarminHealthState {
+        let answer = try await send("health_switch", post: true,
+                                    fields: on ? [("enabled", "1")] : [("enabled", "0"), ("confirm", "delete")])
+        guard let state = (answer["health"] as? String).flatMap(GarminHealthState.init(rawValue:)), (state != .off) == on else {
+            throw GarminHealthError.unavailable
+        }
+        return state
+    }
+
     private func get(_ endpoint: String, fields: [(String, String)]) async throws -> [String: Any] {
-        guard let request = access.request(endpoint, post: false, fields: fields),
+        try await send(endpoint, post: false, fields: fields)
+    }
+
+    private func send(_ endpoint: String, post: Bool, fields: [(String, String)]) async throws -> [String: Any] {
+        guard let request = access.request(endpoint, post: post, fields: fields),
               let (data, response) = try? await access.session.data(for: request) else {
             throw GarminHealthError.unavailable
         }
         let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
         let answer = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        if statusCode == 403, answer?["error"] as? String == "health_off" {
-            throw GarminHealthError.off
+        if statusCode == 403 {
+            switch answer?["error"] as? String {
+            case "health_off": throw GarminHealthError.off
+            case "login_needed": throw GarminHealthError.loginNeeded
+            case "not_allowed": throw GarminHealthError.notAllowed
+            default: break
+            }
         }
         guard statusCode == 200, let answer else {
             RZSLog.warning("\(endpoint) answered \(statusCode)")
@@ -86,9 +117,10 @@ struct GarminHealthClient {
 final class GarminHealth: NSObject {
 
     static let shared = GarminHealth(login: { .current },
-                                     client: { _ in ClaudeAccessClient.forCurrentLogin().map(GarminHealthClient.init(access:)) })
+                                     client: { _ in ClaudeAccessClient.forCurrentLogin().map(GarminHealthClient.init(access:)) },
+                                     storage: .profile)
 
-    /// Posted on main when `days` changed
+    /// Posted on main when `days` or `state` changed
     nonisolated static let didChange = Notification.Name("GarminHealthDidChange")
 
     /// Whose data it is, and where it is
@@ -111,21 +143,47 @@ final class GarminHealth: NSObject {
         }
     }
 
+    /// Where the last known state is kept, with the login it is for
+    struct Storage {
+        var load: @MainActor () -> String
+        var save: @MainActor (String) -> Void
+
+        private static let configKey = "config_connectstats_garmin_health"
+
+        static let profile = Storage(load: { GCAppGlobal.profile().configGet(configKey, defaultValue: "") ?? "" },
+                                     save: { value in
+            GCAppGlobal.profile().configSet(configKey, stringVal: value)
+            GCAppGlobal.saveSettings()
+        })
+
+        static func memory() -> Storage {
+            var value = ""
+            return Storage(load: { value }, save: { value = $0 })
+        }
+    }
+
     /// More would be a server that never says it is done
     static let maxPages = 100
 
     private let login: @MainActor () -> Login
     private let client: @MainActor (Login) -> GarminHealthClient?
+    private let storage: Storage
     /// Every access to a database file
     private let queue = DispatchQueue(label: "net.ro-z.connectstats.garminhealth", qos: .userInitiated)
 
     private var loaded: (login: Login, days: [GarminHealthDay])?
     private var loading: Login?
     private var syncing: Login?
+    /// The switch is being turned: what other answers say about it may be older
+    private var switching = false
+    /// Changes with each deletion, so that a page asked for before isn't stored after it
+    private var deletions = 0
 
-    init(login: @escaping @MainActor () -> Login, client: @escaping @MainActor (Login) -> GarminHealthClient?) {
+    init(login: @escaping @MainActor () -> Login, client: @escaping @MainActor (Login) -> GarminHealthClient?,
+         storage: Storage? = nil) {
         self.login = login
         self.client = client
+        self.storage = storage ?? .memory()
         super.init()
     }
 
@@ -157,17 +215,58 @@ final class GarminHealth: NSObject {
         }
     }
 
+    // MARK: - Switch
+
+    /// `nil`: health isn't offered to this login, or nothing is known yet
+    var state: GarminHealthState? {
+        let parts = storage.load().split(separator: " ")
+        guard parts.count == 2, let tokenId = UInt(parts[0]), tokenId != 0, tokenId == login().tokenId else { return nil }
+        return GarminHealthState(rawValue: String(parts[1]))
+    }
+
+    private func set(_ state: GarminHealthState?, for login: Login) {
+        guard login.tokenId != 0, login.tokenId == self.login().tokenId, state != self.state else { return }
+        storage.save(state.map { "\(login.tokenId) \($0.rawValue)" } ?? "")
+        NotificationCenter.default.post(name: Self.didChange, object: self)
+    }
+
+    /// Turn health on or off for the user, after they were told what it does. Off deletes the
+    /// data on the server, then on the phone. Nothing changes here when it throws: the server's answer
+    /// may only have been lost, and the next refresh says how it is.
+    func turn(on: Bool) async throws {
+        let login = self.login()
+        guard login.userId != 0, login.tokenId != 0, !switching else { throw GarminHealthError.unavailable }
+        guard let client = client(login) else { throw GarminHealthError.loginNeeded }
+        switching = true
+        defer { switching = false }
+        do {
+            let state = try await client.turn(on: on)
+            RZSLog.info("Garmin health turned \(on ? "on" : "off"): \(state.rawValue)")
+            guard login == self.login() else { return }
+            if state == .off {
+                await delete(login)
+            } else {
+                set(state, for: login)
+                Task { await self.sync() }
+            }
+        } catch GarminHealthError.notAllowed {
+            set(nil, for: login)
+            throw GarminHealthError.notAllowed
+        }
+    }
+
     // MARK: - Sync
 
     /// The `health` field of an answer to this login: `validateuser` in the app, `search` in the background.
     func record(status: String?, tokenId: UInt) {
         let login = self.login()
-        guard login.tokenId == tokenId, login.userId != 0 else { return }
-        switch status {
-        case "on", "needs_permission":
-            // needs_permission: nothing new arrives, but what is there can be read
+        guard login.tokenId == tokenId, login.userId != 0, !switching else { return }
+        switch status.flatMap(GarminHealthState.init(rawValue:)) {
+        case let state? where state != .off:
+            // needsPermission: nothing new arrives, but what is there can be read
+            set(state, for: login)
             Task { await self.sync() }
-        case "off":
+        case .off?:
             Task { await self.delete(login) }
         default:
             if status != nil {
@@ -187,6 +286,7 @@ final class GarminHealth: NSObject {
             if syncing == login { syncing = nil }
         }
         let database = GarminHealthDatabase(path: login.path)
+        let deletions = self.deletions
         do {
             var cursor = try await onQueue { try database.cursor(userId: login.userId) }
             var stored = 0
@@ -195,6 +295,10 @@ final class GarminHealth: NSObject {
                 // Signed out, or another profile or user, while it was on its way
                 guard login == self.login() else {
                     RZSLog.info("Garmin health: sync dropped, the login changed")
+                    return
+                }
+                guard deletions == self.deletions else {
+                    RZSLog.info("Garmin health: sync dropped, health was turned off")
                     return
                 }
                 try await onQueue { try database.store(page, userId: login.userId) }
@@ -247,8 +351,10 @@ final class GarminHealth: NSObject {
         return nil
     }
 
-    /// Delete the health data on the phone: it was turned off
+    /// Health was turned off, here or on another device: delete the data on the phone
     private func delete(_ login: Login) async {
+        deletions += 1
+        set(.off, for: login)
         guard await perform("delete", { try GarminHealthDatabase(path: login.path).delete() }) != nil else { return }
         await reload(login)
     }

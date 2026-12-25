@@ -121,6 +121,11 @@ final class ModernSettingsViewController: UIViewController {
                     self?.navigationController?.popViewController(animated: true)
                 }))
             }
+            actions.openGarminHealth = { [weak self] in
+                self?.pushHosted(HealthSwitchScreen(store: HealthSwitchStore(), onSignIn: { [weak self] in
+                    self?.navigationController?.popViewController(animated: true)
+                }), title: "ui.healthswitch.title")
+            }
             pushHosted(ServicesScreen(store: ServicesStore(), actions: actions), title: "ui.settings.row.services")
         case .profiles:
             let screen = ProfilesScreen(openCache: { [weak self] in

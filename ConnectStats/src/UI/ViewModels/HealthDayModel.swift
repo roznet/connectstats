@@ -88,6 +88,10 @@ struct HealthDayModel {
         }
 
         let points: [Point]
+        /// Those a line can't show, as they are a piece on their own
+        var lonePoints: [Point] {
+            Dictionary(grouping: points, by: \.piece).values.filter { $0.count == 1 }.flatMap { $0 }.sorted { $0.time < $1.time }
+        }
         let night: Band?
         let activities: [Band]
         let ticks: [Tick]

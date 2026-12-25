@@ -161,8 +161,9 @@ Then check it is still true (warn, and propose an edit):
 
 **The App Store Connect App Privacy label must cover the manifest plus every
 SDK's manifest** (Google Maps adds Usage Data, Device ID, Crash/Performance
-Data, Other Data). Expected label (2026-11-21): Usage Data, Location (precise),
-Health & Fitness (Fitness only — HealthKit data never leaves the device),
+Data, Other Data). Expected label (2026-12-25): Usage Data, Location (precise),
+Health & Fitness (Fitness, and Health: Garmin health data on our server when the
+user turns it on. HealthKit data never leaves the device),
 Diagnostics, Identifiers (User ID, Device ID), Contact Info (Email — optional
 bug-report contact), Other Data. If the manifest changed, remind the user to
 update the label in App Store Connect → App Privacy before submitting.
