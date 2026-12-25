@@ -161,10 +161,13 @@ private struct StrengthTimeline: View {
     var body: some View {
         Canvas { context, size in
             for segment in segments {
-                let height = segment.kind == .work ? size.height : size.height / 3
+                // CGFloat throughout: Xcode 26 finds the operators ambiguous when Double is mixed in
+                let height: CGFloat = segment.kind == .work ? size.height : size.height / 3
+                let x: CGFloat = CGFloat(segment.start) * size.width
+                let y: CGFloat = (size.height - height) / 2
                 // At least a point wide, so that a skipped set still shows
-                let rect = CGRect(x: segment.start * size.width, y: (size.height - height) / 2,
-                                  width: max(1, segment.length * size.width - 1), height: height)
+                let width: CGFloat = max(1, CGFloat(segment.length) * size.width - 1)
+                let rect = CGRect(x: x, y: y, width: width, height: height)
                 let fill: Color
                 switch segment.kind {
                 case .work: fill = color
