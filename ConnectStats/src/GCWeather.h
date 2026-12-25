@@ -65,7 +65,8 @@ extern NSString * const kGCWeatherSourceApple;
 
 @property (nonatomic,retain) NSString * weatherTypeDesc;
 
-/// One of kGCWeatherSource..., or nil when not known (saved before it was recorded, or Dark Sky)
+/// One of kGCWeatherSource..., a name from the server this version doesn't know, or nil when
+/// not known (Dark Sky, or saved by an app that didn't record it)
 @property (nonatomic,retain) NSString * source;
 
 +(GCWeather*)weatherWithData:(NSDictionary*)dict;

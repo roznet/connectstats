@@ -67,6 +67,9 @@ NSString * const kGCWeatherSourceApple = @"appleWeather";
 
 // The weatherType of parseVisualCrossing, that no other format uses
 static const NSUInteger kGCWeatherTypeVisualCrossing = 1;
+// 2026-12-20 UTC. The server only had Visual Crossing before this: Open-Meteo came with a deploy after
+// 2026-12-25 and it fills in activities up to 5 days old
+static const NSTimeInterval kGCWeatherOnlyVisualCrossingBefore = 1797724800;
 
 
 NS_INLINE double degreesToRadians(double x) { return (x * M_PI / 180.0); };
@@ -247,7 +250,8 @@ NSString * windDirectionToCompassPoint(double bearing){
 
 
 /// The server's source field, in any case and with or without separators. Without one, the
-/// weather is from before Open-Meteo was added: Visual Crossing.
+/// weather is from before Open-Meteo was added: Visual Crossing. A name this version doesn't
+/// know is kept as it is: it credits nobody (GCWeatherCredit), and must not be saved as missing.
 +(NSString*)sourceFromServer:(id)value{
     if( ![value isKindOfClass:[NSString class]] || [value length] == 0 ){
         return kGCWeatherSourceVisualCrossing;
@@ -260,7 +264,7 @@ NSString * windDirectionToCompassPoint(double bearing){
         }
     }
     RZLog(RZLogWarning, @"Unknown weather source %@", value);
-    return nil;
+    return value;
 }
 
 // Server rows were cleaned of Dark Sky in November 2026, remove this once a count on production confirms it.
@@ -461,7 +465,9 @@ NSString * windDirectionToCompassPoint(double bearing){
         if( res.columnNameToIndexMap[@"weathersource"] ){
             rv.source = [res stringForColumn:@"weatherSource"];
         }
-        if( rv.source == nil && rv.weatherType == kGCWeatherTypeVisualCrossing ){
+        // Saved by an app that didn't record the source. Later ones may be Open-Meteo's: not credited
+        if( rv.source == nil && rv.weatherType == kGCWeatherTypeVisualCrossing &&
+           rv.weatherDate && rv.weatherDate.timeIntervalSince1970 < kGCWeatherOnlyVisualCrossingBefore ){
             rv.source = kGCWeatherSourceVisualCrossing;
         }
     }

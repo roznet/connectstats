@@ -9,12 +9,16 @@
 | `visualCrossing` | Our server, `json?table=weather` | Yes |
 | `openMeteo` | Our server, converted to Visual Crossing's format (server issue 80) | Yes |
 | `appleWeather` | WeatherKit, on the phone | **No** |
-| `nil` | Dark Sky, or saved before the source was recorded | Yes |
+| `nil` | Dark Sky, or saved by an app that didn't record the source | Yes |
 
 The JSON's provider key (`kGCWeatherProvider...`) is only the *format*. The source is the `source` field, read
 inside `visualCrossing` or next to it, in any case and with or without separators. No field means Visual
-Crossing, so the app works with a server from before or after issue 80. An unknown name credits nobody and logs a
-warning. Older rows in the phone's database: `weatherType` 1 is only ever written by the Visual Crossing parser.
+Crossing, so the app works with a server from before or after issue 80. An unknown name is saved as
+it is, credits nobody and logs a warning.
+
+Rows without a source in the phone's database: `weatherType` 1 is the format, so it can also be Open-Meteo's,
+saved by an older app. Only those from before 20 December 2026, when the server had nothing else, are credited to
+Visual Crossing.
 
 The Dark Sky parser stays until a count on production confirms no `weather` row needs it.
 

@@ -97,8 +97,8 @@ class GCTestWeatherFallback: XCTestCase {
     }
 
     /// The JSON of the server (`json.php`), in the only format it stores.
-    func serverWeather(source: Any? = nil, inProvider: Bool = true) -> [String: Any] {
-        let values: [String: Any] = ["datetime": 1_682_928_000_000 as NSNumber, "temp": 11.5, "wspd": 9.0,
+    func serverWeather(source: Any? = nil, inProvider: Bool = true, at seconds: Double = 1_682_928_000) -> [String: Any] {
+        let values: [String: Any] = ["datetime": seconds * 1000, "temp": 11.5, "wspd": 9.0,
                                      "wdir": 180.0, "humidity": 70.0, "conditions": "Rain"]
         var provider: [String: Any] = ["location": ["values": [values]]]
         var rv: [String: Any] = [:]
@@ -287,7 +287,7 @@ class GCTestWeatherFallback: XCTestCase {
                                         ("openMeteo", kGCWeatherSourceOpenMeteo),
                                         ("open-meteo", kGCWeatherSourceOpenMeteo),
                                         (NSNull(), kGCWeatherSourceVisualCrossing),
-                                        ("someone new", nil)]
+                                        ("someone new", "someone new")]
         for (source, expected) in cases {
             for inProvider in [true, false] {
                 let weather: GCWeather = try XCTUnwrap(GCWeather(data: serverWeather(source: source, inProvider: inProvider)))
@@ -300,12 +300,15 @@ class GCTestWeatherFallback: XCTestCase {
     }
 
     func testSourceIsSavedAndInferredForOlderRows() throws {
-        for (id, source) in [("a", nil), ("b", "openMeteo")] as [(String, String?)] {
-            let weather: GCWeather = try XCTUnwrap(GCWeather(data: serverWeather(source: source)))
+        let recent = date("2027-01-10T08:00:00Z").timeIntervalSince1970
+        let rows: [(String, String?, Double)] = [("a", nil, 1_682_928_000), ("b", "openMeteo", recent),
+                                                 ("c", "someone new", 1_682_928_000), ("d", nil, recent)]
+        for (id, source, seconds) in rows {
+            let weather: GCWeather = try XCTUnwrap(GCWeather(data: serverWeather(source: source, at: seconds)))
             weather.save(toDb: db, forActivityId: id)
         }
         // As saved before the column was added
-        XCTAssertTrue(db.executeUpdate("UPDATE gc_activities_weather_detail SET weatherSource = NULL WHERE activityId = 'a'", withArgumentsIn: []))
+        XCTAssertTrue(db.executeUpdate("UPDATE gc_activities_weather_detail SET weatherSource = NULL WHERE activityId IN ('a', 'd')", withArgumentsIn: []))
         var found: [String: String] = [:]
         let res = try XCTUnwrap(db.executeQuery("SELECT * FROM gc_activities_weather_detail", withArgumentsIn: []))
         while res.next() {
@@ -313,7 +316,9 @@ class GCTestWeatherFallback: XCTestCase {
             found[res.string(forColumn: "activityId") ?? ""] = weather.source
         }
         res.close()
-        XCTAssertEqual(found, ["a": kGCWeatherSourceVisualCrossing, "b": kGCWeatherSourceOpenMeteo])
+        // d: an older app saved it when the server already had Open-Meteo, so it can't be told
+        XCTAssertEqual(found, ["a": kGCWeatherSourceVisualCrossing, "b": kGCWeatherSourceOpenMeteo, "c": "someone new"])
+        XCTAssertNil(WeatherCredit.credit(forSource: found["c"]), "a source this version doesn't know credits nobody")
     }
 
     func testExistingDatabaseGetsTheNewColumn() throws {
