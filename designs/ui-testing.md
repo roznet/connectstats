@@ -79,7 +79,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   `gc_laps`, `gc_track_extra`, `gc_sets` `Time`. Add a column there if the fixture ever stores another
   date (weather, health).
 - `CS_HEALTH=<file>` adds invented Garmin nights (`ConnectStatsUITests/fixtures/health/nights.json`, the shape of the
-  server's `health_days`), moved so that the last is today's. Only the tests that need them ask, so the
+  server's `health_days`), moved so that the last is today's, with the curves of that last day. Only the tests that need them ask, so the
   App Store screenshots don't change.
 - Gated while active: `handleAppRating`, the App Store review prompt
   (`startSuccessfulSwift`), `requireLogin`, background sync, push registration, remote
@@ -91,7 +91,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
 
 ## Journeys
 
-- Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `nightRow-<id>`, `sportChip-<type>`, `weekSummaryCard`,
+- Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `nightRow-<id>`, `sportChip-<type>`, `healthDayScreen`, `dayPrevious|dayNext`, `weekSummaryCard`,
   `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `trackGraph`, `fullMap`,
   `statsScreen`, `calendarScreen`, `settingsScreen`, and `tab.activities|details|calendar|stats|settings`
   on the iPhone tab items and on the iPad list's bar buttons (same ids, one helper).

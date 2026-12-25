@@ -43,7 +43,7 @@ struct NightRowModel: Equatable, Sendable {
     let subtitle: String
     /// Share of each stage in the night, in the order of the bar. Empty without stages
     let stages: [(stage: Stage, share: Double)]
-    /// The watch hasn't sent last night yet
+    /// There is no night to show: the watch hasn't sent it yet, or didn't record it
     let isPending: Bool
     let accessibilityLabel: String
 
@@ -100,7 +100,7 @@ enum NightPlacement {
     }
 }
 
-struct NightRowStrings {
+struct HealthStrings {
     let today: String
     let yesterday: String
     private let bundle: Bundle
@@ -139,13 +139,13 @@ struct NightRowStrings {
 /// nights cost the list nothing but their place.
 final class NightRowBuilder {
     private let locale: Locale
-    private let strings: NightRowStrings
+    private let strings: HealthStrings
     private let today: String
     private let yesterday: String?
 
     init(locale: Locale, calendar: Calendar, now: Date) {
         self.locale = locale
-        strings = NightRowStrings(locale: locale)
+        strings = HealthStrings(locale: locale)
         today = GarminHealthDate.string(now, in: calendar.timeZone)
         yesterday = GarminHealthDate.adding(-1, to: today)
     }
@@ -153,9 +153,10 @@ final class NightRowBuilder {
     func row(for day: GarminHealthDay) -> NightRowModel {
         let id = NightPlacement.id(day)
         guard let sleep = day.sleep, let wake = day.sleepEnd else {
-            let title = strings.text("ui.night.notsynced")
+            // Only the calendar shows a day without a night: the list has no place for one
+            let title = strings.text(day.night == .notSynced ? "ui.night.notsynced" : "ui.night.none")
             return NightRowModel(id: id, title: title, score: nil, hrv: nil, restingHR: nil, subtitle: dayText(day.date),
-                                 stages: [], isPending: true, accessibilityLabel: title)
+                                 stages: [], isPending: true, accessibilityLabel: "\(dayText(day.date)): \(title)")
         }
         let quality = day.sleepQuality.map(strings.quality)
         let score = day.sleepScore.map(whole)

@@ -29,6 +29,8 @@ import RZUtils
 /// What the calendar screen asks its host to do.
 struct CalendarActions {
     var openActivity: (String) -> Void = { _ in }
+    /// Garmin's health data of a date
+    var openDay: (String) -> Void = { _ in }
     /// The activity list on the week or month of a stats card.
     var filterList: (CalendarStatsRow.Kind, Date) -> Void = { _, _ in }
 }
@@ -108,6 +110,13 @@ struct CalendarScreen: View {
     // MARK: - Activities
 
     @ViewBuilder private var activities: some View {
+        if let night = store.night {
+            Button { actions.openDay(night.date) } label: { NightRowView(row: night.row) }
+                .buttonStyle(.plain)
+                .listRowInsets(rowInsets)
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+        }
         if store.dayRows.isEmpty {
             Text(L10n.string("ui.calendar.day.empty"))
                 .font(Theme.Font.summaryEmpty)

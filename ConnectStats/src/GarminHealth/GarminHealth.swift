@@ -35,7 +35,8 @@ enum GarminHealthError: Error, Equatable {
 }
 
 /// The app's side of the health endpoints, for one login with a `server_token`.
-/// An answer is never logged nor written to a debug file: it is health data.
+/// An answer is never logged nor written to a debug file: it is health data. It is only kept in
+/// `GarminHealthDatabase`.
 struct GarminHealthClient {
     let access: ClaudeAccessClient
 
@@ -44,6 +45,16 @@ struct GarminHealthClient {
             throw GarminHealthError.unavailable
         }
         return page
+    }
+
+    /// The curves of a day, and the answer they come from, to keep
+    func day(_ date: String) async throws -> (detail: GarminHealthDetail, answer: String) {
+        let answer = try await get("health_day", fields: [("date", date)])
+        guard let detail = GarminHealthDetail(answer: answer), detail.day.date == date,
+              let data = try? JSONSerialization.data(withJSONObject: answer) else {
+            throw GarminHealthError.unavailable
+        }
+        return (detail, String(decoding: data, as: UTF8.self))
     }
 
     private func get(_ endpoint: String, fields: [(String, String)]) async throws -> [String: Any] {
@@ -201,6 +212,39 @@ final class GarminHealth: NSObject {
         }
         // Also after a failure: the pages before it are stored
         await reload(login)
+    }
+
+    // MARK: - One day
+
+    /// Whose data is shown now. A screen that stays open compares it: `hasSameData(as:)`
+    var currentLogin: Login { login() }
+
+    /// The curves kept for a day, also offline
+    func keptDetail(_ date: String) async -> GarminHealthDetail? {
+        let login = self.login()
+        let detail = await perform("read of a day") { try GarminHealthDatabase(path: login.path).detail(date, userId: login.userId) }
+        return login.hasSameData(as: self.login()) ? detail ?? nil : nil
+    }
+
+    /// The curves of a day from the server. `nil` when they can't be had now
+    func fetchDetail(_ date: String) async -> GarminHealthDetail? {
+        let login = self.login()
+        guard login.userId != 0, login.tokenId != 0, let client = client(login) else { return nil }
+        do {
+            let (detail, answer) = try await client.day(date)
+            guard login == self.login() else { return nil }
+            _ = await perform("save of a day") {
+                try GarminHealthDatabase(path: login.path).store(detail: answer, date: date, userId: login.userId)
+            }
+            return detail
+        } catch GarminHealthError.off {
+            if login == self.login() {
+                await delete(login)
+            }
+        } catch {
+            RZSLog.warning("Garmin health day failed: \(error)")
+        }
+        return nil
     }
 
     /// Delete the health data on the phone: it was turned off

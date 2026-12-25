@@ -47,6 +47,16 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertTrue(night.waitForExistence(timeout: Self.uiTimeout), "nights should show between the activities")
         attachScreenshot(app, "night-rows")
 
+        night.tap()
+        waitFor(app, "healthDayScreen", "a night should open its day")
+        waitFor(app, "dayBodyBattery", "today has its curves")
+        attachScreenshot(app, "day")
+        element(app, "dayPrevious").tap()
+        waitFor(app, "dayCurvesUnavailable", "the day before has its numbers, and says why there are no curves")
+        attachScreenshot(app, "day-without-curves")
+        goBack(app)
+        waitForList(app)
+
         let chip = element(app, "sportChip-running")
         XCTAssertTrue(chip.waitForExistence(timeout: Self.uiTimeout), "the running chip")
         chip.tap()

@@ -330,6 +330,7 @@ phone's backup (the server sends it again).
 |---|---|
 | `gc_garmin_health_days` | `date` (`YYYY-MM-DD`, primary key, the day of waking up), `night`, `day_complete`, `sleep_quality`, then a `REAL` column per entry of `GarminHealthDay.numbers`, named as in the server's answer. NULL is "not measured", never 0 |
 | `gc_garmin_health_info` | `key`, `value`: `user` (whose days these are), `cursor`, `data_since`, `watch_synced_until` |
+| `gc_garmin_health_detail` | `date`, `answer`: the JSON of `health_day` for the last 60 days opened (`GarminHealthDatabase.keptDetails`), for reading them offline. Deleted when the day changes in a sync |
 
 - Days, cursor and user are written in one transaction, so they can't disagree.
 - Read with another user than `user`, it is empty; when another user logs in, it is deleted or replaced.

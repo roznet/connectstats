@@ -66,8 +66,11 @@ struct NightRowView: View {
             }
         }
         .padding(.horizontal, Theme.Spacing.m)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.accessibilityLabel)
+        .accessibilityHint(L10n.string("ui.night.hint"))
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("nightRow-\(row.id)")
     }
 

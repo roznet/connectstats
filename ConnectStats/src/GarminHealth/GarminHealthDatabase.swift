@@ -79,7 +79,30 @@ struct GarminHealthDatabase {
         }
     }
 
+    /// The answer of `health_day` kept for a date
+    func detail(_ date: String, userId: Int) throws -> GarminHealthDetail? {
+        try read(userId: userId) { db -> GarminHealthDetail? in
+            let res = try db.executeQuery("SELECT answer FROM gc_garmin_health_detail WHERE date = ?", values: [date])
+            defer { res.close() }
+            guard res.next(), let text = res.string(forColumnIndex: 0),
+                  let answer = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] else { return nil }
+            return GarminHealthDetail(answer: answer)
+        } ?? nil
+    }
+
     // MARK: - Writing
+
+    /// The last opened days are kept, for reading them offline
+    static let keptDetails = 60
+
+    /// Kept only beside the days of the same user.
+    func store(detail answer: String, date: String, userId: Int) throws {
+        _ = try read(userId: userId) { db in
+            try db.executeUpdate("INSERT OR REPLACE INTO gc_garmin_health_detail (date, answer) VALUES (?,?)", values: [date, answer])
+            try db.executeUpdate("DELETE FROM gc_garmin_health_detail WHERE rowid NOT IN (SELECT rowid FROM gc_garmin_health_detail ORDER BY rowid DESC LIMIT ?)",
+                                 values: [Self.keptDetails])
+        }
+    }
 
     /// Store a page and its cursor, or nothing at all.
     func store(_ page: GarminHealthPage, userId: Int) throws {
@@ -92,9 +115,12 @@ struct GarminHealthDatabase {
                 } else {
                     try db.executeUpdate("DELETE FROM gc_garmin_health_days", values: nil)
                     try db.executeUpdate("DELETE FROM gc_garmin_health_info", values: nil)
+                    try db.executeUpdate("DELETE FROM gc_garmin_health_detail", values: nil)
                 }
                 for day in page.days {
                     try Self.insert(day, db: db)
+                    // The curves changed with it
+                    try db.executeUpdate("DELETE FROM gc_garmin_health_detail WHERE date = ?", values: [day.date])
                 }
                 for state in page.recent {
                     try db.executeUpdate("INSERT OR IGNORE INTO gc_garmin_health_days (date) VALUES (?)", values: [state.date])
@@ -166,6 +192,10 @@ struct GarminHealthDatabase {
     private static func ensureStructure(_ db: FMDatabase) throws {
         if !db.tableExists("gc_garmin_health_info") {
             try db.executeUpdate("CREATE TABLE gc_garmin_health_info (key TEXT PRIMARY KEY, value TEXT)", values: nil)
+        }
+        if !db.tableExists("gc_garmin_health_detail") {
+            // AUTOINCREMENT: the ids are the order of opening, whatever was deleted
+            try db.executeUpdate("CREATE TABLE gc_garmin_health_detail (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT UNIQUE, answer TEXT)", values: nil)
         }
         if !db.tableExists("gc_garmin_health_days") {
             let columns = GarminHealthDay.numbers.map { "\($0.name) REAL" }.joined(separator: ", ")

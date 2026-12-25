@@ -48,6 +48,8 @@ final class CalendarStore {
     private(set) var markersGeneration = 0
     private(set) var dayRows: [ActivityRowModel] = []
     private(set) var stats: [CalendarStatsRow] = []
+    /// The night of the selected day, when Garmin has anything for that day. Opens its Day screen.
+    private(set) var night: (date: String, row: NightRowModel)?
     private(set) var compareId: String?
     var segment: Segment {
         didSet {
@@ -62,8 +64,11 @@ final class CalendarStore {
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
 
-    init(organizer: GCActivitiesOrganizer, now: Date = Date()) {
+    @ObservationIgnored private let health: () -> [GarminHealthDay]
+
+    init(organizer: GCActivitiesOrganizer, now: Date = Date(), health: @escaping () -> [GarminHealthDay] = { [] }) {
         self.organizer = organizer
+        self.health = health
         let day = organizer.currentActivity()?.date ?? now
         self.visibleMonth = day
         self.selectedDay = day
@@ -89,7 +94,7 @@ final class CalendarStore {
                 for await change in changes {
                     guard let self else { return }
                     switch change {
-                    case .activitiesChanged, .settingsChanged, .activityUpdated:
+                    case .activitiesChanged, .settingsChanged, .activityUpdated, .healthChanged:
                         self.rebuild()
                     default:
                         break
@@ -185,6 +190,7 @@ final class CalendarStore {
         generation += 1
         let gen = generation
         compareId = organizer.compareActivity()?.activityId
+        night = readNight()
         let request = Request(activities: organizer.activities, typeKey: typeKey, month: visibleMonth,
                               day: selectedDay, comparison: comparison, calendar: calendar,
                               system: GCUnit.getGlobalSystem(), locale: .autoupdatingCurrent, now: Date())
@@ -194,6 +200,14 @@ final class CalendarStore {
                 self?.publish(built, generation: gen)
             }
         }
+    }
+
+    /// Not while a sport is chosen: a night is none.
+    private func readNight() -> (date: String, row: NightRowModel)? {
+        guard typeKey == GC_TYPE_ALL else { return nil }
+        let date = GarminHealthDate.string(selectedDay, in: calendar.timeZone)
+        guard let day = health().first(where: { $0.date == date }), day.hasData || day.night == .notSynced else { return nil }
+        return (date, NightRowBuilder(locale: .autoupdatingCurrent, calendar: calendar, now: Date()).row(for: day))
     }
 
     /// Worker. `nonisolated static` so tests can call it.
