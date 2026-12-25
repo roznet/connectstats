@@ -182,7 +182,8 @@ final class NightRowBuilder {
                              accessibilityLabel: spoken.joined(separator: ", "))
     }
 
-    /// The stages that are known and not empty. One alone says nothing: no bar
+    /// The stages that are known and not empty. One alone says nothing: no bar.
+    /// The bar is the whole night, time awake included; the duration beside it is Garmin's, without it.
     static func stages(_ day: GarminHealthDay) -> [(stage: NightRowModel.Stage, share: Double)] {
         let known: [(NightRowModel.Stage, Double)] = [(.deep, day.deep), (.light, day.light), (.rem, day.rem), (.awake, day.awake)]
             .compactMap { stage, seconds in seconds.flatMap { $0 > 0 ? (stage, $0) : nil } }

@@ -297,6 +297,17 @@ class GCTestGarminHealth: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: path))
     }
 
+    func testDeletedProfileLeavesNoFile() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("health_\(UUID().uuidString).db").path
+        for file in [path, path + "-journal"] {
+            XCTAssertTrue(FileManager.default.createFile(atPath: file, contents: Data()))
+        }
+        GCGarminHealth.deleteFile(at: path)
+        for file in [path, path + "-journal"] {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: file))
+        }
+    }
+
     func testEachProfileHasItsOwnFile() throws {
         let profiles = try XCTUnwrap(GCAppProfiles.singleProfile(withValues: [:]))
         let path = try XCTUnwrap(profiles.currentHealthDatabasePath())
