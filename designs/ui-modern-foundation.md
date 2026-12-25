@@ -249,7 +249,7 @@ the legacy engine, and health is no sport.
   HRV and resting HR are dots with the 7-day average (`GarminHealthAverage`).
 - **A missing night is a gap**, never 0, and is counted in the caption. Not counted as missing: the nights before the first one, and
   last night when it isn't synced yet.
-- The 7-day line needs 3 values, else it only follows the dots. The number on top is the average up to today, with how many
+- The 7-day average needs 3 values, on the line and for the number on top, else there are only the dots. That number is the average up to today, with how many
   nights it has.
 - With little history the axis starts at the first day, with at least 14 days.
 - Weight is Apple Health's latest, as in the activity detail.

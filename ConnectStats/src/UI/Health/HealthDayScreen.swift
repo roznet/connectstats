@@ -274,13 +274,14 @@ private struct BodyBatteryCard: View {
             if let wake = battery.wake {
                 PointMark(x: .value("time", wake.time), y: .value("Body Battery", wake.value))
                     .foregroundStyle(Theme.Color.accentInk)
-                    .annotation(position: wake.value > 80 ? .bottomTrailing : .topTrailing) {
+                    .annotation(position: .topTrailing) {
                         Text(wake.label).font(Theme.Font.pill).foregroundStyle(Theme.Color.textPrimary)
                     }
             }
         }
         .chartXScale(domain: battery.start...battery.end)
-        .chartYScale(domain: 0...100)
+        // Room above 100 for the label of a full battery: below, it is on the line
+        .chartYScale(domain: 0...118)
         .chartXAxis {
             AxisMarks(values: battery.ticks.map(\.time)) { value in
                 AxisGridLine()

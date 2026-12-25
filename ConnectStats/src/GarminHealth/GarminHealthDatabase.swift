@@ -161,7 +161,7 @@ struct GarminHealthDatabase {
     private static func insert(_ day: GarminHealthDay, db: FMDatabase) throws {
         let names = ["date", "night", "day_complete", "sleep_quality"] + GarminHealthDay.numbers.map(\.name)
         let values: [Any] = [day.date, day.night?.rawValue ?? NSNull(), day.isComplete, day.sleepQuality ?? NSNull()]
-            + GarminHealthDay.numbers.map { day[keyPath: $0.path] ?? NSNull() }
+            + GarminHealthDay.numbers.map { number -> Any in day[keyPath: number.path].map { $0 as Any } ?? NSNull() }
         // The names are the constants above, never from an answer
         let marks = names.map { _ in "?" }.joined(separator: ",")
         try db.executeUpdate("INSERT OR REPLACE INTO gc_garmin_health_days (\(names.joined(separator: ","))) VALUES (\(marks))",

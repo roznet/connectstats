@@ -945,7 +945,7 @@
 "ui.healthstats.hrv.caption" = "7-day average, nights: %d. Dots are nights";
 "ui.healthstats.restinghr" = "Resting heart rate";
 "ui.healthstats.restinghr.caption" = "7-day average, days: %d. Dots are days";
-"ui.healthstats.none7" = "No value in the last 7 days";
+"ui.healthstats.none7" = "Fewer than 3 values in the last 7 days";
 "ui.healthstats.weight.caption" = "Latest, from Apple Health, %@";
 "ui.healthstats.empty" = "Nothing in this period";
 "ui.settings.profiles.count" = "%ld profiles";

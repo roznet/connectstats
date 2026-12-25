@@ -600,7 +600,14 @@ class GCTestGarminHealth: XCTestCase {
         let model = stats(history(30).filter { $0.date < "2026-12-11" })
         let hrv = try XCTUnwrap(model.trends.first)
         XCTAssertNil(hrv.headline)
-        XCTAssertEqual(hrv.caption, "No value in the last 7 days")
+        XCTAssertEqual(hrv.caption, "Fewer than 3 values in the last 7 days")
+
+        // One or two nights aren't an average on top either, three are
+        let two = try XCTUnwrap(stats(history(30).filter { $0.date < "2026-12-11" || $0.date > "2026-12-16" }).trends.first)
+        XCTAssertNil(two.headline)
+        XCTAssertEqual(two.caption, "Fewer than 3 values in the last 7 days")
+        let three = try XCTUnwrap(stats(history(30).filter { $0.date < "2026-12-11" || $0.date > "2026-12-15" }).trends.first)
+        XCTAssertEqual(three.headline, "50 ms")
     }
 
     // MARK: - Calendar

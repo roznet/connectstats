@@ -84,7 +84,7 @@ struct HealthStatsModel {
         enum Kind: String { case hrv, restingHR }
         let kind: Kind
         let title: String
-        /// The 7-day average up to today. nil without a value in these days
+        /// The 7-day average up to today. nil with too few values in these days, as for the line
         let headline: String?
         let caption: String
         let dots: [Dot]
@@ -109,7 +109,7 @@ struct HealthStatsBuilder {
 
     /// With little history the axis starts at the first day there is, but shows at least this many
     static let fewestDays = 14
-    /// The 7-day line is only drawn where it averages this many values: below, it is the dots
+    /// The 7-day average, line and headline, needs this many values: below, there are only the dots
     static let fewestForLine = 3
 
     func model(days: [GarminHealthDay], range: HealthStatsModel.Range) -> HealthStatsModel {
@@ -188,7 +188,7 @@ struct HealthStatsBuilder {
             line.append(.init(id: index, piece: piece, value: value))
         }
 
-        let last = dates.last.map(average)
+        let last = dates.last.map(average).flatMap { $0.count >= Self.fewestForLine ? $0 : nil }
         let headline = last?.value.map { "\(Int($0.rounded())) \(unit)" }
         let name = kind == .hrv ? "hrv" : "restinghr"
         let caption = headline == nil ? strings.text("ui.healthstats.none7")

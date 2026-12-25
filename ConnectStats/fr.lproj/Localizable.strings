@@ -945,7 +945,7 @@
 "ui.healthstats.hrv.caption" = "Moyenne sur 7 jours, nuits : %d. Un point par nuit";
 "ui.healthstats.restinghr" = "Fréquence cardiaque au repos";
 "ui.healthstats.restinghr.caption" = "Moyenne sur 7 jours, jours : %d. Un point par jour";
-"ui.healthstats.none7" = "Aucune valeur ces 7 derniers jours";
+"ui.healthstats.none7" = "Moins de 3 valeurs ces 7 derniers jours";
 "ui.healthstats.weight.caption" = "Dernier, dans Apple Santé, %@";
 "ui.healthstats.empty" = "Rien pour cette période";
 "ui.settings.profiles.count" = "%ld profils";
