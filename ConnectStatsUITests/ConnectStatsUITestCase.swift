@@ -41,6 +41,9 @@ class ConnectStatsUITestCase: XCTestCase {
         .deletingLastPathComponent()
         .appendingPathComponent("fixtures/showcase", isDirectory: true)
 
+    /// Invented Garmin nights, for the tests that ask for them (`CS_HEALTH`).
+    static let healthFixture = fixture.deletingLastPathComponent().appendingPathComponent("health/nights.json")
+
     /// How long to wait for something that should appear. `waitForExistence` returns as soon
     /// as it exists, so a long value only costs a test that was going to fail anyway.
     static let uiTimeout: TimeInterval = 20

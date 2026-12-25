@@ -102,6 +102,7 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   | sport run, bike, swim, hike | `006DBE`, `D30000`, `8C6500`, `886532` | `98D3FF`, `FFA0A0`, `FFD466`, `C8A26A` |
   | sport fitness, ski back, ski down, other | `BA11B7`, `007683`, `636D74`, `596173` | `F169EF`, `00C9DF`, `BDC3C7`, `8E95A9` |
   | chart 1, 2, 3 | `2B59D1`, `00808F`, `C9471A` | `5B8CFF`, `38D9F5`, `FF8A5B` |
+  | sleep deep, light (REM = chart 2, awake = chart 3) | `2443A8`, `4F78E0` | `3D63D6`, `7FA6FF` |
 
 - `Theme.contrastPairs` lists every fg/bg pair the UI uses; `testThemeContrast` checks
   each in both appearances (4.5:1 text, 3:1 graphics). **Add a pair when a view starts
@@ -158,7 +159,8 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 
 - `ModelObserver` attaches to the parents it is given (typed `RZParentObject` so tests can
   use a bare one) and observes `kNotifyOrganizerLoadComplete`, `...ListChanged`,
-  `...Reset` → `.activitiesChanged`, `kNotifySettingsChange` → `.settingsChanged`.
+  `...Reset` → `.activitiesChanged`, `kNotifySettingsChange` → `.settingsChanged`,
+  `GarminHealth.didChange` → `.healthChanged`.
   Organizer `notifyForString:` with an activity id → `.activityUpdated(id)`; note the
   organizer also sends the id when an activity is **added**, after it is already in
   `activities`, so "found in the organizer" does not mean "known". Two guards: a new
@@ -203,6 +205,24 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   created: `GCAppActionDelegate` callers use it directly. `beginRefreshing`, `login`,
   `logout` and `focusOnListWithFilter` reach the modern list too (`modernActivityList`).
 - iPad: `GCSplitViewController` does the same for its two columns (see "iPad" below).
+
+## Night rows (issue #188)
+
+Garmin's nights as slim rows between the activities, iPhone only (`ViewModels/NightRow.swift`,
+`Components/NightRowView.swift`). Data: `GarminHealth.shared.days`, see `service-integrations.md`.
+
+- **A night is not an activity.** `ActivityListStore.ids` stays activities only (filters, stats, calendar, chips,
+  compare, empty state); `items` is what the list shows, with ids `night-<date>`. Hence no swipe action, preview,
+  comparison or total can meet one.
+- **Placed by the moment of waking up**, so a clock change or a flight can't misplace one; shown with the
+  clock of the night (`sleep_utc_offset_s`). Nights older than the last activity have no row, else the list would end
+  with nights alone.
+- Hidden while a search, a chip or the quick filter narrows the list, and with the setting "Nights in the list"
+  (`CONFIG_LIST_NIGHT_ROWS`, only offered when there are health days).
+- A night without data has no row. Only last night, not synced yet, has a quiet one, from 4 in the morning.
+- Score and word are Garmin's and are said to be by VoiceOver. No good or bad colour on HRV or resting HR.
+- A row is built when its cell shows (`nightRow(_:)`): the list build only places them, in the 50 ms budget.
+- An Apple Health day row of the same date stays as it was: the night row has no steps, nothing is counted twice.
 
 ## Search, chips, quick filter (issue #121)
 
@@ -287,7 +307,7 @@ reshaping a screen, see `ui-testing.md`.
 
 ## Performance
 
-`GCTestModernUIPerformance`: 10k invented activities, build + index off main must be
+`GCTestModernUIPerformance`: 10k invented activities and a night a day, build + index off main must be
 < 50 ms, the main-thread snapshot of 10k ids < 8 ms. Budgets apply to optimized builds;
 an -Onone test run asserts 10x and prints the time.
 

@@ -41,6 +41,8 @@ enum ModelChange: Hashable, Sendable {
     case webError
     /// The derived organizer (best rolling, history) finished a step.
     case derivedChanged
+    /// Garmin's health days changed (`GarminHealth.didChange`).
+    case healthChanged
 }
 
 /// Bridges the Obj-C model's change callbacks to Swift concurrency
@@ -106,6 +108,7 @@ final class ModelObserver: NSObject, RZChildObject {
         observe(kNotifySettingsChange) { .settingsChanged }
         // A `near me` search depends on the current location: re-run it when one arrives.
         observe(kNotifyLocationRequestComplete) { .activitiesChanged }
+        observe(GarminHealth.didChange.rawValue) { .healthChanged }
     }
 
     deinit {

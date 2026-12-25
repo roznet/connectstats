@@ -37,6 +37,23 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertGreaterThan(elements(app, prefix: "activityCard-").count, 3, "several activities should be listed")
     }
 
+    /// Garmin nights between the activities, on iPhone. Hidden while a chip narrows the list.
+    @MainActor
+    func testNightRows() throws {
+        try XCTSkipIf(isPad, "the night rows are on iPhone only for now")
+        let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
+        waitForList(app)
+        let night = elements(app, prefix: "nightRow-").firstMatch
+        XCTAssertTrue(night.waitForExistence(timeout: Self.uiTimeout), "nights should show between the activities")
+        attachScreenshot(app, "night-rows")
+
+        let chip = element(app, "sportChip-running")
+        XCTAssertTrue(chip.waitForExistence(timeout: Self.uiTimeout), "the running chip")
+        chip.tap()
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: night)
+        wait(for: [gone], timeout: Self.uiTimeout)
+    }
+
     @MainActor
     func testDetailMapGraphAndLaps() {
         let app = launchFixtureApp()

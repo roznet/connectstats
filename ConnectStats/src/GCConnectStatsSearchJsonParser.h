@@ -49,6 +49,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The answer says `"backfill": "needs_permission"`
 @property (nonatomic,assign) BOOL historyPermissionNeeded;
+/// `health` of the answer (`GCGarminHealth`), nil when it has none
+@property (nonatomic,retain,nullable) NSString * healthStatus;
 
 -(instancetype)initWithData:(NSData*)theData;
 

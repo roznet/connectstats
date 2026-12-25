@@ -147,6 +147,12 @@ NSInteger kServiceNoAnchor = 0;
 -(NSString*)currentTennisDatabasePath{
     return [@"tennis_" stringByAppendingString:[self stringForKey:PROFILE_DBPATH]];
 }
+-(NSString*)currentHealthDatabasePath{
+    return [GCAppProfiles healthDatabasePathFor:[self stringForKey:PROFILE_DBPATH]];
+}
++(NSString*)healthDatabasePathFor:(NSString*)dbpath{
+    return [@"health_" stringByAppendingString:dbpath];
+}
 -(NSString*)currentDerivedDatabasePath{
     return [NSString stringWithFormat:@"derived_%@.db", [self stringForKey:PROFILE_NAME]];
 }
@@ -345,6 +351,7 @@ NSInteger kServiceNoAnchor = 0;
             [self addOrSelectProfile:@"Default"];
         }
         [RZFileOrganizer removeEditableFile:dbname];
+        [RZFileOrganizer removeEditableFile:[GCAppProfiles healthDatabasePathFor:dbname]];
         [self notify];
     }
 

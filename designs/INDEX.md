@@ -14,13 +14,13 @@ Key exports: `GCActivity`, `GCField`, `GCTrackPoint`, `GCLap`, `GCActivitySummar
 → Full doc: data-model.md
 
 ### service-integrations
-Garmin, Strava, HealthKit, and ConnectStats Server sync. Auth flows, request handling, multi-service duplicate merging, and error recovery. Connect Claude, *AI Assistants* in the app (pairing, connections) and what a logout tells the server.
-Key exports: `GCWebConnect`, `GCGarminReqBase`, `GCConnectStatsRequest`, `ClaudeAccessClient`, `GCClaudeLogout`, `ConnectClaudeStore`
+Garmin, Strava, HealthKit, and ConnectStats Server sync. Auth flows, request handling, multi-service duplicate merging, and error recovery. Connect Claude, *AI Assistants* in the app (pairing, connections) and what a logout tells the server. Garmin health: how sleep and HRV are synced and kept apart.
+Key exports: `GCWebConnect`, `GCGarminReqBase`, `GCConnectStatsRequest`, `ClaudeAccessClient`, `GCClaudeLogout`, `ConnectClaudeStore`, `GarminHealth`, `GarminHealthDay`, `GarminHealthAverage`
 → Full doc: service-integrations.md
 
 ### database-schema
 SQLite persistence layer and migrations. How activities, tracks, and health data are stored.
-Key exports: `GCDerivedOrganizer`, `FMDatabase`
+Key exports: `GCDerivedOrganizer`, `FMDatabase`, `GarminHealthDatabase`
 → Full doc: database-schema.md
 
 ### weather
@@ -48,7 +48,7 @@ Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
 → Full doc: ui-modernization.md
 
 ### ui-modern-foundation
-What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the modern UI switch, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, snapshot tests), the modern activity detail with the map provider and full map, the track graph, lap and swim lap screen on `ChartSpec`, the iPad two-column split (modern list, detail, calendar, stats and settings), the iPhone stats screen (dashboard, control bar, Fields, Calendar), and the iPhone calendar and settings (all sub-screens). Decisions and gotchas.
+What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the modern UI switch, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, night rows, snapshot tests), the modern activity detail with the map provider and full map, the track graph, lap and swim lap screen on `ChartSpec`, the iPad two-column split (modern list, detail, calendar, stats and settings), the iPhone stats screen (dashboard, control bar, Fields, Calendar), and the iPhone calendar and settings (all sub-screens). Decisions and gotchas.
 Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`, `StrengthSession`, `StrengthBuilder`, `StatsControls`, `StatsSource`, `StatsDashboardBuilder`, `StatsStore`, `DayMarkersBuilder`, `CalendarStore`, `SettingsModel`, `ServicesModel`
 → Full doc: ui-modern-foundation.md
 

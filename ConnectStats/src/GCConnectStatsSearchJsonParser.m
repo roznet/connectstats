@@ -67,6 +67,8 @@
             }
             self.activities = found;
             self.historyPermissionNeeded = [GCConnectStatsSearchJsonParser historyPermissionNeededInAnswer:json];
+            id health = json[@"health"];
+            self.healthStatus = [health isKindOfClass:[NSString class]] ? health : nil;
 
             NSDictionary * paging = json[@"paging"];
             if( [paging isKindOfClass:[NSDictionary class]] ){
@@ -106,6 +108,7 @@
 -(void)dealloc{
     [_activities release];
     [_maxActivityId release];
+    [_healthStatus release];
     [super dealloc];
 }
 

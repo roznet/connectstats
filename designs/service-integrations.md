@@ -334,6 +334,29 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
   as an alert would cover Garmin's page.
 - Not covered: deleting a profile that is still signed in, which never signed out either.
 
+### Garmin health
+
+`src/GarminHealth/`: `GarminHealthDay` (a day, a page, the averages), `GarminHealthDatabase`
+(`database-schema.md`), `GarminHealth` (`shared`: the days of the current login, and the sync). Contract:
+`designs/api-endpoints.md` in connectstats_server, "Garmin health".
+
+- **Start**: the `health` field of `validateuser` (every refresh) and of the background `search`, through
+  `GCGarminHealth`. `on` and `needs_permission` sync, `off` deletes the phone's data, absent or anything else
+  changes nothing. So nothing happens on a server without the feature.
+- **Beside `GCWebConnect`, not in it**: there a failure would show as a refresh error and hold up the
+  activities. A failure here is a line in the log; the next sync goes on from the stored cursor. The background
+  wake doesn't wait for it: a sync that is cut off has stored its whole pages or nothing.
+- `health_days` pages until `more` is false. 403 `health_off` deletes the phone's data (turned off on another
+  device). A 401 isn't a sign-out here: the activity sync finds that out.
+- **Never somebody else's data**: `days` compares the login (database path and user) at each read and is empty when it
+  changed. The login is checked again after each answer, before storing. Signed out: nothing is shown, the
+  file stays for the same user.
+- Needs a `server_token` login (OAuth 2.0), like *Connect Claude*. Health answers are never logged or saved to a file.
+- **7 and 28-day averages are computed here** (`GarminHealthAverage`), not sent: a correction of one day changes the
+  averages of 28. The definition and `ConnectStatsTests/health_cases/averages.json` are the server's
+  (`setup/health_cases/`), which computes them for Claude: change both or neither.
+- `GCHealthSleepBlock` and `GCHealthSleepMeasure` are dead code from an earlier attempt, not used here.
+
 ### Request Classes
 
 **GCConnectStatsRequestSearch** - Activity list with pagination:

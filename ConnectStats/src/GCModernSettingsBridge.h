@@ -57,6 +57,7 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
     gcModernSettingsToggleFilterBadValues,
     gcModernSettingsToggleFilterBadAccel,
     gcModernSettingsToggleFilterAdjustLap,
+    gcModernSettingsToggleNightRows,
 };
 
 /// The modern settings screen's access to the settings (`designs/ui-modernization.md` §5.5).

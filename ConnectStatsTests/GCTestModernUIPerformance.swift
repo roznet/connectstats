@@ -61,6 +61,17 @@ class GCTestModernUIPerformance: XCTestCase {
         return rv
     }()
 
+    /// Invented nights over the same ten years.
+    static let nights: [GarminHealthDay] = (0..<3_700).compactMap { i in
+        GarminHealthDate.adding(-i, to: "2026-11-30").map { date in
+            var day = GarminHealthDay(date: date)
+            day.night = .recorded
+            day.sleep = 25_000
+            day.sleepEnd = 1_796_018_400 - Double(i) * 86_400
+            return day
+        }
+    }
+
     var isOptimized: Bool { !_isDebugAssertConfiguration() }
 
     func best(of runs: Int, _ block: () -> Void) -> TimeInterval {
@@ -84,9 +95,11 @@ class GCTestModernUIPerformance: XCTestCase {
         let done = expectation(description: "off main build")
         DispatchQueue.global(qos: .userInitiated).async {
             XCTAssertFalse(Thread.isMainThread)
-            _ = ActivityListStore.build(activities, environment: environment) // warm up caches
+            // With a night a day: they have the same budget
+            let request = ActivityListStore.Request(nights: GCTestModernUIPerformance.nights)
+            _ = ActivityListStore.build(activities, environment: environment, request: request) // warm up caches
             result.elapsed = self.best(of: 5) {
-                result.built = ActivityListStore.build(activities, environment: environment).ids.count
+                result.built = ActivityListStore.build(activities, environment: environment, request: request).ids.count
             }
             done.fulfill()
         }

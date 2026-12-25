@@ -94,6 +94,7 @@ private struct SportChipView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(chip.title)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityIdentifier("sportChip-\(chip.typeKey ?? "all")")
     }
 }
 

@@ -63,16 +63,19 @@ final class SettingsStore {
 
     func start() {
         guard tokens.isEmpty else { return }
-        tokens.append(NotificationCenter.default.addObserver(forName: Notification.Name(kNotifySettingsChange),
-                                                             object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.reload() }
-        })
+        for name in [Notification.Name(kNotifySettingsChange), GarminHealth.didChange] {
+            tokens.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.reload() }
+            })
+        }
     }
 
     func reload() {
         let debugMode = GCModernSettingsBridge.isOn(.debugMode)
         sections = SettingsModel.sections(fullVersion: GCModernSettingsBridge.isFullVersion(),
-                                          testerBuild: ModernUI.isTesterBuild, debugMode: debugMode)
+                                          testerBuild: ModernUI.isTesterBuild, debugMode: debugMode,
+                                          healthData: UIDevice.current.userInterfaceIdiom == .phone
+                                              && !GarminHealth.shared.days.isEmpty)
         var toggles: [SettingsRow: Bool] = [:]
         var labels: [SettingsRow: [String]] = [:]
         var index: [SettingsRow: Int] = [:]

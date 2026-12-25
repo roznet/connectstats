@@ -50,7 +50,16 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
                                                        target: self, action: #selector(toggleQuickFilter))
 
     @objc convenience init() {
-        self.init(store: ActivityListStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web()))
+        self.init(store: ActivityListStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web(),
+                                          nights: ModernActivityListViewController.nights))
+    }
+
+    /// iPhone only for now, and unless the user hides them in the settings.
+    private static func nights() -> [GarminHealthDay] {
+        guard UIDevice.current.userInterfaceIdiom == .phone, GCModernSettingsBridge.isOn(.nightRows) else {
+            return []
+        }
+        return GarminHealth.shared.days
     }
 
     init(store: ActivityListStore) {
@@ -89,8 +98,21 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
             .margins(.vertical, 5)
             cell.backgroundConfiguration = .clear()
         }
+        let nightRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, String> { [weak self] cell, _, id in
+            guard let row = self?.store.nightRow(id) else {
+                cell.contentConfiguration = nil
+                return
+            }
+            cell.contentConfiguration = UIHostingConfiguration {
+                NightRowView(row: row)
+            }
+            .margins(.horizontal, 14)
+            .margins(.vertical, 7)
+            cell.backgroundConfiguration = .clear()
+        }
         dataSource = UICollectionViewDiffableDataSource<Int, String>(collectionView: collectionView) { collectionView, indexPath, id in
-            collectionView.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: id)
+            collectionView.dequeueConfiguredReusableCell(using: NightPlacement.isNight(id) ? nightRegistration : registration,
+                                                         for: indexPath, item: id)
         }
 
         let headerRegistration = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
@@ -200,12 +222,12 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         switch update {
         case .list:
             let current = dataSource.snapshot()
-            if current.itemIdentifiers == store.ids {
+            if current.itemIdentifiers == store.items {
                 // Same list, new content (units, locale, day change, compare): refresh visible cells.
                 reconfigure(Set(collectionView.indexPathsForVisibleItems.compactMap { dataSource.itemIdentifier(for: $0) }))
             } else {
                 // No diffing: cheapest on main for 10k rows, keeps the scroll position.
-                dataSource.applySnapshotUsingReloadData(ModernActivityListViewController.snapshot(for: store.ids))
+                dataSource.applySnapshotUsingReloadData(ModernActivityListViewController.snapshot(for: store.items))
             }
             updateEmptyState()
             updateQuickFilterItem()
@@ -395,9 +417,14 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
 
     // MARK: - UICollectionViewDelegate
 
+    /// A night row isn't an activity: nothing to open, compare or preview.
+    func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
+        dataSource.itemIdentifier(for: indexPath).map { !NightPlacement.isNight($0) } ?? false
+    }
+
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        guard let id = dataSource.itemIdentifier(for: indexPath) else {
+        guard let id = dataSource.itemIdentifier(for: indexPath), !NightPlacement.isNight(id) else {
             return
         }
         GCAppGlobal.focus(onActivityId: id)
@@ -408,7 +435,8 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
-        guard indexPaths.count == 1, let id = dataSource.itemIdentifier(for: indexPaths[0]) else {
+        guard indexPaths.count == 1, let id = dataSource.itemIdentifier(for: indexPaths[0]),
+              !NightPlacement.isNight(id) else {
             return nil
         }
         let actionable = actionableId(at: indexPaths[0]) != nil

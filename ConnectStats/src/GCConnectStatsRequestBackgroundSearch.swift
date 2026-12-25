@@ -167,6 +167,8 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
                 if self.requestMode == .downloadAndProcess {
                     // not from the cache, which can be old
                     self.recordHistoryPermissionNeeded(parser.historyPermissionNeeded)
+                    // Beside this request, which doesn't wait for it
+                    GCGarminHealth.record(status: parser.healthStatus, tokenId: self.tokenId)
                 }
                 if self.cursor != nil && self.requestMode == .downloadAndProcess {
                     // A server without the cursor (rolled back) clears it: the next

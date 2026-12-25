@@ -220,6 +220,8 @@
             return [GCAppGlobal configGetBool:CONFIG_FILTER_BAD_ACCEL defaultValue:YES];
         case gcModernSettingsToggleFilterAdjustLap:
             return [GCAppGlobal configGetBool:CONFIG_FILTER_ADJUST_FOR_LAP defaultValue:NO];
+        case gcModernSettingsToggleNightRows:
+            return [GCAppGlobal configGetBool:CONFIG_LIST_NIGHT_ROWS defaultValue:YES];
     }
     return false;
 }
@@ -271,6 +273,9 @@
             break;
         case gcModernSettingsToggleFilterAdjustLap:
             [GCAppGlobal configSet:CONFIG_FILTER_ADJUST_FOR_LAP boolVal:on];
+            break;
+        case gcModernSettingsToggleNightRows:
+            [GCAppGlobal configSet:CONFIG_LIST_NIGHT_ROWS boolVal:on];
             break;
     }
     [GCAppGlobal saveSettings];
