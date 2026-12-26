@@ -603,6 +603,9 @@
         FMResultSet * res = [db executeQuery:@"SELECT * FROM gc_activities LIMIT 1"];
         [res next];
         rv = [[[GCActivity alloc] initWithResultSet:res] autorelease];
+        // Only tests and the test app load this way, and the db belongs to the calling thread:
+        // on the worker, the min fields repair would use it while the caller does, or closes it.
+        rv.settings.worker = nil;
         rv.db = db;
         rv.trackdb = db;
         [rv loadSummaryDataFrom:db];
