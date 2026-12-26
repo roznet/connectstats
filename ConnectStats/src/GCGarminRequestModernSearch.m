@@ -188,11 +188,6 @@ static const NSUInteger kActivityRequestCount = 20;
         }
     }
 
-    if (self.status != GCWebStatusOK && [GCAppGlobal configGetBool:CONFIG_CONTINUE_ON_ERROR defaultValue:false]) {
-        RZLog(RZLogWarning, @"ignoring error for %@", [self url]);
-        self.status = GCWebStatusOK;
-    }
-
     dispatch_async(dispatch_get_main_queue(), ^(){
         [self processRegister];
     });

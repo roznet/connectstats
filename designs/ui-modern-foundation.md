@@ -198,7 +198,7 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   full ConnectStats version only; it is the way back for this release and goes with the
   legacy code in the next. Both keys are in the bug-report settings dump
   (`GCSettingsBugReport.m`) on purpose, to see who switched back. `isTesterBuild` now only
-  decides whether the debug mode switch is shown (App Store users use the version taps).
+  decides whether the legacy settings show the debug mode switch.
 - `GCTabBarController` picks the root in `loadView` and swaps the list tab on
   `kNotifySettingsChange` with a **new** navigation controller, so bar appearances don't
   leak between the two screens (the legacy skin sets `UINavigationBar.appearance()`; the
@@ -281,8 +281,8 @@ the legacy engine, and health is no sport.
   left in `lastSearchString` is picked up on start. `focusOnListWithFilter` sets the
   search. `kNotifyLocationRequestComplete` re-runs the search (`near me`).
 - Debug mode is no longer toggled by typing the token in search: tap the version in the
-  modern settings 5 times (works in App Store builds), or Settings > Advanced > Debug mode
-  once it is on. The legacy list still takes the token.
+  modern settings 5 times, on or off (works in App Store builds; no row does it). The legacy
+  list still takes the token.
 
 ## Actions, refresh, errors (issue #121)
 
@@ -765,7 +765,30 @@ screen.
 - The calendar reads `organizer.activities` directly (not the list filter), keeps its own
   sport choice, and opens an activity with `focusOnActivityId`.
 - Settings stores have no write path of their own: every value goes through the two Obj-C
-  bridges, so a change made in one UI shows in the other.
+  bridges.
+- **Few settings (#196).** A good default beats a setting. A removed setting's stored value is
+  **not read any more**, so nobody stays stuck on an old choice, and there is no migration
+  (`GCTestSettingsDefaults` stores the old values and checks that nothing changes). Fixed now:
+  calendar periods (stats has its own picker), to-date up to the last activity, laps in actual
+  time, bad values and bad accelerations filtered, no lap average adjustment, best curves
+  computed, duplicates checked on import and on load. Data cleaning keeps its three limits.
+  The legacy settings screens still show rows for these that do nothing, until they are deleted
+  (#197); inline graphs, lap overlay and map points still work there, for the legacy screens only.
+- **Saved best curves are not recomputed** for a user who had changed the data cleaning switches:
+  `GCDerivedOrganizer` skips what it has processed, so "Compute best for older activities" doesn't
+  either. "Rebuild" in the best curves screen does, a month at a time. Changing a limit has the same effect.
+- **Refresh at startup** is always on (`startupRefreshIfNeeded`), but nobody asked for it, so it
+  must not interrupt: not when a service that is on is signed out (`canRefreshWithoutSignIn`: a sync
+  opens the Garmin login, or shows an alert for Strava), nor offline (an alert at each launch). Not in the UI test fixture
+  or in unit tests.
+- **Field names** (language) is a debug row and applies in debug mode only: `setupFieldCache`
+  ignores the stored choice otherwise. Set debug mode through `GCModernSettingsBridge`, which
+  rebuilds the field cache.
+- **Bug report**: what to send is asked for each report, never stored. The alert says what is in it;
+  change the text when `createBugReportArchive` changes. The activities database also holds Apple
+  Health values (`gc_health_measures`); Garmin's sleep and HRV are in their own file, not sent.
+- Garmin's "Download activities" switch is `CONFIG_CONNECTSTATS_ENABLE` alone. `CONFIG_GARMIN_ENABLE`
+  (the website) may still be true in old profiles, forced on by versions up to 11.2, and means nothing.
 - Sign in: Strava's OAuth page is presented by the request from
   `GCAppGlobal.currentNavigationController` (the selected tab), so it works from a hosted
   SwiftUI screen unchanged.

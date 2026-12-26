@@ -649,6 +649,11 @@ NSInteger kServiceNoAnchor = 0;
         [self serviceEnabled:gcServiceStrava] ||
         [self serviceEnabled:gcServiceHealthKit];
 }
+-(BOOL)canRefreshWithoutSignIn{
+    return [self atLeastOneService]
+        && (![self serviceEnabled:gcServiceConnectStats] || [self serviceSuccess:gcServiceConnectStats])
+        && (![self serviceEnabled:gcServiceStrava] || [self serviceSuccess:gcServiceStrava]);
+}
 -(BOOL)profileRequireSetup{
     return [self serviceIncomplete:gcServiceGarmin] || [self atLeastOneService]==false;
 }

@@ -42,12 +42,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,retain) NSDictionary<GCField*,GCStatsDataSerieFilter*> * serieFilters;
 
 /**
- If Yes, timeseries will be adjusted such that the average
- over a lap matches the average of the corresponding lap object
- */
-@property (nonatomic,assign) BOOL adjustSeriesToMatchLapAverage;
-
-/**
  If true, any gap of more than gapTimeInterval will be treated
  as no value in series
  */
@@ -66,7 +60,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,retain,nullable) NSObject<GCActivityUpdateRecordProtocol>* updateRecord;
 
 -(void)setupWithGlobalConfig:(GCActivity*)act;
--(BOOL)shouldAdjustToMatchLapAverageForField:(GCField*)field;
 -(void)disableFiltersAndAdjustments;
 
 /**

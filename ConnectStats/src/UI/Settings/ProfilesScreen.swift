@@ -60,6 +60,7 @@ struct ProfilesScreen: View {
     @State private var showNew = false
     @State private var showDeleteMenu = false
     @State private var showNameTaken = false
+    @State private var confirmReload = false
     @State private var confirm: Confirm?
 
     var body: some View {
@@ -140,6 +141,7 @@ struct ProfilesScreen: View {
             Button(L10n.string("ui.settings.profiles.details")) {
                 GCModernSettingsBridge.downloadMissingDetails()
             }
+            Button(L10n.string("ui.services.forceReload")) { confirmReload = true }
             Button(L10n.string("ui.settings.profiles.cache"), action: openCache)
         }
     }
@@ -155,7 +157,17 @@ struct ProfilesScreen: View {
     }
 
     private func withDialogs<Content: View>(_ content: Content) -> some View {
-        withDeleteDialogs(withNameAlerts(content))
+        withDeleteDialogs(withReloadAlert(withNameAlerts(content)))
+    }
+
+    private func withReloadAlert<Content: View>(_ content: Content) -> some View {
+        content
+            .alert(L10n.string("ui.services.reload.title"), isPresented: $confirmReload) {
+                Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
+                Button(L10n.string("ui.services.reload.confirm")) { GCModernServicesBridge.forceReloadOldActivities() }
+            } message: {
+                Text(L10n.string("ui.services.reload.message"))
+            }
     }
 
     private func withNameAlerts<Content: View>(_ content: Content) -> some View {

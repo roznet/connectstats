@@ -43,6 +43,14 @@
 
 @end
 
+/// Shows the duplicates too: Garmin's own statistics, which the sample is checked against, count them.
+@interface GCTestsOrganizerWithDuplicates : GCActivitiesOrganizer
+@end
+@implementation GCTestsOrganizerWithDuplicates
+-(void)lookForAndRemoveAllDuplicates{
+}
+@end
+
 @implementation GCTestsStats
 
 - (void)setUp
@@ -57,9 +65,11 @@
 }
 
 -(void)testSelfConsistency{
-    [[GCAppGlobal profile] configSet:CONFIG_DUPLICATE_CHECK_ON_LOAD boolVal:false];
-    
-    GCActivitiesOrganizer * organizer = [self setupSampleState:@"test_activities_stats.db"];
+    [RZFileOrganizer createEditableCopyOfFile:@"test_activities_stats.db" forClass:[self class]];
+    FMDatabase * db = [FMDatabase databaseWithPath:[RZFileOrganizer writeableFilePath:@"test_activities_stats.db"]];
+    [db open];
+    [GCActivitiesOrganizer ensureDbStructure:db];
+    GCActivitiesOrganizer * organizer = RZReturnAutorelease([[GCTestsOrganizerWithDuplicates alloc] initTestModeWithDb:db]);
     
     NSArray * atype= @[ GC_TYPE_RUNNING, GC_TYPE_SWIMMING,GC_TYPE_CYCLING,GC_TYPE_ALL ];
     NSArray * ctype=  @[ @(NSCalendarUnitWeekOfYear), @(NSCalendarUnitMonth), @(NSCalendarUnitYear) ];

@@ -24,6 +24,7 @@
 //  
 
 #import "GCWebConnect+Requests.h"
+#import "GCDerivedOrganizer.h"
 
 #import "GCService.h"
 #import "GCWebUrl.h"
@@ -157,7 +158,7 @@
             [self healthStoreUpdate];
         }
     }
-    if ([[GCAppGlobal profile] configGetBool:CONFIG_ENABLE_DERIVED defaultValue:[GCAppGlobal connectStatsVersion]]) {
+    if ([GCAppGlobal derived].processesAutomatically) {
         [self derivedComputations:1];
     }
     // If on wifi, try to download extra missing details

@@ -124,6 +124,7 @@
 		BAEE5CF2F7ED6304939B0485 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4052523974637F5EF58624 /* SettingsStore.swift */; };
 		8563E2AC21E384BE3986F3EB /* GCTestModernCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25BE10E488B54D11BF3A712C /* GCTestModernCalendar.swift */; };
 		0A30D7569F9758433442C184 /* GCTestSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F04440D7C6A4ECC83FEE6DA9 /* GCTestSettingsModel.swift */; };
+		196A0D7569F9758433442C01 /* GCTestSettingsDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 196A40D7C6A4ECC83FEE6D02 /* GCTestSettingsDefaults.swift */; };
 		5938D05F6FFC8F401D5CDD88 /* GCTestServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35F95F7120DA0440F8DAF6DE /* GCTestServicesModel.swift */; };
 		DE367FD92163F869D3C5ADBB /* GCTestDayMarkersBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B108F41B9CE4047603D6FB /* GCTestDayMarkersBuilder.swift */; };
 		4714948B0920FE73460415CC /* ActivityRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */; };
@@ -1635,6 +1636,7 @@
 		7D4052523974637F5EF58624 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		25BE10E488B54D11BF3A712C /* GCTestModernCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernCalendar.swift; sourceTree = "<group>"; };
 		F04440D7C6A4ECC83FEE6DA9 /* GCTestSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestSettingsModel.swift; sourceTree = "<group>"; };
+		196A40D7C6A4ECC83FEE6D02 /* GCTestSettingsDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestSettingsDefaults.swift; sourceTree = "<group>"; };
 		35F95F7120DA0440F8DAF6DE /* GCTestServicesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestServicesModel.swift; sourceTree = "<group>"; };
 		26B108F41B9CE4047603D6FB /* GCTestDayMarkersBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestDayMarkersBuilder.swift; sourceTree = "<group>"; };
 		06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeriodSummary.swift; sourceTree = "<group>"; };
@@ -3999,6 +4001,7 @@
 				26B108F41B9CE4047603D6FB /* GCTestDayMarkersBuilder.swift */,
 				25BE10E488B54D11BF3A712C /* GCTestModernCalendar.swift */,
 				F04440D7C6A4ECC83FEE6DA9 /* GCTestSettingsModel.swift */,
+				196A40D7C6A4ECC83FEE6D02 /* GCTestSettingsDefaults.swift */,
 				35F95F7120DA0440F8DAF6DE /* GCTestServicesModel.swift */,
 				FA8F1F4B7E86E4430B1F785D /* GCTestNotifications.swift */,
 				378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */,
@@ -6613,6 +6616,7 @@
 				DE367FD92163F869D3C5ADBB /* GCTestDayMarkersBuilder.swift in Sources */,
 				8563E2AC21E384BE3986F3EB /* GCTestModernCalendar.swift in Sources */,
 				0A30D7569F9758433442C184 /* GCTestSettingsModel.swift in Sources */,
+				196A0D7569F9758433442C01 /* GCTestSettingsDefaults.swift in Sources */,
 				5938D05F6FFC8F401D5CDD88 /* GCTestServicesModel.swift in Sources */,
 				DED463D78171C5183AA82033 /* GCTestNotifications.swift in Sources */,
 				899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */,

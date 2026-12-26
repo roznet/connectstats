@@ -41,7 +41,6 @@ struct ServicesScreen: View {
     let actions: ServicesActions
 
     @State private var confirmSignOut: ServicesRow?
-    @State private var confirmReload = false
     @State private var askHistoryPermission = false
     @State private var garminName = ""
     @State private var garminPassword = ""
@@ -105,12 +104,6 @@ struct ServicesScreen: View {
             } message: { row in
                 Text(signOutMessage(row))
             }
-            .alert(L10n.string("ui.services.reload.title"), isPresented: $confirmReload) {
-                Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
-                Button(L10n.string("ui.services.reload.confirm")) { store.forceReloadOldActivities() }
-            } message: {
-                Text(L10n.string("ui.services.reload.message"))
-            }
             .alert(L10n.string("ui.services.history.title"), isPresented: $askHistoryPermission) {
                 Button(L10n.string("ui.services.history.later"), role: .cancel) {}
                 Button(L10n.string("ui.services.history.allow")) { store.allowHistoricalData() }
@@ -159,7 +152,6 @@ struct ServicesScreen: View {
             case .claudeLogoutPending: claudeLogoutRow
             case .garminHelp: linkRow(title(row), value: nil, action: actions.openHelp)
             case .healthKitSource: linkRow(title(row), value: store.healthKitSource, action: actions.openHealthKitSource)
-            case .forceReload: linkRow(title(row), value: nil) { confirmReload = true }
             default:
                 Text(title(row))
                     .foregroundStyle(Theme.Color.textSecondary)

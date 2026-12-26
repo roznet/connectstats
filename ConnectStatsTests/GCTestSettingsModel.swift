@@ -34,52 +34,47 @@ class GCTestSettingsModel: XCTestCase {
     }
 
     func testFullVersion() {
-        let sections = SettingsModel.sections(fullVersion: true, testerBuild: false, debugMode: false)
+        let sections = SettingsModel.sections(fullVersion: true, debugMode: false)
         XCTAssertEqual(sections.map(\.kind), [.accounts, .preferences, .other, .advanced])
-        let all = rows(sections)
-        XCTAssertTrue(all.contains(.health))
-        XCTAssertTrue(all.contains(.filter))
-        XCTAssertTrue(all.contains(.modernUI), "the way back to legacy, for everyone")
-        XCTAssertFalse(all.contains(.debugMode), "hidden until debug mode is on")
-        XCTAssertFalse(all.contains(.log))
-        XCTAssertEqual(Set(all).count, all.count, "no row twice")
+        XCTAssertEqual(rows(sections), [.services, .profiles, .health,
+                                        .units, .firstDayOfWeek, .filter, .stride,
+                                        .help, .blog, .bugReport, .licences,
+                                        .modernUI], "modernUI: the way back to legacy, for everyone")
+        let withNights = SettingsModel.sections(fullVersion: true, debugMode: false, healthData: true)
+        XCTAssertEqual(withNights[1].rows.last, .nightRows)
     }
 
     func testReducedVersion() {
-        let sections = SettingsModel.sections(fullVersion: false, testerBuild: true, debugMode: false)
+        let sections = SettingsModel.sections(fullVersion: false, debugMode: false)
         XCTAssertEqual(sections.map(\.kind), [.accounts, .preferences, .other])
-        XCTAssertEqual(rows(sections), [.services, .profiles, .blog,
-                                        .refreshOnStartup, .units, .firstDayOfWeek, .stride,
-                                        .help, .bugReport, .includeData, .licences])
+        XCTAssertEqual(rows(sections), [.services, .profiles,
+                                        .units, .firstDayOfWeek, .stride,
+                                        .help, .blog, .bugReport, .licences])
     }
 
-    func testDebugModeShowsDebugSectionAndSwitch() {
-        let sections = SettingsModel.sections(fullVersion: true, testerBuild: false, debugMode: true)
-        XCTAssertEqual(sections.first?.kind, .debug)
-        XCTAssertEqual(sections.first?.rows, [.log, .debugActions])
-        XCTAssertTrue(rows(sections).contains(.debugMode), "always a way to turn it off")
-    }
-
-    func testTesterBuild() {
-        let all = rows(SettingsModel.sections(fullVersion: true, testerBuild: true, debugMode: false))
-        XCTAssertTrue(all.contains(.modernUI))
-        XCTAssertEqual(all.filter { $0 == .modernUI }.count, 1)
-        XCTAssertTrue(all.contains(.debugMode))
+    /// The field names are there only; the version taps turn the mode off, no row does.
+    func testDebugModeShowsDebugSection() {
+        let on = SettingsModel.sections(fullVersion: true, debugMode: true)
+        XCTAssertEqual(on.first?.kind, .debug)
+        XCTAssertEqual(on.first?.rows, [.log, .debugActions, .language])
+        XCTAssertEqual(Array(on.dropFirst()), SettingsModel.sections(fullVersion: true, debugMode: false))
     }
 
     /// Every row is a toggle, a choice or a link, never two.
     func testRowKinds() {
-        let all = rows(SettingsModel.sections(fullVersion: true, testerBuild: true, debugMode: true))
+        let all = rows(SettingsModel.sections(fullVersion: true, debugMode: true))
         for row in all {
             XCTAssertFalse(SettingsModel.toggle(row) != nil && SettingsModel.choice(row) != nil, "\(row)")
         }
         XCTAssertEqual(SettingsModel.choice(.firstDayOfWeek), .firstDay)
-        XCTAssertEqual(SettingsModel.toggle(.debugMode), .debugMode)
+        XCTAssertEqual(SettingsModel.choice(.language), .language)
+        XCTAssertEqual(SettingsModel.toggle(.modernUI), .modernUI)
+        XCTAssertEqual(Set(all).count, all.count, "no row twice")
         XCTAssertNil(SettingsModel.toggle(.services))
     }
 
     func testEveryRowHasATitle() {
-        let all = rows(SettingsModel.sections(fullVersion: true, testerBuild: true, debugMode: true))
+        let all = rows(SettingsModel.sections(fullVersion: true, debugMode: true))
         let bundle = Bundle(for: GCModernSettingsBridge.self)
         for row in all {
             let key = SettingsModel.titleKey(row)

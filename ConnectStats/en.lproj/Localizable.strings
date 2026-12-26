@@ -56,7 +56,6 @@
 "No Diagnostic to report at this time" = "No Diagnostic to report at this time";
 "Parse Error Data" = "Parse Error Data";
 "Some data that failed to parse was detected. These may include some of your activity data. Do you want to include them in the report?" = "Some data that failed to parse was detected. These may include some of your activity data. Do you want to include them in the report?";
-"Submit" = "Submit";
 
 /* Button Calendar */
 "MTD" = "MTD";
@@ -285,8 +284,6 @@
 /* No comment provided by engineer. */
 "Login Name" = "Login Name";
 "Password" = "Password";
-"Submitting a bug report will send some debug diagnostic. It does not contains any of your activity data and will help make this app better. Thank you!" = "Submitting a bug report will send some debug diagnostic. It does not contains any of your activity data and will help make this app better. Thank you!";
-"Submitting a bug report will send some debug diagnostic. It will help make this app better. Thank you!" = "Submitting a bug report will send some debug diagnostic. It will help make this app better. Thank you!";
 "Are you sure you want to delete the whole profile?" = "Are you sure you want to delete the whole profile?";
 
 /* Other Service */
@@ -869,26 +866,15 @@
 "ui.settings.row.profiles" = "Profile";
 "ui.settings.row.health" = "Health and zones";
 "ui.settings.row.blog" = "Blog";
-"ui.settings.row.refreshOnStartup" = "Refresh on startup";
 "ui.settings.row.units" = "Units";
 "ui.settings.row.firstDayOfWeek" = "First day of week";
-"ui.settings.row.period" = "Period for stats";
-"ui.settings.row.toDateLastActivity" = "To date uses last activity";
 "ui.settings.row.filter" = "Data cleaning";
-"ui.settings.row.laps" = "Laps use";
 "ui.settings.row.stride" = "Stride units";
 "ui.settings.row.help" = "Help";
 "ui.settings.row.licences" = "Licences";
 "ui.settings.row.bugReport" = "Send bug report or feedback";
-"ui.settings.row.includeData" = "Bug report includes activity";
 "ui.settings.row.language" = "Field names";
-"ui.settings.row.inlineGraphs" = "Graphs in tables";
-"ui.settings.row.lapOverlay" = "Laps overlay in graphs";
-"ui.settings.row.fastMap" = "Map skips points";
-"ui.settings.row.continueOnError" = "Continue on error";
-"ui.settings.row.derived" = "Compute best overall";
 "ui.settings.row.modernUI" = "Modern UI (beta)";
-"ui.settings.row.debugMode" = "Debug mode";
 "ui.settings.row.log" = "Log";
 "ui.settings.row.debugActions" = "Debug actions";
 "ui.settings.row.nightRows" = "Nights in the list";
@@ -971,24 +957,19 @@
 "ui.healthswitch.error.unavailable" = "The server didn't answer. Check your connection and try again.";
 "ui.healthswitch.error.notallowed" = "Garmin health isn't available for your account.";
 "ui.settings.profiles.count" = "%ld profiles";
-"ui.settings.on" = "On";
-"ui.settings.off" = "Off";
 "ui.settings.none" = "None";
 "ui.settings.version" = "Version";
 "ui.settings.debug.on" = "Debug mode is on";
 "ui.settings.debug.off" = "Debug mode is off";
-"ui.settings.filter.badvalues" = "Filter bad values";
-"ui.settings.filter.accel" = "Filter bad accelerations";
-"ui.settings.filter.adjustlap" = "Adjust for lap average";
 "ui.settings.filter.minrun" = "Minimum running speed";
 "ui.settings.filter.minswim" = "Minimum swimming speed";
 "ui.settings.filter.maxpower" = "Maximum cycling power";
 "ui.settings.bug.title" = "Bug Report";
 "ui.settings.bug.nothing" = "No diagnostic to report at this time";
-"ui.settings.bug.message" = "Submitting a bug report will send some debug diagnostic. It does not contain any of your activity data and will help make this app better. Thank you!";
-"ui.settings.bug.message.data" = "Submitting a bug report will send some debug diagnostic. It will help make this app better. Thank you!";
+"ui.settings.bug.message" = "Every report includes the log and settings of the app, which can name your accounts and some activities, and the model of your device.\n\nWith your activities, it also sends the list of all the activities in this profile, with their places, health values such as your weight, and the full recording (GPS, heart rate) of the last activity you opened. This often helps to find the problem.";
+"ui.settings.bug.with" = "Send with my activities";
+"ui.settings.bug.without" = "Send without my activities";
 "ui.settings.bug.cancel" = "Cancel";
-"ui.settings.bug.submit" = "Submit";
 "ui.settings.bug.errors.title" = "Parse Error Data";
 "ui.settings.bug.errors.message" = "Some data that failed to parse was detected. These may include some of your activity data. Do you want to include them in the report?";
 "ui.settings.bug.exclude" = "Exclude";
@@ -1048,8 +1029,6 @@
 "ui.services.healthkit.workout" = "Include workouts";
 "ui.services.healthkit.unsupported" = "Not supported by this device";
 "ui.services.downloadDetails" = "Download details in advance";
-"ui.services.duplicateImport" = "Ignore duplicates from services";
-"ui.services.duplicateLoad" = "Ignore existing duplicates";
 "ui.services.forceReload" = "Reload all old activities";
 "ui.services.signout" = "Sign out";
 "ui.services.signout.title" = "Sign out?";

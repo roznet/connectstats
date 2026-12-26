@@ -487,7 +487,9 @@ void checkVersion(void){
 
 -(void)setupFieldCache{
 
-    gcLanguageSetting setting = [GCAppGlobal configGetInt:CONFIG_LANGUAGE_SETTING defaultValue:gcLanguageSettingAsDownloaded];
+    // The field names are a debug setting: a choice made before is ignored out of debug mode.
+    BOOL debugMode = [[GCAppGlobal configGetString:CONFIG_ENABLE_DEBUG defaultValue:CONFIG_ENABLE_DEBUG_OFF] isEqualToString:CONFIG_ENABLE_DEBUG_ON];
+    gcLanguageSetting setting = debugMode ? [GCAppGlobal configGetInt:CONFIG_LANGUAGE_SETTING defaultValue:gcLanguageSettingAsDownloaded] : gcLanguageSettingAsDownloaded;
 
     NSString * language = nil;
 
@@ -632,13 +634,6 @@ void checkVersion(void){
         }
     }
     
-    if( [self isFirstTimeForFeature:@"NEW_DUPLICATE_CHECK_SETTINGS"]){
-        needToSaveSettings = true;
-        BOOL previous = [GCAppGlobal configGetBool:CONFIG_DUPLICATE_SKIP_ON_IMPORT_OBSOLETE defaultValue:true];
-        [[GCAppGlobal profile] configSet:CONFIG_DUPLICATE_CHECK_ON_IMPORT boolVal:previous];
-        [[GCAppGlobal profile] configSet:CONFIG_DUPLICATE_CHECK_ON_LOAD boolVal:true]; // was always true before
-    }
-    
     if( [self isFirstTimeForFeature:@"UPGRADE_PROFILE_DONE_AND_ANCHOR"]){
         needToSaveSettings = true;
         // Transfer old key to new key
@@ -740,10 +735,26 @@ void checkVersion(void){
 
 
 -(void)startupRefreshIfNeeded{
-    if (self.needsStartupRefresh && ![GCUITestFixture isActive] && [self.profiles configGetBool:CONFIG_REFRESH_STARTUP defaultValue:[GCAppGlobal healthStatsVersion]]) {
-        [self searchRecentActivities];
-    }
+    BOOL needed = self.needsStartupRefresh;
     self.needsStartupRefresh = false;
+
+    // Unit tests run in the app: a download would race with what they change.
+    BOOL unitTests = [NSProcessInfo processInfo].environment[@"XCTestConfigurationFilePath"] != nil;
+    if( !needed || unitTests || [GCUITestFixture isActive] || ![self.profiles canRefreshWithoutSignIn] ){
+        return;
+    }
+    dispatch_async([GCAppGlobal worker],^(){
+        // Nobody asked for this refresh: no alert at each start offline. Not on the main
+        // thread, the check can wait for the network.
+        if( ![RZSystemInfo networkAvailable] ){
+            RZLog(RZLogInfo, @"No network, no refresh at startup");
+            return;
+        }
+        dispatch_async(dispatch_get_main_queue(), ^(){
+            [self.actionDelegate beginRefreshing];
+        });
+        [self searchRecentActivities];
+    });
 }
 
 -(NSDictionary<NSString*,NSString*>*)credentialsForService:(NSString*)service{

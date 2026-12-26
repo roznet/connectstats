@@ -100,7 +100,6 @@ final class ServicesStore {
         var flags = ServicesFlags()
         flags.debugMode = GCModernServicesBridge.showsDebugRows()
         flags.hasDebugKeys = GCModernServicesBridge.hasDebugKeys()
-        flags.garminDownload = GCModernServicesBridge.garminSourceEditable()
         flags.garminCredentials = GCModernServicesBridge.showsGarminCredentials()
         flags.connectStatsAccount = GCModernServicesBridge.showsConnectStatsAccount()
         flags.historyPermission = GCModernServicesBridge.needsHistoryPermission()
@@ -208,11 +207,6 @@ final class ServicesStore {
     func saveGarminLogin(name: String, password: String) {
         let password = password.isEmpty ? GCModernServicesBridge.garminPassword() : password
         GCModernServicesBridge.setGarminLogin(name: name, password: password)
-        reload()
-    }
-
-    func forceReloadOldActivities() {
-        GCModernServicesBridge.forceReloadOldActivities()
         reload()
     }
 }

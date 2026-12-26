@@ -57,9 +57,7 @@ const NSCalendarUnit kCalendarUnitNone = 0;
 
 }
 +(GCStatsCalendarAggregationConfig*)globalConfigFor:(NSCalendarUnit)aUnit{
-    GCStatsCalendarAggregationConfig * rv = [GCStatsCalendarAggregationConfig configFor:aUnit calendar:[GCAppGlobal calculationCalendar]];
-    rv.periodType = (gcPeriodType)[GCAppGlobal configGetInt:CONFIG_PERIOD_TYPE defaultValue:gcPeriodCalendar];
-    return rv;
+    return [GCStatsCalendarAggregationConfig configFor:aUnit calendar:[GCAppGlobal calculationCalendar]];
 }
 
 -(void)dealloc{
@@ -92,11 +90,7 @@ const NSCalendarUnit kCalendarUnitNone = 0;
 -(NSDate*)cutOff{
     NSDate * rv = nil;
     if( self.periodType == gcPeriodToDate){
-        if( [[GCAppGlobal profile] configGetBool:CONFIG_TODATE_LAST_ACTIVITY defaultValue:true]){
-            rv = [[GCAppGlobal organizer] lastActivity].date;
-        }else{
-            rv = [NSDate date];
-        }
+        rv = [[GCAppGlobal organizer] lastActivity].date;
     }
     return rv;
 }

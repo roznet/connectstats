@@ -961,6 +961,10 @@ static BOOL kDerivedEnabled = true;
     return self.db;
 }
 
+-(BOOL)processesAutomatically{
+    return [GCAppGlobal connectStatsVersion] && !self.skipAutomaticProcessing;
+}
+
 -(void)processSome{
     if (!kDerivedEnabled) {
         [self notifyForString:kNOTIFY_DERIVED_END];

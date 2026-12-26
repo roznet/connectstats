@@ -27,11 +27,11 @@ import Foundation
 
 /// One row of the modern services screen.
 enum ServicesRow: Hashable {
-    case garminDownload, garminSource, connectStatsConfig, debugKey, garminLogin
+    case garminDownload, connectStatsConfig, debugKey, garminLogin
     case notifications, connectStatsAccount, claudeLogoutPending, historyPermission, garminHealth, connectClaude, garminHelp
     case stravaDownload, stravaAccount
     case healthKitEnable, healthKitDaily, healthKitWorkout, healthKitSource, healthKitUnsupported
-    case downloadDetails, duplicateImport, duplicateLoad, forceReload
+    case downloadDetails
 }
 
 /// One section of the services screen.
@@ -46,7 +46,6 @@ struct ServicesSection: Identifiable, Hashable {
 struct ServicesFlags: Hashable {
     var debugMode = false
     var hasDebugKeys = false
-    var garminDownload = false
     var garminCredentials = false
     var connectStatsAccount = false
     var historyPermission = false
@@ -60,16 +59,12 @@ struct ServicesFlags: Hashable {
     var healthKitSupported = false
 }
 
-/// The rows of the services screen, the same set the legacy `GCSettingsServicesViewController`
-/// shows (its `buildRemap`), all expanded instead of behind a tap on the service name.
-/// `historyPermission`, `garminHealth`, `connectClaude` and `claudeLogoutPending` are new here.
+/// The rows of the services screen, all expanded. Garmin has no source to choose (only
+/// ConnectStats works) and duplicates are always checked, so neither has a row.
 enum ServicesModel {
 
     static func sections(_ flags: ServicesFlags) -> [ServicesSection] {
         var garmin: [ServicesRow] = [.garminDownload]
-        if flags.garminDownload {
-            garmin.append(.garminSource)
-        }
         if flags.debugMode {
             garmin.append(.connectStatsConfig)
             if flags.hasDebugKeys {
@@ -105,8 +100,7 @@ enum ServicesModel {
                 : [.healthKitUnsupported]
             sections.append(ServicesSection(kind: .healthKit, rows: rows))
         }
-        sections.append(ServicesSection(kind: .options,
-                                        rows: [.downloadDetails, .duplicateImport, .duplicateLoad, .forceReload]))
+        sections.append(ServicesSection(kind: .options, rows: [.downloadDetails]))
         return sections
     }
 
@@ -118,15 +112,12 @@ enum ServicesModel {
         case .healthKitDaily: return .healthKitDaily
         case .healthKitWorkout: return .healthKitWorkout
         case .downloadDetails: return .downloadDetails
-        case .duplicateImport: return .duplicateImport
-        case .duplicateLoad: return .duplicateLoad
         default: return nil
         }
     }
 
     static func choice(_ row: ServicesRow) -> gcModernServicesChoice? {
         switch row {
-        case .garminSource: return .garminSource
         case .notifications: return .notifications
         case .connectStatsConfig: return .connectStatsConfig
         case .debugKey: return .debugKey
@@ -155,7 +146,6 @@ enum ServicesModel {
     static func titleKey(_ row: ServicesRow) -> String? {
         switch row {
         case .garminDownload, .stravaDownload: return "ui.services.download"
-        case .garminSource: return "ui.services.source"
         case .connectStatsConfig: return "ui.services.config"
         case .debugKey: return "ui.services.debugKey"
         case .notifications: return "ui.services.notifications"
@@ -170,9 +160,6 @@ enum ServicesModel {
         case .healthKitSource: return "ui.services.source"
         case .healthKitUnsupported: return "ui.services.healthkit.unsupported"
         case .downloadDetails: return "ui.services.downloadDetails"
-        case .duplicateImport: return "ui.services.duplicateImport"
-        case .duplicateLoad: return "ui.services.duplicateLoad"
-        case .forceReload: return "ui.services.forceReload"
         case .garminLogin, .connectStatsAccount, .stravaAccount: return nil
         }
     }

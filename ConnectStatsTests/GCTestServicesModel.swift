@@ -34,15 +34,14 @@ class GCTestServicesModel: XCTestCase {
         XCTAssertEqual(sections.map(\.kind), [.garmin, .strava, .options])
         XCTAssertEqual(sections[0].rows, [.garminDownload, .garminHelp])
         XCTAssertEqual(sections[1].rows, [.stravaDownload, .stravaAccount])
-        XCTAssertEqual(sections[2].rows, [.downloadDetails, .duplicateImport, .duplicateLoad, .forceReload])
+        XCTAssertEqual(sections[2].rows, [.downloadDetails])
     }
 
     func testSignedInConnectStats() {
         var flags = ServicesFlags()
-        flags.garminDownload = true
         flags.connectStatsAccount = true
         let garmin = ServicesModel.sections(flags)[0].rows
-        XCTAssertEqual(garmin, [.garminDownload, .garminSource, .notifications, .connectStatsAccount, .garminHelp])
+        XCTAssertEqual(garmin, [.garminDownload, .notifications, .connectStatsAccount, .garminHelp])
     }
 
     func testHistoryPermissionRow() {
@@ -105,7 +104,6 @@ class GCTestServicesModel: XCTestCase {
         var flags = ServicesFlags()
         flags.debugMode = true
         flags.hasDebugKeys = true
-        flags.garminDownload = true
         flags.garminCredentials = true
         flags.connectStatsAccount = true
         flags.historyPermission = true

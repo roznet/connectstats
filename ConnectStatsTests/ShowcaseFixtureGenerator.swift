@@ -536,12 +536,10 @@ final class ShowcaseFixtureGenerator {
 
     // MARK: - Settings
 
-    /// A profile with no service (nothing to sign in to), the modern UI, no refresh at
-    /// start, metric units, and the first-run flow already seen.
+    /// A profile with no service (nothing to sign in to), the modern UI, metric
+    /// units, and the first-run flow already seen. No refresh at start in a fixture (`GCAppDelegate`).
     func writeSettings() throws {
-        let profiles = GCAppProfiles.singleProfile(withValues: [
-            CONFIG_REFRESH_STARTUP: false,
-        ])!
+        let profiles = GCAppProfiles.singleProfile(withValues: [:])!
         let settings = NSMutableDictionary()
         profiles.save(toSettings: settings)
         settings[CONFIG_LAST_USED_VERSION] = 1

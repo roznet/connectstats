@@ -64,8 +64,6 @@
 @property (nonatomic,readonly) gcTrackEventType trackEventType;
 @property (nonatomic,readonly) NSString * trackEventTypeDescription;
 
-@property (nonatomic,assign) BOOL useMovingElapsed;
-
 /**
  @brief Index in the laps
  */

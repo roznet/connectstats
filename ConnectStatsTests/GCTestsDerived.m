@@ -61,9 +61,9 @@
 
     // Disable derived calculation automatically triggered, everything
     // should be trigger by the test directly
-    BOOL saveDerived = [[GCAppGlobal profile] configGetBool:CONFIG_ENABLE_DERIVED defaultValue:[GCAppGlobal connectStatsVersion]];
+    BOOL saveDerived = [GCAppGlobal derived].skipAutomaticProcessing;
     
-    [[GCAppGlobal profile] configSet:CONFIG_ENABLE_DERIVED boolVal:false];
+    [GCAppGlobal derived].skipAutomaticProcessing = true;
 
     NSData * data = [NSData dataWithContentsOfFile:[RZFileOrganizer bundleFilePath:@"services_activities.json" forClass:[self class]]
                                            options:0 error:nil];
@@ -189,7 +189,7 @@
     [hrReconstructed sortByX];
     XCTAssertEqualObjects(hrReconstructed, xserieu.serie);
     
-    [[GCAppGlobal profile] configSet:CONFIG_ENABLE_DERIVED boolVal:saveDerived];
+    [GCAppGlobal derived].skipAutomaticProcessing = saveDerived;
 
 }
 

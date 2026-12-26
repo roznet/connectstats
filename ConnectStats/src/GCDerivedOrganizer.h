@@ -38,6 +38,11 @@ typedef void (^GCDerivedDidCompleteBestMatchingSeriesBlock)(NSArray<GCDerivedDat
 @interface GCDerivedOrganizer : RZParentObject<RZChildObject>
 
 @property (nonatomic,assign) BOOL pauseCalculation;
+/// Tests only: saving the track of an activity, or a sync, doesn't start the calculation of the
+/// best curves by itself. The app always does.
+@property (nonatomic,assign) BOOL skipAutomaticProcessing;
+/// The best curves are kept up to date by themselves (never in HealthStats).
+@property (nonatomic,readonly) BOOL processesAutomatically;
 
 -(GCDerivedOrganizer*)initWithDb:(FMDatabase*)aDb andThread:(dispatch_queue_t)thread;
 -(GCDerivedOrganizer*)initTestModeWithDb:(FMDatabase*)aDb thread:(dispatch_queue_t)thread andFilePrefix:(NSString*)filePrefix;

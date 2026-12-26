@@ -11,8 +11,6 @@
 	<key>config_profiles</key>
 	<array>
 		<dict>
-			<key>config_refresh_startup</key>
-			<false/>
 			<key>profile_db_path</key>
 			<string>activities.db</string>
 			<key>profile_login_name</key>

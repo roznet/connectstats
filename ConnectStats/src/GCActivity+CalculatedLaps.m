@@ -142,14 +142,12 @@ typedef  NS_ENUM(NSUInteger, gcSkiLapType){
 
     GCLap * candidateLap = nil;
     GCLap * diff = [[[GCLap alloc] init] autorelease];
-    BOOL useMovingElapse = [GCAppGlobal configGetBool:CONFIG_USE_MOVING_ELAPSED defaultValue:false];
     NSUInteger countPoints = 0;
     double gpsDistance = 0.;
 
     for (NSUInteger idx = 0; idx < trackpointsCache.count; idx++) {
         if (candidateLap == nil) {
             candidateLap = [[[GCLap alloc] initWithTrackPoint:trackpointsCache[idx]] autorelease];
-            candidateLap.useMovingElapsed=useMovingElapse;
         }
         if (idx > 0) {
             GCTrackPoint * prevPoint = trackpointsCache[idx-1];
@@ -168,7 +166,6 @@ typedef  NS_ENUM(NSUInteger, gcSkiLapType){
                 [candidateLap augmentElapsed:nil inActivity:self];
                 [rv addObject:candidateLap];
                 candidateLap = [[[GCLap alloc] initWithTrackPoint:trackpointsCache[idx]] autorelease];
-                candidateLap.useMovingElapsed=useMovingElapse;
 
                 countPoints=0;
             }

@@ -298,16 +298,6 @@ NS_INLINE GCAppDelegate * _sharedApplicationDelegate(void){
 
     return _cacheCalendar;
 }
-+(NSDate*)referenceDate{
-    NSDate * refdate = nil;
-
-    gcPeriodType period = (gcPeriodType)[GCAppGlobal configGetInt:CONFIG_PERIOD_TYPE defaultValue:gcPeriodCalendar];
-    if (period==gcPeriodRolling) {
-        refdate = [NSDate date];
-    }
-    return refdate;
-}
-
 +(NSInteger)currentYear{
     static NSInteger currentYear = 0;
     if( currentYear == 0){

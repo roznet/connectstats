@@ -1179,7 +1179,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
             [self saveToDb:self.db];
         }
         
-        if ([[GCAppGlobal profile] configGetBool:CONFIG_ENABLE_DERIVED defaultValue:[GCAppGlobal connectStatsVersion]]) {
+        if ([GCAppGlobal derived].processesAutomatically) {
             if( self.settings.worker ){
                 dispatch_async(self.settings.worker,^(){
                     [[GCAppGlobal derived] processActivities:@[self]];

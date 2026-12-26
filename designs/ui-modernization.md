@@ -542,8 +542,10 @@ steps 2 to 5).
 **Built (#124, iPhone, behind the switch)** in `UI/Settings/`. Brice chose (2026-12-04) to
 rewrite every sub-screen in SwiftUI rather than wrap them:
 - Reads and writes go through `GCModernSettingsBridge` and `GCModernServicesBridge` (Obj-C), which
-  copy the legacy screens' exact config keys, defaults and side effects (unit system, calendar,
-  field cache, notification registration), so both UIs stay interchangeable.
+  have the legacy screens' config keys, defaults and side effects (unit system, calendar,
+  field cache, notification registration).
+- **Simplified since (#196)**: most of the checklist above is gone on purpose, with fixed
+  behaviour in its place. What is left, and why: `ui-modern-foundation.md`, "Calendar and settings".
 - Dropped rows: skin, font style, extended display, show download, map provider (the modern map
   is Apple only) and inline gradient (the modern graphs always use it).
 - Debug mode: tapping the version footer 5 times toggles it, so App Store users can reach the log

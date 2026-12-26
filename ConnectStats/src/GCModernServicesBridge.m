@@ -67,10 +67,6 @@
     return [GCHealthKitRequest isSupported];
 }
 
-+(BOOL)garminSourceEditable{
-    return [GCViewConfig garminDownloadSource] < gcGarminDownloadSourceEnd;
-}
-
 #pragma mark - Status
 
 +(NSString*)statusForService:(gcService)service{
@@ -88,25 +84,7 @@
 }
 
 +(NSString*)garminStatus{
-    gcGarminDownloadSource source = [GCViewConfig garminDownloadSource];
-    switch( source ){
-        case gcGarminDownloadSourceEnd:
-            return NSLocalizedString(@"Tap to setup", @"Service Status");
-        case gcGarminDownloadSourceConnectStats:
-            return [self statusForService:gcServiceConnectStats];
-        case gcGarminDownloadSourceGarminWeb:
-            return [self statusForService:gcServiceGarmin];
-        case gcGarminDownloadSourceBoth:
-            if( [[GCAppGlobal profile] serviceSuccess:gcServiceGarmin] && [[GCAppGlobal profile] serviceSuccess:gcServiceConnectStats]){
-                return NSLocalizedString(@"Connected Successfully", @"Service status");
-            }else if( [[GCAppGlobal profile] serviceIncomplete:gcServiceGarmin] || [[GCAppGlobal profile] serviceIncomplete:gcServiceConnectStats]){
-                return NSLocalizedString(@"Needs More Inputs", @"Service status");
-            }else{
-                // The legacy screen forgot this return and showed "Tap to setup".
-                return NSLocalizedString(@"Enabled", @"Service status");
-            }
-    }
-    return NSLocalizedString(@"Tap to setup", @"Service Status");
+    return [self statusForService:gcServiceConnectStats];
 }
 
 +(NSString*)stravaStatus{
@@ -126,9 +104,7 @@
         case gcModernServicesToggleHealthKitDaily:   return CONFIG_HEALTHKIT_DAILY;
         case gcModernServicesToggleHealthKitWorkout: return CONFIG_HEALTHKIT_WORKOUT;
         case gcModernServicesToggleDownloadDetails:  return CONFIG_WIFI_DOWNLOAD_DETAILS;
-        case gcModernServicesToggleDuplicateImport:  return CONFIG_DUPLICATE_CHECK_ON_IMPORT;
-        case gcModernServicesToggleDuplicateLoad:    return CONFIG_DUPLICATE_CHECK_ON_LOAD;
-        case gcModernServicesToggleGarminDownload:   return @"";
+        case gcModernServicesToggleGarminDownload:   return CONFIG_CONNECTSTATS_ENABLE;
     }
     return @"";
 }
@@ -139,18 +115,12 @@
         case gcModernServicesToggleHealthKitDaily:
         case gcModernServicesToggleHealthKitWorkout:
             return [GCAppGlobal healthStatsVersion];
-        case gcModernServicesToggleDuplicateImport:
-        case gcModernServicesToggleDuplicateLoad:
-            return true;
         default:
             return false;
     }
 }
 
 +(BOOL)isOn:(gcModernServicesToggle)toggle{
-    if( toggle == gcModernServicesToggleGarminDownload ){
-        return [GCViewConfig garminDownloadSource] != gcGarminDownloadSourceEnd;
-    }
     return [[GCAppGlobal profile] configGetBool:[self configKeyFor:toggle] defaultValue:[self defaultFor:toggle]];
 }
 
@@ -194,23 +164,8 @@
 }
 
 +(void)setGarminDownload:(BOOL)on{
-    if( on ){
-        gcGarminDownloadSource lastSource = [[GCAppGlobal profile] configGetInt:CONFIG_GARMIN_LAST_SOURCE defaultValue:gcGarminDownloadSourceBoth];
-        [GCViewConfig setGarminDownloadSource:lastSource];
-        RZLog(RZLogInfo, @"Garmin: Enabled Source %@ Web=%lu ConnectStats=%lu",
-              [GCViewConfig describeGarminSource:lastSource],
-              (long unsigned)[[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_ENABLE defaultValue:false],
-              (long unsigned)[[GCAppGlobal profile] configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:false]);
-    }else{
-        // Make sure we save the last source used
-        gcGarminDownloadSource lastSource = [GCViewConfig garminDownloadSource];
-        [[GCAppGlobal profile] configSet:CONFIG_GARMIN_LAST_SOURCE intVal:lastSource];
-        [GCViewConfig setGarminDownloadSource:gcGarminDownloadSourceEnd];
-        RZLog(RZLogInfo, @"Garmin: Disabled Source %@ Web=%lu ConnectStats=%lu",
-              [GCViewConfig describeGarminSource:lastSource],
-              (long unsigned)[[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_ENABLE defaultValue:false],
-              (long unsigned)[[GCAppGlobal profile] configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:false]);
-    }
+    [GCViewConfig setGarminDownloadSource:on ? gcGarminDownloadSourceConnectStats : gcGarminDownloadSourceEnd];
+    RZLog(RZLogInfo, @"Garmin: %@", on ? @"Enabled" : @"Disabled");
     [GCAppGlobal saveSettings];
 }
 
@@ -220,12 +175,6 @@
         case gcModernServicesToggleHealthKitDaily:
             return on ? NSLocalizedString(@"Use full daily details",@"Include Daily Steps")
                       : NSLocalizedString(@"Only use weight information",@"Include Daily Steps");
-        case gcModernServicesToggleDuplicateImport:
-            return on ? NSLocalizedString(@"Save only one version of duplicates", @"Other Service")
-                      : NSLocalizedString(@"Save all versions of duplicates", @"Other Service");
-        case gcModernServicesToggleDuplicateLoad:
-            return on ? NSLocalizedString(@"Hide existing duplicates", @"Other Service")
-                      : NSLocalizedString(@"Show existing duplicates", @"Other Service");
         case gcModernServicesToggleDownloadDetails:
             return on ? NSLocalizedString(@"Download additional activities details", @"Other Service")
                       : NSLocalizedString(@"Download details only as required", @"Other Service");
@@ -238,7 +187,6 @@
 
 +(NSArray<NSString*>*)choicesFor:(gcModernServicesChoice)choice{
     switch (choice) {
-        case gcModernServicesChoiceGarminSource:        return [GCViewConfig validChoicesForGarminSource];
         case gcModernServicesChoiceNotifications:       return [GCViewConfig validChoicesForConnectStatsNotificationType];
         case gcModernServicesChoiceConnectStatsConfig:  return [GCViewConfig validChoicesForConnectStatsConfig];
         case gcModernServicesChoiceDebugKey:            return [GCDebugServiceKeys serviceKeys].displayAvailableKeys ?: @[];
@@ -248,8 +196,6 @@
 
 +(NSInteger)selectedIndexFor:(gcModernServicesChoice)choice{
     switch (choice) {
-        case gcModernServicesChoiceGarminSource:
-            return [GCViewConfig garminDownloadSource];
         case gcModernServicesChoiceNotifications:
             return [GCAppGlobal profile].pushNotificationType;
         case gcModernServicesChoiceConnectStatsConfig:
@@ -273,14 +219,6 @@
 
 +(NSString*)selectedTextFor:(gcModernServicesChoice)choice{
     switch (choice) {
-        case gcModernServicesChoiceGarminSource:
-        {
-            gcGarminDownloadSource source = [GCViewConfig garminDownloadSource];
-            if( [GCGarminReqBase killSwitchTriggered] && (source == gcGarminDownloadSourceBoth || source == gcGarminDownloadSourceGarminWeb)){
-                source = gcGarminDownloadSourceConnectStats;
-            }
-            return [GCViewConfig describeGarminSource:source];
-        }
         case gcModernServicesChoiceDebugKey:
         {
             NSUInteger userId = [[GCAppGlobal profile] configGetInt:CONFIG_CONNECTSTATS_USER_ID defaultValue:0];
@@ -306,17 +244,6 @@
         return;
     }
     switch (choice) {
-        case gcModernServicesChoiceGarminSource:
-        {
-            [GCViewConfig setGarminDownloadSource:index];
-            [[GCAppGlobal profile] configSet:CONFIG_GARMIN_LAST_SOURCE intVal:index];
-            RZLog(RZLogInfo, @"Garmin: Changed Source %@ Web=%lu ConnectStats=%lu",
-                  [GCViewConfig describeGarminSource:index],
-                  (long unsigned)[[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_ENABLE defaultValue:false],
-                  (long unsigned)[[GCAppGlobal profile] configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:false]);
-            [GCAppGlobal saveSettings];
-            break;
-        }
         case gcModernServicesChoiceNotifications:
         {
             [[GCAppGlobal profile] setPushNotificationType:index];
