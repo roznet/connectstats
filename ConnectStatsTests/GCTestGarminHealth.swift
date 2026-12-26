@@ -95,6 +95,7 @@ class GCTestGarminHealth: XCTestCase {
 
     /// Same definition and cases as the server (`setup/health_cases/averages.json` there).
     func testAveragesMatchTheSharedCases() throws {
+        try GCTestShowcaseFixture.skipWithoutSourceTree()
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("health_cases/averages.json")
         let cases = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let days = try XCTUnwrap(cases["days"] as? [[String: Any]]).compactMap(GarminHealthDay.init(answer:))
@@ -832,6 +833,7 @@ class GCTestGarminHealth: XCTestCase {
     // MARK: - UI test fixture
 
     func testInventedNightsInstall() throws {
+        try GCTestShowcaseFixture.skipWithoutSourceTree()
         let file = GCTestShowcaseFixture.repo.appendingPathComponent("ConnectStatsUITests/fixtures/health/nights.json")
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

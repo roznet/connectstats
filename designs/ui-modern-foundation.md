@@ -329,7 +329,8 @@ the legacy engine, and health is no sport.
 reference is recorded and fails once; `SNAPSHOT_RECORD=1` re-records. The folder is also
 copied into the test bundle (folder reference, Resources phase): Xcode Cloud runs the tests
 on a machine without the source tree, so there the references come from the bundle and
-nothing is recorded.
+nothing is recorded. Only compared on 3x screens: on a 2x one (iPhone SE, one of the Xcode
+Cloud simulators) the layout rounds differently, so the comparisons are skipped.
 The host has `safeAreaRegions = []`: otherwise the status bar inset is applied or not
 depending on when the host app's scene is up, and renders come out 54 pt taller in some runs.
 `testAppearanceReachesRendering` checks the harness actually changes appearance and size.

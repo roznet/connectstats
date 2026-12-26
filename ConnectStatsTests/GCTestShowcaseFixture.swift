@@ -41,6 +41,14 @@ class GCTestShowcaseFixture: XCTestCase {
         repo.appendingPathComponent("ConnectStatsUITests/fixtures/showcase", isDirectory: true)
     }
 
+    /// Skips a test that reads files of the repo when it isn't there: Xcode Cloud runs the
+    /// tests on a machine with only the built products. Checks for this very source file, not a
+    /// folder (the golden tests create theirs), so in a checkout a missing fixture still fails.
+    static func skipWithoutSourceTree() throws {
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: #filePath),
+                          "No source tree on this machine (Xcode Cloud): the files of this test are only in the repo")
+    }
+
     // MARK: - Record
 
     func testRecordShowcaseFixture() throws {
@@ -61,6 +69,7 @@ class GCTestShowcaseFixture: XCTestCase {
     // MARK: - Leak guard
 
     func testShowcaseFixtureIsInvented() throws {
+        try GCTestShowcaseFixture.skipWithoutSourceTree()
         let guardian = FixtureLeakGuard(repo: GCTestShowcaseFixture.repo)
         XCTAssertGreaterThan(guardian.realLocations.count, 10, "the guard must have real data to compare with")
         XCTAssertFalse(guardian.realStrings.isEmpty)
@@ -68,6 +77,7 @@ class GCTestShowcaseFixture: XCTestCase {
     }
 
     func testLeakGuardCatchesARealLocation() throws {
+        try GCTestShowcaseFixture.skipWithoutSourceTree()
         let guardian = FixtureLeakGuard(repo: GCTestShowcaseFixture.repo)
         let real = try XCTUnwrap(guardian.realLocations.first)
         XCTAssertTrue(guardian.isNearReal(CLLocationCoordinate2D(latitude: real.latitude + 0.1, longitude: real.longitude)))
@@ -77,6 +87,7 @@ class GCTestShowcaseFixture: XCTestCase {
     // MARK: - Install and load
 
     func testShowcaseFixtureInstallsAndLoads() throws {
+        try GCTestShowcaseFixture.skipWithoutSourceTree()
         let folder = URL(fileURLWithPath: RZFileOrganizer.writeableFilePath("showcase_fixture_test"))
         let now = Date()
         let days = try UITestFixture.install(from: GCTestShowcaseFixture.fixture, into: folder, now: now, calendar: Calendar.current)

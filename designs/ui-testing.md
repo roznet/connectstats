@@ -50,7 +50,9 @@
   them appears (exact, case-insensitive), or if `settings.plist` has a login. Generic
   names collide too ("Easy run", "Long run", "Sunday long run" did): rename, don't loosen.
   Record mode deletes a fixture that fails, so it can't be committed by accident.
-  `testShowcaseFixtureIsInvented` runs on every unit-test run.
+  `testShowcaseFixtureIsInvented` runs on every local unit-test run. Xcode Cloud has no
+  source tree when it runs the tests, so tests that read files of the repo are skipped there
+  (`GCTestShowcaseFixture.skipWithoutSourceTree`).
 
 Regenerate (then commit the folder):
 

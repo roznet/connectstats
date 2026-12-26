@@ -33,7 +33,7 @@ NSString * GC_TYPE_HIKING =      @"hiking";
 NSString * GC_TYPE_FITNESS =     @"fitness_equipment";
 NSString * GC_TYPE_WALKING =     @"walking";
 NSString * GC_TYPE_OTHER =       @"other";
-NSString * GC_TYPE_ALL =         @"all";
+NSString * const GC_TYPE_ALL =         @"all";
 
 NSString * GC_TYPE_DAY =         @"day";
 NSString * GC_TYPE_TENNIS =      @"tennis";

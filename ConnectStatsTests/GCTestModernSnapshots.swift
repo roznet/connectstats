@@ -43,6 +43,7 @@ import UIKit
 /// - Rendering differs a little between simulator runtimes, so the comparison tolerates a
 ///   small share of slightly different pixels. Record on the simulator CI and you use
 ///   (`CLAUDE.md`, "Build and test").
+/// - Only compared on 3x screens, like the ones the references come from.
 @MainActor
 class GCTestModernSnapshots: XCTestCase {
 
@@ -107,21 +108,25 @@ class GCTestModernSnapshots: XCTestCase {
 
     // MARK: - Tests
 
-    func testActivityCard() {
+    func testActivityCard() throws {
+        try skipUnlessReferenceScale()
         assertSnapshots(ActivityCardView(row: runRow()).padding(14), named: "card-run")
         assertSnapshots(ActivityCardView(row: rideRow()).padding(14), named: "card-ride-missing-speed")
     }
 
-    func testActivityCardTags() {
+    func testActivityCardTags() throws {
+        try skipUnlessReferenceScale()
         assertSnapshots(ActivityCardView(row: runRow(skipped: true), isCompare: true).padding(14), named: "card-tags")
     }
 
-    func testListHeader() {
+    func testListHeader() throws {
+        try skipUnlessReferenceScale()
         let model = ListHeaderModel(chips: chips(), selectedChip: GC_TYPE_RUNNING, summary: weekSummary())
         assertSnapshots(ListHeaderView(model: model), named: "header-running")
     }
 
-    func testListHeaderEmptyWeek() {
+    func testListHeaderEmptyWeek() throws {
+        try skipUnlessReferenceScale()
         let model = ListHeaderModel(chips: chips(), selectedChip: nil, summary: emptySummary())
         assertSnapshots(ListHeaderView(model: model), named: "header-empty-week")
     }
@@ -138,6 +143,13 @@ class GCTestModernSnapshots: XCTestCase {
     }
 
     // MARK: - Harness
+
+    /// The references are recorded on a 3x screen. On a 2x one (iPhone SE) the layout rounds to
+    /// other fractions of a point: 4 to 9% of the pixels differ, some renders are taller.
+    func skipUnlessReferenceScale() throws {
+        let scale = UIWindow(frame: CGRect(x: 0, y: 0, width: 1, height: 1)).traitCollection.displayScale
+        try XCTSkipIf(scale != 3, "The references are for 3x screens, this one is \(scale)x")
+    }
 
     func assertSnapshots<V: View>(_ view: V, named name: String,
                                   file: StaticString = #filePath, line: UInt = #line) {
