@@ -69,11 +69,26 @@ struct GarminHealthClient {
         return (detail, String(decoding: data, as: UTF8.self))
     }
 
-    /// Turning on is the user's consent. Turning off deletes all their health data on the server.
-    func turn(on: Bool) async throws -> GarminHealthState {
-        let answer = try await send("health_switch", post: true,
-                                    fields: on ? [("enabled", "1")] : [("enabled", "0"), ("confirm", "delete")])
-        guard let state = (answer["health"] as? String).flatMap(GarminHealthState.init(rawValue:)), (state != .off) == on else {
+    enum Change {
+        /// The user's consent
+        case on
+        /// Nothing new is stored and nothing can be read. The server keeps what it has
+        case off
+        /// Off, and all their health data deleted on the server. Garmin gives a month back at most
+        case delete
+
+        fileprivate var fields: [(String, String)] {
+            switch self {
+            case .on: return [("enabled", "1")]
+            case .off: return [("enabled", "0")]
+            case .delete: return [("enabled", "0"), ("confirm", "delete")]
+            }
+        }
+    }
+
+    func change(_ change: Change) async throws -> GarminHealthState {
+        let answer = try await send("health_switch", post: true, fields: change.fields)
+        guard let state = (answer["health"] as? String).flatMap(GarminHealthState.init(rawValue:)), (state != .off) == (change == .on) else {
             throw GarminHealthError.unavailable
         }
         return state
@@ -176,8 +191,8 @@ final class GarminHealth: NSObject {
     private var syncing: Login?
     /// The switch is being turned: what other answers say about it may be older
     private var switching = false
-    /// Changes with each deletion, so that a page asked for before isn't stored after it
-    private var deletions = 0
+    /// Changes each time the phone's copy is cleared, so that a page asked for before isn't stored after it
+    private var clearings = 0
 
     init(login: @escaping @MainActor () -> Login, client: @escaping @MainActor (Login) -> GarminHealthClient?,
          storage: Storage? = nil) {
@@ -230,21 +245,32 @@ final class GarminHealth: NSObject {
         NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 
-    /// Turn health on or off for the user, after they were told what it does. Off deletes the
-    /// data on the server, then on the phone. Nothing changes here when it throws: the server's answer
-    /// may only have been lost, and the next refresh says how it is.
+    /// Turn health on or off for the user, after they were told what it does. Off keeps the data on the
+    /// server, which sends it again once it's on: only the phone's copy goes.
     func turn(on: Bool) async throws {
+        try await change(on ? .on : .off)
+    }
+
+    /// Delete the user's health data, on the server and then on the phone, and turn health off if it was on.
+    /// It can't all come back: ask before.
+    func deleteData() async throws {
+        try await change(.delete)
+    }
+
+    /// Nothing changes here when it throws: the server's answer may only have been lost, and the next
+    /// refresh says how it is.
+    private func change(_ change: GarminHealthClient.Change) async throws {
         let login = self.login()
         guard login.userId != 0, login.tokenId != 0, !switching else { throw GarminHealthError.unavailable }
         guard let client = client(login) else { throw GarminHealthError.loginNeeded }
         switching = true
         defer { switching = false }
         do {
-            let state = try await client.turn(on: on)
-            RZSLog.info("Garmin health turned \(on ? "on" : "off"): \(state.rawValue)")
+            let state = try await client.change(change)
+            RZSLog.info("Garmin health, \(change): \(state.rawValue)")
             guard login == self.login() else { return }
             if state == .off {
-                await delete(login)
+                await clear(login)
             } else {
                 set(state, for: login)
                 Task { await self.sync() }
@@ -267,7 +293,7 @@ final class GarminHealth: NSObject {
             set(state, for: login)
             Task { await self.sync() }
         case .off?:
-            Task { await self.delete(login) }
+            Task { await self.clear(login) }
         default:
             if status != nil {
                 RZSLog.warning("Garmin health: unknown state in the answer, ignored")
@@ -286,7 +312,7 @@ final class GarminHealth: NSObject {
             if syncing == login { syncing = nil }
         }
         let database = GarminHealthDatabase(path: login.path)
-        let deletions = self.deletions
+        let clearings = self.clearings
         do {
             var cursor = try await onQueue { try database.cursor(userId: login.userId) }
             var stored = 0
@@ -297,7 +323,7 @@ final class GarminHealth: NSObject {
                     RZSLog.info("Garmin health: sync dropped, the login changed")
                     return
                 }
-                guard deletions == self.deletions else {
+                guard clearings == self.clearings else {
                     RZSLog.info("Garmin health: sync dropped, health was turned off")
                     return
                 }
@@ -309,7 +335,7 @@ final class GarminHealth: NSObject {
             RZSLog.info("Garmin health: \(stored) days changed")
         } catch GarminHealthError.off {
             guard login == self.login() else { return }
-            await delete(login)
+            await clear(login)
             return
         } catch {
             RZSLog.warning("Garmin health sync failed: \(error)")
@@ -343,7 +369,7 @@ final class GarminHealth: NSObject {
             return detail
         } catch GarminHealthError.off {
             if login == self.login() {
-                await delete(login)
+                await clear(login)
             }
         } catch {
             RZSLog.warning("Garmin health day failed: \(error)")
@@ -351,11 +377,11 @@ final class GarminHealth: NSObject {
         return nil
     }
 
-    /// Health was turned off, here or on another device: delete the data on the phone
-    private func delete(_ login: Login) async {
-        deletions += 1
+    /// Health was turned off, here or on another device: the phone keeps no copy
+    private func clear(_ login: Login) async {
+        clearings += 1
         set(.off, for: login)
-        guard await perform("delete", { try GarminHealthDatabase(path: login.path).delete() }) != nil else { return }
+        guard await perform("clear", { try GarminHealthDatabase(path: login.path).delete() }) != nil else { return }
         await reload(login)
     }
 

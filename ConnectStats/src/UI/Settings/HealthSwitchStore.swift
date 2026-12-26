@@ -33,14 +33,17 @@ import Observation
 final class HealthSwitchStore {
 
     enum Message: Equatable {
-        case unavailable, notAllowed
+        case unavailable, notAllowed, deleted
 
         var key: String {
             switch self {
             case .unavailable: return "ui.healthswitch.error.unavailable"
             case .notAllowed: return "ui.healthswitch.error.notallowed"
+            case .deleted: return "ui.healthswitch.deleted"
             }
         }
+
+        var icon: String { self == .deleted ? "checkmark.circle" : "exclamationmark.triangle" }
     }
 
     private(set) var state: GarminHealthState?
@@ -52,7 +55,7 @@ final class HealthSwitchStore {
     private(set) var showsReconnect = false
     /// A new login also ends the assistants' access: say so before
     private(set) var assistantsMayBeConnected = false
-    /// The first day there is, which may not come back after turning off
+    /// The first day there is, which may not come back after deleting. Not known when health is off
     private(set) var firstDay: String?
 
     @ObservationIgnored private let health: GarminHealth
@@ -78,13 +81,28 @@ final class HealthSwitchStore {
     }
 
     func turn(on: Bool) async {
-        guard !busy, on != isOn else { return }
+        guard on != isOn else { return }
+        await change { try await self.health.turn(on: on) }
+        if on && isOn {
+            showsReconnect = mayHaveAssistants()
+        }
+    }
+
+    /// On the server and on the phone, also when health is off already
+    func deleteData() async {
+        await change {
+            try await self.health.deleteData()
+            self.message = .deleted
+        }
+    }
+
+    private func change(_ block: () async throws -> Void) async {
+        guard !busy else { return }
         busy = true
         message = nil
         needsNewLogin = false
         do {
-            try await health.turn(on: on)
-            showsReconnect = on && mayHaveAssistants()
+            try await block()
         } catch GarminHealthError.loginNeeded {
             needsNewLogin = true
         } catch GarminHealthError.notAllowed {
