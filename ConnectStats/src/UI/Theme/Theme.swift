@@ -62,6 +62,8 @@ enum Theme {
         /// Deep and light sleep. REM is `chart2`, awake is `chart3`.
         case sleepDeep = "ThemeSleepDeep"
         case sleepLight = "ThemeSleepLight"
+        /// A muscle that wasn't targeted, in the drawing of the body.
+        case bodyNeutral = "ThemeBodyNeutral"
     }
 
     static func uiColor(_ token: ColorToken) -> UIColor {
@@ -88,6 +90,7 @@ enum Theme {
         static var accentInk: SwiftUI.Color { Theme.color(.accentInk) }
         static var onAccent: SwiftUI.Color { Theme.color(.onAccent) }
         static var sleepLight: SwiftUI.Color { Theme.color(.sleepLight) }
+        static var bodyNeutral: SwiftUI.Color { Theme.color(.bodyNeutral) }
         static func sport(_ sport: Sport) -> SwiftUI.Color { Theme.color(sport.colorToken) }
         static func sleep(_ stage: NightRowModel.Stage) -> SwiftUI.Color {
             switch stage {
@@ -170,6 +173,10 @@ enum Theme {
         /// Tint behind the type pill. PR 116 used 0.14, which put cobalt and violet text
         /// under 4.5:1 in dark; 0.10 keeps every sport colour above it.
         static let pillTint: Double = 0.10
+        /// Shades of a muscle in the sport's colour, from the least to the most targeted. Under 3:1
+        /// for the first two, so the rows next to the drawing say the same in numbers;
+        /// `GCTestMuscles` checks that each differs from the next and from `bodyNeutral`.
+        static let muscleSteps: [Double] = [0.32, 0.52, 0.74, 1]
     }
 
     /// Text styles, so Dynamic Type works. Numbers use monospaced digits.

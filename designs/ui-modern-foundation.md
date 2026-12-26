@@ -444,6 +444,34 @@ exercise → set screen (`TrackGraphScreen` with `setIndex`) → "as recorded in
   30 s. The server uses the watch's `split` instead, so it can differ by a beat or two.
 - The laps card still shows if such a file has laps.
 
+## Muscles worked (issue #194)
+
+The "Muscles targeted" card, above the exercises card of a strength activity. Built for the period of the
+Stats view too (next PR): everything takes a list of sessions. `ViewModels/MuscleTable.swift` (`Muscle`,
+`MuscleTable`, `MuscleTally`: pure counting) -> `ViewModels/MuscleModel.swift` (`StrengthBuilder.muscles`,
+text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyFigure.swift` (drawing).
+
+- **Table**: `ConnectStats/exercise_muscles.json`, **gitignored**: the owner keeps it outside this repo and
+  it changes over time, so the build phase "Exercise muscles" (`scripts/exercise_muscles.py`) writes it each time.
+  With `EXERCISE_MUSCLES_EXPORT` set, any problem fails the build; without it (CI) the hand-written
+  `exercise_muscles.sample.json` is used. `--check` is the release pre-flight.
+- **Schema, version 1**: `version`, `revision` (of the content: anything saved from the table is stale when it
+  differs), `muscles` (keys), `exercises` `{category: {number: [[main], [helping]]}}` with positions in `muscles`,
+  `fallbacks` `{category: [[main], [helping]]}`, `notices` (licence texts to show). The app reads nothing from another
+  version or with an unknown muscle: no card rather than a wrong one. Every muscle needs a case of `Muscle`,
+  a shape, a name in both languages and an entry in the sample's `muscles`.
+- **17 muscles**, the table's. The issue listed 19 with the shoulder in three parts, which the table can't tell apart.
+- **Main and helping are never added up** ("15 + 12"). A helping set counts half, for the shade and the order only.
+  Shades are relative to the most targeted muscle shown; a targeted one has at least the first shade.
+- **Never guessed**: uncertain or unknown exercises, and those without muscles in the table, are counted in a note.
+  Skipped sets are left out as elsewhere. No category fallback for warm-ups, cardio, bands, poses...
+- **Wording**: *targeted*, never load, effort or recovery: the sets don't say how hard a muscle worked.
+- **Drawing**: only the paths of MuscleMap / react-native-body-highlighter (MIT, notices behind the card's info
+  button), not the package: we need one colour, two figures and a tap. Converted once to M/L/C/Z. The upper glute shape is
+  the abductors, the shoulder blade the shoulders. A tap takes the closest muscle within 9 pt.
+- Tests must hold for the real table and for the sample: rules are tested on a table of their own.
+- Not yet: Stats over a period (needs a saved summary, keyed by `revision`), weight, iPad layout.
+
 ## Track graph, lap and swim lap screens (issue #122, second PR)
 
 Spec: `ui-modernization.md` §5.2, decided with Brice 2026-12-03. One SwiftUI screen

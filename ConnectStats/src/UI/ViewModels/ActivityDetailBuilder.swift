@@ -278,8 +278,9 @@ struct ActivityDetailBuilder {
             (s("ui.metric.power"), input.power),
             (s("ui.metric.calories"), input.calories),
         ]
+        let strengthBuilder = StrengthBuilder(system: system, locale: locale)
         let strength = input.strength.map {
-            StrengthBuilder(system: system, locale: locale).model(for: $0, duration: input.duration?.convert(to: GCUnit.second()).value)
+            strengthBuilder.model(for: $0, duration: input.duration?.convert(to: GCUnit.second()).value)
         }
         // Sets, reps and work time first; the work time tile also shows the duration.
         var kpis: [ActivityRowModel.Metric] = strength?.kpis ?? []
@@ -367,7 +368,8 @@ struct ActivityDetailBuilder {
             weather: weather,
             health: health,
             laps: laps,
-            strength: strength
+            strength: strength,
+            muscles: input.strength.flatMap { strengthBuilder.muscles(for: [$0]) }
         )
     }
 

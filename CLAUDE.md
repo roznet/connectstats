@@ -16,7 +16,7 @@ Start with `designs/INDEX.md`. It maps the modules to their design docs.
 | `HealthStats/` | Abandoned app: no shared scheme, don't build or fix it; to be removed |
 | `connectstatstestapp/` | Test-harness target, not shipped |
 | `designs/` | Design docs (architecture, data model, services, DB schema, types) |
-| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots), `check_pbxproj.py` (checks a hand-edited project file without Xcode) and `bugreport_fetch.py` (the reviewed text of a bug report, for `/bugreport`) |
+| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots), `exercise_muscles.py` (the table of exercise muscles, run by the build), `check_pbxproj.py` (checks a hand-edited project file without Xcode) and `bugreport_fetch.py` (the reviewed text of a bug report, for `/bugreport`) |
 
 Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, GoogleMaps, …).
 Resolved versions are committed in
@@ -47,6 +47,9 @@ xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   to build. If it is missing, a build phase silently copies the sample in, so the
   app builds but can't sign in anywhere. `.worktreeinclude` copies it into
   Claude-created worktrees. For a manual `git worktree add`, copy it yourself.
+- `ConnectStats/exercise_muscles.json` (gitignored, never commit it) is written by every build from a
+  table kept outside this repo: `EXERCISE_MUSCLES_EXPORT` in `.env` (`scripts/exercise_muscles.py`).
+  Without it, as on CI, the build uses the short `exercise_muscles.sample.json` and warns.
 - CI (`.github/workflows/main.yml`) builds the ConnectStats scheme and compiles its tests
   (`build-for-testing`), on every push to any branch; it runs no tests. Cloud agents (no
   Xcode) use it as their compile check, tests included.

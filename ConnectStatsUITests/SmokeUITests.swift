@@ -94,6 +94,16 @@ final class SmokeUITests: ConnectStatsUITestCase {
         waitFor(app, "activityDetail", "the strength activity should open")
 
         let detail = element(app, "activityDetail")
+        // The muscles card (#194) comes first. The table of the build decides which muscles it has: the
+        // real one and the sample both have quads in a squat
+        let quads = element(app, "muscleRow-quads")
+        scroll(detail, to: quads)
+        XCTAssertTrue(element(app, "muscleDrawing").exists, "the body should be drawn")
+        attachScreenshot(app, "strength-muscles")
+        quads.tap()
+        element(app, "muscleMetric").buttons.element(boundBy: 1).tap()
+        attachScreenshot(app, "strength-muscles-time")
+
         let exercise = element(app, "exerciseRow-0")
         scroll(detail, to: exercise)
         XCTAssertTrue(exercise.waitForExistence(timeout: Self.uiTimeout), "the exercises should be listed")
