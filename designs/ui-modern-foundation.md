@@ -478,7 +478,8 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
     and `revision` isn't needed. The issue asked for a summary; the raw rows are as small.
   - Sessions never read come from the phone first (memory, track db, FIT file), one per turn of the worker. The rest is
     downloaded in batches of 15, by itself only with the setting for missing details on Wi-Fi, else with a button. A
-    batch that brings nothing stops it until the user asks.
+    batch that brings nothing stops it until the user asks. Sessions that are no longer
+    in what's on screen (another type or period) are dropped between two batches.
   - Never shown as complete when it isn't: "3 of 12 sessions not read yet", "Not targeted in the sessions read".
     Sessions from other services have no FIT file: "Without a record of their sets".
 - Not yet: weight, iPad layout.

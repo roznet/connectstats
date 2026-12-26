@@ -151,6 +151,14 @@ final class MuscleStatsStore {
                     source.worker.async { done.resume(returning: batch.allSatisfy { source.onPhone($0) == nil }) }
                 }
                 if self.gaveUp { rest = [] }
+                // Only what is still on screen: the user may have left, or chosen another period
+                let request = self.request
+                let wanted: Set<String> = await withCheckedContinuation { done in
+                    source.worker.async {
+                        done.resume(returning: Set(request.map { StrengthPeriod.activities($0).map(\.activityId) } ?? []))
+                    }
+                }
+                rest = rest.filter { wanted.contains($0.activityId) }[...]
                 if !rest.isEmpty { self.rebuild(self.request) }
             }
             guard let self else { return }

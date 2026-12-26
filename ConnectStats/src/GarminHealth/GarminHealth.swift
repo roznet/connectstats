@@ -114,7 +114,8 @@ struct GarminHealthClient {
             }
         }
         guard statusCode == 200, let answer else {
-            RZSLog.warning("\(endpoint) answered \(statusCode)")
+            // The error is a code of the contract, such as `confirmation_needed`, never health data
+            RZSLog.warning("\(endpoint) answered \(statusCode) \(answer?["error"] as? String ?? "")")
             throw GarminHealthError.unavailable
         }
         return answer

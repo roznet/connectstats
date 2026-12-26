@@ -128,10 +128,14 @@ class GCTestMuscleStats: XCTestCase {
         XCTAssertNil(activity("nothing", now).strengthSetsOnPhone())
     }
 
-    func testNaNIsNotSaved() {
+    /// A bad number is a missing one, and doesn't leave the session unread for ever.
+    func testNaNIsSavedAsMissing() throws {
         let bad = activity("nan", now)
-        StrengthPeriod.save([set("squat", .nan)], for: bad, db: db)
-        XCTAssertEqual(StrengthPeriod(activities: [bad], db: db).unread.count, 1)
+        StrengthPeriod.save([set("squat", .nan), set("curl", 20, reps: .infinity)], for: bad, db: db)
+        let sets = try XCTUnwrap(StrengthPeriod(activities: [bad], db: db).sets[bad.activityId])
+        XCTAssertEqual(sets.map(\.category), ["squat", "curl"])
+        XCTAssertEqual(sets.map(\.duration), [nil, 20])
+        XCTAssertEqual(sets.map(\.repetitions), [10, nil])
     }
 
     // MARK: - Store
@@ -208,6 +212,34 @@ class GCTestMuscleStats: XCTestCase {
         store.downloadUnread()
         await wait("asked") { batches == 2 && store.reading.canDownload }
         XCTAssertEqual(store.reading.unread, 20, "and still said to be missing")
+    }
+
+    /// The batches that are left aren't downloaded for a screen that shows something else.
+    func testStopsWhenTheUserLeaves() async {
+        let activities = (0..<20).map { activity("g\($0)", date(2026, 12, 15)) }
+        let squat = [set("squat")]
+        let away = request(activities, type: GC_TYPE_RUNNING)
+        var batches: [Int] = []
+        var source = source { $0.strengthSetMessages }
+        source.isDownloadable = { _ in true }
+        var store: MuscleStatsStore!
+        source.download = { batch in
+            batches.append(batch.count)
+            for activity in batch { activity.strengthSetMessages = squat }
+            if batches.count == 1 { store.rebuild(away) }
+        }
+        store = MuscleStatsStore(source: source)
+        store.rebuild(request(activities))
+        await wait("offered") { store.reading.canDownload }
+        store.downloadUnread()
+        await wait("left") { batches.count == 1 && store.reading.total == 0 }
+        try? await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(batches, [15])
+        XCTAssertNil(store.model)
+
+        store.rebuild(request(activities))
+        await wait("offered again") { store.reading.canDownload }
+        XCTAssertEqual(store.reading.unread, 5)
     }
 
     /// Files that came without any set are no failed download: the next batch follows.

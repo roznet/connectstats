@@ -181,6 +181,7 @@ CREATE TABLE gc_activities_strength_sets (activityId TEXT PRIMARY KEY, sets TEXT
 ```
 
 - No row: not read yet. `[]`: read, has none. Raw rows, nothing derived: what they mean is decided when they are read.
+  NaN and infinite numbers are left out, as missing (they aren't valid JSON).
 - Written with every `gc_sets` (`copyStrengthSetsToMainDb`, dispatched to the worker, which owns this db), deleted with
   the activity. A track db that is purged or downloaded again keeps the row until the new sets replace it.
 - No migration: created empty (`GCActivitiesOrganizer ensureDbStructure:`), filled by the Stats card

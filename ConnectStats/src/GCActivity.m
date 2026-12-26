@@ -984,9 +984,24 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
 }
 
 +(void)saveStrengthSetRows:(NSArray<NSDictionary<NSString*,id>*>*)rows forActivityId:(NSString*)activityId toMainDb:(FMDatabase*)db{
-    // NaN isn't valid JSON, and would throw
-    NSData * json = [NSJSONSerialization isValidJSONObject:rows] ? [NSJSONSerialization dataWithJSONObject:rows options:0 error:nil] : nil;
-    if( json == nil || ![db tableExists:@"gc_activities_strength_sets"]){
+    // NaN isn't valid JSON, and would throw: left out, as a value that is missing
+    NSMutableArray * valid = [NSMutableArray arrayWithCapacity:rows.count];
+    for (NSDictionary<NSString*,id> * row in rows) {
+        NSMutableDictionary * values = [NSMutableDictionary dictionaryWithDictionary:row];
+        for (NSString * key in row) {
+            id value = row[key];
+            if( [value isKindOfClass:[NSNumber class]] && !isfinite([value doubleValue])){
+                [values removeObjectForKey:key];
+            }
+        }
+        [valid addObject:values];
+    }
+    if( ![db tableExists:@"gc_activities_strength_sets"]){
+        return;
+    }
+    NSData * json = [NSJSONSerialization isValidJSONObject:valid] ? [NSJSONSerialization dataWithJSONObject:valid options:0 error:nil] : nil;
+    if( json == nil ){
+        RZLog(RZLogError, @"%@ sets not saved, not valid JSON", activityId);
         return;
     }
     NSString * text = RZReturnAutorelease([[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]);
