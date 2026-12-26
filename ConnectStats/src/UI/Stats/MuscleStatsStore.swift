@@ -146,7 +146,10 @@ final class MuscleStatsStore {
                 await source.download(batch)
                 guard let self else { return }
                 self.asked.formUnion(batch.map(\.activityId))
-                self.gaveUp = batch.allSatisfy { $0.strengthSetRows == nil }
+                // Not by the sets in memory: a file that has none leaves those as they were
+                self.gaveUp = await withCheckedContinuation { done in
+                    source.worker.async { done.resume(returning: batch.allSatisfy { source.onPhone($0) == nil }) }
+                }
                 if self.gaveUp { rest = [] }
                 if !rest.isEmpty { self.rebuild(self.request) }
             }
@@ -179,13 +182,16 @@ extension MuscleStatsStore {
             repeat {
                 try? await Task.sleep(for: .seconds(1))
             } while web.isProcessing() && !Task.isCancelled
-            // What they left on the worker (parsing, saving) is done after this
-            await withCheckedContinuation { done in GCAppGlobal.worker().async { done.resume() } }
-            // Their track is saved: a year of them doesn't have to stay in memory. The sets do, for the caller
-            for activity in activities where activity !== organizer?.currentActivity() && !loaded.contains(activity.activityId) {
-                let rows = activity.strengthSetRows
-                activity.purgeCache()
-                activity.strengthSetRows = rows
+            // Their track is saved: a year of them doesn't have to stay in memory. Not the activity on
+            // screen, nor one that was loaded before. The sets are read again from the track db
+            let current = organizer?.currentActivity()
+            let unneeded = activities.filter { $0 !== current && !loaded.contains($0.activityId) }
+            // On the worker, after what the requests left there (parsing, saving, best efforts), which reads the tracks
+            await withCheckedContinuation { done in
+                GCAppGlobal.worker().async {
+                    unneeded.forEach { $0.purgeCache() }
+                    done.resume()
+                }
             }
         }
         return MuscleStatsStore(source: source)

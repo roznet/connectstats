@@ -55,11 +55,12 @@ struct StrengthPeriod {
     /// of muscles then also applies to the past.
     static func saved(for ids: Set<String>, db: FMDatabase) -> [String: [StrengthSetMessage]] {
         guard !ids.isEmpty, db.tableExists("gc_activities_strength_sets"),
-              let result = db.executeQuery("SELECT activityId, sets FROM gc_activities_strength_sets", withArgumentsIn: []) else { return [:] }
+              let result = db.executeQuery("SELECT activityId, sets FROM gc_activities_strength_sets WHERE activityId IN ("
+                                           + ids.map { _ in "?" }.joined(separator: ",") + ")", withArgumentsIn: Array(ids)) else { return [:] }
         defer { result.close() }
         var rv: [String: [StrengthSetMessage]] = [:]
         while result.next() {
-            guard let id = result.string(forColumn: "activityId"), ids.contains(id), let text = result.string(forColumn: "sets"),
+            guard let id = result.string(forColumn: "activityId"), let text = result.string(forColumn: "sets"),
                   let rows = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [[String: Any]] else { continue }
             rv[id] = rows.map { StrengthSetMessage(row: $0) }
         }
