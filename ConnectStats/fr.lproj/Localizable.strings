@@ -56,7 +56,6 @@
 "No Diagnostic to report at this time" = "No Diagnostic to report at this time";
 "Parse Error Data" = "Parse Error Data";
 "Some data that failed to parse was detected. These may include some of your activity data. Do you want to include them in the report?" = "Some data that failed to parse was detected. These may include some of your activity data. Do you want to include them in the report?";
-"Submit" = "Submit";
 
 /* Button Calendar */
 "MTD" = "MTD";
@@ -286,8 +285,6 @@
 "Are you sure you want to delete the whole profile?" = "Are you sure you want to delete the whole profile?";
 "Login Name" = "Login Name";
 "Password" = "Password";
-"Submitting a bug report will send some debug diagnostic. It does not contains any of your activity data and will help make this app better. Thank you!" = "Submitting a bug report will send some debug diagnostic. It does not contains any of your activity data and will help make this app better. Thank you!";
-"Submitting a bug report will send some debug diagnostic. It will help make this app better. Thank you!" = "Submitting a bug report will send some debug diagnostic. It will help make this app better. Thank you!";
 
 /* Other Service */
 "Download Activities" = "Download Activities";
@@ -869,26 +866,15 @@
 "ui.settings.row.profiles" = "Profil";
 "ui.settings.row.health" = "Santé et zones";
 "ui.settings.row.blog" = "Blog";
-"ui.settings.row.refreshOnStartup" = "Actualiser au démarrage";
 "ui.settings.row.units" = "Unités";
 "ui.settings.row.firstDayOfWeek" = "Premier jour de la semaine";
-"ui.settings.row.period" = "Période des statistiques";
-"ui.settings.row.toDateLastActivity" = "À date jusqu'à la dernière activité";
 "ui.settings.row.filter" = "Nettoyage des données";
-"ui.settings.row.laps" = "Tours en";
 "ui.settings.row.stride" = "Unités de foulée";
 "ui.settings.row.help" = "Aide";
 "ui.settings.row.licences" = "Licences";
 "ui.settings.row.bugReport" = "Signaler un bug ou un commentaire";
-"ui.settings.row.includeData" = "Inclure l'activité dans le rapport";
 "ui.settings.row.language" = "Noms des champs";
-"ui.settings.row.inlineGraphs" = "Graphiques dans les tableaux";
-"ui.settings.row.lapOverlay" = "Tours superposés aux graphiques";
-"ui.settings.row.fastMap" = "Carte allégée";
-"ui.settings.row.continueOnError" = "Continuer en cas d'erreur";
-"ui.settings.row.derived" = "Calculer les meilleures performances";
 "ui.settings.row.modernUI" = "Nouvelle interface (bêta)";
-"ui.settings.row.debugMode" = "Mode debug";
 "ui.settings.row.log" = "Journal";
 "ui.settings.row.debugActions" = "Actions de debug";
 "ui.settings.row.nightRows" = "Nuits dans la liste";
@@ -971,24 +957,19 @@
 "ui.healthswitch.error.unavailable" = "Le serveur n'a pas répondu. Vérifiez votre connexion et réessayez.";
 "ui.healthswitch.error.notallowed" = "La santé Garmin n'est pas disponible pour votre compte.";
 "ui.settings.profiles.count" = "%ld profils";
-"ui.settings.on" = "Activé";
-"ui.settings.off" = "Désactivé";
 "ui.settings.none" = "Aucun";
 "ui.settings.version" = "Version";
 "ui.settings.debug.on" = "Mode debug activé";
 "ui.settings.debug.off" = "Mode debug désactivé";
-"ui.settings.filter.badvalues" = "Filtrer les valeurs aberrantes";
-"ui.settings.filter.accel" = "Filtrer les accélérations aberrantes";
-"ui.settings.filter.adjustlap" = "Ajuster sur la moyenne du tour";
 "ui.settings.filter.minrun" = "Vitesse minimale en course";
 "ui.settings.filter.minswim" = "Vitesse minimale en natation";
 "ui.settings.filter.maxpower" = "Puissance maximale à vélo";
 "ui.settings.bug.title" = "Rapport de bug";
 "ui.settings.bug.nothing" = "Aucun diagnostic à envoyer pour le moment";
-"ui.settings.bug.message" = "Le rapport envoie des informations de diagnostic. Il ne contient aucune de vos activités et aidera à améliorer l'app. Merci !";
-"ui.settings.bug.message.data" = "Le rapport envoie des informations de diagnostic. Il aidera à améliorer l'app. Merci !";
+"ui.settings.bug.message" = "Chaque rapport contient le journal et les réglages de l'app, qui peuvent nommer vos comptes et certaines activités, et le modèle de votre appareil.\n\nAvec vos activités, il envoie aussi la liste de toutes les activités de ce profil, avec leurs lieux, des valeurs de santé comme votre poids, et l'enregistrement complet (GPS, fréquence cardiaque) de la dernière activité ouverte. Cela aide souvent à trouver le problème.";
+"ui.settings.bug.with" = "Envoyer avec mes activités";
+"ui.settings.bug.without" = "Envoyer sans mes activités";
 "ui.settings.bug.cancel" = "Annuler";
-"ui.settings.bug.submit" = "Envoyer";
 "ui.settings.bug.errors.title" = "Données en erreur";
 "ui.settings.bug.errors.message" = "Des données qui n'ont pas pu être lues ont été trouvées. Elles peuvent contenir certaines de vos activités. Voulez-vous les inclure dans le rapport ?";
 "ui.settings.bug.exclude" = "Exclure";
@@ -1048,8 +1029,6 @@
 "ui.services.healthkit.workout" = "Inclure les entraînements";
 "ui.services.healthkit.unsupported" = "Non disponible sur cet appareil";
 "ui.services.downloadDetails" = "Télécharger les détails à l'avance";
-"ui.services.duplicateImport" = "Ignorer les doublons des services";
-"ui.services.duplicateLoad" = "Ignorer les doublons existants";
 "ui.services.forceReload" = "Recharger toutes les anciennes activités";
 "ui.services.signout" = "Se déconnecter";
 "ui.services.signout.title" = "Se déconnecter ?";

@@ -860,7 +860,7 @@ class GCTestGarminHealth: XCTestCase {
     /// The setting is only there with something to show or hide.
     func testSettingsRow() {
         func rows(_ healthData: Bool) -> [SettingsRow] {
-            SettingsModel.sections(fullVersion: true, testerBuild: false, debugMode: false, healthData: healthData).flatMap(\.rows)
+            SettingsModel.sections(fullVersion: true, debugMode: false, healthData: healthData).flatMap(\.rows)
         }
         XCTAssertFalse(rows(false).contains(.nightRows))
         XCTAssertTrue(rows(true).contains(.nightRows))

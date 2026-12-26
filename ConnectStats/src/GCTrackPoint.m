@@ -47,9 +47,6 @@
 @property (nonatomic,assign) double steps;
 
 
-@property (nonatomic,assign) double movingElapsed;
-
-
 -(BOOL)hasField:(GCField*)afield;
 -(double)valueForField:(gcFieldFlag)aField;
 -(void)setValue:(GCNumberWithUnit*)nu forField:(gcFieldFlag)aField;
@@ -1089,10 +1086,6 @@
     self.distanceMeters += delta*diff.distanceMeters;
     self.elapsed += delta*diff.elapsed;
     self.speed = self.distanceMeters/self.elapsed;
-    if (self.useMovingElapsed) {
-        NSTimeInterval movingElapsed = self.movingElapsed;
-        self.speed = self.distanceMeters/movingElapsed;
-    }
 }
 
 -(void)accumulate:(GCTrackPoint*)other inActivity:(GCActivity*)act{
@@ -1128,8 +1121,6 @@
 -(void)accumulateFrom:(GCTrackPoint*)from to:(GCTrackPoint*)to inActivity:(GCActivity*)act{
     NSTimeInterval dt = [to timeIntervalSince:from];
 
-    NSTimeInterval movingElapsed = self.movingElapsed;
-    NSTimeInterval newMovingElapsed = movingElapsed+dt;
     NSTimeInterval newelapsed = dt+self.elapsed;
 
     double dist = 0.;
@@ -1138,8 +1129,6 @@
     }else if( to.distanceMeters!=0. && from.distanceMeters!=0.){
         dist = to.distanceMeters-from.distanceMeters;
     }
-
-    double deviceDist = to.distanceMeters-from.distanceMeters;
 
     //    elapsed
     //    selfval
@@ -1158,21 +1147,9 @@
 
     
     if (fabs(newelapsed) > 1e-4 ) {
-        if (self.useMovingElapsed) {
-            //if (to.distanceMeters-from.distanceMeters>1.e-2) {
-            if (dt<10. || deviceDist > 1.) {
-                [self accumulateFieldsFrom:from thisWeight:(movingElapsed/newMovingElapsed) otherWeight:(dt/newMovingElapsed) inActivity:act];
-                self.distanceMeters += dist;
-                self.speed = self.distanceMeters / newMovingElapsed;
-                self.movingElapsed = newMovingElapsed;
-            }else{
-                RZLog(RZLogInfo,@"skip: dt=%.1f dist=%.1f", dt, dist);
-            }
-        }else{
-            [self accumulateFieldsFrom:from thisWeight:(self.elapsed/newelapsed) otherWeight:(dt/newelapsed) inActivity:act];
-            self.distanceMeters += dist;
-            self.speed = self.distanceMeters / newelapsed;
-        }
+        [self accumulateFieldsFrom:from thisWeight:(self.elapsed/newelapsed) otherWeight:(dt/newelapsed) inActivity:act];
+        self.distanceMeters += dist;
+        self.speed = self.distanceMeters / newelapsed;
     }
 
     self.elapsed = newelapsed;

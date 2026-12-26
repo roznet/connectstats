@@ -121,11 +121,6 @@ NS_INLINE GCAppDelegate * _sharedApplicationDelegate(void){
 +(void)selectTab:(int)aTab{
     // ignore
 }
-+(NSDate*)referenceDate{
-    return nil;
-}
-
-
 +(NSString*)credentialsForService:(NSString*)service andKey:(NSString*)key{
     return [[GCAppGlobal appDelegate]  credentialsForService:service andKey:key];
 }

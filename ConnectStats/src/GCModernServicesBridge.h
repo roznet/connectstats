@@ -41,13 +41,10 @@ typedef NS_ENUM(NSInteger, gcModernServicesToggle) {
     gcModernServicesToggleHealthKitDaily,
     gcModernServicesToggleHealthKitWorkout,
     gcModernServicesToggleDownloadDetails,
-    gcModernServicesToggleDuplicateImport,
-    gcModernServicesToggleDuplicateLoad,
 };
 
 /// One choice of the services screen.
 typedef NS_ENUM(NSInteger, gcModernServicesChoice) {
-    gcModernServicesChoiceGarminSource,
     gcModernServicesChoiceNotifications,
     gcModernServicesChoiceConnectStatsConfig,
     gcModernServicesChoiceDebugKey,
@@ -65,8 +62,6 @@ typedef NS_ENUM(NSInteger, gcModernServicesChoice) {
 +(BOOL)showsConnectStatsAccount;
 +(BOOL)showsHealthKit;
 +(BOOL)healthKitSupported;
-/// The Garmin source can be chosen only while Garmin download is on.
-+(BOOL)garminSourceEditable;
 
 // Status lines ("Connected Successfully", "Tap to setup", ...).
 +(NSString*)garminStatus;

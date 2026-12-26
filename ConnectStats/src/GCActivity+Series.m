@@ -54,11 +54,6 @@
         serieWithUnit.xUnit = [GCUnit unitForKey:@"timeofday"];
     }
 
-    NSArray<GCNumberWithUnit*> * lapAdjustments = nil;
-    if (self.settings.adjustSeriesToMatchLapAverage) {
-        lapAdjustments = [self trackSerieLapAdjustment:field];
-    }
-
     GCTrackPoint * lastPoint = nil;
     for (GCTrackPoint * point in trackpoints) {
         // We should always take the first date of the first trackpoint as reference
@@ -81,11 +76,6 @@
             GCNumberWithUnit * nu = [point numberWithUnitForField:field inActivity:self];
             
             if (nu) {
-                if (lapAdjustments && point.lapIndex < lapAdjustments.count) {
-                    GCNumberWithUnit * adjustment = lapAdjustments[ point.lapIndex];
-                    [nu addNumberWithUnit:adjustment weight:1.0];
-                }
-                
                 if (timeAxis) {
                     if (useElapsed) {
                         if(lastPoint && treatGapAsNoValue){
@@ -199,64 +189,6 @@
         }
     }
     return serieWithUnit.serie;
-}
-
--(NSArray<GCNumberWithUnit*>*)trackSerieLapAdjustment:(GCField*)field{
-
-    NSMutableArray<GCNumberWithUnit*> * rv = nil;
-
-    BOOL error = false;
-    GCUnit * storeUnit = [self storeUnitForField:field];
-
-    NSUInteger lapCount = self.laps.count;
-    NSUInteger lapIdx = 0;
-    GCNumberWithUnit * currentLapSum = [GCNumberWithUnit numberWithUnit:storeUnit andValue:0.0];
-    double currentLapCount = 0.;
-    
-    if ([self.settings shouldAdjustToMatchLapAverageForField:field] && lapCount > 0) {
-        rv = [NSMutableArray arrayWithCapacity:lapCount];
-        // Init with zeros
-        for (NSUInteger i=0;i<lapCount;i++) {
-            [rv addObject:[GCNumberWithUnit numberWithUnit:storeUnit andValue:0.0]]; // 0 -> no adjustment (additive adjustment)
-        }
-
-        for (GCTrackPoint * point in self.trackpoints) {
-
-            GCNumberWithUnit * nu = [point numberWithUnitForField:field inActivity:self];
-
-            if (nu) {
-                if (point.lapIndex == lapIdx) {
-                    currentLapCount += 1.;
-                    [currentLapSum   addNumberWithUnit:nu weight:1.0];
-                }else{
-                    GCLap * lap = self.laps[lapIdx];
-                    currentLapSum.value /= currentLapCount;
-                    // store the difference
-                    rv[lapIdx] = [[lap numberWithUnitForField:field inActivity:self] addNumberWithUnit:currentLapSum weight:-1.0];
-
-                    if (point.lapIndex == lapIdx + 1 && lapIdx + 1 < self.laps.count) {
-                        lapIdx ++;
-                        // reset sum
-                        currentLapSum.value = 0.;
-                        currentLapCount = 0.;
-                    }else{
-                        RZLog(RZLogError, @"Inconsistent laps.count=%lu, point.lapIndex=%lu, lapIdx=%lu",
-                              (unsigned long) self.laps.count,
-                              (unsigned long)point.lapIndex,
-                              (unsigned long)lapIdx);
-                        error = true;
-                        break;
-                    }
-                }
-
-            }
-        }
-    }
-    if (error) {
-        rv = nil;
-    }
-    return rv;
-
 }
 
 -(GCStatsDataSerieWithUnit*)applyStandardFilterTo:(GCStatsDataSerieWithUnit*)serieWithUnit ForField:(GCField*)field{

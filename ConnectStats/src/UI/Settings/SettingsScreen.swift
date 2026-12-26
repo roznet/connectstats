@@ -134,7 +134,6 @@ struct SettingsScreen: View {
     private func value(_ row: SettingsRow) -> String? {
         switch row {
         case .profiles: return store.profileName
-        case .filter: return L10n.string(store.filterOn ? "ui.settings.on" : "ui.settings.off")
         default: return nil
         }
     }

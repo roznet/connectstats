@@ -51,8 +51,8 @@ final class ModernUI: NSObject {
         set { GCAppGlobal.configSet(CONFIG_LEGACY_UI, intVal: newValue ? 0 : 1) }
     }
 
-    /// Debug build, simulator, or TestFlight. Shows the debug mode switch in Settings >
-    /// Advanced (App Store users turn debug mode on with the version taps).
+    /// Debug build, simulator, or TestFlight. Shows the debug mode switch in the legacy
+    /// settings (the modern ones have the version taps, for everyone).
     @objc static let isTesterBuild: Bool = {
         #if targetEnvironment(simulator)
         return true

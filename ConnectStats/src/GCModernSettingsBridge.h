@@ -33,10 +33,8 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NS_ENUM(NSInteger, gcModernSettingsChoice) {
     gcModernSettingsChoiceUnits,
     gcModernSettingsChoiceFirstDay,
-    gcModernSettingsChoicePeriod,
     gcModernSettingsChoiceStride,
     gcModernSettingsChoiceLanguage,
-    gcModernSettingsChoiceLaps,
     gcModernSettingsChoiceMinRunSpeed,
     gcModernSettingsChoiceMinSwimSpeed,
     gcModernSettingsChoiceMaxPower,
@@ -44,25 +42,13 @@ typedef NS_ENUM(NSInteger, gcModernSettingsChoice) {
 
 /// One on/off setting of the main settings screen.
 typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
-    gcModernSettingsToggleRefreshOnStartup,
-    gcModernSettingsToggleToDateLastActivity,
-    gcModernSettingsToggleIncludeData,
-    gcModernSettingsToggleInlineGraphs,
-    gcModernSettingsToggleLapOverlay,
-    gcModernSettingsToggleFastMap,
-    gcModernSettingsToggleContinueOnError,
-    gcModernSettingsToggleDerived,
     gcModernSettingsToggleModernUI,
     gcModernSettingsToggleDebugMode,
-    gcModernSettingsToggleFilterBadValues,
-    gcModernSettingsToggleFilterBadAccel,
-    gcModernSettingsToggleFilterAdjustLap,
     gcModernSettingsToggleNightRows,
 };
 
 /// The modern settings screen's access to the settings (`designs/ui-modernization.md` §5.5).
-/// Every read and write, with its side effects (unit system, calendar, field cache), is the
-/// one `GCSettingsViewController` does, so the two screens can never disagree.
+/// Every read and write, with its side effects (unit system, calendar, field cache).
 @interface GCModernSettingsBridge : NSObject
 
 +(NSArray<NSString*>*)choicesFor:(gcModernSettingsChoice)choice NS_SWIFT_NAME(choices(for:));
@@ -133,7 +119,8 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
 +(void)runDebugAction:(NSString*)name NS_SWIFT_NAME(runDebugAction(_:));
 
 // The bug report form is a web page: the legacy controller that hosts it is kept.
-+(UIViewController*)bugReportControllerIncludingErrorFiles:(BOOL)includeErrors NS_SWIFT_NAME(bugReportController(includingErrorFiles:));
+/// Whether to send the activities is asked for each report. With them, the error files always go too.
++(UIViewController*)bugReportControllerIncludingActivities:(BOOL)includeActivities errorFiles:(BOOL)includeErrors NS_SWIFT_NAME(bugReportController(includingActivities:errorFiles:));
 
 @end
 

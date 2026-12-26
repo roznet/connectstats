@@ -24,6 +24,7 @@
 //  
 
 #import "GCViewConfig.h"
+#import "GCGarminRequest.h"
 #import "GCAppGlobal.h"
 #import "GCViewIcons.h"
 #import "GCViewConfigSkin.h"
@@ -649,12 +650,13 @@ NS_INLINE GCViewConfigSkin * _current_skin(void){
 }
 
 +(gcGarminDownloadSource)garminDownloadSource{
+    if( [GCGarminReqBase killSwitchTriggered] ){
+        // Only ConnectStats downloads, whatever is stored for the Garmin website: profiles can
+        // still have it on, from the time it worked or from the versions that forced it on.
+        return [[GCAppGlobal profile] serviceEnabled:gcServiceConnectStats] ? gcGarminDownloadSourceConnectStats : gcGarminDownloadSourceEnd;
+    }
     if([[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_ENABLE defaultValue:false] && [[GCAppGlobal profile] configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:false] ){
-        if( [[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_KILL_SWITCH defaultValue:true]){
-            return gcGarminDownloadSourceConnectStats;
-        }else{
-            return gcGarminDownloadSourceBoth;
-        }
+        return gcGarminDownloadSourceBoth;
     }else if( [[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_ENABLE defaultValue:false] ){
         return gcGarminDownloadSourceGarminWeb;
     }else if( [[GCAppGlobal profile] configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:false]){
@@ -692,8 +694,10 @@ NS_INLINE GCViewConfigSkin * _current_skin(void){
                 break;
             }
     }
-    if( [[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_KILL_SWITCH defaultValue:true] ){
-        garminOn = true;
+    if( [GCGarminReqBase killSwitchTriggered] ){
+        // Any source is ConnectStats, so a last source saved as the website can't block it
+        garminOn = false;
+        connectStatsOn = source != gcGarminDownloadSourceEnd;
     }
     [[GCAppGlobal profile] configSet:CONFIG_CONNECTSTATS_ENABLE boolVal:connectStatsOn];
     [[GCAppGlobal profile] configSet:CONFIG_GARMIN_ENABLE boolVal:garminOn];

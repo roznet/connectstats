@@ -25,8 +25,8 @@
 
 import SwiftUI
 
-/// Data cleaning settings (legacy `GCSettingsFilterViewController`): same settings, same
-/// choices, written through `GCModernSettingsBridge`.
+/// Data cleaning settings: the limits, written through `GCModernSettingsBridge`. Bad values and
+/// bad accelerations are always filtered (`GCActivitySettings`).
 struct FilterSettingsScreen: View {
 
     private struct Choice: Identifiable {
@@ -35,17 +35,6 @@ struct FilterSettingsScreen: View {
         let titleKey: String
     }
 
-    private struct Switch: Identifiable {
-        var id: Int { kind.rawValue }
-        let kind: gcModernSettingsToggle
-        let titleKey: String
-    }
-
-    private static let toggles: [Switch] = [
-        Switch(kind: .filterBadValues, titleKey: "ui.settings.filter.badvalues"),
-        Switch(kind: .filterBadAccel, titleKey: "ui.settings.filter.accel"),
-        Switch(kind: .filterAdjustLap, titleKey: "ui.settings.filter.adjustlap"),
-    ]
     private static let choices: [Choice] = [
         Choice(kind: .minRunSpeed, titleKey: "ui.settings.filter.minrun"),
         Choice(kind: .minSwimSpeed, titleKey: "ui.settings.filter.minswim"),
@@ -59,13 +48,6 @@ struct FilterSettingsScreen: View {
 
     var body: some View {
         Form {
-            Section {
-                ForEach(Self.toggles) { toggle in
-                    Toggle(L10n.string(toggle.titleKey),
-                           isOn: Binding(get: { _ = version; return GCModernSettingsBridge.isOn(toggle.kind) },
-                                         set: { GCModernSettingsBridge.set(toggle.kind, on: $0); version += 1 }))
-                }
-            }
             Section {
                 ForEach(Self.choices) { choice in
                     let labels = GCModernSettingsBridge.choices(for: choice.kind)

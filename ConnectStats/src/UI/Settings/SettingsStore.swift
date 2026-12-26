@@ -42,7 +42,6 @@ final class SettingsStore {
     private(set) var profileCount = 0
     private(set) var blogCount = 0
     private(set) var blogMessage: String?
-    private(set) var filterOn = true
     private(set) var versionText = ""
     private(set) var buildText = ""
     /// Shown once after the version taps turned debug mode on or off.
@@ -71,9 +70,8 @@ final class SettingsStore {
     }
 
     func reload() {
-        let debugMode = GCModernSettingsBridge.isOn(.debugMode)
         sections = SettingsModel.sections(fullVersion: GCModernSettingsBridge.isFullVersion(),
-                                          testerBuild: ModernUI.isTesterBuild, debugMode: debugMode,
+                                          debugMode: GCModernSettingsBridge.isOn(.debugMode),
                                           healthData: UIDevice.current.userInterfaceIdiom == .phone
                                               && !GarminHealth.shared.days.isEmpty)
         var toggles: [SettingsRow: Bool] = [:]
@@ -96,7 +94,6 @@ final class SettingsStore {
         profileCount = GCModernSettingsBridge.countOfProfiles()
         blogCount = GCModernSettingsBridge.countOfBlogMessages()
         blogMessage = GCModernSettingsBridge.latestBlogMessage()
-        filterOn = GCModernSettingsBridge.isOn(.filterBadValues)
         versionText = GCModernSettingsBridge.versionText()
         buildText = GCModernSettingsBridge.buildText()
     }

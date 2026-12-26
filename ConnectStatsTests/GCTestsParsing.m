@@ -7,6 +7,7 @@
 //
 
 #import "GCTestCase.h"
+#import "GCDerivedOrganizer.h"
 #import "GCActivity+Database.h"
 #import "GCActivity+Import.h"
 #import "GCWeather.h"
@@ -147,9 +148,9 @@
     
     [[GCAppGlobal health] clearAllZones];
     
-    BOOL saveDerived = [[GCAppGlobal profile] configGetBool:CONFIG_ENABLE_DERIVED defaultValue:[GCAppGlobal connectStatsVersion]];
+    BOOL saveDerived = [GCAppGlobal derived].skipAutomaticProcessing;
     
-    [[GCAppGlobal profile] configSet:CONFIG_ENABLE_DERIVED boolVal:false];
+    [GCAppGlobal derived].skipAutomaticProcessing = true;
     NSArray<NSString*>*testActivityIds = @[
                                            @"1027746730", // Swim activity
                                            @"1378220136", // Running
@@ -232,7 +233,7 @@
             }
         }
     }
-    [[GCAppGlobal profile] configSet:CONFIG_ENABLE_DERIVED boolVal:saveDerived];
+    [GCAppGlobal derived].skipAutomaticProcessing = saveDerived;
 }
 -(void)testParseReloadAndCompare{
     NSData * searchModernInfo = [NSData dataWithContentsOfFile:[RZFileOrganizer bundleFilePath:@"activities_list_modern.json"

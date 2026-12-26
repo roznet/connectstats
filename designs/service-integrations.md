@@ -124,13 +124,9 @@ Other      → ServiceLogicError
 
 ### Kill Switch
 
-Config `CONFIG_GARMIN_KILL_SWITCH` can disable Garmin requests remotely without app update:
-
-```objc
-if ([GCAppGlobal configGetBool:CONFIG_GARMIN_KILL_SWITCH defaultValue:true]) {
-    return GCWebStatusAccessDenied;  // Block all Garmin requests
-}
-```
+`CONFIG_GARMIN_KILL_SWITCH` (`[GCGarminReqBase killSwitchTriggered]`, default true) blocks every request to
+the Garmin website. Nothing sets it to false, so Garmin data only comes through ConnectStats, and
+`GCViewConfig.garminDownloadSource` depends on `CONFIG_CONNECTSTATS_ENABLE` alone.
 
 ---
 
@@ -601,6 +597,8 @@ When multiple services are configured (e.g., Garmin + Strava), the same activity
 `findDuplicate:` + `testForDuplicate:` check for:
 - `gcDuplicateSynchronizedService` — same activity linked across services
 - `gcDuplicateTimeOverlapping` — activities that overlap in time
+
+Always checked, on import and when the list loads (no setting since #196). On load, duplicates are only left out of the list, not deleted from the database.
 
 Duplicates are recorded in `gc_duplicate_activities` table and the `duplicateActivityIds` dictionary (maps duplicate → existing).
 

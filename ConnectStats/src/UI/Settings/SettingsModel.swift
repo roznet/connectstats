@@ -28,16 +28,16 @@ import Foundation
 /// The rows of the modern settings screen (`designs/ui-modernization.md` §5.5). Declarative:
 /// the full (ConnectStats) and reduced sets are two lists, not an index remap.
 enum SettingsRow: String, Hashable, Sendable {
-    // Accounts
-    case services, profiles, health, blog
-    // Preferences
-    case refreshOnStartup, units, firstDayOfWeek, period, toDateLastActivity, filter, laps, stride, nightRows
-    // Other
-    case help, bugReport, includeData, licences
-    // Advanced
-    case language, inlineGraphs, lapOverlay, fastMap, continueOnError, derived, modernUI, debugMode
     // Debug (debug mode on)
-    case log, debugActions
+    case log, debugActions, language
+    // Accounts
+    case services, profiles, health
+    // Preferences
+    case units, firstDayOfWeek, filter, stride, nightRows
+    // Help
+    case help, blog, bugReport, licences
+    // Advanced
+    case modernUI
 }
 
 struct SettingsSection: Hashable, Identifiable, Sendable {
@@ -51,42 +51,32 @@ struct SettingsSection: Hashable, Identifiable, Sendable {
 
 enum SettingsModel {
 
-    /// Taps on the version row that turn debug mode on (the list search token is gone).
+    /// Taps on the version row that turn debug mode on or off: the only way, in every build.
     static let debugTaps = 5
 
     /// - Parameters:
     ///   - fullVersion: `GCAppGlobal.connectStatsVersion()`; the reduced set otherwise.
-    ///   - testerBuild: shows the debug mode switch.
-    ///   - debugMode: shows the debug section and keeps the switch to turn it off.
+    ///   - debugMode: shows the debug section.
     ///   - healthData: there are nights to show in the list, or to hide.
-    ///
-    /// Not carried over from the legacy screen (presentation of legacy screens only, or
-    /// no effect in the modern UI): skin, font style, extended display, show download
-    /// icon, map provider, map gradient in tables. They stay in the legacy settings.
-    static func sections(fullVersion: Bool, testerBuild: Bool, debugMode: Bool, healthData: Bool = false) -> [SettingsSection] {
+    static func sections(fullVersion: Bool, debugMode: Bool, healthData: Bool = false) -> [SettingsSection] {
         var rv: [SettingsSection] = []
         if debugMode {
-            rv.append(SettingsSection(kind: .debug, rows: [.log, .debugActions]))
+            rv.append(SettingsSection(kind: .debug, rows: [.log, .debugActions, .language]))
         }
         rv.append(SettingsSection(kind: .accounts, rows: fullVersion
-                                  ? [.services, .profiles, .blog, .health]
-                                  : [.services, .profiles, .blog]))
+                                  ? [.services, .profiles, .health]
+                                  : [.services, .profiles]))
         var preferences: [SettingsRow] = fullVersion
-            ? [.refreshOnStartup, .units, .firstDayOfWeek, .period, .toDateLastActivity, .filter, .laps, .stride]
-            : [.refreshOnStartup, .units, .firstDayOfWeek, .stride]
+            ? [.units, .firstDayOfWeek, .filter, .stride]
+            : [.units, .firstDayOfWeek, .stride]
         if healthData {
             preferences.append(.nightRows)
         }
         rv.append(SettingsSection(kind: .preferences, rows: preferences))
-        rv.append(SettingsSection(kind: .other, rows: [.help, .bugReport, .includeData, .licences]))
+        rv.append(SettingsSection(kind: .other, rows: [.help, .blog, .bugReport, .licences]))
         if fullVersion {
-            var advanced: [SettingsRow] = [.language, .inlineGraphs, .lapOverlay, .fastMap, .continueOnError, .derived]
-            // The way back to the legacy UI, for everyone, in this first release.
-            advanced.append(.modernUI)
-            if testerBuild || debugMode {
-                advanced.append(.debugMode)
-            }
-            rv.append(SettingsSection(kind: .advanced, rows: advanced))
+            // The way back to the legacy UI, for everyone, until it is deleted (#197).
+            rv.append(SettingsSection(kind: .advanced, rows: [.modernUI]))
         }
         return rv
     }
@@ -94,16 +84,7 @@ enum SettingsModel {
     /// The bridge setting behind a toggle row, nil for other rows.
     static func toggle(_ row: SettingsRow) -> gcModernSettingsToggle? {
         switch row {
-        case .refreshOnStartup: return .refreshOnStartup
-        case .toDateLastActivity: return .toDateLastActivity
-        case .includeData: return .includeData
-        case .inlineGraphs: return .inlineGraphs
-        case .lapOverlay: return .lapOverlay
-        case .fastMap: return .fastMap
-        case .continueOnError: return .continueOnError
-        case .derived: return .derived
         case .modernUI: return .modernUI
-        case .debugMode: return .debugMode
         case .nightRows: return .nightRows
         default: return nil
         }
@@ -114,10 +95,8 @@ enum SettingsModel {
         switch row {
         case .units: return .units
         case .firstDayOfWeek: return .firstDay
-        case .period: return .period
         case .stride: return .stride
         case .language: return .language
-        case .laps: return .laps
         default: return nil
         }
     }

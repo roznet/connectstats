@@ -39,6 +39,7 @@
 #import "GCSettingsLogViewController.h"
 #import "GCService.h"
 #import "GCDebugActionsTableViewController.h"
+#import "GCModernSettingsBridge.h"
 #import "ConnectStats-Swift.h"
 
 @import RZExternal;
@@ -847,9 +848,7 @@
             [GCAppGlobal saveSettings];
             break;
         case GC_IDENTIFIER(GC_SECTION_ADVANCED, GC_SETTINGS_DEBUG_MODE):
-            RZLog(RZLogInfo, @"Turning %@ debug", [cell on] ? @"ON" : @"OFF");
-            [GCAppGlobal configSet:CONFIG_ENABLE_DEBUG stringVal:[cell on] ? CONFIG_ENABLE_DEBUG_ON : CONFIG_ENABLE_DEBUG_OFF];
-            [GCAppGlobal saveSettings];
+            [GCModernSettingsBridge set:gcModernSettingsToggleDebugMode on:[cell on]];
             // The log section is shown only in debug mode.
             [self buildRemap];
             break;
@@ -1065,32 +1064,27 @@
         [GCWebConnect sanityCheck];
         NSLog(@"%@", RZLogFileContent());
 #endif
-        NSString * msg = NSLocalizedString(@"Submitting a bug report will send some debug diagnostic. It does not contains any of your activity data and will help make this app better. Thank you!",nil);
-        if ([GCAppGlobal configGetBool:CONFIG_BUG_INCLUDE_DATA defaultValue:true]) {
-            msg = NSLocalizedString(@"Submitting a bug report will send some debug diagnostic. It will help make this app better. Thank you!",nil);
-        }
         UIAlertController * alert = [UIAlertController alertControllerWithTitle:NSLocalizedString(@"Bug Report", @"Bug Report")
-                                                                        message:msg
+                                                                        message:NSLocalizedString(@"ui.settings.bug.message", @"Bug Report")
                                                                  preferredStyle:UIAlertControllerStyleAlert];
 
-
-        [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", @"Bug Report")
-                                                  style:UIAlertActionStyleCancel
+        [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"ui.settings.bug.with", @"Bug Report")
+                                                  style:UIAlertActionStyleDefault
                                                 handler:^(UIAlertAction * action){
-
+                                                    [self showBugReportWithActivities:YES errorFiles:YES];
                                                 }]];
-        [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Submit", @"Bug Report")
+        [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"ui.settings.bug.without", @"Bug Report")
                                                   style:UIAlertActionStyleDefault
                                                 handler:^(UIAlertAction*action){
-                                                    NSArray * errors = [GCActivitiesCacheManagement errorFiles];
-
-                                                    if (errors.count && ![GCAppGlobal configGetBool:CONFIG_BUG_INCLUDE_DATA defaultValue:true]) {
+                                                    if ([GCActivitiesCacheManagement errorFiles].count) {
                                                         [self showBugReportConfirm];
                                                     }else{
-                                                        [self showBugReport:NO];
+                                                        [self showBugReportWithActivities:NO errorFiles:NO];
                                                     }
-
                                                 }]];
+        [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", @"Bug Report")
+                                                  style:UIAlertActionStyleCancel
+                                                handler:nil]];
 
         [self presentViewController:alert animated:YES completion:^(){}];
     }else{
@@ -1107,24 +1101,21 @@
     [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Exclude", @"Bug Report")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction * action){
-                                                [self showBugReport:NO];
+                                                [self showBugReportWithActivities:NO errorFiles:NO];
                                             }]];
     [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Include", @"Bug Report")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction*action){
-                                                [self showBugReport:YES];
+                                                [self showBugReportWithActivities:NO errorFiles:YES];
                                             }]];
     [self presentViewController:alert animated:YES completion:^(){}];
 }
 
--(void)showBugReport:(BOOL)include{
+-(void)showBugReportWithActivities:(BOOL)includeActivities errorFiles:(BOOL)includeErrors{
     GCSettingsBugReportViewController * bug = [[GCSettingsBugReportViewController alloc] initWithNibName:nil bundle:nil];
     bug.parent = self;
-    bug.includeErrorFiles = include;
-    if ([GCAppGlobal configGetBool:CONFIG_BUG_INCLUDE_DATA defaultValue:true]) {
-        bug.includeErrorFiles=true;
-        bug.includeActivityFiles=true;
-    }
+    bug.includeErrorFiles = includeErrors;
+    bug.includeActivityFiles = includeActivities;
     [[GCAppGlobal currentNavigationController] pushViewController:bug animated:YES];
     [bug release];
 }

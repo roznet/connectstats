@@ -108,11 +108,8 @@
     switch (choice) {
         case gcModernSettingsChoiceUnits: return [GCViewConfig unitSystemDescriptions];
         case gcModernSettingsChoiceFirstDay: return [GCViewConfig weekStartDescriptions];
-        case gcModernSettingsChoicePeriod: return [GCViewConfig periodDescriptions];
         case gcModernSettingsChoiceStride: return [GCUnit strideStyleDescriptions];
         case gcModernSettingsChoiceLanguage: return [GCViewConfig languageSettingChoices];
-        case gcModernSettingsChoiceLaps: return @[ NSLocalizedString( @"Actual Time", @"Moving Elapsed" ),
-                                                   NSLocalizedString( @"Time Moving", @"Moving Elapsed" ) ];
         case gcModernSettingsChoiceMinRunSpeed: return [self speedDescriptions:GCActivityType.running];
         case gcModernSettingsChoiceMinSwimSpeed: return [self speedDescriptions:GCActivityType.swimming];
         case gcModernSettingsChoiceMaxPower: return [self powerDescriptions];
@@ -126,14 +123,10 @@
             return [GCAppGlobal configGetInt:CONFIG_UNIT_SYSTEM defaultValue:gcUnitSystemDefault];
         case gcModernSettingsChoiceFirstDay:
             return [GCViewConfig weekDayIndex:[GCAppGlobal configGetInt:CONFIG_FIRST_DAY_WEEK defaultValue:1]];
-        case gcModernSettingsChoicePeriod:
-            return [GCAppGlobal configGetInt:CONFIG_PERIOD_TYPE defaultValue:0];
         case gcModernSettingsChoiceStride:
             return [GCAppGlobal configGetInt:CONFIG_STRIDE_STYLE defaultValue:GCUnitStrideSameFoot];
         case gcModernSettingsChoiceLanguage:
             return [GCAppGlobal configGetInt:CONFIG_LANGUAGE_SETTING defaultValue:gcLanguageSettingAsDownloaded];
-        case gcModernSettingsChoiceLaps:
-            return [GCAppGlobal configGetBool:CONFIG_USE_MOVING_ELAPSED defaultValue:false] ? 1 : 0;
         case gcModernSettingsChoiceMinRunSpeed:
             return [self indexOf:[GCAppGlobal configGetDouble:CONFIG_FILTER_SPEED_BELOW defaultValue:1.0]
                               in:[self minimumSpeedChoices:GCActivityType.running]];
@@ -163,9 +156,6 @@
             [GCAppGlobal configSet:CONFIG_FIRST_DAY_WEEK intVal:[GCViewConfig weekDayValue:index]];
             [NSDate cc_setCalculationCalendar:[GCAppGlobal calculationCalendar]];
             break;
-        case gcModernSettingsChoicePeriod:
-            [GCAppGlobal configSet:CONFIG_PERIOD_TYPE intVal:index];
-            break;
         case gcModernSettingsChoiceStride:
             [GCAppGlobal configSet:CONFIG_STRIDE_STYLE intVal:index];
             [GCUnit setStrideStyle:(GCUnitStrideStyle)index];
@@ -173,9 +163,6 @@
         case gcModernSettingsChoiceLanguage:
             [GCAppGlobal configSet:CONFIG_LANGUAGE_SETTING intVal:index];
             [GCAppGlobal setupFieldCache];
-            break;
-        case gcModernSettingsChoiceLaps:
-            [GCAppGlobal configSet:CONFIG_USE_MOVING_ELAPSED boolVal:index == 1];
             break;
         case gcModernSettingsChoiceMinRunSpeed:
             [GCAppGlobal configSet:CONFIG_FILTER_SPEED_BELOW doubleVal:[self minimumSpeedChoices:GCActivityType.running][index].doubleValue];
@@ -194,32 +181,10 @@
 
 +(BOOL)isOn:(gcModernSettingsToggle)toggle{
     switch (toggle) {
-        case gcModernSettingsToggleRefreshOnStartup:
-            return [[GCAppGlobal profile] configGetBool:CONFIG_REFRESH_STARTUP defaultValue:[GCAppGlobal healthStatsVersion]];
-        case gcModernSettingsToggleToDateLastActivity:
-            return [[GCAppGlobal profile] configGetBool:CONFIG_TODATE_LAST_ACTIVITY defaultValue:true];
-        case gcModernSettingsToggleIncludeData:
-            return [GCAppGlobal configGetBool:CONFIG_BUG_INCLUDE_DATA defaultValue:true];
-        case gcModernSettingsToggleInlineGraphs:
-            return [GCAppGlobal configGetBool:CONFIG_STATS_INLINE_GRAPHS defaultValue:true];
-        case gcModernSettingsToggleLapOverlay:
-            return [GCAppGlobal configGetBool:CONFIG_GRAPH_LAP_OVERLAY defaultValue:true];
-        case gcModernSettingsToggleFastMap:
-            return [GCAppGlobal configGetBool:CONFIG_FASTER_MAPS defaultValue:true];
-        case gcModernSettingsToggleContinueOnError:
-            return [GCAppGlobal configGetBool:CONFIG_CONTINUE_ON_ERROR defaultValue:false];
-        case gcModernSettingsToggleDerived:
-            return [[GCAppGlobal profile] configGetBool:CONFIG_ENABLE_DERIVED defaultValue:[GCAppGlobal connectStatsVersion]];
         case gcModernSettingsToggleModernUI:
             return GCModernUI.isEnabled;
         case gcModernSettingsToggleDebugMode:
             return [[GCAppGlobal configGetString:CONFIG_ENABLE_DEBUG defaultValue:CONFIG_ENABLE_DEBUG_OFF] isEqualToString:CONFIG_ENABLE_DEBUG_ON];
-        case gcModernSettingsToggleFilterBadValues:
-            return [GCAppGlobal configGetBool:CONFIG_FILTER_BAD_VALUES defaultValue:YES];
-        case gcModernSettingsToggleFilterBadAccel:
-            return [GCAppGlobal configGetBool:CONFIG_FILTER_BAD_ACCEL defaultValue:YES];
-        case gcModernSettingsToggleFilterAdjustLap:
-            return [GCAppGlobal configGetBool:CONFIG_FILTER_ADJUST_FOR_LAP defaultValue:NO];
         case gcModernSettingsToggleNightRows:
             return [GCAppGlobal configGetBool:CONFIG_LIST_NIGHT_ROWS defaultValue:YES];
     }
@@ -228,30 +193,6 @@
 
 +(void)set:(gcModernSettingsToggle)toggle on:(BOOL)on{
     switch (toggle) {
-        case gcModernSettingsToggleRefreshOnStartup:
-            [[GCAppGlobal profile] configSet:CONFIG_REFRESH_STARTUP boolVal:on];
-            break;
-        case gcModernSettingsToggleToDateLastActivity:
-            [[GCAppGlobal profile] configSet:CONFIG_TODATE_LAST_ACTIVITY boolVal:on];
-            break;
-        case gcModernSettingsToggleIncludeData:
-            [GCAppGlobal configSet:CONFIG_BUG_INCLUDE_DATA boolVal:on];
-            break;
-        case gcModernSettingsToggleInlineGraphs:
-            [GCAppGlobal configSet:CONFIG_STATS_INLINE_GRAPHS boolVal:on];
-            break;
-        case gcModernSettingsToggleLapOverlay:
-            [GCAppGlobal configSet:CONFIG_GRAPH_LAP_OVERLAY boolVal:on];
-            break;
-        case gcModernSettingsToggleFastMap:
-            [GCAppGlobal configSet:CONFIG_FASTER_MAPS boolVal:on];
-            break;
-        case gcModernSettingsToggleContinueOnError:
-            [GCAppGlobal configSet:CONFIG_CONTINUE_ON_ERROR boolVal:on];
-            break;
-        case gcModernSettingsToggleDerived:
-            [[GCAppGlobal profile] configSet:CONFIG_ENABLE_DERIVED boolVal:on];
-            break;
         case gcModernSettingsToggleModernUI:
             // saveSettings posts kNotifySettingsChange; the tab bar swaps the screens.
             GCModernUI.isEnabled = on;
@@ -264,15 +205,10 @@
         case gcModernSettingsToggleDebugMode:
             RZLog(RZLogInfo, @"Turning %@ debug", on ? @"ON" : @"OFF");
             [GCAppGlobal configSet:CONFIG_ENABLE_DEBUG stringVal:on ? CONFIG_ENABLE_DEBUG_ON : CONFIG_ENABLE_DEBUG_OFF];
-            break;
-        case gcModernSettingsToggleFilterBadValues:
-            [GCAppGlobal configSet:CONFIG_FILTER_BAD_VALUES boolVal:on];
-            break;
-        case gcModernSettingsToggleFilterBadAccel:
-            [GCAppGlobal configSet:CONFIG_FILTER_BAD_ACCEL boolVal:on];
-            break;
-        case gcModernSettingsToggleFilterAdjustLap:
-            [GCAppGlobal configSet:CONFIG_FILTER_ADJUST_FOR_LAP boolVal:on];
+            if( [GCAppGlobal configGetInt:CONFIG_LANGUAGE_SETTING defaultValue:gcLanguageSettingAsDownloaded] >= gcLanguageSettingPredefinedStart ){
+                // the chosen field names apply in debug mode only
+                [GCAppGlobal setupFieldCache];
+            }
             break;
         case gcModernSettingsToggleNightRows:
             [GCAppGlobal configSet:CONFIG_LIST_NIGHT_ROWS boolVal:on];
@@ -519,13 +455,10 @@
 
 #pragma mark - Bug report
 
-+(UIViewController*)bugReportControllerIncludingErrorFiles:(BOOL)includeErrors{
++(UIViewController*)bugReportControllerIncludingActivities:(BOOL)includeActivities errorFiles:(BOOL)includeErrors{
     GCSettingsBugReportViewController * bug = RZReturnAutorelease([[GCSettingsBugReportViewController alloc] initWithNibName:nil bundle:nil]);
-    bug.includeErrorFiles = includeErrors;
-    if ([GCAppGlobal configGetBool:CONFIG_BUG_INCLUDE_DATA defaultValue:true]) {
-        bug.includeErrorFiles=true;
-        bug.includeActivityFiles=true;
-    }
+    bug.includeErrorFiles = includeErrors || includeActivities;
+    bug.includeActivityFiles = includeActivities;
     return bug;
 }
 

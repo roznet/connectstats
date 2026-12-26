@@ -627,51 +627,48 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
 -(BOOL)checkIfActivityIsDuplicate:(GCActivity*)act{
     BOOL rv = false;
     
-    // If import duplicate is disabled, always add
-    if ([GCAppGlobal configGetBool:CONFIG_DUPLICATE_CHECK_ON_IMPORT defaultValue:true]){
-        GCActivity * other = [self findDuplicate:act];
-        if (other) {
-            gcDuplicate reason = [other testForDuplicate:act];
-            BOOL duplicateServiceIsPreferred = (reason != gcDuplicateNotMatching) && [act.service preferredOver:other.service];
+    GCActivity * other = [self findDuplicate:act];
+    if (other) {
+        gcDuplicate reason = [other testForDuplicate:act];
+        BOOL duplicateServiceIsPreferred = (reason != gcDuplicateNotMatching) && [act.service preferredOver:other.service];
+        
+        // don't record if already
+        if( self.duplicateActivityIds[act.activityId] == nil) {
+            self.duplicateActivityIds[act.activityId] = other.activityId;
+            [self.db executeUpdate:@"INSERT INTO gc_duplicate_activities (activityId,duplicateActivityId) VALUES (?,?)", act.activityId, other.activityId];
             
-            // don't record if already
-            if( self.duplicateActivityIds[act.activityId] == nil) {
-                self.duplicateActivityIds[act.activityId] = other.activityId;
-                [self.db executeUpdate:@"INSERT INTO gc_duplicate_activities (activityId,duplicateActivityId) VALUES (?,?)", act.activityId, other.activityId];
-                
-                if( reason == gcDuplicateNotMatching){
-                    reason = [act testForDuplicate:other];
-                    if( reason != gcDuplicateNotMatching ){
-                        RZLog(RZLogWarning,@"Duplicate test for %@ and %@ appear not symetric", act.activityId, other.activityId);
-                    }
-                }
-                
-                NSString * reasonDescription = [GCActivity duplicateDescription:reason];
-                
-                // If from same service, and preferred, take the extra info
-                if( duplicateServiceIsPreferred ){
-                    if( reason != gcDuplicateSynchronizedService){
-                        RZLog(RZLogInfo, @"Duplicate (%@): updating %@ (preferred: %@)", reasonDescription, other.activityId, act.activityId );
-                    }
-                    // Avoid trivial case where exact same pointer/activity
-                    if( act != other ){
-                        [other updateMissingFromActivity:act fromPreferred:YES];
-                    }
-                }else{
-                    RZLog(RZLogInfo, @"Duplicate (%@): skipping %@ (preferred: %@)", reasonDescription, act.activityId, other.activityId);
-                    // Fill any missing fields from the non-preferred service
-                    if( act != other ){
-                        [other updateMissingFromActivity:act];
-                    }
-                }
-            }else{
-                // Update missing again as some edit can happen later
-                if( act != other ){
-                    [other updateMissingFromActivity:act fromPreferred:duplicateServiceIsPreferred];
+            if( reason == gcDuplicateNotMatching){
+                reason = [act testForDuplicate:other];
+                if( reason != gcDuplicateNotMatching ){
+                    RZLog(RZLogWarning,@"Duplicate test for %@ and %@ appear not symetric", act.activityId, other.activityId);
                 }
             }
-            rv = true;
+            
+            NSString * reasonDescription = [GCActivity duplicateDescription:reason];
+            
+            // If from same service, and preferred, take the extra info
+            if( duplicateServiceIsPreferred ){
+                if( reason != gcDuplicateSynchronizedService){
+                    RZLog(RZLogInfo, @"Duplicate (%@): updating %@ (preferred: %@)", reasonDescription, other.activityId, act.activityId );
+                }
+                // Avoid trivial case where exact same pointer/activity
+                if( act != other ){
+                    [other updateMissingFromActivity:act fromPreferred:YES];
+                }
+            }else{
+                RZLog(RZLogInfo, @"Duplicate (%@): skipping %@ (preferred: %@)", reasonDescription, act.activityId, other.activityId);
+                // Fill any missing fields from the non-preferred service
+                if( act != other ){
+                    [other updateMissingFromActivity:act];
+                }
+            }
+        }else{
+            // Update missing again as some edit can happen later
+            if( act != other ){
+                [other updateMissingFromActivity:act fromPreferred:duplicateServiceIsPreferred];
+            }
         }
+        rv = true;
     }
     return rv;
 }
@@ -683,61 +680,58 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
  the activities are sorted by time
  */
 -(void)lookForAndRemoveAllDuplicates{
-    // Ability to disable duplicate check for old tests.
-    if ([[GCAppGlobal profile] configGetBool:CONFIG_DUPLICATE_CHECK_ON_LOAD defaultValue:true]) {
-        NSMutableDictionary * found = [NSMutableDictionary dictionary];
-        GCActivity * last = nil;
-        NSUInteger reportCount = 0;
-        for (GCActivity * one in self.allActivities) {
-            if( last ){
-                if( [last.activityId hasPrefix:@"__bab"]){
-                    continue; // will deal with tennis later
+    NSMutableDictionary * found = [NSMutableDictionary dictionary];
+    GCActivity * last = nil;
+    NSUInteger reportCount = 0;
+    for (GCActivity * one in self.allActivities) {
+        if( last ){
+            if( [last.activityId hasPrefix:@"__bab"]){
+                continue; // will deal with tennis later
+            }
+            
+            gcDuplicate activitiesAreDuplicate = [one testForDuplicate:last];
+            
+            if( activitiesAreDuplicate != gcDuplicateNotMatching){
+                BOOL preferLast = true;
+                if( [last.activityType isEqualToString:GC_TYPE_UNCATEGORIZED]){
+                    preferLast = false;
+                }
+                if( [one.service preferredOver:last.service]){
+                    preferLast = false;
                 }
                 
-                gcDuplicate activitiesAreDuplicate = [one testForDuplicate:last];
-                
-                if( activitiesAreDuplicate != gcDuplicateNotMatching){
-                    BOOL preferLast = true;
-                    if( [last.activityType isEqualToString:GC_TYPE_UNCATEGORIZED]){
-                        preferLast = false;
+                if( [one.activityId isEqualToString:last.activityId] ){
+                    if( reportCount++ < 5){
+                        RZLog(RZLogInfo, @"Exact Duplicate =%@ =%@", preferLast ? last : one, preferLast ? one : last);
                     }
-                    if( [one.service preferredOver:last.service]){
-                        preferLast = false;
-                    }
-                    
-                    if( [one.activityId isEqualToString:last.activityId] ){
-                        if( reportCount++ < 5){
-                            RZLog(RZLogInfo, @"Exact Duplicate =%@ =%@", preferLast ? last : one, preferLast ? one : last);
-                        }
+                }else{
+                    //RZLog(RZLogInfo, @"Duplicate +%@ -%@", preferLast ? last : one, preferLast ? one : last);
+                    if (preferLast) {
+                        found[one.activityId] = one;
                     }else{
-                        //RZLog(RZLogInfo, @"Duplicate +%@ -%@", preferLast ? last : one, preferLast ? one : last);
-                        if (preferLast) {
-                            found[one.activityId] = one;
-                        }else{
-                            found[last.activityId] = last;
-                        }
+                        found[last.activityId] = last;
                     }
                 }
             }
-            last = one;
         }
-        if (found.count > 0) {
-            NSUInteger dupCount = found.count;
-            NSUInteger preCount = self.allActivities.count;
-            
-            NSMutableArray * fixed = [NSMutableArray arrayWithCapacity:preCount];
-            NSMutableSet<NSString*>*existing = [NSMutableSet set];
-            for (GCActivity * one in self.allActivities) {
-                if( ! found[one.activityId]){
-                    [fixed addObject:one];
-                    [existing addObject:one.activityId];
-                }
+        last = one;
+    }
+    if (found.count > 0) {
+        NSUInteger dupCount = found.count;
+        NSUInteger preCount = self.allActivities.count;
+        
+        NSMutableArray * fixed = [NSMutableArray arrayWithCapacity:preCount];
+        NSMutableSet<NSString*>*existing = [NSMutableSet set];
+        for (GCActivity * one in self.allActivities) {
+            if( ! found[one.activityId]){
+                [fixed addObject:one];
+                [existing addObject:one.activityId];
             }
-            self.allActivities = fixed;
-            self.existingActivityIds = existing;
-            RZLog(RZLogInfo, @"Found %lu duplicates (%lu activities left)", (unsigned long)dupCount, (unsigned long)self.allActivities.count );
-            
         }
+        self.allActivities = fixed;
+        self.existingActivityIds = existing;
+        RZLog(RZLogInfo, @"Found %lu duplicates (%lu activities left)", (unsigned long)dupCount, (unsigned long)self.allActivities.count );
+        
     }
 }
 -(NSUInteger)countOfKnownDuplicates{
@@ -1585,37 +1579,35 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     gcFieldFlag aField = field.fieldFlag;
     NSString * type = field.activityType;
 
-    if ([GCAppGlobal configGetBool:CONFIG_FILTER_BAD_VALUES defaultValue:YES]){
-        if (aField == gcFieldFlagCadence){
-            filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
-            filter.minValue = 1e-8;
-            filter.filterMinValue = true;
-        }else if (aField == gcFieldFlagWeightedMeanSpeed && ([type isEqualToString:GC_TYPE_RUNNING] ||[type isEqualToString:GC_TYPE_CYCLING])){
-            filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
-            filter.minValue = [GCAppGlobal configGetDouble:CONFIG_FILTER_SPEED_BELOW defaultValue:1.0];
-            filter.filterMinValue = true;
-            filter.unit = [GCUnit unitForKey:STOREUNIT_SPEED];
-        }else if (aField == gcFieldFlagWeightedMeanSpeed && [type isEqualToString:GC_TYPE_SWIMMING]){
-            filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
-            filter.minValue = [GCAppGlobal configGetDouble:CONFIG_FILTER_SPEED_BELOW_SWIM defaultValue:0.2];
-            filter.filterMinValue = true;
-            filter.unit = [GCUnit unitForKey:STOREUNIT_SPEED];
-        }else if ([field.key isEqualToString:@"DirectVO2Max"]){
-            filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
-            filter.minValue = 1.;
-            filter.filterMinValue = true;
-        }else if ([field.key isEqualToString:@"MaxSpeed"]){
-            filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
-            filter.maxValue = [type isEqualToString:GC_TYPE_RUNNING] ? 40. : 100.;
-            filter.filterMaxValue = true;
-            filter.unit = [GCUnit unitForKey:@"kph"];
-        }else if( aField == gcFieldFlagWeightedMeanHeartRate){
-            filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
-            filter.minValue = 10.;
-            filter.filterMinValue = true;
-            filter.unit = [GCUnit unitForKey:@"bpm"];
+    if (aField == gcFieldFlagCadence){
+        filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
+        filter.minValue = 1e-8;
+        filter.filterMinValue = true;
+    }else if (aField == gcFieldFlagWeightedMeanSpeed && ([type isEqualToString:GC_TYPE_RUNNING] ||[type isEqualToString:GC_TYPE_CYCLING])){
+        filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
+        filter.minValue = [GCAppGlobal configGetDouble:CONFIG_FILTER_SPEED_BELOW defaultValue:1.0];
+        filter.filterMinValue = true;
+        filter.unit = [GCUnit unitForKey:STOREUNIT_SPEED];
+    }else if (aField == gcFieldFlagWeightedMeanSpeed && [type isEqualToString:GC_TYPE_SWIMMING]){
+        filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
+        filter.minValue = [GCAppGlobal configGetDouble:CONFIG_FILTER_SPEED_BELOW_SWIM defaultValue:0.2];
+        filter.filterMinValue = true;
+        filter.unit = [GCUnit unitForKey:STOREUNIT_SPEED];
+    }else if ([field.key isEqualToString:@"DirectVO2Max"]){
+        filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
+        filter.minValue = 1.;
+        filter.filterMinValue = true;
+    }else if ([field.key isEqualToString:@"MaxSpeed"]){
+        filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
+        filter.maxValue = [type isEqualToString:GC_TYPE_RUNNING] ? 40. : 100.;
+        filter.filterMaxValue = true;
+        filter.unit = [GCUnit unitForKey:@"kph"];
+    }else if( aField == gcFieldFlagWeightedMeanHeartRate){
+        filter = RZReturnAutorelease([[GCStatsDataSerieFilter alloc] init]);
+        filter.minValue = 10.;
+        filter.filterMinValue = true;
+        filter.unit = [GCUnit unitForKey:@"bpm"];
 
-        }
     }
     return filter;
 }

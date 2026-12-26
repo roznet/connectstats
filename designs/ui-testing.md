@@ -41,7 +41,7 @@
   Locations are set, so the reverse geocoder never runs. Device meta: "Pacer 9".
 - **Tracks only for the last 42 days** (28 activities): older ones are summary only (no
   map). Keeps the fixture ~3 MB; the screenshots use recent activities.
-- **Settings**: one profile, no service, startup refresh off (profile), modern UI
+- **Settings**: one profile, no service, modern UI
   (`CONFIG_LEGACY_UI = 0`, the default, written so a fixture never opens the legacy UI),
   first run done, metric (app level, top of `settings.plist`). Written through `GCAppProfiles`.
 - **Leak guard** (`FixtureLeakGuard`): fails if any fixture coordinate is within 50 km of a

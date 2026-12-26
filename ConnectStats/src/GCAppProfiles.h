@@ -87,6 +87,9 @@ extern NSInteger kServiceNoAnchor;
 -(void)serviceNeedsHistoryPermission:(gcService)service set:(BOOL)needed;
 -(BOOL)profileRequireSetup;
 -(BOOL)atLeastOneService;
+/// Some service is on, and none of those on is signed out: a refresh would open the Garmin login
+/// (ConnectStats) or show an alert (Strava).
+-(BOOL)canRefreshWithoutSignIn;
 -(NSUInteger)numberOfServices;
 
 

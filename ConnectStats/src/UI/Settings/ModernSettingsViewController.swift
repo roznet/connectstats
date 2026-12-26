@@ -151,7 +151,9 @@ final class ModernSettingsViewController: UIViewController {
         }
     }
 
-    // MARK: - Bug report (same flow as the legacy settings)
+    // MARK: - Bug report
+
+    /// Asked for every report, never remembered: the message says what is sent either way.
 
     private func startBugReport() {
         guard GCModernSettingsBridge.hasDiagnostics() else {
@@ -159,17 +161,18 @@ final class ModernSettingsViewController: UIViewController {
                          actions: [UIAlertAction(title: L10n.string("ui.stats.done"), style: .cancel)])
             return
         }
-        let includeData = GCModernSettingsBridge.isOn(.includeData)
-        let message = L10n.string(includeData ? "ui.settings.bug.message.data" : "ui.settings.bug.message")
-        presentAlert(title: L10n.string("ui.settings.bug.title"), message: message, actions: [
-            UIAlertAction(title: L10n.string("ui.settings.bug.cancel"), style: .cancel),
-            UIAlertAction(title: L10n.string("ui.settings.bug.submit"), style: .default) { [weak self] _ in
-                if GCModernSettingsBridge.hasErrorFiles() && !includeData {
+        presentAlert(title: L10n.string("ui.settings.bug.title"), message: L10n.string("ui.settings.bug.message"), actions: [
+            UIAlertAction(title: L10n.string("ui.settings.bug.with"), style: .default) { [weak self] _ in
+                self?.showBugReport(activities: true, errorFiles: true)
+            },
+            UIAlertAction(title: L10n.string("ui.settings.bug.without"), style: .default) { [weak self] _ in
+                if GCModernSettingsBridge.hasErrorFiles() {
                     self?.confirmErrorFiles()
                 } else {
-                    self?.showBugReport(includingErrorFiles: false)
+                    self?.showBugReport(activities: false, errorFiles: false)
                 }
             },
+            UIAlertAction(title: L10n.string("ui.settings.bug.cancel"), style: .cancel),
         ])
     }
 
@@ -177,16 +180,16 @@ final class ModernSettingsViewController: UIViewController {
         presentAlert(title: L10n.string("ui.settings.bug.errors.title"), message: L10n.string("ui.settings.bug.errors.message"),
                      actions: [
                         UIAlertAction(title: L10n.string("ui.settings.bug.exclude"), style: .default) { [weak self] _ in
-                            self?.showBugReport(includingErrorFiles: false)
+                            self?.showBugReport(activities: false, errorFiles: false)
                         },
                         UIAlertAction(title: L10n.string("ui.settings.bug.include"), style: .default) { [weak self] _ in
-                            self?.showBugReport(includingErrorFiles: true)
+                            self?.showBugReport(activities: false, errorFiles: true)
                         },
                      ])
     }
 
-    private func showBugReport(includingErrorFiles: Bool) {
-        push(GCModernSettingsBridge.bugReportController(includingErrorFiles: includingErrorFiles))
+    private func showBugReport(activities: Bool, errorFiles: Bool) {
+        push(GCModernSettingsBridge.bugReportController(includingActivities: activities, errorFiles: errorFiles))
     }
 
     private func presentAlert(title: String, message: String, actions: [UIAlertAction]) {

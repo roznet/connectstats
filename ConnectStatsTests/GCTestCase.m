@@ -26,6 +26,7 @@
 
 
 #import "GCTestCase.h"
+#import "GCDerivedOrganizer.h"
 #import "GCTestsHelper.h"
 #import "GCAppGlobal.h"
 #import "ConnectStats-Swift.h"
@@ -90,7 +91,7 @@
     [deriveddb open];
     [GCDerivedOrganizer ensureDbStructure:deriveddb];
     
-    [[GCAppGlobal profile] configSet:CONFIG_ENABLE_DERIVED boolVal:false];
+    [GCAppGlobal derived].skipAutomaticProcessing = true;
     GCDerivedOrganizer * derived = [[GCDerivedOrganizer alloc] initTestModeWithDb:deriveddb thread:nil andFilePrefix:name];
     return derived;
 }
