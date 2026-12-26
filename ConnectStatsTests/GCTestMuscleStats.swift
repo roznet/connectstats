@@ -210,6 +210,34 @@ class GCTestMuscleStats: XCTestCase {
         XCTAssertEqual(store.reading.unread, 20, "and still said to be missing")
     }
 
+    /// Files that came without any set are no failed download: the next batch follows.
+    func testFilesWithoutSetsAreNoFailure() async {
+        let activities = (0..<20).map { activity("f\($0)", date(2026, 12, 15)) }
+        var came: Set<String> = []
+        var batches: [Int] = []
+        var source = source { came.contains($0.activityId) ? [] : nil }
+        source.isDownloadable = { _ in true }
+        source.downloadsAlone = { true }
+        source.download = { batch in
+            batches.append(batch.count)
+            came.formUnion(batch.map(\.activityId))
+        }
+        let store = MuscleStatsStore(source: source)
+        store.rebuild(request(activities))
+        await wait("read") { store.reading.total == 20 && store.reading.unread == 0 && !store.reading.isWorking }
+        XCTAssertEqual(batches, [15, 5])
+        XCTAssertNil(store.model)
+        XCTAssertEqual(store.reading.unavailable, 0, "read, without sets")
+    }
+
+    func testOnlyTheSetsOfThePeriodAreRead() {
+        let one = activity("one", now), other = activity("other", now)
+        StrengthPeriod.save([set("squat")], for: one, db: db)
+        StrengthPeriod.save([set("curl")], for: other, db: db)
+        XCTAssertEqual(Array(StrengthPeriod.saved(for: [one.activityId, "unknown"], db: db).keys), [one.activityId])
+        XCTAssertEqual(StrengthPeriod.saved(for: [], db: db).count, 0)
+    }
+
     /// A partial period never says that a muscle wasn't targeted at all.
     func testPartialPeriodSaysSo() {
         var period = StrengthPeriod(activities: [activity("a", now), activity("b", now)], db: nil)

@@ -19,7 +19,7 @@ struct MuscleCard<Footer: View>: View {
     @State private var selected: Muscle?
     @State private var showAll = false
 
-    /// Rows shown before "Show all".
+    /// Rows shown before "Show all". Computed: a generic type can't have a stored static.
     private var firstRows: Int { 6 }
 
     private var rows: [MuscleModel.Row] { model.rows[metric] ?? [] }

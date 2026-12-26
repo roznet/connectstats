@@ -978,6 +978,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
             [GCActivity saveStrengthSetRows:rows forActivityId:activityId toMainDb:db];
         });
     }else{
+        // No worker only in tests, where the db belongs to the calling thread
         [GCActivity saveStrengthSetRows:rows forActivityId:activityId toMainDb:db];
     }
 }
