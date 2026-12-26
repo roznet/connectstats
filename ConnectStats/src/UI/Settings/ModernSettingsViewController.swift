@@ -137,6 +137,7 @@ final class ModernSettingsViewController: UIViewController {
             pushHosted(screen, title: "ui.settings.row.health")
         case .help:
             present(SFSafariViewController(url: Self.helpURL), animated: true)
+        case .licences: pushHosted(LicencesScreen(), title: "ui.settings.row.licences")
         case .log: pushHosted(LogScreen(), title: "ui.settings.row.log")
         case .debugActions: pushHosted(DebugActionsScreen(), title: "ui.settings.row.debugActions")
         case .filter:

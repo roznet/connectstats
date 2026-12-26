@@ -467,8 +467,8 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
 - **Never guessed**: uncertain or unknown exercises, and those without muscles in the table, are counted in a note.
   Skipped sets are left out as elsewhere. No category fallback for warm-ups, cardio, bands, poses...
 - **Wording**: *targeted*, never load, effort or recovery: the sets don't say how hard a muscle worked.
-- **Drawing**: only the paths of MuscleMap / react-native-body-highlighter (MIT, notices behind the card's info
-  button), not the package: we need one colour, two figures and a tap. Converted once to M/L/C/Z. The upper glute shape is
+- **Drawing**: only the paths of MuscleMap / react-native-body-highlighter (MIT, notices in Settings >
+  Licences, with those of the table), not the package: we need one colour, two figures and a tap. Converted once to M/L/C/Z. The upper glute shape is
   the abductors, the shoulder blade the shoulders. A tap takes the closest muscle within 9 pt.
 - Tests must hold for the real table and for the sample: rules are tested on a table of their own.
 - Not yet: Stats over a period (needs a saved summary, keyed by `revision`), weight, iPad layout.

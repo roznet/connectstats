@@ -47,8 +47,6 @@ struct MuscleModel {
     let notTargeted: String?
     /// The sets that aren't drawn, and why.
     let notes: [String]
-    /// Licence texts of the table.
-    let notices: [String]
 }
 
 extension StrengthBuilder {
@@ -76,7 +74,7 @@ extension StrengthBuilder {
             let names = tally.unmapped.map { name($0.exercise) }.joined(separator: ", ")
             notes.append(plural("ui.muscles.unmapped", count) + " " + names)
         }
-        return MuscleModel(metrics: metrics, rows: rows, notTargeted: notTargeted, notes: notes, notices: table.notices)
+        return MuscleModel(metrics: metrics, rows: rows, notTargeted: notTargeted, notes: notes)
     }
 
     func name(_ muscle: Muscle) -> String { s("ui.muscle.\(muscle.rawValue)") }

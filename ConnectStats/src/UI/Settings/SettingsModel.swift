@@ -33,7 +33,7 @@ enum SettingsRow: String, Hashable, Sendable {
     // Preferences
     case refreshOnStartup, units, firstDayOfWeek, period, toDateLastActivity, filter, laps, stride, nightRows
     // Other
-    case help, bugReport, includeData
+    case help, bugReport, includeData, licences
     // Advanced
     case language, inlineGraphs, lapOverlay, fastMap, continueOnError, derived, modernUI, debugMode
     // Debug (debug mode on)
@@ -78,7 +78,7 @@ enum SettingsModel {
             preferences.append(.nightRows)
         }
         rv.append(SettingsSection(kind: .preferences, rows: preferences))
-        rv.append(SettingsSection(kind: .other, rows: [.help, .bugReport, .includeData]))
+        rv.append(SettingsSection(kind: .other, rows: [.help, .bugReport, .includeData, .licences]))
         if fullVersion {
             var advanced: [SettingsRow] = [.language, .inlineGraphs, .lapOverlay, .fastMap, .continueOnError, .derived]
             // The way back to the legacy UI, for everyone, in this first release.
