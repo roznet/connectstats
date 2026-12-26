@@ -341,10 +341,38 @@ class GCTestGarminHealth: XCTestCase {
 
         serve([(200, ["health": "off"])])
         try await health.turn(on: false)
-        XCTAssertEqual(GCTestMockServer.bodies.first, "token_id=11&enabled=0&confirm=delete")
+        XCTAssertEqual(GCTestMockServer.bodies.first, "token_id=11&enabled=0", "off must never ask the server to delete")
         XCTAssertEqual(health.state, .off)
         XCTAssertEqual(health.days, [])
         XCTAssertFalse(FileManager.default.fileExists(atPath: path))
+
+        // The server kept them
+        serve([(200, ["health": "on"]), (200, answer(days: [["date": "2026-12-17", "sleep_s": 26_000]], reset: true))])
+        try await health.turn(on: true)
+        let back = await settledDays(health)
+        XCTAssertEqual(back.count, 1)
+    }
+
+    func testDeleteData() async throws {
+        let health = makeHealth(Phone(loggedIn))
+        serve([(200, ["health": "on"]), (200, answer(days: [["date": "2026-12-17", "sleep_s": 26_000]], reset: true))])
+        try await health.turn(on: true)
+        _ = await settledDays(health)
+
+        serve([(503, ["error": "database"])])
+        await assertThrows(.unavailable) { try await health.deleteData() }
+        XCTAssertEqual(health.state, .on)
+        XCTAssertEqual(health.days.count, 1)
+
+        // Also when it is off already
+        for _ in 0..<2 {
+            serve([(200, ["health": "off"])])
+            try await health.deleteData()
+            XCTAssertEqual(GCTestMockServer.bodies.first, "token_id=11&enabled=0&confirm=delete")
+            XCTAssertEqual(health.state, .off)
+            XCTAssertEqual(health.days, [])
+            XCTAssertFalse(FileManager.default.fileExists(atPath: path))
+        }
     }
 
     func assertThrows(_ expected: GarminHealthError, _ block: () async throws -> Void) async {
@@ -409,6 +437,15 @@ class GCTestGarminHealth: XCTestCase {
         await store.turn(on: false)
         XCTAssertFalse(store.isOn)
         XCTAssertFalse(store.showsReconnect)
+        XCTAssertNil(store.message)
+
+        serve([(500, [:])])
+        await store.deleteData()
+        XCTAssertEqual(store.message, .unavailable, "never says deleted when it isn't")
+        serve([(200, ["health": "off"])])
+        await store.deleteData()
+        XCTAssertEqual(store.message, .deleted)
+        XCTAssertFalse(store.isOn)
 
         serve([(403, ["error": "not_allowed"])])
         await store.turn(on: true)
@@ -418,8 +455,8 @@ class GCTestGarminHealth: XCTestCase {
 
     func testSwitchTexts() {
         let en = Locale(identifier: "en_GB")
-        XCTAssertTrue(HealthSwitchScreen.offMessage(firstDay: "2026-11-20", locale: en).contains("20 November 2026"))
-        XCTAssertFalse(HealthSwitchScreen.offMessage(firstDay: nil, locale: en).contains("%@"))
+        XCTAssertTrue(HealthSwitchScreen.deleteMessage(firstDay: "2026-11-20", locale: en).contains("20 November 2026"))
+        XCTAssertFalse(HealthSwitchScreen.deleteMessage(firstDay: nil, locale: en).contains("%@"))
     }
 
     // MARK: - Profiles

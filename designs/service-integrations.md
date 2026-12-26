@@ -356,8 +356,10 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
   the user's consent, so the screen says first everything the *server* stores, which is more than the app shows
   (blood pressure, body composition, VO2 max...). Update that text when the server stores a new type.
   `GarminHealth.state` is the last answer, kept with its `token_id`; absent keeps it, as the server's database may have failed.
-- **Turning off deletes**: the server first, and the phone only once it answered `off`. A page still on its way is dropped
-  (`deletions`), or it would bring the data back. `needs_permission` offers a new Garmin login, as the historical data does.
+- **Turning off keeps the data on the server** (Brice, 2026-12-26), as Garmin gives a month back at most. Only the phone's copy goes,
+  once the server answered `off`: it's all sent again when health is on. A page still on its way is dropped (`clearings`).
+- **Deleting is a button of its own** (`deleteData()`, `confirm=delete`), with a confirmation. It turns health off too, and works when it's off.
+  A server from before 2026-12-26 refuses a plain off with `confirmation_needed`: the screen says to try again, and nothing is lost. `needs_permission` offers a new Garmin login, as the historical data does.
 - After off and on, assistants connected before have no health until they're connected again: said when turning on.
 - **7 and 28-day averages are computed here** (`GarminHealthAverage`), not sent: a correction of one day changes the
   averages of 28. The definition and `ConnectStatsTests/health_cases/averages.json` are the server's

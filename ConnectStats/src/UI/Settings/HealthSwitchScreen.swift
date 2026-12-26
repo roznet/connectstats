@@ -31,7 +31,7 @@ struct HealthSwitchScreen: View {
     /// Leaves the screen before a new login starts
     var onSignIn: () -> Void = {}
 
-    @State private var confirmOff = false
+    @State private var confirmDelete = false
 
     var body: some View {
         Form {
@@ -41,13 +41,7 @@ struct HealthSwitchScreen: View {
                 paragraph("ui.healthswitch.assistants")
             }
             Section {
-                Toggle(isOn: Binding(get: { store.isOn }, set: { on in
-                    if on {
-                        Task { await store.turn(on: true) }
-                    } else {
-                        confirmOff = true
-                    }
-                })) {
+                Toggle(isOn: Binding(get: { store.isOn }, set: { on in Task { await store.turn(on: on) } })) {
                     HStack {
                         Text(L10n.string("ui.healthswitch.title"))
                         if store.busy { ProgressView() }
@@ -56,11 +50,13 @@ struct HealthSwitchScreen: View {
                 .disabled(store.busy || store.state == nil)
                 .accessibilityIdentifier("healthSwitch")
                 if let message = store.message {
-                    Label(L10n.string(message.key), systemImage: "exclamationmark.triangle")
+                    Label(L10n.string(message.key), systemImage: message.icon)
                 }
             } footer: {
                 if store.state == .on && store.firstDay == nil {
                     Text(L10n.string("ui.healthswitch.waiting"))
+                } else if store.state == .off {
+                    Text(L10n.string("ui.healthswitch.off.footer"))
                 }
             }
             if store.offersLogin {
@@ -71,6 +67,14 @@ struct HealthSwitchScreen: View {
                     Label(L10n.string("ui.healthswitch.reconnect"), systemImage: "info.circle")
                 }
             }
+            if store.state != nil {
+                Section {
+                    Button(L10n.string("ui.healthswitch.delete.button"), role: .destructive) { confirmDelete = true }
+                        .foregroundStyle(.red)
+                        .disabled(store.busy)
+                        .accessibilityIdentifier("healthDelete")
+                }
+            }
         }
         .foregroundStyle(Theme.Color.textPrimary)
         .scrollContentBackground(.hidden)
@@ -78,13 +82,13 @@ struct HealthSwitchScreen: View {
         .tint(Theme.Color.accentInk)
         .onAppear { store.reload() }
         .onReceive(NotificationCenter.default.publisher(for: GarminHealth.didChange)) { _ in store.reload() }
-        .alert(L10n.string("ui.healthswitch.off.title"), isPresented: $confirmOff) {
+        .alert(L10n.string("ui.healthswitch.delete.title"), isPresented: $confirmDelete) {
             Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
-            Button(L10n.string("ui.healthswitch.off.confirm"), role: .destructive) {
-                Task { await store.turn(on: false) }
+            Button(L10n.string("ui.healthswitch.delete.confirm"), role: .destructive) {
+                Task { await store.deleteData() }
             }
         } message: {
-            Text(Self.offMessage(firstDay: store.firstDay, locale: .autoupdatingCurrent))
+            Text(Self.deleteMessage(firstDay: store.firstDay, locale: .autoupdatingCurrent))
         }
     }
 
@@ -110,9 +114,9 @@ struct HealthSwitchScreen: View {
     }
 
     /// What is lost, with the first day there is when it's known
-    static func offMessage(firstDay: String?, locale: Locale) -> String {
+    static func deleteMessage(firstDay: String?, locale: Locale) -> String {
         let bundle = L10n.bundle(for: locale)
-        let message = L10n.string("ui.healthswitch.off.message", bundle: bundle)
+        let message = L10n.string("ui.healthswitch.delete.message", bundle: bundle)
         guard let noon = firstDay.flatMap(GarminHealthDate.noon) else { return message }
         let formatter = DateFormatter()
         formatter.locale = locale
@@ -120,6 +124,6 @@ struct HealthSwitchScreen: View {
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         formatter.dateStyle = .long
         formatter.timeStyle = .none
-        return String(format: L10n.string("ui.healthswitch.off.since", bundle: bundle), formatter.string(from: noon)) + "\n\n" + message
+        return String(format: L10n.string("ui.healthswitch.delete.since", bundle: bundle), formatter.string(from: noon)) + "\n\n" + message
     }
 }
