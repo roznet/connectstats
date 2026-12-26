@@ -459,7 +459,7 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
 - **Schema, version 1**: `version`, `revision` (of the content: anything saved from the table is stale when it
   differs), `muscles` (keys), `exercises` `{category: {number: [[main], [helping]]}}` with positions in `muscles`,
   `fallbacks` `{category: [[main], [helping]]}`, `notices` (licence texts to show). The app reads nothing from another
-  version or with an unknown muscle: no card rather than a wrong one. Every muscle needs a case of `Muscle`,
+  version, with an unknown muscle or with one twice in an exercise: no card rather than a wrong one. Every muscle needs a case of `Muscle`,
   a shape, a name in both languages and an entry in the sample's `muscles`.
 - **17 muscles**, the table's. The issue listed 19 with the shoulder in three parts, which the table can't tell apart.
 - **Main and helping are never added up** ("15 + 12"). A helping set counts half, for the shade and the order only.

@@ -41,7 +41,7 @@ def export_script():
     if not value and env.exists():
         for line in env.read_text(encoding="utf-8").splitlines():
             key, _, text = line.partition("=")
-            if key.strip() == SETTING:
+            if key.strip().split(" ")[-1] == SETTING:  # also "export KEY=value"
                 value = text.strip().strip("'\"")
     return Path(value).expanduser() if value else None
 
@@ -62,8 +62,9 @@ def problems(data) -> list:
            if key.split("/")[1] not in names.get(key.split("/")[0], {})]
     rv += [f"{c}: no such category" for c in data["fallbacks"] if c not in names]
     for key, (main, helping) in entries + list(data["fallbacks"].items()):
-        if not main or set(main) & set(helping) or not all(0 <= i < len(muscles) for i in main + helping):
-            rv.append(f"{key}: no main muscle, one that is main and helping, or a wrong position")
+        both = main + helping
+        if not main or len(set(both)) < len(both) or not all(0 <= i < len(muscles) for i in both):
+            rv.append(f"{key}: no main muscle, one that is there twice, or a wrong position")
     return rv
 
 

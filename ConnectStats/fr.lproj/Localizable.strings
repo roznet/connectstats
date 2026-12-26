@@ -1191,6 +1191,8 @@
 "ui.muscles.show.less" = "Afficher moins";
 "ui.muscles.selected.none" = "%@ : non ciblé";
 "ui.muscles.not.targeted" = "Non ciblés : %@";
+"ui.muscles.untimed.one" = "%ld série n’a pas de durée : elle manque dans Temps.";
+"ui.muscles.untimed.other" = "%ld séries n’ont pas de durée : elles manquent dans Temps.";
 "ui.muscles.unnamed.one" = "%ld série n’a pas de nom d’exercice certain : elle n’est pas dessinée.";
 "ui.muscles.unnamed.other" = "%ld séries n’ont pas de nom d’exercice certain : elles ne sont pas dessinées.";
 "ui.muscles.unmapped.one" = "%ld série est d’un exercice dont nous ne connaissons pas les muscles ; elle n’est pas dessinée :";

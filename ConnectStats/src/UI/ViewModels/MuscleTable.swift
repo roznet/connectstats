@@ -62,19 +62,26 @@ extension MuscleTable {
         let notices: [String]
     }
 
-    /// `nil` when it isn't the version this app reads, or names a muscle it doesn't know: no card
-    /// rather than a wrong one. The build checks the same.
+    /// `nil` when it isn't the version this app reads, names a muscle it doesn't know, or has an exercise
+    /// with a muscle twice, which would count its sets twice: no card rather than a wrong one. The build
+    /// checks the same.
     init?(data: Data) {
         guard let file = try? JSONDecoder().decode(File.self, from: data), file.version == MuscleTable.version else { return nil }
         let muscles = file.muscles.compactMap(Muscle.init(rawValue:))
         guard muscles.count == file.muscles.count else { return nil }
         func targets(_ positions: [[Int]]) -> Targets? {
-            guard positions.count == 2, positions.joined().allSatisfy(muscles.indices.contains) else { return nil }
+            let all = Array(positions.joined())
+            guard positions.count == 2, all.allSatisfy(muscles.indices.contains), Set(all).count == all.count else { return nil }
             return Targets(main: positions[0].map { muscles[$0] }, helping: positions[1].map { muscles[$0] })
         }
+        let exercises = file.exercises.mapValues { $0.compactMapValues(targets) }
+        let fallbacks = file.fallbacks.compactMapValues(targets)
+        // One left out would take the muscles of its category without a word
+        guard fallbacks.count == file.fallbacks.count,
+              exercises.allSatisfy({ $1.count == file.exercises[$0]?.count }) else { return nil }
         self.init(revision: file.revision,
-                  exercises: file.exercises.mapValues { $0.compactMapValues(targets) },
-                  fallbacks: file.fallbacks.compactMapValues(targets),
+                  exercises: exercises,
+                  fallbacks: fallbacks,
                   notices: file.notices)
     }
 }
@@ -110,6 +117,8 @@ struct MuscleTally {
     private(set) var work: [Muscle: Work] = [:]
     /// The sets behind `work`, each counted once.
     private(set) var counted = Amount()
+    /// Those of `counted` without a duration, missing from every time.
+    private(set) var untimed = 0
     /// Sets whose exercise isn't certain or isn't known at all: never guessed.
     private(set) var unnamed = 0
     /// Sets of exercises whose muscles the table doesn't have, in the order they were done.
@@ -126,6 +135,7 @@ struct MuscleTally {
                 continue
             }
             counted.add(set)
+            if set.duration == nil { untimed += 1 }
             for muscle in targets.main {
                 work[muscle, default: Work()].main.add(set)
                 MuscleTally.add(set, to: &work[muscle, default: Work()].exercises, isMain: true)

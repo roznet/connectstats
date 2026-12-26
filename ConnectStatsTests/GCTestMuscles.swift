@@ -114,6 +114,8 @@ class GCTestMuscles: XCTestCase {
         let quads = try XCTUnwrap(some.rows[.time]?.first { $0.muscle == .quads })
         XCTAssertEqual(quads.value, "—", "missing isn't zero")
         XCTAssertEqual(quads.step, 1, "and it was targeted")
+        XCTAssertEqual(some.notes, ["1 set has no duration, so it is missing from Time."])
+        XCTAssertEqual(none.notes, [], "nothing to say without a Time")
     }
 
     func testNotes() throws {
@@ -156,16 +158,17 @@ class GCTestMuscles: XCTestCase {
     }
 
     func testTableOfAnotherVersionOrWithAnUnknownMuscleIsRefused() {
-        func read(version: Int = 1, muscle: String = "quads", position: Int = 0) -> MuscleTable? {
+        func read(version: Int = 1, muscle: String = "quads", position: Int = 0, helping: String = "") -> MuscleTable? {
             MuscleTable(data: Data("""
-                {"version": \(version), "revision": "a", "muscles": ["\(muscle)"], "exercises": {"squat": {"1": [[\(position)], []]}},
+                {"version": \(version), "revision": "a", "muscles": ["\(muscle)"], "exercises": {"squat": {"1": [[\(position)], [\(helping)]]}},
                  "fallbacks": {}, "notices": []}
                 """.utf8))
         }
         XCTAssertEqual(read()?.targets(category: "squat", number: 1), .init(main: [.quads], helping: []))
         XCTAssertNil(read(version: 2))
         XCTAssertNil(read(muscle: "tail"))
-        XCTAssertNil(read(position: 3)?.targets(category: "squat", number: 1))
+        XCTAssertNil(read(position: 3))
+        XCTAssertNil(read(helping: "0"), "main and helping: its sets would count twice")
     }
 
     // MARK: - Drawing

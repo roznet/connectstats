@@ -74,6 +74,7 @@ extension StrengthBuilder {
             let names = tally.unmapped.map { name($0.exercise) }.joined(separator: ", ")
             notes.append(plural("ui.muscles.unmapped", count) + " " + names)
         }
+        if metrics.contains(.time), tally.untimed > 0 { notes.append(plural("ui.muscles.untimed", tally.untimed)) }
         return MuscleModel(metrics: metrics, rows: rows, notTargeted: notTargeted, notes: notes)
     }
 

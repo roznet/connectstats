@@ -1191,6 +1191,8 @@
 "ui.muscles.show.less" = "Show less";
 "ui.muscles.selected.none" = "%@: not targeted";
 "ui.muscles.not.targeted" = "Not targeted: %@";
+"ui.muscles.untimed.one" = "%ld set has no duration, so it is missing from Time.";
+"ui.muscles.untimed.other" = "%ld sets have no duration, so they are missing from Time.";
 "ui.muscles.unnamed.one" = "%ld set has no certain exercise name, so it is not drawn.";
 "ui.muscles.unnamed.other" = "%ld sets have no certain exercise name, so they are not drawn.";
 "ui.muscles.unmapped.one" = "%ld set is of an exercise whose muscles we don’t know, so it is not drawn:";
