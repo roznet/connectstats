@@ -16,7 +16,6 @@ struct MuscleCard: View {
     @State private var metric = MuscleModel.Metric.sets
     @State private var selected: Muscle?
     @State private var showAll = false
-    @State private var showAbout = false
 
     /// Rows shown before "Show all".
     private static let firstRows = 6
@@ -30,19 +29,7 @@ struct MuscleCard: View {
 
     var body: some View {
         DetailCard {
-            HStack {
-                CardTitle(text: L10n.string("ui.muscles.title"), symbol: "figure.arms.open")
-                Spacer()
-                Button { showAbout = true } label: {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(Theme.Color.textSecondary)
-                        .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.string("ui.muscles.about"))
-                .accessibilityIdentifier("muscleAbout")
-            }
+            CardTitle(text: L10n.string("ui.muscles.title"), symbol: "figure.arms.open")
             if !rows.isEmpty {
                 if model.metrics.count > 1 {
                     Picker(L10n.string("ui.muscles.metric"), selection: $metric) {
@@ -66,9 +53,6 @@ struct MuscleCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("muscleCard")
-        .sheet(isPresented: $showAbout) {
-            MuscleAboutView(notices: model.notices + BodyFigure.licences)
-        }
     }
 
     // MARK: Drawing
@@ -262,44 +246,5 @@ struct BodyFigureView: View {
         guard let muscle else { return Theme.Color.bodyNeutral.opacity(0.5) }
         guard let step = steps[muscle] else { return Theme.Color.bodyNeutral }
         return color.opacity(Theme.Opacity.muscleSteps[step - 1])
-    }
-}
-
-/// How the sets are counted, and the licences of the drawing and of the table.
-private struct MuscleAboutView: View {
-    let notices: [String]
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                    ForEach(["targeted", "main", "shade"], id: \.self) { key in
-                        Text(L10n.string("ui.muscles.about.\(key)"))
-                            .font(.body)
-                            .foregroundStyle(Theme.Color.textPrimary)
-                    }
-                    CardTitle(text: L10n.string("ui.muscles.licences"))
-                    ForEach(notices, id: \.self) { notice in
-                        Text(notice)
-                            .font(.caption)
-                            .foregroundStyle(Theme.Color.textSecondary)
-                    }
-                }
-                .padding(Theme.Spacing.l)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background(Theme.Color.background)
-            .navigationTitle(L10n.string("ui.muscles.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.string("ui.stats.done")) { dismiss() }
-                }
-            }
-        }
-        .tint(Theme.Color.accentInk)
-        .presentationDetents([.medium, .large])
-        .accessibilityIdentifier("muscleAboutSheet")
     }
 }

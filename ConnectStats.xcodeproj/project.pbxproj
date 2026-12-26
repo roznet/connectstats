@@ -87,6 +87,7 @@
 		817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
 		BAC8465DA708AA511BD0BAC6 /* LogScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72299C7B669A6A7D43D04013 /* LogScreen.swift */; };
+		93DF1D19EE27B6E7A2E869E8 /* LicencesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8228D409B79159375D4EEC /* LicencesScreen.swift */; };
 		9F019664D99A22E64C26DC42 /* HealthZonesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */; };
 		42DD6133BA2AA3AF7ABB3533 /* ProfilesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF437FDF2725C066158B10C /* ProfilesScreen.swift */; };
 		9F22FCA47185EA24C3F0596D /* ModernSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */; };
@@ -108,6 +109,7 @@
 		5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
 		846653BF92CF7F742904CAC8 /* LogScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72299C7B669A6A7D43D04013 /* LogScreen.swift */; };
+		EEB44A9F2946466BF828403D /* LicencesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8228D409B79159375D4EEC /* LicencesScreen.swift */; };
 		57D18193E505E4001CCD2DE8 /* HealthZonesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */; };
 		B7E388E608D6C4A891835319 /* ProfilesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF437FDF2725C066158B10C /* ProfilesScreen.swift */; };
 		B2556DCA799AF9C98AB42A71 /* ModernSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */; };
@@ -1612,6 +1614,7 @@
 		070B2B7D9D455CFB71219822 /* CacheScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheScreen.swift; sourceTree = "<group>"; };
 		DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugActionsScreen.swift; sourceTree = "<group>"; };
 		72299C7B669A6A7D43D04013 /* LogScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogScreen.swift; sourceTree = "<group>"; };
+		7B8228D409B79159375D4EEC /* LicencesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicencesScreen.swift; sourceTree = "<group>"; };
 		891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthZonesScreen.swift; sourceTree = "<group>"; };
 		CDF437FDF2725C066158B10C /* ProfilesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilesScreen.swift; sourceTree = "<group>"; };
 		174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernSettingsViewController.swift; sourceTree = "<group>"; };
@@ -2766,6 +2769,7 @@
 				070B2B7D9D455CFB71219822 /* CacheScreen.swift */,
 				DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */,
 				72299C7B669A6A7D43D04013 /* LogScreen.swift */,
+				7B8228D409B79159375D4EEC /* LicencesScreen.swift */,
 				891A694B18F946051E6CE8EF /* HealthZonesScreen.swift */,
 				CDF437FDF2725C066158B10C /* ProfilesScreen.swift */,
 				174A8DF69AD2E94106505EFD /* ModernSettingsViewController.swift */,
@@ -5859,6 +5863,7 @@
 				817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */,
 				A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */,
 				BAC8465DA708AA511BD0BAC6 /* LogScreen.swift in Sources */,
+				93DF1D19EE27B6E7A2E869E8 /* LicencesScreen.swift in Sources */,
 				9F019664D99A22E64C26DC42 /* HealthZonesScreen.swift in Sources */,
 				42DD6133BA2AA3AF7ABB3533 /* ProfilesScreen.swift in Sources */,
 				9F22FCA47185EA24C3F0596D /* ModernSettingsViewController.swift in Sources */,
@@ -6289,6 +6294,7 @@
 				5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */,
 				4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */,
 				846653BF92CF7F742904CAC8 /* LogScreen.swift in Sources */,
+				EEB44A9F2946466BF828403D /* LicencesScreen.swift in Sources */,
 				57D18193E505E4001CCD2DE8 /* HealthZonesScreen.swift in Sources */,
 				B7E388E608D6C4A891835319 /* ProfilesScreen.swift in Sources */,
 				B2556DCA799AF9C98AB42A71 /* ModernSettingsViewController.swift in Sources */,

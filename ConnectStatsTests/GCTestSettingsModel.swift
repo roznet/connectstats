@@ -50,7 +50,7 @@ class GCTestSettingsModel: XCTestCase {
         XCTAssertEqual(sections.map(\.kind), [.accounts, .preferences, .other])
         XCTAssertEqual(rows(sections), [.services, .profiles, .blog,
                                         .refreshOnStartup, .units, .firstDayOfWeek, .stride,
-                                        .help, .bugReport, .includeData])
+                                        .help, .bugReport, .includeData, .licences])
     }
 
     func testDebugModeShowsDebugSectionAndSwitch() {

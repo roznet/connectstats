@@ -878,6 +878,7 @@
 "ui.settings.row.laps" = "Laps use";
 "ui.settings.row.stride" = "Stride units";
 "ui.settings.row.help" = "Help";
+"ui.settings.row.licences" = "Licences";
 "ui.settings.row.bugReport" = "Send bug report or feedback";
 "ui.settings.row.includeData" = "Bug report includes activity";
 "ui.settings.row.language" = "Field names";
@@ -1156,7 +1157,6 @@
 
 /* Muscles targeted by strength sets (issue #194) */
 "ui.muscles.title" = "Muscles targeted";
-"ui.muscles.about" = "About the muscles";
 "ui.muscles.metric" = "Shade by";
 "ui.muscles.metric.sets" = "Sets";
 "ui.muscles.metric.time" = "Time";
@@ -1177,10 +1177,6 @@
 "ui.muscles.unnamed.other" = "%ld sets have no certain exercise name, so they are not drawn.";
 "ui.muscles.unmapped.one" = "%ld set is of an exercise whose muscles we don’t know, so it is not drawn:";
 "ui.muscles.unmapped.other" = "%ld sets are of exercises whose muscles we don’t know, so they are not drawn:";
-"ui.muscles.about.targeted" = "The muscles that the exercises of your sets target. It doesn’t say how hard they worked.";
-"ui.muscles.about.main" = "“15 + 12” is 15 sets of exercises with this as a main muscle, and 12 where it only helps. One set counts for every muscle of its exercise, so the numbers don’t add up to your sets. Skipped sets are left out.";
-"ui.muscles.about.shade" = "The shade compares each muscle with the most targeted one. A helping muscle counts half for the shade and for the order.";
-"ui.muscles.licences" = "Licences";
 "ui.muscle.shoulders" = "Shoulders";
 "ui.muscle.traps" = "Upper back and traps";
 "ui.muscle.chest" = "Chest";

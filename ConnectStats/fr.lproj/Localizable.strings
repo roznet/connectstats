@@ -878,6 +878,7 @@
 "ui.settings.row.laps" = "Tours en";
 "ui.settings.row.stride" = "Unités de foulée";
 "ui.settings.row.help" = "Aide";
+"ui.settings.row.licences" = "Licences";
 "ui.settings.row.bugReport" = "Signaler un bug ou un commentaire";
 "ui.settings.row.includeData" = "Inclure l'activité dans le rapport";
 "ui.settings.row.language" = "Noms des champs";
@@ -1156,7 +1157,6 @@
 
 /* Muscles targeted by strength sets (issue #194) */
 "ui.muscles.title" = "Muscles ciblés";
-"ui.muscles.about" = "À propos des muscles";
 "ui.muscles.metric" = "Teinter selon";
 "ui.muscles.metric.sets" = "Séries";
 "ui.muscles.metric.time" = "Temps";
@@ -1177,10 +1177,6 @@
 "ui.muscles.unnamed.other" = "%ld séries n’ont pas de nom d’exercice certain : elles ne sont pas dessinées.";
 "ui.muscles.unmapped.one" = "%ld série est d’un exercice dont nous ne connaissons pas les muscles ; elle n’est pas dessinée :";
 "ui.muscles.unmapped.other" = "%ld séries sont d’exercices dont nous ne connaissons pas les muscles ; elles ne sont pas dessinées :";
-"ui.muscles.about.targeted" = "Les muscles que ciblent les exercices de vos séries. Cela ne dit pas à quel point ils ont travaillé.";
-"ui.muscles.about.main" = "« 15 + 12 » : 15 séries d’exercices dont c’est un muscle principal, et 12 où il ne fait qu’aider. Une série compte pour chaque muscle de son exercice : la somme des nombres n’est donc pas celle de vos séries. Les séries sautées ne comptent pas.";
-"ui.muscles.about.shade" = "La teinte compare chaque muscle au plus ciblé. Un muscle secondaire compte pour moitié dans la teinte et dans l’ordre.";
-"ui.muscles.licences" = "Licences";
 "ui.muscle.shoulders" = "Épaules";
 "ui.muscle.traps" = "Haut du dos et trapèzes";
 "ui.muscle.chest" = "Pectoraux";

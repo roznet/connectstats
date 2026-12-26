@@ -98,7 +98,6 @@ class GCTestMuscles: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(found.notTargeted).hasPrefix("Not targeted: shoulders, "))
         XCTAssertFalse(try XCTUnwrap(found.notTargeted).contains("glutes"))
         XCTAssertEqual(found.notes, [])
-        XCTAssertEqual(found.notices, ["A licence"])
     }
 
     func testHalfOfTheHighestIsTheSecondShade() throws {
