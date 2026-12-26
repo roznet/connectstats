@@ -1214,3 +1214,11 @@
 "ui.muscle.quads" = "Quads";
 "ui.muscle.hamstrings" = "Hamstrings";
 "ui.muscle.calves" = "Calves";
+"ui.muscles.not.targeted.partial" = "Not targeted in the sessions read: %@";
+"ui.muscles.unread.one" = "The session isn’t read yet";
+"ui.muscles.unread.other" = "%1$ld of %2$ld sessions not read yet";
+"ui.muscles.download" = "Download";
+"ui.muscles.unavailable.one" = "The session has no record of its sets.";
+"ui.muscles.unavailable.other" = "Without a record of their sets: %1$ld of %2$ld sessions.";
+"ui.muscles.empty" = "No set recorded.";
+"ui.muscles.scope" = "Only strength sessions count, not runs, rides or hikes.";

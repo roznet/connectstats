@@ -235,6 +235,7 @@ the `set` messages of the FIT file: `nil` = never read, empty = none. `StrengthS
 interprets them (modern UI). Not `GCLap`: laps store numbers only, and a lap runs until the next
 one, so the rest would count in the set before it.
 
+- Also copied to the main db (`gc_activities_strength_sets`), for Stats.
 - Which muscles the sets targeted is computed when shown, never stored: `MuscleTally`
   (`ui-modern-foundation.md`, "Muscles worked").
 - Read in `GCActivity+StrengthSets.swift`, by a second parse with `.generic`, only for sport

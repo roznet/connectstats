@@ -91,8 +91,8 @@ migration matters to a screen; the app migrates the fixture on open like any use
 
 ## Journeys
 
-- Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `nightRow-<id>`, `sportChip-<type>`, `healthDayScreen`, `dayPrevious|dayNext`, `statsType`, `statsHealth`, `weekSummaryCard`,
-  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `trackGraph`, `fullMap`,
+- Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `nightRow-<id>`, `sportChip-<type>`, `healthDayScreen`, `dayPrevious|dayNext`, `statsType`, `statsType-<type>`, `statsHealth`, `weekSummaryCard`,
+  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`,
   `statsScreen`, `calendarScreen`, `settingsScreen`, and `tab.activities|details|calendar|stats|settings`
   on the iPhone tab items and on the iPad list's bar buttons (same ids, one helper).
 - Launch: orientation pinned (iPhone portrait; iPad landscape, the iPad app is landscape

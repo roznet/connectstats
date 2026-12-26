@@ -171,6 +171,21 @@ CREATE TABLE gc_activities_sync (
 );
 ```
 
+### gc_activities_strength_sets
+
+The sets of strength activities, copied from `gc_sets` of their track db, so that Stats reads a year without opening
+every track db (#194).
+
+```sql
+CREATE TABLE gc_activities_strength_sets (activityId TEXT PRIMARY KEY, sets TEXT);  -- JSON array of the rows of gc_sets
+```
+
+- No row: not read yet. `[]`: read, has none. Raw rows, nothing derived: what they mean is decided when they are read.
+- Written with every `gc_sets` (`copyStrengthSetsToMainDb`, dispatched to the worker, which owns this db), deleted with
+  the activity. A track db that is purged or downloaded again keeps the row until the new sets replace it.
+- No migration: created empty (`GCActivitiesOrganizer ensureDbStructure:`), filled by the Stats card
+  (`ui-modern-foundation.md`, "Muscles worked").
+
 ### gc_activities_recompute_min
 
 Activities whose `Min*` summary fields must be recomputed from their track once (#159: they

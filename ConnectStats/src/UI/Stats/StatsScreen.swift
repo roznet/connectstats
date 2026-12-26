@@ -87,6 +87,9 @@ struct StatsScreen: View {
     @ViewBuilder private var dashboard: some View {
         if let model = store.dashboard {
             StatsHeaderCard(model: model)
+            if let muscles = store.muscles, muscles.reading.total > 0 {
+                MuscleStatsCard(store: muscles)
+            }
             if model.isEmpty {
                 DetailCard {
                     Text(L10n.string("ui.stats.empty"))
@@ -344,6 +347,7 @@ private struct StatsControlBar: View {
                         Text(choice.name)
                     }
                 }
+                .accessibilityIdentifier("statsType-\(choice.key)")
             }
             if let health = store.health, health.isAvailable {
                 Divider()

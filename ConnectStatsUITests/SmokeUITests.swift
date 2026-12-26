@@ -148,6 +148,31 @@ final class SmokeUITests: ConnectStatsUITestCase {
         waitFor(app, "statsScreen", "the modern stats should show")
     }
 
+    /// Muscles over a period (#194). One session of the fixture has sets on the phone, the others can't be
+    /// read: the card has to say so.
+    @MainActor
+    func testMuscleStats() throws {
+        try XCTSkipIf(isPad, "muscles are on iPhone only for now")
+        let app = launchFixtureApp()
+        waitForList(app)
+        select(app, tab: "stats")
+        waitFor(app, "statsType", "the sport menu")
+        element(app, "statsType").tap()
+        // The menu has the main types: strength is part of this one
+        let strength = element(app, "statsType-fitness_equipment")
+        XCTAssertTrue(strength.waitForExistence(timeout: Self.uiTimeout), "fitness should be offered")
+        strength.tap()
+        app.buttons["Year"].firstMatch.tap()
+        let stats = element(app, "statsScreen")
+        let quads = element(app, "muscleRow-quads")
+        XCTAssertTrue(quads.waitForExistence(timeout: Self.uiTimeout), "the session with sets should be drawn")
+        attachScreenshot(app, "muscle-stats")
+        let note = element(app, "muscleNote")
+        scroll(stats, to: note)
+        XCTAssertTrue(note.exists, "sessions without sets should be counted")
+        attachScreenshot(app, "muscle-stats-notes")
+    }
+
     /// Garmin health beside the sports of the stats.
     @MainActor
     func testHealthStats() throws {

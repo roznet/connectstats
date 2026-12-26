@@ -52,7 +52,8 @@ struct MuscleModel {
 extension StrengthBuilder {
 
     /// `nil` when there is nothing to say: no set done, or no table.
-    func muscles(for sessions: [StrengthSession], table: MuscleTable = .shared) -> MuscleModel? {
+    /// - Parameter isPartial: some sessions of the period aren't in `sessions`.
+    func muscles(for sessions: [StrengthSession], table: MuscleTable = .shared, isPartial: Bool = false) -> MuscleModel? {
         guard !table.isEmpty else { return nil }
         let tally = MuscleTally(sessions: sessions, table: table)
         guard !tally.work.isEmpty || tally.unnamed > 0 || !tally.unmapped.isEmpty else { return nil }
@@ -64,7 +65,7 @@ extension StrengthBuilder {
         var notTargeted: String?
         let missing = Muscle.allCases.filter { tally.work[$0] == nil }
         if !tally.work.isEmpty, !missing.isEmpty {
-            notTargeted = String(format: s("ui.muscles.not.targeted"),
+            notTargeted = String(format: s(isPartial ? "ui.muscles.not.targeted.partial" : "ui.muscles.not.targeted"),
                                  missing.map { name($0).lowercased(with: locale) }.joined(separator: ", "))
         }
         var notes: [String] = []
