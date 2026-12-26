@@ -110,7 +110,7 @@ extern NSString * GC_TYPE_HIKING;
 extern NSString * GC_TYPE_FITNESS;
 extern NSString * GC_TYPE_WALKING;
 extern NSString * GC_TYPE_OTHER;
-extern NSString * GC_TYPE_ALL;
+extern NSString * const GC_TYPE_ALL;
 
 extern NSString * GC_TYPE_DAY;
 extern NSString * GC_TYPE_TENNIS;
