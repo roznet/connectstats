@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "revision": "sample",
+ "muscles": ["abductors", "abs", "adductors", "biceps", "calves", "chest", "forearm", "glutes", "hamstrings", "hips", "lats", "lower_back", "obliques", "quads", "shoulders", "traps", "triceps"],
+ "exercises": {
+  "banded_exercises": {"35": [[15, 10], [14, 3]], "32": [[14, 15], []], "11": [[14], []]},
+  "shoulder_stability": {"10": [[15], [14]]},
+  "hip_stability": {"1": [[1], [9, 12]]},
+  "calf_raise": {"9": [[4], []]},
+  "warm_up": {"14": [[11], [7, 1]]},
+  "hip_raise": {"11": [[7], [8]], "30": [[7], [8]]},
+  "plank": {"66": [[12], [1, 7]], "43": [[1], [12]]},
+  "row": {"39": [[14, 15], []]},
+  "deadlift": {"14": [[8, 7], [11]]},
+  "lunge": {"56": [[13, 7], [8, 4]], "82": [[13, 7], [8]]},
+  "squat": {"20": [[13], [7]]}
+ },
+ "fallbacks": {
+  "bench_press": [[5], [16, 14]],
+  "calf_raise": [[4], []],
+  "crunch": [[1], []],
+  "curl": [[3], [6]],
+  "deadlift": [[8, 7], [11]],
+  "hip_raise": [[7], [8]],
+  "lateral_raise": [[14], []],
+  "leg_curl": [[8], []],
+  "lunge": [[13, 7], [8]],
+  "plank": [[1], [12]],
+  "pull_up": [[10], [3]],
+  "push_up": [[5], [16, 14]],
+  "row": [[15, 10], [3, 14]],
+  "shoulder_press": [[14], [16]],
+  "sit_up": [[1], [9]],
+  "squat": [[13], [7, 8]],
+  "triceps_extension": [[16], []]
+ },
+ "notices": []
+}

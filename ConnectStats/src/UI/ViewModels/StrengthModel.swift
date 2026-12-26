@@ -75,7 +75,7 @@ struct StrengthBuilder {
     let locale: Locale
 
     private var bundle: Bundle { L10n.bundle(for: locale) }
-    private func s(_ key: String) -> String { L10n.string(key, bundle: bundle) }
+    func s(_ key: String) -> String { L10n.string(key, bundle: bundle) }
 
     // MARK: Card
 
@@ -262,14 +262,14 @@ struct StrengthBuilder {
         }
     }
 
-    private func plural(_ key: String, _ count: Int) -> String {
+    func plural(_ key: String, _ count: Int) -> String {
         String(format: s(key + (count == 1 ? ".one" : ".other")), count)
     }
 
     private func bpm(_ value: Double) -> String { "\(Int(value.rounded()))" }
 
     /// "45 s", then "1:15".
-    private func time(_ seconds: Double) -> String {
+    func time(_ seconds: Double) -> String {
         let total = Int(seconds.rounded())
         return total < 60 ? "\(total) s" : clock(seconds)
     }

@@ -16,6 +16,7 @@ Helper scripts (all in `scripts/`):
 | Script | Does |
 |---|---|
 | `check_credentials.py` | Blocks a build that would ship sample / placeholder API keys |
+| `exercise_muscles.py --check` | Blocks a build that would ship the sample table of exercise muscles, or an old one |
 | `bump_version.py` | Reads / sets the version of the **ConnectStats target only** |
 | `asc.py` | App Store Connect API: `status`, `latest-build`, `stage` (never submits); `submit` only when the user asks for it |
 
@@ -94,6 +95,16 @@ decide per key whether the app has a fallback. Known OK: `garmin*.oauth2_client_
 (the server's status check supplies `garmin_client_id` first) and
 `garmin*.oauth2_authenticate_url` (defaults to Garmin's URL in
 `GCGarminOAuth2Login.swift`). Anything else new: read the code that uses it.
+
+### 2a bis — Table of exercise muscles (blocking)
+
+```bash
+python3 scripts/exercise_muscles.py && python3 -I scripts/exercise_muscles.py --check
+```
+
+The build writes this gitignored file from a table kept outside this repo, whose path is
+`EXERCISE_MUSCLES_EXPORT` in `.env`. Any `error:` blocks: without the setting the app
+would ship the short sample table. Pull that checkout first, so the table is the latest.
 
 ### 2b — Production server default (blocking)
 

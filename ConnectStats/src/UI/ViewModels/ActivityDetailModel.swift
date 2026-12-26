@@ -125,4 +125,6 @@ struct ActivityDetailModel {
     let laps: Laps?
     /// Exercises and sets, when the activity's FIT file has some.
     var strength: StrengthModel?
+    /// Muscles its sets targeted.
+    var muscles: MuscleModel?
 }

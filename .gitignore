@@ -20,3 +20,6 @@ __pycache__/
 
 # App Store screenshots (scripts/ios_screenshots.py)
 /build/
+
+# Written by the build from a table kept elsewhere (scripts/exercise_muscles.py)
+/ConnectStats/exercise_muscles.json

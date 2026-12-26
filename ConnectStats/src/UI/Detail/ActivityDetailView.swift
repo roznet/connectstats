@@ -124,6 +124,11 @@ struct ActivityDetailContent: View {
                 if !model.health.isEmpty {
                     HealthCard(items: model.health)
                 }
+                if let muscles = model.muscles {
+                    MuscleCard(model: muscles, color: sportColor)
+                        // The choice and the open muscle are of this activity
+                        .id(model.activityId)
+                }
                 if let strength = model.strength {
                     ExercisesCard(strength: strength, sportColor: sportColor, onOpenSet: actions.openSet)
                         // The order and the open exercises are of this activity
