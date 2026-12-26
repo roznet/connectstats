@@ -9,22 +9,24 @@ import SwiftUI
 
 /// Which muscles the sets targeted: a body shaded by sets or by time, and the numbers behind it. A tap
 /// on a muscle outlines it and opens its row.
-struct MuscleCard: View {
+struct MuscleCard<Footer: View>: View {
     let model: MuscleModel
     let color: Color
+    /// Under the notes.
+    @ViewBuilder let footer: Footer
 
     @State private var metric = MuscleModel.Metric.sets
     @State private var selected: Muscle?
     @State private var showAll = false
 
     /// Rows shown before "Show all".
-    private static let firstRows = 6
+    private var firstRows: Int { 6 }
 
     private var rows: [MuscleModel.Row] { model.rows[metric] ?? [] }
     private var visibleRows: [MuscleModel.Row] {
         // A tapped muscle further down has to show
-        let further = rows.dropFirst(MuscleCard.firstRows).contains { $0.muscle == selected }
-        return showAll || further ? rows : Array(rows.prefix(MuscleCard.firstRows))
+        let further = rows.dropFirst(firstRows).contains { $0.muscle == selected }
+        return showAll || further ? rows : Array(rows.prefix(firstRows))
     }
 
     var body: some View {
@@ -50,6 +52,7 @@ struct MuscleCard: View {
                     .foregroundStyle(Theme.Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            footer
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("muscleCard")
@@ -121,12 +124,12 @@ struct MuscleCard: View {
                 }
             }
         }
-        if rows.count > MuscleCard.firstRows {
+        if rows.count > firstRows {
             Button {
                 withAnimation(.snappy) {
                     // Closing also lets go of a muscle that would keep the list open
                     if visibleRows.count == rows.count, let muscle = selected,
-                       !rows.prefix(MuscleCard.firstRows).contains(where: { $0.muscle == muscle }) {
+                       !rows.prefix(firstRows).contains(where: { $0.muscle == muscle }) {
                         selected = nil
                         showAll = false
                     } else {
@@ -198,6 +201,66 @@ struct MuscleCard: View {
         .font(Theme.Font.secondary)
         .padding(.leading, Theme.Spacing.l)
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension MuscleCard where Footer == EmptyView {
+    init(model: MuscleModel, color: Color) {
+        self.init(model: model, color: color) { EmptyView() }
+    }
+}
+
+/// The card for the strength sessions of a period, with what isn't in it.
+struct MuscleStatsCard: View {
+    let store: MuscleStatsStore
+
+    var body: some View {
+        if let model = store.model {
+            MuscleCard(model: model, color: Theme.Color.sport(.fitness)) { status }
+        } else {
+            // No session read yet, or none with a set
+            DetailCard {
+                CardTitle(text: L10n.string("ui.muscles.title"), symbol: "figure.arms.open")
+                status
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("muscleCard")
+        }
+    }
+
+    @ViewBuilder private var status: some View {
+        let reading = store.reading
+        if reading.unread > 0 {
+            HStack(spacing: Theme.Spacing.s) {
+                if reading.isWorking { ProgressView() }
+                Text(reading.total == 1 ? L10n.string("ui.muscles.unread.one")
+                     : String(format: L10n.string("ui.muscles.unread.other"), reading.unread, reading.total))
+                    .foregroundStyle(Theme.Color.textPrimary)
+                    .accessibilityIdentifier("muscleUnread")
+                Spacer(minLength: 4)
+                if reading.canDownload {
+                    Button(L10n.string("ui.muscles.download")) { store.downloadUnread() }
+                        .foregroundStyle(Theme.Color.accentInk)
+                        .accessibilityIdentifier("muscleDownload")
+                }
+            }
+            .font(Theme.Font.cardTitle)
+        }
+        if reading.unavailable > 0 {
+            note(reading.total == 1 ? L10n.string("ui.muscles.unavailable.one")
+                 : String(format: L10n.string("ui.muscles.unavailable.other"), reading.unavailable, reading.total))
+        } else if store.model == nil, reading.unread == 0 {
+            note(L10n.string("ui.muscles.empty"))
+        }
+        note(L10n.string("ui.muscles.scope"))
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.Font.secondary)
+            .foregroundStyle(Theme.Color.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("muscleNote")
     }
 }
 

@@ -102,34 +102,25 @@ extension GCActivity {
     /// session of sport `training` is parsed again: `.fast` can drop the `set` messages
     /// altogether, so their absence says nothing, and other sports stay as fast as before.
     func readStrengthSets(fitFile: FitFile, data: Data, startTime: Date?) {
-        let sessions = fitFile.messages(forMessageType: FitMessageType.session)
-        let isTraining = { (message: FitMessage) -> Bool in
-            message.name(field: "sport") == "training" || message.name(field: "sub_sport") == "strength_training"
+        if let messages = StrengthSetMessage.messages(fitFile: fitFile, data: data, startTime: startTime) {
+            strengthSetMessages = messages
         }
-        guard sessions.contains(where: isTraining) else { return }
-
-        var interval: ClosedRange<Date>?
-        if sessions.count > 1 {
-            // Several sports in one file: the sets of the activity's own session. The parent, which
-            // has no start time here, shows none.
-            guard let startTime, let own = sessions.first(where: { $0.time(field: "start_time") == startTime }),
-                  isTraining(own) else { return }
-            let field = own.interpretedField(key: "total_elapsed_time")
-            guard let elapsed = field?.valueUnit?.value ?? field?.value else { return }
-            interval = startTime...startTime.addingTimeInterval(max(0, elapsed))
-        }
-        let generic = FitFile(data: data, parsingType: .generic)
-        strengthSetMessages = StrengthSetMessage.messages(in: generic, during: interval)
     }
 
     /// An activity saved before the app read sets: read them from its FIT file if it is still on
     /// the phone, and save them. Returns true if sets were read. Off the main thread.
-    ///
-    /// Only for ConnectStats activities: the file names hold the id of that service.
     @discardableResult
     func readStrengthSetsFromCachedFile() -> Bool {
-        guard strengthSetRows == nil, trackpointsReadyNoLoad(), downloadMethod == .methodConnectStats,
-              activityTypeDetail.key == GCActivity.strengthTypeKey else { return false }
+        guard strengthSetRows == nil, trackpointsReadyNoLoad(), let messages = strengthSetsInCachedFile() else { return false }
+        strengthSetMessages = messages
+        saveStrengthSets(toDb: trackdb)
+        return true
+    }
+
+    /// The sets in the FIT file of the activity, `nil` when it isn't on the phone. Loads nothing in the
+    /// activity. Only for ConnectStats activities: the file names hold the id of that service.
+    func strengthSetsInCachedFile() -> [StrengthSetMessage]? {
+        guard downloadMethod == .methodConnectStats, activityTypeDetail.key == GCActivity.strengthTypeKey else { return nil }
         var names = [GCConnectStatsRequestFitFile(activity: self).fitFileName]
         if let external = externalServiceActivityId {
             names.append("track_csalt_\(external).fit")
@@ -138,22 +129,60 @@ extension GCActivity {
             guard let path = RZFileOrganizer.writeableFilePathIfExists(name),
                   let data = try? Data(contentsOf: URL(fileURLWithPath: path)), data.count > 13 else { continue }
             let file = FitFile(data: data)
-            readStrengthSets(fitFile: file, data: data, startTime: parentId != nil ? date : nil)
-            if strengthSetRows == nil, !file.messages(forMessageType: FitMessageType.session).isEmpty {
+            var messages = StrengthSetMessage.messages(fitFile: file, data: data, startTime: parentId != nil ? date : nil)
+            if messages == nil, !file.messages(forMessageType: FitMessageType.session).isEmpty {
                 // Its sport isn't training: no sets, and no need to read it again each time
-                strengthSetMessages = []
+                messages = []
             }
-            if strengthSetRows != nil {
-                saveStrengthSets(toDb: trackdb)
-                RZSLog.info("\(activityId) read \(strengthSetRows?.count ?? 0) sets and rests from \(name)")
-                return true
+            if let messages {
+                RZSLog.info("\(activityId) read \(messages.count) sets and rests from \(name)")
+                return messages
             }
         }
-        return false
+        return nil
+    }
+
+    /// The sets the phone has for this activity: in memory, in its track db, or in its FIT file. `nil`:
+    /// none of them was read for sets. Loads nothing in the activity; off the main thread.
+    func strengthSetsOnPhone() -> [StrengthSetMessage]? {
+        if let messages = strengthSetMessages { return messages }
+        let path = trackDbFileName
+        if FileManager.default.fileExists(atPath: path) {
+            // A connection of its own: the activity's may be in use on another thread
+            let db = FMDatabase(path: path)
+            if db.open() {
+                defer { db.close() }
+                if let rows = GCActivity.strengthSetRows(inDb: db) {
+                    return rows.map { StrengthSetMessage(row: $0) }
+                }
+            }
+        }
+        return strengthSetsInCachedFile()
     }
 }
 
 extension StrengthSetMessage {
+
+    /// The sets of a file read with `.fast`, `nil` when it isn't of sport `training`.
+    static func messages(fitFile: FitFile, data: Data, startTime: Date?) -> [StrengthSetMessage]? {
+        let sessions = fitFile.messages(forMessageType: FitMessageType.session)
+        let isTraining = { (message: FitMessage) -> Bool in
+            message.name(field: "sport") == "training" || message.name(field: "sub_sport") == "strength_training"
+        }
+        guard sessions.contains(where: isTraining) else { return nil }
+
+        var interval: ClosedRange<Date>?
+        if sessions.count > 1 {
+            // Several sports in one file: the sets of the activity's own session. The parent, which
+            // has no start time here, shows none.
+            guard let startTime, let own = sessions.first(where: { $0.time(field: "start_time") == startTime }),
+                  isTraining(own) else { return nil }
+            let field = own.interpretedField(key: "total_elapsed_time")
+            guard let elapsed = field?.valueUnit?.value ?? field?.value else { return nil }
+            interval = startTime...startTime.addingTimeInterval(max(0, elapsed))
+        }
+        return messages(in: FitFile(data: data, parsingType: .generic), during: interval)
+    }
 
     /// The sets and rests of a `.generic` file in the order they were done.
     static func messages(in file: FitFile, during interval: ClosedRange<Date>?) -> [StrengthSetMessage] {

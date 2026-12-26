@@ -44,6 +44,8 @@ final class StatsStore {
 
     /// Garmin's health data, a choice beside the sports. nil where it isn't offered
     let health: HealthStatsStore?
+    /// Muscles of the strength sessions, under the header. nil where it isn't offered
+    let muscles: MuscleStatsStore?
 
     @ObservationIgnored private(set) var config: GCStatsMultiFieldConfig
     @ObservationIgnored private(set) var allFields: [GCField] = []
@@ -56,9 +58,11 @@ final class StatsStore {
     /// What the cards on screen were built for: other sports or searches clear them.
     @ObservationIgnored private var analysesScope: String?
 
-    init(organizer: GCActivitiesOrganizer, config: GCStatsMultiFieldConfig? = nil, health: HealthStatsStore? = nil) {
+    init(organizer: GCActivitiesOrganizer, config: GCStatsMultiFieldConfig? = nil, health: HealthStatsStore? = nil,
+         muscles: MuscleStatsStore? = nil) {
         self.organizer = organizer
         self.health = health
+        self.muscles = muscles
         // Same start as the legacy tab: the current activity's sport.
         var start = config.map { StatsControls(config: $0) } ?? StatsControls()
         if config == nil, let current = organizer.currentActivity() {
@@ -153,6 +157,7 @@ final class StatsStore {
             }
         }
         // Queued after the dashboard on the serial worker: the dashboard renders first.
+        muscles?.rebuild(controls.view == .dashboard ? request : nil)
         rebuildAnalyses()
     }
 

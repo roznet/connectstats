@@ -1214,3 +1214,11 @@
 "ui.muscle.quads" = "Quadriceps";
 "ui.muscle.hamstrings" = "Ischio-jambiers";
 "ui.muscle.calves" = "Mollets";
+"ui.muscles.not.targeted.partial" = "Non ciblés dans les séances lues : %@";
+"ui.muscles.unread.one" = "La séance n’est pas encore lue";
+"ui.muscles.unread.other" = "%1$ld séances sur %2$ld pas encore lues";
+"ui.muscles.download" = "Télécharger";
+"ui.muscles.unavailable.one" = "La séance n’a pas de séries enregistrées.";
+"ui.muscles.unavailable.other" = "Sans séries enregistrées : %1$ld séances sur %2$ld.";
+"ui.muscles.empty" = "Aucune série enregistrée.";
+"ui.muscles.scope" = "Seules les séances de musculation comptent, pas la course, le vélo ni la randonnée.";

@@ -957,6 +957,11 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     if (![db tableExists:@"gc_duplicate_activities"]) {
         [db executeUpdate:@"CREATE TABLE gc_duplicate_activities (activityId TEXT, duplicateActivityId TEXT )"];
     }
+    // #194: the sets of strength activities, copied from their track db. Filled as they are needed
+    // (StrengthPeriod.swift); no row: not read yet
+    if (![db tableExists:@"gc_activities_strength_sets"]) {
+        RZEXECUTEUPDATE(db, @"CREATE TABLE gc_activities_strength_sets (activityId TEXT PRIMARY KEY, sets TEXT)");
+    }
 }
 
 -(void)notifyCallBack:(id)theParent info:(RZDependencyInfo*)theInfo{
@@ -1277,6 +1282,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
     [_db executeUpdate:@"DELETE FROM gc_activities"];
     [_db executeUpdate:@"DELETE FROM gc_activities_values"];
     [_db executeUpdate:@"DELETE FROM gc_activities_meta"];
+    [_db executeUpdate:@"DELETE FROM gc_activities_strength_sets"];
     [_db executeUpdate:@"DELETE FROM gc_duplicate_activities"];
     [_db commit];
     _currentActivityIndex = 0;
@@ -1315,6 +1321,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities WHERE activityId=?", activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities_values WHERE activityId=?", activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities_meta WHERE activityId=?", activityId);
+            RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities_strength_sets WHERE activityId=?", activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_duplicate_activities WHERE activityId=?",activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_duplicate_activities WHERE duplicateActivityId=?",activityId);
             [RZFileOrganizer removeEditableFile:[NSString stringWithFormat:@"track_%@.db",activityId]];
@@ -1407,6 +1414,7 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities WHERE activityId=?", activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities_values WHERE activityId=?", activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities_meta WHERE activityId=?", activityId);
+            RZEXECUTEUPDATE(_db, @"DELETE FROM gc_activities_strength_sets WHERE activityId=?", activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_duplicate_activities WHERE activityId=?",activityId);
             RZEXECUTEUPDATE(_db, @"DELETE FROM gc_duplicate_activities WHERE duplicateActivityId=?",activityId);
             [RZFileOrganizer removeEditableFile:[NSString stringWithFormat:@"track_%@.db",activityId]];

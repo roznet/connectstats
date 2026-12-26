@@ -20,7 +20,10 @@ final class ModernStatsViewController: UIViewController {
     private let store: StatsStore
 
     @objc convenience init() {
-        self.init(store: StatsStore(organizer: GCAppGlobal.organizer(), health: HealthStatsStore.current()))
+        self.init(store: StatsStore(organizer: GCAppGlobal.organizer(), health: HealthStatsStore.current(),
+                                    // iPhone only for now, as health
+                                    muscles: UIDevice.current.userInterfaceIdiom == .phone
+                                        ? MuscleStatsStore.current(organizer: GCAppGlobal.organizer()) : nil))
     }
 
     init(store: StatsStore) {

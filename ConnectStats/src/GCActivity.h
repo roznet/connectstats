@@ -344,6 +344,15 @@ typedef NS_ENUM(NSUInteger, gcDownloadMethod) {
  Save only the sets, for a track db written before sets were read
  */
 -(void)saveStrengthSetsToDb:(FMDatabase*)trackdb;
+/**
+ The rows of gc_sets in a track db, nil when it has no such table
+ */
++(nullable NSArray<NSDictionary<NSString*,id>*>*)strengthSetRowsInDb:(FMDatabase*)trackdb;
+/**
+ Copy of the rows in the main db (gc_activities_strength_sets), to read many activities without
+ opening their track db. Written with every gc_sets. On the thread of the main db.
+ */
++(void)saveStrengthSetRows:(NSArray<NSDictionary<NSString*,id>*>*)rows forActivityId:(NSString*)activityId toMainDb:(FMDatabase*)db;
 
 -(void)purgeCache;
 -(BOOL)validCoordinate;

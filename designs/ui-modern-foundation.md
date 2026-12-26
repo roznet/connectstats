@@ -447,8 +447,8 @@ exercise → set screen (`TrackGraphScreen` with `setIndex`) → "as recorded in
 
 ## Muscles worked (issue #194)
 
-The "Muscles targeted" card, above the exercises card of a strength activity. Built for the period of the
-Stats view too (next PR): everything takes a list of sessions. `ViewModels/MuscleTable.swift` (`Muscle`,
+The "Muscles targeted" card, above the exercises card of a strength activity. Everything takes a list of
+sessions: one for an activity, a period's for Stats. `ViewModels/MuscleTable.swift` (`Muscle`,
 `MuscleTable`, `MuscleTally`: pure counting) -> `ViewModels/MuscleModel.swift` (`StrengthBuilder.muscles`,
 text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyFigure.swift` (drawing).
 
@@ -471,7 +471,17 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
   Licences, with those of the table), not the package: we need one colour, two figures and a tap. Converted once to M/L/C/Z. The upper glute shape is
   the abductors, the shoulder blade the shoulders. A tap takes the closest muscle within 9 pt.
 - Tests must hold for the real table and for the sample: rules are tested on a table of their own.
-- Not yet: Stats over a period (needs a saved summary, keyed by `revision`), weight, iPad layout.
+- **Stats** (`Stats/MuscleStatsStore.swift`, `MuscleStatsCard`; iPhone only): the same card under the header of the
+  dashboard, for strength (or fitness with its sub-types), over the week, month or year the header counts.
+  `ViewModels/StrengthPeriod.swift` picks the activities and reads `gc_activities_strength_sets` (`database-schema.md`).
+  - **The raw sets are saved, not the totals**: rules and table apply when the card is built, so nothing goes stale
+    and `revision` isn't needed. The issue asked for a summary; the raw rows are as small.
+  - Sessions never read come from the phone first (memory, track db, FIT file), one per turn of the worker. The rest is
+    downloaded in batches of 15, by itself only with the setting for missing details on Wi-Fi, else with a button. A
+    batch that brings nothing stops it until the user asks.
+  - Never shown as complete when it isn't: "3 of 12 sessions not read yet", "Not targeted in the sessions read".
+    Sessions from other services have no FIT file: "Without a record of their sets".
+- Not yet: weight, iPad layout.
 
 ## Track graph, lap and swim lap screens (issue #122, second PR)
 

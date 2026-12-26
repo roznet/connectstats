@@ -914,6 +914,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     if(![aDb commit]){
         RZLog(RZLogError, @"trackdb commit %@",[aDb lastErrorMessage]);
     }
+    [self copyStrengthSetsToMainDb];
     //[aDb setShouldCacheStatements:NO];
     [self notifyForString:kGCActivityNotifyTrackpointReady];
 
@@ -959,12 +960,45 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     if(![trackdb commit]){
         RZLog(RZLogError, @"trackdb commit %@",[trackdb lastErrorMessage]);
     }
+    [self copyStrengthSetsToMainDb];
+}
+
+-(void)copyStrengthSetsToMainDb{
+    NSArray * rows = self.strengthSetRows;
+    NSString * activityId = self.activityId;
+    FMDatabase * db = self.db;
+    // A copy just parsed from a file has no main db: the activity it updates writes the rows
+    if( rows == nil || activityId == nil || db == nil ){
+        return;
+    }
+    dispatch_queue_t worker = self.settings.worker;
+    if( worker ){
+        // The main db belongs to the worker, sets are saved on any thread
+        dispatch_async(worker, ^(){
+            [GCActivity saveStrengthSetRows:rows forActivityId:activityId toMainDb:db];
+        });
+    }else{
+        [GCActivity saveStrengthSetRows:rows forActivityId:activityId toMainDb:db];
+    }
+}
+
++(void)saveStrengthSetRows:(NSArray<NSDictionary<NSString*,id>*>*)rows forActivityId:(NSString*)activityId toMainDb:(FMDatabase*)db{
+    // NaN isn't valid JSON, and would throw
+    NSData * json = [NSJSONSerialization isValidJSONObject:rows] ? [NSJSONSerialization dataWithJSONObject:rows options:0 error:nil] : nil;
+    if( json == nil || ![db tableExists:@"gc_activities_strength_sets"]){
+        return;
+    }
+    NSString * text = RZReturnAutorelease([[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]);
+    RZEXECUTEUPDATE(db, @"INSERT OR REPLACE INTO gc_activities_strength_sets (activityId, sets) VALUES (?,?)", activityId, text);
 }
 
 -(void)loadStrengthSetsFromDb:(FMDatabase*)trackdb{
+    self.strengthSetRows = [GCActivity strengthSetRowsInDb:trackdb];
+}
+
++(NSArray<NSDictionary<NSString*,id>*>*)strengthSetRowsInDb:(FMDatabase*)trackdb{
     if( ![trackdb tableExists:@"gc_sets"]){
-        self.strengthSetRows = nil;
-        return;
+        return nil;
     }
     NSMutableArray * rows = [NSMutableArray array];
     FMResultSet * res = [trackdb executeQuery:@"SELECT * FROM gc_sets ORDER BY idx"];
@@ -978,7 +1012,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
         [rows addObject:row];
     }
     [res close];
-    self.strengthSetRows = rows;
+    return rows;
 }
 
 /// Update trackpoints and laps in memory.
