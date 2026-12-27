@@ -33,6 +33,8 @@ struct ActivityDetailActions {
     var openLap: (_ index: Int) -> Void = { _ in }
     var openSet: (_ index: Int) -> Void = { _ in }
     var showText: (_ title: String, _ text: String) -> Void = { _, _ in }
+    var selectMorePhotos: () -> Void = {}
+    var openSystemSettings: () -> Void = {}
 }
 
 /// The modern activity detail (`designs/ui-modernization.md` §5.2, PR 116 "Option B"):
@@ -45,7 +47,7 @@ struct ActivityDetailScreen: View {
     var body: some View {
         Group {
             if let model = store.model {
-                ActivityDetailContent(model: model, map: store.map, chart: store.chart,
+                ActivityDetailContent(model: model, map: store.map, chart: store.chart, photos: store.photos,
                                       onSelectChartField: { store.selectChartField($0) },
                                       onSelectLapChoice: { store.selectLapChoice($0) },
                                       actions: actions)
@@ -64,6 +66,7 @@ struct ActivityDetailContent: View {
     let model: ActivityDetailModel
     let map: ActivityMapModel?
     let chart: TrackChartModel?
+    var photos: ActivityPhotosModel?
     var onSelectChartField: (String) -> Void = { _ in }
     var onSelectLapChoice: (Int) -> Void = { _ in }
     var actions = ActivityDetailActions()
@@ -99,6 +102,12 @@ struct ActivityDetailContent: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(L10n.string("ui.detail.map.open"))
                     .accessibilityIdentifier("detailMap")
+                }
+                if let photos = photos {
+                    PhotosCard(model: photos, onSelectMore: actions.selectMorePhotos,
+                               onOpenSystemSettings: actions.openSystemSettings)
+                        // What is unfolded or open is of this activity
+                        .id(photos.activityId)
                 }
                 if let chart = chart {
                     ChartCard(chart: chart, sportColor: sportColor,

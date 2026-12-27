@@ -44,6 +44,8 @@ final class ActivityDetailStore {
     private(set) var model: ActivityDetailModel?
     private(set) var map: ActivityMapModel?
     private(set) var chart: TrackChartModel?
+    /// The library photos of the shown activity, `nil` unless the user turned them on.
+    private(set) var photos: ActivityPhotosModel?
     private(set) var isRefreshing = false
     /// The field the chart shows, chosen by the user; `nil` = default.
     private(set) var chartFieldKey: String?
@@ -52,6 +54,10 @@ final class ActivityDetailStore {
     @ObservationIgnored private let web: GCWebConnect?
     /// Asked for the weather of an opened activity that has none.
     @ObservationIgnored private let weatherFallback: WeatherFallback?
+    /// The photo library, `nil` in the UI test fixture.
+    @ObservationIgnored private let photoSource: ActivityPhotoSource?
+    /// Number of the last photo lookup queued: only that one is published.
+    @ObservationIgnored private var photoGeneration = 0
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     /// Number of the last track build queued: only that one is published.
@@ -64,7 +70,9 @@ final class ActivityDetailStore {
     @ObservationIgnored private var refreshToken = 0
     @ObservationIgnored private var refreshWaiters: [CheckedContinuation<Void, Never>] = []
 
-    init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil, weatherFallback: WeatherFallback? = nil) {
+    init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil, weatherFallback: WeatherFallback? = nil,
+         photoSource: ActivityPhotoSource? = nil) {
+        self.photoSource = photoSource
         self.weatherFallback = weatherFallback
         self.organizer = organizer
         self.web = web
@@ -136,9 +144,15 @@ final class ActivityDetailStore {
             chartFieldKey = nil
             map = nil
             chart = nil
+            photos = nil
         }
         let trackShown = chart != nil && queuedCompareId == compareActivity()?.activityId
         rebuild(withTrack: forceTrack || !trackShown)
+        if !forceTrack && trackShown {
+            // Back on the screen: photos may have been taken, deleted or selected since. Else
+            // the track publish looks them up.
+            loadPhotos()
+        }
         if let activity {
             weatherFallback?.activityOpened(activity)
         }
@@ -210,6 +224,7 @@ final class ActivityDetailStore {
             model = nil
             map = nil
             chart = nil
+            photos = nil
             if isRefreshing {
                 endRefresh()
             }
@@ -275,6 +290,38 @@ final class ActivityDetailStore {
         if becameReady {
             // Laps, sets and graphable groups need the track: rebuild the summary once.
             rebuild(withTrack: false)
+        }
+        loadPhotos()
+    }
+
+    // MARK: - Photos
+
+    /// Looks up the photos of the activity on the worker, once the track is there or known to be
+    /// missing. Nothing is read unless the user turned photos on, and nothing is stored.
+    func loadPhotos() {
+        photoGeneration += 1
+        let gen = photoGeneration
+        guard let activity = activity, let source = photoSource, let access = source.readableAccess,
+              activity.activityType != GC_TYPE_DAY else {
+            photos = nil
+            return
+        }
+        let activityId = activity.activityId
+        let formatter = MetricFormatter.current()
+        let unit = activity.distanceDisplayUnit.forGlobalSystem()
+        let calendar = GCAppGlobal.calculationCalendar()
+        GCAppGlobal.worker().async { [weak self] in
+            let input = PhotoMatchInput.make(activity: activity)
+            let found = source.photos(in: ActivityPhotoMatcher.window(input))
+            let built = ActivityPhotosBuilder(formatter: formatter, distanceUnit: unit, calendar: calendar)
+                .model(activityId: activityId, candidates: found, input: input, isLimited: access == .limited)
+            Task { @MainActor [weak self] in
+                guard let self, self.photoGeneration == gen else { return }
+                let shown = built.isEmpty ? nil : built
+                if self.photos != shown {
+                    self.photos = shown
+                }
+            }
         }
     }
 

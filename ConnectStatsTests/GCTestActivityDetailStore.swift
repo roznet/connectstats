@@ -237,4 +237,44 @@ class GCTestActivityDetailStore: XCTestCase {
                            activity: try XCTUnwrap(store.activity), becameReady: false)
         XCTAssertEqual(store.chart?.fieldKey, heartRateKey)
     }
+
+    // MARK: - Photos
+
+    /// An invented library.
+    final class FakePhotos: ActivityPhotoSource {
+        var readableAccess: ActivityPhotoAccess?
+        var library: [PhotoCandidate] = []
+        private(set) var lookups = 0
+
+        func photos(in period: ClosedRange<Date>) -> [PhotoCandidate] {
+            lookups += 1
+            return library.filter { period.contains($0.date) }
+        }
+    }
+
+    func testPhotosAreReadOnlyWhenTurnedOn() async throws {
+        let source = FakePhotos()
+        let start = try XCTUnwrap(organizer.currentActivity()?.date)
+        source.library = [PhotoCandidate(id: "p", date: start.addingTimeInterval(60),
+                                         coordinate: CLLocationCoordinate2D(latitude: 51.5, longitude: -0.1))]
+        store = ActivityDetailStore(organizer: organizer, photoSource: source)
+        store.showCurrentActivity()
+        await settle()
+        await settle()
+        XCTAssertNil(store.photos)
+        XCTAssertEqual(source.lookups, 0, "opt-in: the library isn't touched")
+
+        source.readableAccess = .limited
+        store.showCurrentActivity()
+        await settle()
+        XCTAssertEqual(store.photos?.photos.map(\.id), ["p"])
+        XCTAssertEqual(store.photos?.isLimited, true)
+
+        organizer.currentActivityIndex = 1
+        store.showCurrentActivity()
+        XCTAssertNil(store.photos, "never the previous activity's photos")
+        await settle()
+        await settle()
+        XCTAssertNil(store.photos, "none on that day")
+    }
 }

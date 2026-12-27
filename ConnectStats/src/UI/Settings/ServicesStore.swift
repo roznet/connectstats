@@ -61,6 +61,12 @@ final class ServicesStore {
     private(set) var claudeConnections: Int?
     /// Logging out also ends Claude's access: say so before
     private(set) var claudeMayBeConnected = false
+    /// Photos in activities: on only if iOS allows it too
+    private(set) var photosOn = false
+    /// The user shares only selected photos with the app
+    private(set) var photosLimited = false
+    /// iOS doesn't allow photos: only its Settings can change that
+    var photosDenied = false
     /// Set when a logout made here couldn't be told to the server
     var claudeLogoutFailed = false
 
@@ -115,6 +121,10 @@ final class ServicesStore {
         claudeMayBeConnected = claude.mayHaveConnections
         flags.healthKit = GCModernServicesBridge.showsHealthKit()
         flags.healthKitSupported = GCModernServicesBridge.healthKitSupported()
+        flags.photos = true
+        let photoAccess = ActivityPhotoLibrary.shared.readableAccess
+        photosOn = photoAccess != nil
+        photosLimited = photoAccess == .limited
         sections = ServicesModel.sections(flags)
 
         var toggles: [ServicesRow: Bool] = [:]
@@ -161,6 +171,23 @@ final class ServicesStore {
         guard let toggle = ServicesModel.toggle(row) else { return }
         GCModernServicesBridge.set(toggle, on: on)
         reload()
+    }
+
+    /// Opt-in: iOS asks for access the first time the user turns this on, never before.
+    func setPhotos(on: Bool) {
+        guard on else {
+            ActivityPhotoLibrary.shared.setEnabled(false)
+            reload()
+            return
+        }
+        // Shown on while iOS asks
+        photosOn = true
+        Task { [weak self] in
+            let access = await ActivityPhotoLibrary.shared.requestAccess()
+            ActivityPhotoLibrary.shared.setEnabled(access.canRead)
+            self?.photosDenied = !access.canRead
+            self?.reload()
+        }
     }
 
     func select(_ row: ServicesRow, index: Int) {

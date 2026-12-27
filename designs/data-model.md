@@ -54,7 +54,7 @@ GCActivity uses Objective-C categories for modular organization:
 | `+CalculatedTracks` | Computed series | `calculatedSerieForField:thread:` |
 | `+BestRolling` | Best efforts | `calculatedRollingBest:` |
 | `+Import` | Data import | `initWithId:andGarminData:`, `initWithId:andStravaData:` |
-| `+Assets` | Photos/maps | `assetsPhotosLocalIdentifiers`, `assetsMapSnapshot` |
+| `+Assets` | Photos/maps (unused; photos are in `ui-modern-foundation.md`, "Photos") | `assetsPhotosLocalIdentifiers`, `assetsMapSnapshot` |
 | `+UI` | UI helpers | `icon`, `activityTypeKey:` |
 | `+TrackTransform` | GPS processing | `resample:`, `removedStoppedTimer:` |
 | `+CSSearch` | Spotlight | `spotLightUserActivity` |
