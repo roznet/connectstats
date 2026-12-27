@@ -81,7 +81,7 @@ class GarminRequestFitFile: GarminRequest {
         var success = false
         
         let zipPath = RZFileOrganizer.writeableFilePath(self.fitZipFileName())
-        guard let archive = Archive(url: URL(fileURLWithPath: zipPath), accessMode: .read) else {
+        guard let archive = try? Archive(url: URL(fileURLWithPath: zipPath), accessMode: .read, pathEncoding: nil) else {
             return success
         }
                 

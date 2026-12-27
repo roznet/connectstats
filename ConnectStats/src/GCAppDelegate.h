@@ -72,6 +72,7 @@ NS_ASSUME_NONNULL_BEGIN
 -(BOOL)handleUniveralLink:(NSURL *) url;
 -(BOOL)handleUserActivity:(NSUserActivity*)userActivity;
 -(BOOL)handleOpenURL:(NSURL*)url;
+-(void)handleShortcutItem:(UIApplicationShortcutItem*)shortcutItem;
 
 -(void)setupFieldCache;
 

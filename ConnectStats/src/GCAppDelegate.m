@@ -192,27 +192,6 @@ void checkVersion(void){
 
     [self updateShortCutKeys];
 
-    //iOS9 Check
-    if (launchOptions[UIApplicationLaunchOptionsShortcutItemKey]) {
-        RZLog(RZLogInfo, @"Launched for ShortCut Item");
-        UIApplicationShortcutItem * item = launchOptions[UIApplicationLaunchOptionsShortcutItemKey];
-        if ([item isKindOfClass:[UIApplicationShortcutItem class]]) {
-            // Will be called anyway.
-            RZLog(RZLogInfo, @"Launch for shortcutItem %@", item);
-            //[self application:application performActionForShortcutItem:item completionHandler:^(BOOL res){}];
-        }else{
-            RZLog(RZLogError, @"Launch Invalid ShortCutItem %@", item);
-        }
-    }else if (launchOptions[UIApplicationLaunchOptionsUserActivityDictionaryKey]){
-        NSDictionary * dict = launchOptions[UIApplicationLaunchOptionsUserActivityDictionaryKey];
-        if ([dict isKindOfClass:[NSDictionary class]]) {
-            RZLog(RZLogInfo, @"Launch for UserActivity %@", dict);
-        }else{
-            RZLog(RZLogInfo, @"Launch Invalid UserActivity %@", dict);
-        }
-    }else if (launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey]){
-        RZLog(RZLogInfo, @"Remote Notification %@", launchOptions);
-    }
     // UI tests: no service call, no notification prompt, no status message.
     if( ! [GCUITestFixture isActive] ){
         [self setupBackgroundSync];
@@ -229,33 +208,7 @@ void checkVersion(void){
     return YES;
 }
 
-     
-- (void)applicationWillResignActive:(UIApplication *)application
-{
-    [RZFileOrganizer saveDictionary:_settings withName:@"settings.plist"];
-    // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
-    // Use this method to pause ongoing tasks, disable timers, and throttle down OpenGL ES frame rates. Games should use this method to pause the game.
-}
-
-- (void)applicationDidEnterBackground:(UIApplication *)application
-{
-    RZLog(RZLogInfo,@"background");
-    [RZFileOrganizer saveDictionary:_settings withName:@"settings.plist"];
-    // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
-    // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
-}
-
-- (void)applicationWillEnterForeground:(UIApplication *)application
-{
-    RZLog(RZLogInfo,@"foreground");
-    [GCAppGlobal setApplicationDelegate:self];
-    // Called as part of the transition from the background to the inactive state; here you can undo many of the changes made on entering the background.
-}
-
-- (void)applicationDidBecomeActive:(UIApplication *)application
-{
-    RZLog(RZLogInfo,@"app active");
-}
+// Active, background, quick actions, user activities and URLs: iOS sends them to the scene (GCAppSceneDelegate).
 
 - (void)applicationWillTerminate:(UIApplication *)application
 {
@@ -274,12 +227,6 @@ void checkVersion(void){
     return RZReturnAutorelease([[UISceneConfiguration alloc] initWithName:@"Default Configuration" sessionRole:connectingSceneSession.role]);
 }
 
-
-#pragma mark - User Activities
-
--(BOOL)application:(nonnull UIApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<UIUserActivityRestoring>> * __nullable))restorationHandler{
-    return [self handleUserActivity:userActivity];
-}
 
 #pragma mark - Handle Standard operations
 
@@ -342,7 +289,7 @@ void checkVersion(void){
 
 #pragma mark ShortCutKey
 
--(void)application:(UIApplication *)application performActionForShortcutItem:(UIApplicationShortcutItem *)shortcutItem completionHandler:(void (^)(BOOL))completionHandler{
+-(void)handleShortcutItem:(UIApplicationShortcutItem *)shortcutItem{
     RZLog(RZLogInfo, @"%@",shortcutItem);
 
     if ([shortcutItem.type isEqualToString:kShortCutItemTypeSummaryStats]) {
@@ -355,8 +302,6 @@ void checkVersion(void){
         [self.actionDelegate focusOnActivityAtIndex:0];
     }else if ([shortcutItem.type isEqualToString:kShortCutItemTypeCalendarList]){
     }
-
-    completionHandler(TRUE);
 }
 
 
@@ -406,13 +351,6 @@ void checkVersion(void){
         }
     }
 }
-
-#pragma mark Open Url
-
--(BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<NSString *,id> *)options{
-    return [self handleOpenURL:url];
-}
-
 
 #pragma mark Thread Mgmt
 

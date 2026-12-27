@@ -223,7 +223,7 @@ final class CalendarStore {
         // the selected one so it never disappears from under the user.
         var types = Set(GCActivityTypeSelection(activityType: GC_TYPE_ALL).activityTypeList(in: inMonth).map(\.key))
         types.insert(request.typeKey)
-        built.typeChoices = types.map { StatsTypeChoice(key: $0, name: GCActivityType(forKey: $0).displayName() ?? $0) }
+        built.typeChoices = types.map { StatsTypeChoice(key: $0, name: GCActivityType(forKey: $0).displayName()) }
             .sorted { ($0.key == GC_TYPE_ALL ? 0 : 1, $0.name) < ($1.key == GC_TYPE_ALL ? 0 : 1, $1.name) }
 
         let selected = GCActivityTypeSelection(activityType: request.typeKey).selected(activities: activities)
