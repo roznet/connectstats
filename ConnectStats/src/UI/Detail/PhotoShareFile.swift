@@ -65,8 +65,12 @@ enum PhotoShareFile {
         guard hasLocation(source) else { return (data, type) }
         // Copies the encoded picture as it is, only the metadata changes
         let copy = NSMutableData()
+        // Given back its own metadata: excluding the GPS alone loses the orientation of a JPEG, and
+        // leaves the GPS in a HEIC
+        var options: [CFString: Any] = [kCGImageMetadataShouldExcludeGPS: true]
+        options[kCGImageDestinationMetadata] = CGImageSourceCopyMetadataAtIndex(source, CGImageSourceGetPrimaryImageIndex(source), nil)
         if let destination = CGImageDestinationCreateWithData(copy as CFMutableData, identifier, CGImageSourceGetCount(source), nil),
-           CGImageDestinationCopyImageSource(destination, source, [kCGImageMetadataShouldExcludeGPS: true] as CFDictionary, nil),
+           CGImageDestinationCopyImageSource(destination, source, options as CFDictionary, nil),
            let check = CGImageSourceCreateWithData(copy as CFData, nil), CGImageSourceGetCount(check) > 0, !hasLocation(check) {
             return (copy as Data, type)
         }
