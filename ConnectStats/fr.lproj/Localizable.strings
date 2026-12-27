@@ -1215,7 +1215,7 @@
 "ui.photos.close" = "Fermer";
 "ui.photos.group" = "%ld photos";
 "ui.photos.gone" = "Cette photo n'est pas disponible";
-"ui.photos.place.recorded" = "La position est retirée quand vous partagez cette photo";
+"ui.photos.place.recorded" = "La position GPS est retirée quand vous partagez cette photo";
 "ui.photos.place.estimated" = "Estimée d'après l'heure";
 "ui.photos.place.none" = "Lieu de prise de vue inconnu";
 "ui.photos.share" = "Partager";

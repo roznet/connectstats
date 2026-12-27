@@ -52,6 +52,8 @@ enum PhotoShareFile {
         return url
     }
 
+    /// At launch and before the next photo, not when the share sheet closes: the app that got the
+    /// file may still be reading it.
     static func removeAll() {
         try? FileManager.default.removeItem(at: folder)
     }
@@ -109,7 +111,7 @@ enum PhotoShareFile {
     }
 }
 
-/// Sharing one photo from the photo page: fetch, write the file, show the sheet, delete the file.
+/// Sharing one photo from the photo page: fetch, write the file, show the sheet.
 @MainActor
 @Observable
 final class PhotoShare {

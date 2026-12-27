@@ -1215,7 +1215,7 @@
 "ui.photos.close" = "Close";
 "ui.photos.group" = "%ld photos";
 "ui.photos.gone" = "This photo isn't available";
-"ui.photos.place.recorded" = "The location is left out when you share this photo";
+"ui.photos.place.recorded" = "The GPS location is left out when you share this photo";
 "ui.photos.place.estimated" = "Estimated from the time";
 "ui.photos.place.none" = "Where it was taken isn't known";
 "ui.photos.share" = "Share";

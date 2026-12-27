@@ -139,6 +139,7 @@ void checkVersion(void){
     if( ! [GCUITestFixture isActive] ){
         [self handleAppRating];
     }
+    [self removeSharedPhotos];
     [GCMapGoogleViewController provideAPIKey:[self credentialsForService:@"googlemaps" andKey:@"api_key"]];
 
     [GCAppGlobal setApplicationDelegate:self];

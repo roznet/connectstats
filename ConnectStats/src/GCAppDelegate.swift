@@ -37,6 +37,11 @@ extension GCAppDelegate {
         GCAppDelegate.reviewPrompt.recordUse()
     }
 
+    /// The photo shared last, kept until now for the app that got it.
+    @objc func removeSharedPhotos() {
+        PhotoShareFile.removeAll()
+    }
+
     @objc func startSuccessfulSwift() {
         guard !UITestFixture.isActive else { return }
         Task { @MainActor in

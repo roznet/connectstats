@@ -80,7 +80,7 @@ struct PhotoViewer: View {
         .background(Color.black.ignoresSafeArea())
         .overlay { fetching }
         .onChange(of: selection) { isZoomed = false }
-        .sheet(item: $share.file, onDismiss: { PhotoShareFile.removeAll() }) { file in
+        .sheet(item: $share.file) { file in
             ShareSheet(url: file.url) { share.file = nil }
                 .ignoresSafeArea()
                 .presentationDetents([.medium, .large])
@@ -240,9 +240,12 @@ private struct ZoomablePhoto: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task {
+        // Again when the phone turns: a photo can be bigger the other way
+        .task(id: screen) {
             let pixels = CGSize(width: screen.width * displayScale, height: screen.height * displayScale)
-            for await next in source.images(id: photo.id, pixelSize: pixels, contentMode: .aspectFit) {
+            for await next in source.images(id: photo.id, pixelSize: pixels, contentMode: .aspectFit)
+            // Never a rougher one than the one on screen
+            where next.size.width * next.scale >= (image.map { $0.size.width * $0.scale } ?? 0) {
                 image = next
             }
             isGone = image == nil && !Task.isCancelled

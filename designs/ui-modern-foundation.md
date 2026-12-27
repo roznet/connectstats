@@ -459,9 +459,11 @@ The card under the map with the library photos taken during the activity.
   photos as they were when it opened: one deleted since says so.
 - **Sharing** always leaves the location out (EXIF and XMP GPS), and the page says so under the map. The encoded
   picture is copied with `CGImageDestinationCopyImageSource`; `withoutLocation` checks the result and makes a
-  JPEG when the location is still there (raw), so it never returns a file that has it. Place names typed in the
-  IPTC by another app stay. A `UIActivityViewController`, as `ShareLink` can't leave out "Save Image", which needs a
-  permission the app doesn't have. The temporary file goes when the sheet closes.
+  JPEG when the location is still there (raw), so it never returns a file that has it. Only the GPS location goes:
+  place names typed in the IPTC by another app and what a camera writes in its maker notes stay. A
+  `UIActivityViewController`, as `ShareLink` can't leave out "Save Image", which needs a permission the app doesn't
+  have. The temporary file goes at the next share or launch, not when the sheet closes: the app that got it may still
+  be reading it.
 - **Photos on the full map**: a toggle in the map menu, there only with a located photo, off at first
   (`net.ro-z.connectstats.modern.mapPhotos`). The provider reports metres per point (`onScale`), the screen groups
   (`PhotoGrouping`, a group sits at its first photo), the provider draws. The automatic camera frames all that is
