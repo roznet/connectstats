@@ -255,7 +255,7 @@ final class GCTestModernStatsAnalysisScreens: XCTestCase {
                                            organizer: organizer)
             store.publish(model, generation: store.generation)
             let host = UIHostingController(rootView: NavigationStack { StatsAnalysisScreen(store: store) })
-            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            let window = try UIWindow.forTest(size: CGSize(width: 390, height: 844))
             window.rootViewController = host
             window.isHidden = false
             host.view.frame = window.bounds

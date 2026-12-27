@@ -147,7 +147,7 @@ class GCTestModernSnapshots: XCTestCase {
     /// The references are recorded on a 3x screen. On a 2x one (iPhone SE) the layout rounds to
     /// other fractions of a point: 4 to 9% of the pixels differ, some renders are taller.
     func skipUnlessReferenceScale() throws {
-        let scale = UIWindow(frame: CGRect(x: 0, y: 0, width: 1, height: 1)).traitCollection.displayScale
+        let scale = try UIWindow.forTest(size: CGSize(width: 1, height: 1)).traitCollection.displayScale
         try XCTSkipIf(scale != 3, "The references are for 3x screens, this one is \(scale)x")
     }
 
@@ -211,7 +211,7 @@ class GCTestModernSnapshots: XCTestCase {
         // No safe area: whether the window gets the status bar inset depends on when the
         // host app's scene is up, which made renders 54 pt taller in some runs.
         host.safeAreaRegions = []
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: Self.width, height: 2_000))
+        guard let window = try? UIWindow.forTest(size: CGSize(width: Self.width, height: 2_000)) else { return nil }
         window.overrideUserInterfaceStyle = variant.style
         window.traitOverrides.preferredContentSizeCategory = variant.category
         window.rootViewController = host
@@ -266,5 +266,21 @@ class GCTestModernSnapshots: XCTestCase {
             index += 4
         }
         return Double(differing) / Double(pa.count / 4)
+    }
+}
+
+extension UIWindow {
+    /// In the scene of the host app, which may still be connecting when the first test runs.
+    static func forTest(size: CGSize) throws -> UIWindow {
+        func scene() -> UIWindowScene? {
+            UIApplication.shared.connectedScenes.lazy.compactMap { $0 as? UIWindowScene }.first
+        }
+        let limit = Date(timeIntervalSinceNow: 10)
+        while scene() == nil, Date() < limit {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        let window = UIWindow(windowScene: try XCTUnwrap(scene(), "the host app has no scene"))
+        window.frame = CGRect(origin: .zero, size: size)
+        return window
     }
 }

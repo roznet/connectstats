@@ -175,6 +175,7 @@ typedef NS_ENUM(NSInteger, CHCSVErrorCode) {
  *  @return a @c CHCSVParser instance, or @c nil if initialization failed
  */
 - (instancetype)initWithInputStream:(NSInputStream *)stream usedEncoding:(inout NSStringEncoding *)encoding delimiter:(unichar)delimiter NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
 
 /**
  *  An initializer to parse a CSV string
@@ -262,6 +263,7 @@ typedef NS_ENUM(NSInteger, CHCSVErrorCode) {
  *  @return a @c CHCSVWriter instance, or @c nil if initialization failed
  */
 - (instancetype)initWithOutputStream:(NSOutputStream *)stream encoding:(NSStringEncoding)encoding delimiter:(unichar)delimiter NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
 
 /**
  *  Write a field to the output stream

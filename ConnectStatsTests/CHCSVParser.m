@@ -849,19 +849,14 @@ NSArray *_CHCSVParserParse(NSInputStream *inputStream, CHCSVParserOptions option
     NSDictionary *_dictionary;
 }
 
-- (instancetype)initWithObjects:(NSArray *)objects forKeys:(NSArray *)keys {
+- (instancetype)initWithObjects:(const id [])objects forKeys:(const id<NSCopying> [])keys count:(NSUInteger)cnt {
     self = [super init];
     if (self) {
-        _keys = keys.copy;
-        _values = objects.copy;
+        _keys = [NSArray arrayWithObjects:keys count:cnt];
+        _values = [NSArray arrayWithObjects:objects count:cnt];
         _dictionary = [NSDictionary dictionaryWithObjects:_values forKeys:_keys];
     }
     return self;
-}
-
-- (instancetype)initWithObjects:(const id [])objects forKeys:(const id<NSCopying> [])keys count:(NSUInteger)cnt {
-    return [self initWithObjects:[NSArray arrayWithObjects:objects count:cnt]
-                         forKeys:[NSArray arrayWithObjects:keys count:cnt]];
 }
 
 - (NSArray *)allKeys {

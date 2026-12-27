@@ -194,7 +194,7 @@ final class GCTestModernOneField: XCTestCase {
                     if let regression = scatter.regression {
                         lines.append("scatter \(c.name) \(x.key ?? "-"): \(GCTestOneFieldLegacy.summary(serie(regression.x, regression.y), dated: false))")
                     }
-                    lines.append("scatter \(c.name) \(x.key ?? "-"): sumX=\(String(format: "%.4f", scatter.x.reduce(0, +))) \(scatter.xUnit.key ?? "") \(scatter.unit.key ?? "")")
+                    lines.append("scatter \(c.name) \(x.key ?? "-"): sumX=\(String(format: "%.4f", scatter.x.reduce(0, +))) \(scatter.xUnit.key) \(scatter.unit.key)")
                 }
                 if c.lookback == .all {
                     lines.append("periods-count \(c.name)")

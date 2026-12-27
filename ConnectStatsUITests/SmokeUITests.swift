@@ -64,6 +64,23 @@ final class SmokeUITests: ConnectStatsUITestCase {
         wait(for: [gone], timeout: Self.uiTimeout)
     }
 
+    /// iOS sends a quick action of the Home Screen icon to the scene, which hands it to the app delegate.
+    @MainActor
+    func testQuickActionLastActivity() throws {
+        let app = launchFixtureApp()
+        waitForList(app)
+        XCUIDevice.shared.press(.home)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let icon = springboard.icons["ConnectStats"].firstMatch
+        XCTAssertTrue(icon.waitForExistence(timeout: Self.uiTimeout), "the app's icon")
+        for _ in 0..<4 where !icon.isHittable { springboard.swipeLeft() }
+        icon.press(forDuration: 1.5)
+        let action = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Last Activity'")).firstMatch
+        XCTAssertTrue(action.waitForExistence(timeout: Self.uiTimeout), "the quick actions of the icon")
+        action.tap()
+        waitFor(app, "activityDetail", "\"Last Activity\" should show the newest activity")
+    }
+
     @MainActor
     func testDetailMapGraphAndLaps() {
         let app = launchFixtureApp()

@@ -84,7 +84,8 @@ extern NSString *  const kNotifyLocationRequestComplete;
 +(void)startLocationRequest;
 +(nullable CLLocation*)currentLocation;
 
-+(UINavigationController*)currentNavigationController;
+/// None before the first scene is connected, as in a background launch.
++(nullable UINavigationController*)currentNavigationController;
 
 +(NSCalendar*)calculationCalendar;
 +(void)ensureCalculationCalendarTimeZone:(NSTimeZone*)tz;// Mostly used for testing
