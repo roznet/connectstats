@@ -84,7 +84,9 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>For searching activities "near me"</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Display Pictures Taken during an activity</string>
+	<string>To show the photos you took during your activities. They stay on your phone.</string>
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

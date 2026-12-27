@@ -25,6 +25,8 @@
 
 import UIKit
 import SwiftUI
+import Photos
+import PhotosUI
 import RZUtils
 
 /// The modern activity detail tab (`designs/ui-modernization.md` §5.2): hosts
@@ -40,7 +42,8 @@ final class ModernActivityDetailViewController: UIViewController {
 
     @objc convenience init() {
         self.init(store: ActivityDetailStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web(),
-                                             weatherFallback: UITestFixture.isActive ? nil : WeatherFallback.shared))
+                                             weatherFallback: UITestFixture.isActive ? nil : WeatherFallback.shared,
+                                             photoSource: UITestFixture.isActive ? nil : ActivityPhotoLibrary.shared))
     }
 
     init(store: ActivityDetailStore) {
@@ -63,6 +66,17 @@ final class ModernActivityDetailViewController: UIViewController {
         actions.openLap = { [weak self] index in self?.openLap(index) }
         actions.openSet = { [weak self] index in self?.openSet(index) }
         actions.showText = { [weak self] title, text in self?.showText(title: title, text: text) }
+        actions.selectMorePhotos = { [weak self] in
+            guard let self else { return }
+            PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: self) { [weak self] _ in
+                Task { @MainActor [weak self] in self?.store.loadPhotos() }
+            }
+        }
+        actions.openSystemSettings = {
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+        }
 
         let host = UIHostingController(rootView: ActivityDetailScreen(store: store, actions: actions))
         addChild(host)

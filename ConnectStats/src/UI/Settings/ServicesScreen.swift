@@ -40,6 +40,7 @@ struct ServicesScreen: View {
     @Bindable var store: ServicesStore
     let actions: ServicesActions
 
+    @Environment(\.openURL) private var openURL
     @State private var confirmSignOut: ServicesRow?
     @State private var askHistoryPermission = false
     @State private var garminName = ""
@@ -110,6 +111,16 @@ struct ServicesScreen: View {
             } message: {
                 Text(historyMessage)
             }
+            .alert(L10n.string("ui.services.photos.denied.title"), isPresented: $store.photosDenied) {
+                Button(L10n.string("ui.settings.bug.cancel"), role: .cancel) {}
+                Button(L10n.string("ui.photos.settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+            } message: {
+                Text(L10n.string("ui.services.photos.denied.message"))
+            }
             .alert(L10n.string("ui.claude.logout.title"), isPresented: $store.claudeLogoutFailed) {
                 Button(L10n.string("ui.stats.done"), role: .cancel) {}
             } message: {
@@ -150,6 +161,7 @@ struct ServicesScreen: View {
                 linkRow(title(row), value: store.claudeConnections.map(String.init), action: actions.openConnectClaude)
                     .accessibilityIdentifier("services.claude")
             case .claudeLogoutPending: claudeLogoutRow
+            case .photos: photosRow
             case .garminHelp: linkRow(title(row), value: nil, action: actions.openHelp)
             case .healthKitSource: linkRow(title(row), value: store.healthKitSource, action: actions.openHealthKitSource)
             default:
@@ -178,6 +190,18 @@ struct ServicesScreen: View {
             Button(L10n.string("ui.claude.logout.retry")) { store.retryClaudeLogout() }
                 .buttonStyle(.borderless)
         }
+    }
+
+    private var photosRow: some View {
+        Toggle(isOn: Binding(get: { store.photosOn }, set: { store.setPhotos(on: $0) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title(.photos))
+                Text(L10n.string(store.photosLimited ? "ui.photos.limited" : "ui.services.photos.detail"))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.Color.textSecondary)
+            }
+        }
+        .accessibilityIdentifier("services.photos")
     }
 
     private func toggleRow(_ row: ServicesRow) -> some View {

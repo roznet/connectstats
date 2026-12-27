@@ -45,6 +45,8 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Detail/ActivityDetailStore.swift` | `@MainActor @Observable` store: current activity, summary on main, map + chart on the worker |
 | `Detail/ActivityDetailView.swift` | SwiftUI detail screen and its cards |
 | `Detail/ActivityFullMapView.swift` | Full map screen |
+| `ViewModels/ActivityPhotosModel.swift` | Library photos of an activity: `ActivityPhotoMatcher` (pure), `ActivityPhotosBuilder`, `PhotoMatchInput` |
+| `Detail/ActivityPhotoLibrary.swift`, `Detail/ActivityPhotoViews.swift` | PhotoKit access behind `ActivityPhotoSource`; photo card and full screen viewer |
 | `ViewModels/TrackGraphSeries.swift` | Plain rows (`nil` = missing) for the track graph: stop breaks, smoothing in m/s, the legacy auto window |
 | `ViewModels/TrackChartSpecBuilder.swift` | Rows → `ChartSpec` (line, scatter, steps, curve, lap and stroke bands), palette slots |
 | `ViewModels/TrackGraphModel.swift` | `TrackGraphConfig` (what the user picked), `TrackGraphData` (read from the activity), `TrackGraphBuilder` → `TrackGraphModel` |
@@ -426,6 +428,26 @@ an -Onone test run asserts 10x and prints the time.
 - Not carried over yet: map lap panel, scrubbing along the track (needs a selection binding
   on rzutils `ChartView`), single-lap map on the lap screen, inline graph style cycling and swipe; the list's long-press preview is still the
   legacy one; detail snapshot tests.
+
+## Photos
+
+The card under the map with the library photos taken during the activity.
+
+- **Opt-in** (owner's decision, 2026-12-27): "Add photos to activities" in Services and accounts, off by
+  default. iOS asks for access only then. The key is new (`ActivityPhotoLibrary.configKey`): the legacy
+  `CONFIG_SHOW_PHOTOS` may hold an old value, which is no opt-in.
+- **Dynamic**: looked up on the worker each time the activity shows. No photo, thumbnail or identifier
+  is stored or sent. The legacy `GCActivity+Assets` and `GCWebImagesRequests` store identifiers and are
+  never called: don't build on them.
+- **Matching** (`ActivityPhotoMatcher`): 10 minutes either side, then only what is more than 2 km from the
+  route is dropped. PhotoKit can't filter on location, and Apple's picker can't be limited to a date range,
+  hence the library access. The end is the last trackpoint, as `endTime` can leave out pauses.
+- **No track on the phone**: 2 km plus the distance covered, from the start. **Indoors**: time only.
+- **Photos without a location** can't be judged: folded under a "Show" row, so that a picture saved from a chat
+  doesn't pass for one of the activity. Screenshots are left out.
+- **Selected photos only** (`.limited`): the card and the setting say that some may be missing.
+  Use `authorizationStatus(for: .readWrite)`: the old call answers `authorized` for limited access.
+- Not in the UI test fixture. Not done: photos on the full map.
 
 ## Strength sets (issue #180)
 

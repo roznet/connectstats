@@ -1204,3 +1204,19 @@
 "ui.muscles.unavailable.other" = "Without a record of their sets: %1$ld of %2$ld sessions.";
 "ui.muscles.empty" = "No set recorded.";
 "ui.muscles.scope" = "Only strength sessions count, not runs, rides or hikes.";
+
+/* Photos in activities */
+"ui.photos.title" = "Photos";
+"ui.photos.unplaced" = "Without a location: %ld";
+"ui.photos.show" = "Show";
+"ui.photos.hide" = "Hide";
+"ui.photos.photo" = "Photo, %@";
+"ui.photos.close" = "Close";
+"ui.photos.limited" = "ConnectStats only sees the photos you selected, so some may be missing.";
+"ui.photos.limited.select" = "Select more";
+"ui.photos.settings" = "Open iOS Settings";
+"ui.services.photos" = "Apple Photos";
+"ui.services.photos.enable" = "Add photos to activities";
+"ui.services.photos.detail" = "Shows photos taken during an activity, or up to 10 minutes before or after. Photos taken far from the route are left out. Photos stay on your phone.";
+"ui.services.photos.denied.title" = "No access to your photos";
+"ui.services.photos.denied.message" = "Allow photos for ConnectStats in iOS Settings, then turn this on again.";

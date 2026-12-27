@@ -1204,3 +1204,19 @@
 "ui.muscles.unavailable.other" = "Sans séries enregistrées : %1$ld séances sur %2$ld.";
 "ui.muscles.empty" = "Aucune série enregistrée.";
 "ui.muscles.scope" = "Seules les séances de musculation comptent, pas la course, le vélo ni la randonnée.";
+
+/* Photos in activities */
+"ui.photos.title" = "Photos";
+"ui.photos.unplaced" = "Sans position : %ld";
+"ui.photos.show" = "Afficher";
+"ui.photos.hide" = "Masquer";
+"ui.photos.photo" = "Photo, %@";
+"ui.photos.close" = "Fermer";
+"ui.photos.limited" = "ConnectStats ne voit que les photos que vous avez sélectionnées, il peut donc en manquer.";
+"ui.photos.limited.select" = "En sélectionner d'autres";
+"ui.photos.settings" = "Ouvrir les réglages iOS";
+"ui.services.photos" = "Apple Photos";
+"ui.services.photos.enable" = "Ajouter les photos aux activités";
+"ui.services.photos.detail" = "Affiche les photos prises pendant une activité, ou jusqu'à 10 minutes avant ou après. Les photos prises loin du parcours sont écartées. Les photos restent sur votre téléphone.";
+"ui.services.photos.denied.title" = "Pas d'accès à vos photos";
+"ui.services.photos.denied.message" = "Autorisez les photos pour ConnectStats dans les réglages iOS, puis réactivez cette option.";

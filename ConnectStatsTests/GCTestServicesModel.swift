@@ -100,8 +100,17 @@ class GCTestServicesModel: XCTestCase {
         XCTAssertEqual(sections[2].rows, [.healthKitEnable, .healthKitDaily, .healthKitWorkout, .healthKitSource])
     }
 
+    func testPhotosSectionIsBeforeTheOptions() {
+        var flags = ServicesFlags()
+        flags.photos = true
+        let sections = ServicesModel.sections(flags)
+        XCTAssertEqual(sections.map(\.kind), [.garmin, .strava, .photos, .options])
+        XCTAssertEqual(sections[2].rows, [.photos])
+    }
+
     func testEveryRowIsHandled() {
         var flags = ServicesFlags()
+        flags.photos = true
         flags.debugMode = true
         flags.hasDebugKeys = true
         flags.garminCredentials = true

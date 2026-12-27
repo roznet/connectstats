@@ -31,12 +31,13 @@ enum ServicesRow: Hashable {
     case notifications, connectStatsAccount, claudeLogoutPending, historyPermission, garminHealth, connectClaude, garminHelp
     case stravaDownload, stravaAccount
     case healthKitEnable, healthKitDaily, healthKitWorkout, healthKitSource, healthKitUnsupported
+    case photos
     case downloadDetails
 }
 
 /// One section of the services screen.
 struct ServicesSection: Identifiable, Hashable {
-    enum Kind: Hashable { case garmin, strava, healthKit, options }
+    enum Kind: Hashable { case garmin, strava, healthKit, photos, options }
     let kind: Kind
     let rows: [ServicesRow]
     var id: Kind { kind }
@@ -57,6 +58,7 @@ struct ServicesFlags: Hashable {
     var claudeLogoutPending = false
     var healthKit = false
     var healthKitSupported = false
+    var photos = false
 }
 
 /// The rows of the services screen, all expanded. Garmin has no source to choose (only
@@ -100,6 +102,9 @@ enum ServicesModel {
                 : [.healthKitUnsupported]
             sections.append(ServicesSection(kind: .healthKit, rows: rows))
         }
+        if flags.photos {
+            sections.append(ServicesSection(kind: .photos, rows: [.photos]))
+        }
         sections.append(ServicesSection(kind: .options, rows: [.downloadDetails]))
         return sections
     }
@@ -138,6 +143,7 @@ enum ServicesModel {
         case .garmin: return "ui.services.garmin"
         case .strava: return "ui.services.strava"
         case .healthKit: return "ui.services.healthkit"
+        case .photos: return "ui.services.photos"
         case .options: return "ui.services.options"
         }
     }
@@ -159,6 +165,7 @@ enum ServicesModel {
         case .healthKitWorkout: return "ui.services.healthkit.workout"
         case .healthKitSource: return "ui.services.source"
         case .healthKitUnsupported: return "ui.services.healthkit.unsupported"
+        case .photos: return "ui.services.photos.enable"
         case .downloadDetails: return "ui.services.downloadDetails"
         case .garminLogin, .connectStatsAccount, .stravaAccount: return nil
         }
