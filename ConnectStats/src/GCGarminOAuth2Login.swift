@@ -230,7 +230,7 @@ enum GCGarminOAuth2LoginError : Error {
 /// New login with Garmin's OAuth 2.0 PKCE flow. The app only gets a code and hands it to our server:
 /// Garmin requires the exchange to run on the backend, which is the only one to hold the client secret.
 /// It deliberately doesn't use OAuthSwift as for Strava, as that would call the token endpoint itself.
-@objc class GCGarminOAuth2Login : NSObject, ASWebAuthenticationPresentationContextProviding {
+@objc class GCGarminOAuth2Login : NSObject {
 
     struct Configuration {
         static let defaultAuthorizeUrl = "https://connect.garmin.com/oauth2Confirm"
@@ -274,7 +274,8 @@ enum GCGarminOAuth2LoginError : Error {
     private let configuration : Configuration
     private let session : URLSession
     private var browser : Browser? = nil
-    private var anchor : UIWindow? = nil
+    /// Kept here: the session only has a weak reference to it
+    private var presentation : Presentation? = nil
     private var authenticationSession : ASWebAuthenticationSession? = nil
 
     /// Browser can be provided to run the flow without UI
@@ -400,7 +401,7 @@ enum GCGarminOAuth2LoginError : Error {
             return
         }
 
-        self.anchor = anchor
+        self.presentation = anchor.map { Presentation(anchor: $0) }
         let open : Browser = self.browser ?? self.openAuthenticationSession
         if self.browser == nil && anchor == nil {
             // for example a background request finding the user signed out
@@ -442,18 +443,27 @@ enum GCGarminOAuth2LoginError : Error {
     }
 
     private func openAuthenticationSession(url : URL, completion : @escaping (URL?, Error?) -> Void) -> Bool {
-        guard let scheme = URL(string: self.configuration.redirectUri)?.scheme else {
+        guard let presentation = self.presentation,
+              let scheme = URL(string: self.configuration.redirectUri)?.scheme else {
             return false
         }
         let authenticationSession = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme)) { callback, error in
             completion(callback, error)
         }
-        authenticationSession.presentationContextProvider = self
+        authenticationSession.presentationContextProvider = presentation
         self.authenticationSession = authenticationSession
         return authenticationSession.start()
     }
 
-    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        return self.anchor ?? ASPresentationAnchor()
+    private final class Presentation : NSObject, ASWebAuthenticationPresentationContextProviding {
+        let anchor : UIWindow
+
+        init(anchor : UIWindow) {
+            self.anchor = anchor
+        }
+
+        func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+            return self.anchor
+        }
     }
 }

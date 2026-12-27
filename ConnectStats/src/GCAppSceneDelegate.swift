@@ -101,7 +101,7 @@ import UserNotifications
     // MARK: - Quick actions and user activities
 
     /// With the scene lifecycle, iOS sends these to the scene delegate, not to the app
-    /// delegate's `application(_:performActionFor:)` / `continueUserActivity`, so forward them.
+    /// delegate, which knows how to handle them.
     func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         RZSLog.info("shortcut \(shortcutItem.type)")
         performShortcut(shortcutItem, completionHandler: completionHandler)
@@ -117,7 +117,8 @@ import UserNotifications
             completionHandler(false)
             return
         }
-        (appDelegate as UIApplicationDelegate).application?(UIApplication.shared, performActionFor: shortcutItem, completionHandler: completionHandler)
+        appDelegate.handle(shortcutItem)
+        completionHandler(true)
     }
 
     private func handlePendingLaunchActions() {

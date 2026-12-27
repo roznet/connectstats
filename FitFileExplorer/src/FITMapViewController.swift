@@ -69,8 +69,8 @@ class FITMapViewController: NSViewController,MKMapViewDelegate {
     func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
         switch annotation {
         case let mapAnnotation as GCMapAnnotation:
-            let rv = MKPinAnnotationView(annotation: mapAnnotation, reuseIdentifier: "GCMapAnnotation")
-            rv.pinTintColor = MKPinAnnotationView.greenPinColor()
+            let rv = MKMarkerAnnotationView(annotation: mapAnnotation, reuseIdentifier: "GCMapAnnotation")
+            rv.markerTintColor = .systemGreen
             return rv
         default:
             return MKAnnotationView()

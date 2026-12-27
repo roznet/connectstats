@@ -422,7 +422,7 @@ final class ShowcaseFixtureGenerator {
         act.changeActivityType(session.type)
         act.downloadMethod = .methodFitFile   // local data: never downloads a track
         act.db = db
-        let type = act.activityType ?? GC_TYPE_OTHER
+        let type = act.activityType
         let cadenceUnit = GCTrackPoint.unit(forField: .cadence, andActivityType: type)?.key ?? "stepsPerMinute"
 
         var values: [GCField: GCActivitySummaryValue] = [:]

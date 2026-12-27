@@ -5762,6 +5762,7 @@
 /* Begin PBXShellScriptBuildPhase section */
 		421B5EB32741388100BEC08F /* Copy Regression Reference Object to Test Bundle */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);

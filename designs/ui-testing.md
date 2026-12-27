@@ -104,7 +104,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   only), `TZ=Australia/Sydney` (the fixture's zone, so times of day are
   as generated), `en-GB` language and locale (with the fixture's metric units).
 - `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, full map, stats, calendar,
-  settings, photos (page, zoom, share sheet, full map). On iPhone through the tab bar, on iPad through the list's bar buttons in the
+  settings, photos (page, zoom, share sheet, full map), and the "Last Activity" quick action of the Home Screen icon. On iPhone through the tab bar, on iPad through the list's bar buttons in the
   two-column split.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.
   iPhone `01-list 02-detail 03-graph 04-map 05-stats 06-calendar`; iPad the same without
