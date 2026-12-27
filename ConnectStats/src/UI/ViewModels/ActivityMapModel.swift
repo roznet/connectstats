@@ -70,6 +70,13 @@ struct ActivityMapModel {
 
     var isEmpty: Bool { segments.isEmpty }
 
+    /// A map without a track, to show where a photo of an indoor activity was taken.
+    static func empty(activityId: String) -> ActivityMapModel {
+        let zero = CLLocationCoordinate2D(latitude: 0, longitude: 0)
+        return ActivityMapModel(activityId: activityId, segments: [], bucketCount: 0, laps: [], compareTrack: nil,
+                                gradientFieldName: nil, legend: nil, southWest: zero, northEast: zero)
+    }
+
     var center: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: (southWest.latitude + northEast.latitude) / 2,
                                longitude: (southWest.longitude + northEast.longitude) / 2)

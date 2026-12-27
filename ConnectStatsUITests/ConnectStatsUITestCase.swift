@@ -62,12 +62,12 @@ class ConnectStatsUITestCase: XCTestCase {
     /// Launch on the showcase fixture: English (UK) with the fixture's metric units, in the
     /// fixture's time zone so activities keep their time of day.
     @MainActor
-    func launchFixtureApp(environment: [String: String] = [:]) -> XCUIApplication {
+    func launchFixtureApp(environment: [String: String] = [:], arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["CS_UITEST"] = "1"
         app.launchEnvironment["CS_FIXTURE"] = Self.fixture.path
         app.launchEnvironment["TZ"] = "Australia/Sydney"
-        app.launchArguments += ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"]
+        app.launchArguments += ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"] + arguments
         for (key, value) in environment {
             app.launchEnvironment[key] = value
         }

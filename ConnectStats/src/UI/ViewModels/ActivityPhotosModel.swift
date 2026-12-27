@@ -58,6 +58,23 @@ struct PhotoMatchInput {
     let distanceMeters: Double
 }
 
+/// Where a photo was taken.
+struct PhotoPosition: Equatable {
+    enum Source {
+        /// The photo's own location.
+        case recorded
+        /// Where the track was at the time of the photo, for a photo without a location.
+        case estimated
+    }
+    let source: Source
+    let coordinate: CLLocationCoordinate2D
+
+    static func == (lhs: PhotoPosition, rhs: PhotoPosition) -> Bool {
+        lhs.source == rhs.source && lhs.coordinate.latitude == rhs.coordinate.latitude
+            && lhs.coordinate.longitude == rhs.coordinate.longitude
+    }
+}
+
 /// The library photos of one activity (`designs/ui-modern-foundation.md`, "Photos").
 struct ActivityPhotosModel: Equatable {
     struct Photo: Identifiable, Equatable {
@@ -65,6 +82,8 @@ struct ActivityPhotosModel: Equatable {
         let id: String
         /// "5.1 km · 18:10"
         let caption: String
+        /// `nil` when it can't be told: no location, and not taken while the track was recording.
+        var position: PhotoPosition?
     }
     let activityId: String
     let photos: [Photo]
@@ -74,6 +93,10 @@ struct ActivityPhotosModel: Equatable {
     let isLimited: Bool
 
     var isEmpty: Bool { photos.isEmpty && unplaced.isEmpty }
+
+    /// The photos the full map can show. Never an estimated position: a photo without a location
+    /// may be a picture saved from a chat.
+    var located: [Photo] { photos.filter { $0.position?.source == .recorded } }
 }
 
 /// Which photos belong to an activity: by time first, then only those taken way too far from
@@ -118,6 +141,41 @@ enum ActivityPhotoMatcher {
 
     /// Distance covered when the photo was taken, `nil` outside the track.
     static func distanceMeters(at date: Date, in points: [PhotoMatchInput.Point]) -> Double? {
+        index(at: date, in: points).flatMap { points[$0].distanceMeters }
+    }
+
+    /// Where the photo was taken: its own location, else where the track was at that time.
+    static func position(of candidate: PhotoCandidate, in points: [PhotoMatchInput.Point]) -> PhotoPosition? {
+        if let coordinate = candidate.coordinate, isUsable(coordinate) {
+            return PhotoPosition(source: .recorded, coordinate: coordinate)
+        }
+        return estimate(at: candidate.date, in: points).map { PhotoPosition(source: .estimated, coordinate: $0) }
+    }
+
+    /// By time only, never the closest point: an out and back passes the same place twice.
+    /// Between two points it goes by the time since each; where the track lost its signal it uses
+    /// the points around the gap that have a location.
+    private static func estimate(at date: Date, in points: [PhotoMatchInput.Point]) -> CLLocationCoordinate2D? {
+        guard let index = index(at: date, in: points) else { return nil }
+        func isLocated(_ point: PhotoMatchInput.Point) -> Bool {
+            point.coordinate.map(isUsable) ?? false
+        }
+        let before = points[...index].last(where: isLocated)
+        let after = points[(index + 1)...].first(where: isLocated)
+        guard let before, let from = before.coordinate else { return after?.coordinate }
+        guard let after, let to = after.coordinate else { return from }
+        let duration = after.time.timeIntervalSince(before.time)
+        guard duration > 0 else { return from }
+        let share = date.timeIntervalSince(before.time) / duration
+        // The short way round across the 180° meridian
+        let turn = (to.longitude - from.longitude).remainder(dividingBy: 360)
+        return CLLocationCoordinate2D(
+            latitude: from.latitude + share * (to.latitude - from.latitude),
+            longitude: (from.longitude + share * turn).remainder(dividingBy: 360))
+    }
+
+    /// The last point at or before the date, `nil` outside the track.
+    private static func index(at date: Date, in points: [PhotoMatchInput.Point]) -> Int? {
         guard let first = points.first, let last = points.last, date >= first.time, date <= last.time else { return nil }
         // Last point at or before the date (points are in time order)
         var low = 0
@@ -130,7 +188,7 @@ enum ActivityPhotoMatcher {
                 high = middle - 1
             }
         }
-        return points[low].distanceMeters
+        return low
     }
 
     static func isUsable(_ coordinate: CLLocationCoordinate2D) -> Bool {
@@ -169,7 +227,8 @@ struct ActivityPhotosBuilder {
                 parts.append(distance.text)
             }
             parts.append(time.string(from: candidate.date))
-            return ActivityPhotosModel.Photo(id: candidate.id, caption: parts.joined(separator: " · "))
+            return ActivityPhotosModel.Photo(id: candidate.id, caption: parts.joined(separator: " · "),
+                                              position: ActivityPhotoMatcher.position(of: candidate, in: input.points))
         }
         return ActivityPhotosModel(activityId: activityId, photos: matched.photos.map(photo),
                                    unplaced: matched.unplaced.map(photo), isLimited: isLimited)

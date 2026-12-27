@@ -24,11 +24,13 @@
 //
 
 import SwiftUI
-import Photos
 
 /// The photos taken during the activity, under the map. Not shown when there is none.
 struct PhotosCard: View {
     let model: ActivityPhotosModel
+    let source: ActivityPhotoSource
+    /// `nil` when the activity has no track.
+    let map: ActivityMapModel?
     /// The user shares only selected photos: let them select more.
     let onSelectMore: () -> Void
     let onOpenSystemSettings: () -> Void
@@ -36,7 +38,7 @@ struct PhotosCard: View {
     /// Grows with the text size.
     @ScaledMetric(relativeTo: .caption2) private var captionHeight: CGFloat = 22
     @State private var showsUnplaced = false
-    @State private var opened: ActivityPhotosModel.Photo?
+    @State private var opened: PhotoPages?
 
     private var visible: [ActivityPhotosModel.Photo] {
         showsUnplaced ? model.photos + model.unplaced : model.photos
@@ -93,8 +95,8 @@ struct PhotosCard: View {
             }
         }
         .accessibilityIdentifier("detailPhotos")
-        .fullScreenCover(item: $opened) { photo in
-            PhotoViewer(photos: visible, selection: photo.id)
+        .fullScreenCover(item: $opened) { pages in
+            PhotoViewer(pages: pages, map: map ?? .empty(activityId: model.activityId), source: source)
         }
     }
 
@@ -103,10 +105,10 @@ struct PhotosCard: View {
             LazyHStack(alignment: .top, spacing: Theme.Spacing.s) {
                 ForEach(photos) { photo in
                     Button {
-                        opened = photo
+                        opened = PhotoPages(photos: visible, selection: photo.id)
                     } label: {
                         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                            LibraryPhoto(id: photo.id, size: CGSize(width: 104, height: 104), fills: true)
+                            LibraryPhoto(id: photo.id, source: source, size: CGSize(width: 104, height: 104))
                                 .frame(width: 104, height: 104)
                                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.pill, style: .continuous))
                             Text(photo.caption)
@@ -119,6 +121,7 @@ struct PhotosCard: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(String(format: L10n.string("ui.photos.photo"), photo.caption))
+                    .accessibilityIdentifier("photo-\(photo.id)")
                 }
             }
         }
@@ -126,12 +129,14 @@ struct PhotosCard: View {
     }
 }
 
-/// A photo of the library, drawn once PhotoKit has it.
-private struct LibraryPhoto: View {
+/// The thumbnail of a photo, drawn once its source has it.
+struct LibraryPhoto: View {
     let id: String
+    let source: ActivityPhotoSource
     /// In points.
     let size: CGSize
-    let fills: Bool
+    /// `false` puts off reading the image.
+    var isNeeded = true
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage?
@@ -142,11 +147,9 @@ private struct LibraryPhoto: View {
             if let image {
                 Image(uiImage: image)
                     .resizable()
-                    .aspectRatio(contentMode: fills ? .fill : .fit)
+                    .aspectRatio(contentMode: .fill)
             } else {
-                if fills {
-                    Theme.Color.cardBorder
-                }
+                Theme.Color.cardBorder
                 if failed {
                     Image(systemName: "photo")
                         .foregroundStyle(Theme.Color.textSecondary)
@@ -156,10 +159,10 @@ private struct LibraryPhoto: View {
             }
         }
         .frame(width: size.width, height: size.height)
-        .task(id: id) {
+        .task(id: isNeeded ? id : nil) {
+            guard isNeeded else { return }
             let pixels = CGSize(width: size.width * displayScale, height: size.height * displayScale)
-            for await next in ActivityPhotoLibrary.images(id: id, pixelSize: pixels,
-                                                          contentMode: fills ? .aspectFill : .aspectFit) {
+            for await next in source.images(id: id, pixelSize: pixels, contentMode: .aspectFill) {
                 image = next
             }
             failed = image == nil && !Task.isCancelled
@@ -167,50 +170,58 @@ private struct LibraryPhoto: View {
     }
 }
 
-/// Full screen, one photo per page.
-private struct PhotoViewer: View {
-    let photos: [ActivityPhotosModel.Photo]
-    @State var selection: String
+/// A photo, or a group of them, on the full map.
+struct PhotoMarker: View {
+    /// In points: two markers are never drawn closer than that.
+    static let size: CGFloat = 40
 
-    @Environment(\.dismiss) private var dismiss
-
-    private var caption: String {
-        photos.first { $0.id == selection }?.caption ?? ""
-    }
+    let group: PhotoMapGroup
+    let source: ActivityPhotoSource
+    /// `false` while it is far from what the map shows.
+    let isNeeded: Bool
 
     var body: some View {
-        GeometryReader { geometry in
-            TabView(selection: $selection) {
-                ForEach(photos) { photo in
-                    LibraryPhoto(id: photo.id, size: geometry.size, fills: false)
-                        .accessibilityLabel(String(format: L10n.string("ui.photos.photo"), photo.caption))
-                        .tag(photo.id)
+        LibraryPhoto(id: group.id, source: source, size: CGSize(width: Self.size, height: Self.size), isNeeded: isNeeded)
+            .clipShape(Circle())
+            .overlay(Circle().stroke(Theme.Color.card, lineWidth: 3))
+            .shadow(radius: 2)
+            .overlay(alignment: .topTrailing) {
+                if group.photos.count > 1 {
+                    Text(group.photos.count, format: .number)
+                        .font(Theme.Font.pill)
+                        .foregroundStyle(Theme.Color.onAccent)
+                        .padding(5)
+                        .background(Circle().fill(Theme.Color.accent))
+                        .offset(x: 6, y: -6)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-        }
-        .overlay(alignment: .topTrailing) {
-            Button {
-                dismiss()
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.title)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, .black.opacity(0.6))
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(L10n.string("ui.photos.close"))
-            .padding(Theme.Spacing.m)
-        }
-        .overlay(alignment: .bottom) {
-            Text(caption)
-                .font(Theme.Font.secondary)
-                .foregroundStyle(.white)
-                .padding(.horizontal, Theme.Spacing.m)
-                .padding(.vertical, Theme.Spacing.s)
-                .background(Capsule().fill(.black.opacity(0.6)))
-                .padding(Theme.Spacing.l)
-        }
-        .background(Color.black.ignoresSafeArea())
+            .contentShape(Circle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(label)
+            .accessibilityIdentifier("mapPhoto-\(group.id)")
+    }
+
+    private var label: String {
+        group.photos.count > 1
+            ? String(format: L10n.string("ui.photos.group"), group.photos.count)
+            : String(format: L10n.string("ui.photos.photo"), group.photos[0].caption)
+    }
+}
+
+/// Where the photo of the photo page was taken. Hollow and dashed when it is only an estimate.
+struct PhotoPlaceMarker: View {
+    let isEstimated: Bool
+
+    var body: some View {
+        Image(systemName: "camera.fill")
+            .font(Theme.Font.pill)
+            .foregroundStyle(isEstimated ? Theme.Color.textPrimary : Theme.Color.onAccent)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(isEstimated ? Theme.Color.card : Theme.Color.accent))
+            .overlay(Circle().strokeBorder(Theme.Color.textPrimary,
+                                           style: StrokeStyle(lineWidth: isEstimated ? 2 : 0, dash: [4, 3])))
+            .shadow(radius: 2)
+            .accessibilityHidden(true)
     }
 }

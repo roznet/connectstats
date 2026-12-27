@@ -24,6 +24,7 @@
 //
 
 import XCTest
+import Photos
 import CoreLocation
 @testable import ConnectStats
 import RZUtils
@@ -249,6 +250,14 @@ class GCTestActivityDetailStore: XCTestCase {
         func photos(in period: ClosedRange<Date>) -> [PhotoCandidate] {
             lookups += 1
             return library.filter { period.contains($0.date) }
+        }
+
+        func images(id: String, pixelSize: CGSize, contentMode: PHImageContentMode) -> AsyncStream<UIImage> {
+            AsyncStream { $0.finish() }
+        }
+
+        func original(id: String) -> AsyncThrowingStream<PhotoOriginalStep, Error> {
+            AsyncThrowingStream { $0.finish() }
         }
     }
 

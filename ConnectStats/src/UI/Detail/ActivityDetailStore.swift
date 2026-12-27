@@ -54,8 +54,8 @@ final class ActivityDetailStore {
     @ObservationIgnored private let web: GCWebConnect?
     /// Asked for the weather of an opened activity that has none.
     @ObservationIgnored private let weatherFallback: WeatherFallback?
-    /// The photo library, `nil` in the UI test fixture.
-    @ObservationIgnored private let photoSource: ActivityPhotoSource?
+    /// The photo library, `nil` in the UI test fixture unless the test asks for drawn photos.
+    @ObservationIgnored let photoSource: ActivityPhotoSource?
     /// Number of the last photo lookup queued: only that one is published.
     @ObservationIgnored private var photoGeneration = 0
     @ObservationIgnored private var observer: ModelObserver?

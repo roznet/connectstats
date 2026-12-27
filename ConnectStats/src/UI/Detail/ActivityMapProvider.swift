@@ -33,6 +33,7 @@ struct ActivityMapOptions: Equatable {
     var interactive = false
     var mapType: ActivityMapModel.MapType = .standard
     var showLaps = false
+    var showCompare = true
 }
 
 /// What the full map draws on top of the track: the tapped point and the fastest km or
@@ -40,6 +41,19 @@ struct ActivityMapOptions: Equatable {
 struct ActivityMapOverlay {
     var selected: CLLocationCoordinate2D?
     var fastest: FastestWindow?
+    /// The photo page: where the photo was taken.
+    var place: PhotoPosition?
+    /// `nil` when no photo is shown.
+    var photos: ActivityMapPhotos?
+    /// Told how many metres a point of the screen covers, each time the zoom may have changed.
+    var onScale: ((_ metersPerPoint: Double) -> Void)?
+}
+
+/// Photos on the full map. Grouped for the current zoom by the screen (`PhotoGrouping`).
+struct ActivityMapPhotos {
+    let groups: [PhotoMapGroup]
+    let source: ActivityPhotoSource
+    let onOpen: (PhotoMapGroup) -> Void
 }
 
 /// A tap on the map: where, and how many metres the tap tolerance (about a fingertip)
@@ -93,12 +107,29 @@ private struct AppleActivityMapView: View {
     /// Tap tolerance in points, about a fingertip.
     private static let tapTolerance: CGFloat = 44
 
+    /// The camera as of the last move. A class: moving the map must not draw it again.
+    private final class Shown {
+        var area: MKMapRect?
+        var camera: MapCamera?
+    }
+
     @State private var position: MapCameraPosition = .automatic
+    @State private var shown = Shown()
+    @State private var size: CGSize = .zero
+    /// The groups of `overlay.photos`, drawn once the camera is held (`draw`).
+    @State private var photoGroups: [PhotoMapGroup] = []
+    /// Groups that came near what the map shows: the others don't load their image.
+    @State private var seenPhotos: Set<String> = []
 
     var body: some View {
         MapReader { proxy in
             map
                 .onTapGesture { location in
+                    // The photos first: a tap on one must not select a track point too
+                    if let photos = overlay.photos, let group = photo(at: location, in: proxy) {
+                        photos.onOpen(group)
+                        return
+                    }
                     guard options.interactive, let onTap = onTap,
                           let coordinate = proxy.convert(location, from: .local) else { return }
                     // Metres covered by the tolerance at this zoom: convert a point one
@@ -112,12 +143,80 @@ private struct AppleActivityMapView: View {
                         .distance(from: CLLocation(latitude: edge.latitude, longitude: edge.longitude))
                     onTap(coordinate, tolerance)
                 }
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+                .onMapCameraChange(frequency: .onEnd) { context in
+                    guard let onScale = overlay.onScale else { return }
+                    shown.area = context.rect
+                    shown.camera = context.camera
+                    markSeen(photoGroups)
+                    if let scale = metersPerPoint(proxy, area: context.rect) {
+                        onScale(scale)
+                    }
+                }
         }
+        .onChange(of: overlay.photos?.groups ?? [], initial: true) { _, groups in
+            draw(groups)
+        }
+        .onChange(of: overlay.place, initial: true) {
+            guard let place = overlay.place else { return }
+            // Back to the whole route for each photo, wherever the last one was looked at
+            position = model.isEmpty
+                ? .region(MKCoordinateRegion(center: place.coordinate, latitudinalMeters: 1_000, longitudinalMeters: 1_000))
+                : .automatic
+        }
+    }
+
+    // MARK: - Photos
+
+    /// The automatic camera frames everything drawn, so it would move with the photos, and again
+    /// each time they are grouped: hold it where it is before drawing them. It moves only when a
+    /// photo would be out of view.
+    private func draw(_ groups: [PhotoMapGroup]) {
+        if photoGroups.isEmpty, !groups.isEmpty, let area = shown.area {
+            let places = groups.flatMap(\.photos).compactMap { $0.position?.coordinate }
+            if let wider = PhotoMapArea.widened(area, toShow: places) {
+                position = .rect(wider)
+            } else if !position.positionedByUser, let camera = shown.camera {
+                position = .camera(camera)
+            }
+        }
+        photoGroups = groups
+        markSeen(groups)
+    }
+
+    /// Everything within a screen of what is shown.
+    private func markSeen(_ groups: [PhotoMapGroup]) {
+        guard let area = shown.area, !groups.isEmpty else { return }
+        let near = area.insetBy(dx: -area.width, dy: -area.height)
+        let seen = seenPhotos.union(groups.filter { PhotoMapArea.contains($0.coordinate, in: near) }.map(\.id))
+        if seen != seenPhotos {
+            seenPhotos = seen
+        }
+    }
+
+    private func photo(at location: CGPoint, in proxy: MapProxy) -> PhotoMapGroup? {
+        let distances = photoGroups.compactMap { group -> (group: PhotoMapGroup, points: CGFloat)? in
+            guard let point = proxy.convert(group.coordinate, to: .local) else { return nil }
+            return (group, hypot(point.x - location.x, point.y - location.y))
+        }
+        // The marker and its edge
+        return distances.filter { $0.points <= PhotoMarker.size / 2 + 4 }.min { $0.points < $1.points }?.group
+    }
+
+    /// Measured in the middle of the map, or over its whole width when that can't be converted.
+    private func metersPerPoint(_ proxy: MapProxy, area: MKMapRect) -> Double? {
+        guard size.width > 0 else { return nil }
+        let middle = CGPoint(x: size.width / 2, y: size.height / 2)
+        if let from = proxy.convert(middle, from: .local),
+           let to = proxy.convert(CGPoint(x: middle.x + 100, y: middle.y), from: .local) {
+            return MKMapPoint(from).distance(to: MKMapPoint(to)) / 100
+        }
+        return area.width * MKMetersPerMapPointAtLatitude(MKMapPoint(x: area.midX, y: area.midY).coordinate.latitude) / size.width
     }
 
     private var map: some View {
         Map(position: $position, interactionModes: options.interactive ? .all : []) {
-            if let compare = model.compareTrack, compare.count > 1 {
+            if options.showCompare, let compare = model.compareTrack, compare.count > 1 {
                 MapPolyline(coordinates: compare)
                     .stroke(Theme.Color.textSecondary.opacity(0.7), lineWidth: 3)
             }
@@ -141,6 +240,22 @@ private struct AppleActivityMapView: View {
                             .padding(5)
                             .background(Circle().fill(Theme.Color.accent))
                     }
+                }
+            }
+            if let photos = overlay.photos {
+                ForEach(photoGroups) { group in
+                    Annotation("", coordinate: group.coordinate, anchor: .center) {
+                        PhotoMarker(group: group, source: photos.source, isNeeded: seenPhotos.contains(group.id))
+                            // The map's own tap opens it too, where that one gets the touch:
+                            // opening the same photos twice is opening them once.
+                            .onTapGesture { photos.onOpen(group) }
+                            .accessibilityAction { photos.onOpen(group) }
+                    }
+                }
+            }
+            if let place = overlay.place {
+                Annotation("", coordinate: place.coordinate, anchor: .center) {
+                    PhotoPlaceMarker(isEstimated: place.source == .estimated)
                 }
             }
             if let fastest = overlay.fastest {
