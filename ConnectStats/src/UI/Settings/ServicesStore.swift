@@ -63,6 +63,8 @@ final class ServicesStore {
     private(set) var claudeMayBeConnected = false
     /// Photos in activities: on only if iOS allows it too
     private(set) var photosOn = false
+    /// iOS is asking for photo access: a reload meanwhile must not show the toggle off
+    @ObservationIgnored private var askingForPhotos = false
     /// The user shares only selected photos with the app
     private(set) var photosLimited = false
     /// iOS doesn't allow photos: only its Settings can change that
@@ -123,7 +125,7 @@ final class ServicesStore {
         flags.healthKitSupported = GCModernServicesBridge.healthKitSupported()
         flags.photos = true
         let photoAccess = ActivityPhotoLibrary.shared.readableAccess
-        photosOn = photoAccess != nil
+        photosOn = askingForPhotos || photoAccess != nil
         photosLimited = photoAccess == .limited
         sections = ServicesModel.sections(flags)
 
@@ -181,10 +183,12 @@ final class ServicesStore {
             return
         }
         // Shown on while iOS asks
+        askingForPhotos = true
         photosOn = true
         Task { [weak self] in
             let access = await ActivityPhotoLibrary.shared.requestAccess()
             ActivityPhotoLibrary.shared.setEnabled(access.canRead)
+            self?.askingForPhotos = false
             self?.photosDenied = !access.canRead
             self?.reload()
         }
