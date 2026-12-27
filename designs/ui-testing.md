@@ -83,6 +83,8 @@ migration matters to a screen; the app migrates the fixture on open like any use
 - `CS_HEALTH=<file>` adds invented Garmin nights (`ConnectStatsUITests/fixtures/health/nights.json`, the shape of the
   server's `health_days`), moved so that the last is today's, with the curves of that last day. Only the tests that need them ask, so the
   App Store screenshots don't change.
+- `CS_PHOTOS=1` gives the activities drawn photos (`UITestPhotos`): two side by side and one apart in Centennial
+  Park, one without a location. Off otherwise, so no other test and no screenshot shows any.
 - Gated while active: `handleAppRating`, the App Store review prompt
   (`startSuccessfulSwift`), `requireLogin`, background sync, push registration, remote
   status, the startup refresh, and the services screen that `profileRequireSetup` opens
@@ -94,14 +96,15 @@ migration matters to a screen; the app migrates the fixture on open like any use
 ## Journeys
 
 - Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `nightRow-<id>`, `sportChip-<type>`, `healthDayScreen`, `dayPrevious|dayNext`, `statsType`, `statsType-<type>`, `statsHealth`, `weekSummaryCard`,
-  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`,
+  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`, `mapMenu`, `mapShowPhotos`, `mapPhoto-<id>`,
+  `photo-<id>`, `photoImage`, `photoMap`, `photoShare`, `photoClose`,
   `statsScreen`, `calendarScreen`, `settingsScreen`, and `tab.activities|details|calendar|stats|settings`
   on the iPhone tab items and on the iPad list's bar buttons (same ids, one helper).
 - Launch: orientation pinned (iPhone portrait; iPad landscape, the iPad app is landscape
   only), `TZ=Australia/Sydney` (the fixture's zone, so times of day are
   as generated), `en-GB` language and locale (with the fixture's metric units).
 - `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, full map, stats, calendar,
-  settings. On iPhone through the tab bar, on iPad through the list's bar buttons in the
+  settings, photos (page, zoom, share sheet, full map). On iPhone through the tab bar, on iPad through the list's bar buttons in the
   two-column split.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.
   iPhone `01-list 02-detail 03-graph 04-map 05-stats 06-calendar`; iPad the same without

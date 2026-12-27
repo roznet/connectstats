@@ -43,7 +43,7 @@ final class ModernActivityDetailViewController: UIViewController {
     @objc convenience init() {
         self.init(store: ActivityDetailStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web(),
                                              weatherFallback: UITestFixture.isActive ? nil : WeatherFallback.shared,
-                                             photoSource: UITestFixture.isActive ? nil : ActivityPhotoLibrary.shared))
+                                             photoSource: UITestFixture.isActive ? UITestPhotos.source : ActivityPhotoLibrary.shared))
     }
 
     init(store: ActivityDetailStore) {
@@ -127,7 +127,7 @@ final class ModernActivityDetailViewController: UIViewController {
            let text = store.model?.weather?.wind {
             wind = (direction.doubleValue, text, store.model?.weather?.credit)
         }
-        let screen = ActivityFullMapView(activity: activity, compare: store.compareActivity(), wind: wind)
+        let screen = ActivityFullMapView(activity: activity, compare: store.compareActivity(), wind: wind, store: store)
         let host = UIHostingController(rootView: screen)
         host.navigationItem.title = L10n.string("ui.detail.map")
         navigationController?.pushViewController(host, animated: true)

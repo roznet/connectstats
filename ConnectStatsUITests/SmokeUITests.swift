@@ -140,6 +140,51 @@ final class SmokeUITests: ConnectStatsUITestCase {
         tap(app, element(app, "detailMap"), until: "fullMap", "the map card should open the full map")
     }
 
+    /// Drawn photos (#206): the photo page, the share sheet, and the photos on the full map.
+    @MainActor
+    func testPhotos() {
+        // As if the map had never shown photos: a run before this one may have turned them on
+        let app = launchFixtureApp(environment: ["CS_PHOTOS": "1"],
+                                   arguments: ["-net.ro-z.connectstats.modern.mapPhotos", "NO"])
+        openNewestActivity(app)
+        let photo = element(app, "photo-drawn-1")
+        scroll(element(app, "activityDetail"), to: photo)
+        photo.tap()
+        waitFor(app, "photoImage", "a photo should open full screen")
+        waitFor(app, "photoMap", "with the map of where it was taken")
+        attachScreenshot(app, "photo")
+
+        element(app, "photoImage").doubleTap()
+        XCTAssertTrue(element(app, "photoMap").waitForNonExistence(timeout: Self.uiTimeout), "zoomed in, the photo has the room")
+        attachScreenshot(app, "photo-zoomed")
+        element(app, "photoImage").doubleTap()
+        waitFor(app, "photoMap", "zoomed out, the map is back")
+
+        element(app, "photoShare").tap()
+        let sheet = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier IN %@", ["ActivityListView", "UIActivityContentView"])).firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: Self.uiTimeout), "the share sheet should show")
+        attachScreenshot(app, "photo-share")
+        app.terminate()
+
+        let again = launchFixtureApp(environment: ["CS_PHOTOS": "1"],
+                                     arguments: ["-net.ro-z.connectstats.modern.mapPhotos", "NO"])
+        openNewestActivity(again)
+        tap(again, element(again, "detailMap"), until: "fullMap", "the map card should open the full map")
+        XCTAssertFalse(element(again, "mapPhoto-drawn-1").exists, "photos are off at first")
+        element(again, "mapMenu").tap()
+        waitFor(again, "mapShowPhotos", "photos should be offered")
+        element(again, "mapShowPhotos").tap()
+        waitFor(again, "mapPhoto-drawn-1", "the photos should be on the map")
+        XCTAssertFalse(element(again, "mapPhoto-drawn-2").exists, "side by side: one marker for both")
+        attachScreenshot(again, "map-photos")
+        element(again, "mapPhoto-drawn-3").tap()
+        waitFor(again, "photoImage", "a photo on the map should open")
+        element(again, "photoClose").tap()
+        waitFor(again, "fullMap", "back to the map")
+        XCTAssertFalse(element(again, "mapPointCard").exists, "the tap must not select a point of the track too")
+    }
+
     @MainActor
     func testStats() {
         let app = launchFixtureApp()

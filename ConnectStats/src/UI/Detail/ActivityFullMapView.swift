@@ -29,7 +29,8 @@ import RZUtils
 
 /// The full map screen pushed from the detail's map card (`designs/ui-modernization.md`
 /// §5.2 "Map screen"): gradient field choice, map type, lap markers, legend, compare
-/// overlay, wind, tap a point for its values and the fastest km/mile (issue #169).
+/// overlay, wind, tap a point for its values, the fastest km/mile (issue #169) and the photos
+/// (issue #206).
 ///
 /// Not yet carried over from the legacy map (`GCMapViewController`): the lap panel.
 struct ActivityFullMapView: View {
@@ -37,6 +38,13 @@ struct ActivityFullMapView: View {
     let compare: GCActivity?
     /// Wind direction (degrees, where it comes from) and its text, when recorded.
     let wind: (degrees: Double, text: String, credit: WeatherCredit?)?
+    /// Has the photos of the activity, which can come after the map is open.
+    let store: ActivityDetailStore
+
+    /// Metres a point of the screen covers. A class: zooming must not draw the screen again.
+    private final class Scale {
+        var metersPerPoint: Double?
+    }
 
     @State private var fieldKey: String?
     @State private var options = ActivityMapOptions(interactive: true,
@@ -51,13 +59,19 @@ struct ActivityFullMapView: View {
     @State private var fastest: FastestWindow?
     /// Calculated, and there is none (shorter than a km or mile): the card says so.
     @State private var fastestMissing = false
+    @State private var showPhotos = ActivityFullMapView.storedShowPhotos
+    @State private var scale = Scale()
+    @State private var photoGroups: [PhotoMapGroup] = []
+    @State private var openedPhotos: PhotoPages?
 
     var body: some View {
         ZStack(alignment: .bottom) {
             if let model = model {
                 ActivityMaps.provider.view(for: model, options: options,
                                            overlay: ActivityMapOverlay(selected: tapped?.coordinate,
-                                                                       fastest: showFastest ? fastest : nil),
+                                                                       fastest: showFastest ? fastest : nil,
+                                                                       photos: photos,
+                                                                       onScale: { onScale($0) }),
                                            onTap: onTap)
                     .ignoresSafeArea(edges: .bottom)
             } else {
@@ -111,10 +125,15 @@ struct ActivityFullMapView: View {
                     if let selection = selection, selection.distanceUnit != nil {
                         Toggle(selection.fastestTitle, isOn: $showFastest)
                     }
+                    if !locatedPhotos.isEmpty {
+                        Toggle(L10n.string("ui.map.photos"), isOn: $showPhotos)
+                            .accessibilityIdentifier("mapShowPhotos")
+                    }
                 } label: {
                     Image(systemName: "map")
                 }
                 .accessibilityLabel(L10n.string("ui.map.type"))
+                .accessibilityIdentifier("mapMenu")
             }
         }
         .task(id: fieldKey) {
@@ -140,7 +159,52 @@ struct ActivityFullMapView: View {
         .onChange(of: options.mapType) {
             ActivityFullMapView.storedMapType = options.mapType
         }
+        .onChange(of: showPhotos) {
+            ActivityFullMapView.storedShowPhotos = showPhotos
+            groupPhotos()
+        }
+        .onChange(of: locatedPhotos) { groupPhotos() }
+        .fullScreenCover(item: $openedPhotos) { pages in
+            if let source = store.photoSource {
+                PhotoViewer(pages: pages, map: model ?? .empty(activityId: activity.activityId), source: source)
+            }
+        }
     }
+
+    // MARK: - Photos
+
+    /// Of the shown activity only, never of the compare one.
+    private var locatedPhotos: [ActivityPhotosModel.Photo] {
+        guard let photos = store.photos, photos.activityId == activity.activityId else { return [] }
+        return photos.located
+    }
+
+    private var photos: ActivityMapPhotos? {
+        guard let source = store.photoSource, !photoGroups.isEmpty else { return nil }
+        return ActivityMapPhotos(groups: photoGroups, source: source) { group in
+            // A single photo opens among the others, a group on its own photos
+            let pages = group.photos.count > 1 ? group.photos : locatedPhotos
+            openedPhotos = PhotoPages(photos: pages, selection: group.id)
+        }
+    }
+
+    private func onScale(_ metersPerPoint: Double) {
+        scale.metersPerPoint = metersPerPoint
+        groupPhotos()
+    }
+
+    /// Empty until the map has said how much it shows.
+    private func groupPhotos() {
+        var groups: [PhotoMapGroup] = []
+        if showPhotos, let metersPerPoint = scale.metersPerPoint {
+            groups = PhotoGrouping.groups(locatedPhotos, within: metersPerPoint * PhotoMarker.size * 1.2)
+        }
+        if groups != photoGroups {
+            photoGroups = groups
+        }
+    }
+
+    // MARK: - Track
 
     private func build() async {
         let activity = activity
@@ -207,6 +271,12 @@ struct ActivityFullMapView: View {
     static var storedMapType: ActivityMapModel.MapType {
         get { ActivityMapModel.MapType(rawValue: UserDefaults.standard.integer(forKey: "net.ro-z.connectstats.modern.mapType")) ?? .standard }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "net.ro-z.connectstats.modern.mapType") }
+    }
+
+    /// Off until the user turns it on, then remembered for every activity.
+    static var storedShowPhotos: Bool {
+        get { UserDefaults.standard.bool(forKey: "net.ro-z.connectstats.modern.mapPhotos") }
+        set { UserDefaults.standard.set(newValue, forKey: "net.ro-z.connectstats.modern.mapPhotos") }
     }
 }
 

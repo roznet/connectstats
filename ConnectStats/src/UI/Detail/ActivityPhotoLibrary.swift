@@ -34,17 +34,38 @@ enum ActivityPhotoAccess {
     var canRead: Bool { self == .limited || self == .full }
 }
 
-/// Where the detail store gets the photos of a period from. A protocol for the tests.
+/// A photo ready to be shared: the bytes of its file, with the edits made in Photos.
+struct PhotoOriginal {
+    let data: Data
+    /// Its file name in the library, "IMG_1234.HEIC".
+    let name: String
+}
+
+/// What fetching an original answers along the way.
+enum PhotoOriginalStep {
+    /// 0 to 1, only when it comes from iCloud.
+    case progress(Double)
+    case done(PhotoOriginal)
+}
+
+/// Where the photos of a period and their images come from. A protocol for the tests, which give
+/// invented ones.
 protocol ActivityPhotoSource {
     /// `nil` when the user hasn't turned photos on, or iOS doesn't allow them.
     var readableAccess: ActivityPhotoAccess? { get }
     /// Called off the main thread.
     func photos(in period: ClosedRange<Date>) -> [PhotoCandidate]
+    /// The image of a photo, a rough one first when that is quicker. Ends without an image when
+    /// the photo is gone.
+    func images(id: String, pixelSize: CGSize, contentMode: PHImageContentMode) -> AsyncStream<UIImage>
+    /// The photo in full quality. Stops fetching when its reader is cancelled. Ends without `done`
+    /// when the photo is gone.
+    func original(id: String) -> AsyncThrowingStream<PhotoOriginalStep, Error>
 }
 
 /// The user's photo library. Opt-in: nothing is read before the user turns on "Add photos to
 /// activities" (`isEnabled`), and iOS asks for access only then. Photos are looked up each
-/// time an activity opens: nothing is copied, stored or sent.
+/// time an activity opens: nothing is copied, stored or sent, unless the user shares one (`PhotoShareFile`).
 final class ActivityPhotoLibrary: ActivityPhotoSource {
 
     static let shared = ActivityPhotoLibrary()
@@ -101,9 +122,8 @@ final class ActivityPhotoLibrary: ActivityPhotoSource {
         return found
     }
 
-    /// The image of a photo, a rough one first when that is quicker. Fetched from iCloud when
-    /// the original isn't on the phone. Ends without an image when the photo is gone.
-    static func images(id: String, pixelSize: CGSize, contentMode: PHImageContentMode) -> AsyncStream<UIImage> {
+    /// Fetched from iCloud when the original isn't on the phone.
+    func images(id: String, pixelSize: CGSize, contentMode: PHImageContentMode) -> AsyncStream<UIImage> {
         AsyncStream { continuation in
             guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else {
                 continuation.finish()
@@ -121,6 +141,36 @@ final class ActivityPhotoLibrary: ActivityPhotoSource {
                 let isRough = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
                 if !isRough {
                     continuation.finish()
+                }
+            }
+            continuation.onTermination = { reason in
+                if case .cancelled = reason {
+                    PHImageManager.default().cancelImageRequest(request)
+                }
+            }
+        }
+    }
+
+    func original(id: String) -> AsyncThrowingStream<PhotoOriginalStep, Error> {
+        AsyncThrowingStream { continuation in
+            guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else {
+                continuation.finish()
+                return
+            }
+            let name = PHAssetResource.assetResources(for: asset).first?.originalFilename ?? ""
+            let options = PHImageRequestOptions()
+            options.version = .current
+            options.deliveryMode = .highQualityFormat
+            options.isNetworkAccessAllowed = true
+            options.progressHandler = { progress, _, _, _ in
+                continuation.yield(.progress(progress))
+            }
+            let request = PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, _, _, info in
+                if let data {
+                    continuation.yield(.done(PhotoOriginal(data: data, name: name)))
+                    continuation.finish()
+                } else {
+                    continuation.finish(throwing: info?[PHImageErrorKey] as? Error)
                 }
             }
             continuation.onTermination = { reason in

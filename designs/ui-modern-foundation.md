@@ -45,8 +45,11 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Detail/ActivityDetailStore.swift` | `@MainActor @Observable` store: current activity, summary on main, map + chart on the worker |
 | `Detail/ActivityDetailView.swift` | SwiftUI detail screen and its cards |
 | `Detail/ActivityFullMapView.swift` | Full map screen |
-| `ViewModels/ActivityPhotosModel.swift` | Library photos of an activity: `ActivityPhotoMatcher` (pure), `ActivityPhotosBuilder`, `PhotoMatchInput` |
-| `Detail/ActivityPhotoLibrary.swift`, `Detail/ActivityPhotoViews.swift` | PhotoKit access behind `ActivityPhotoSource`; photo card and full screen viewer |
+| `ViewModels/ActivityPhotosModel.swift` | Library photos of an activity: `ActivityPhotoMatcher` (pure), `ActivityPhotosBuilder`, `PhotoMatchInput`, `PhotoPosition` |
+| `ViewModels/PhotoGrouping.swift` | Photos on the full map: `PhotoGrouping` and `PhotoMapArea` (pure) |
+| `Detail/ActivityPhotoLibrary.swift`, `Detail/ActivityPhotoViews.swift` | PhotoKit access behind `ActivityPhotoSource`; photo card, thumbnails and map markers |
+| `Detail/PhotoViewer.swift`, `Detail/PhotoShareFile.swift` | Photo page (zoom, map); the shared file without its location, `PhotoShare` |
+| `Detail/UITestPhotos.swift` | Drawn photos for the UI tests (`CS_PHOTOS`) |
 | `ViewModels/TrackGraphSeries.swift` | Plain rows (`nil` = missing) for the track graph: stop breaks, smoothing in m/s, the legacy auto window |
 | `ViewModels/TrackChartSpecBuilder.swift` | Rows → `ChartSpec` (line, scatter, steps, curve, lap and stroke bands), palette slots |
 | `ViewModels/TrackGraphModel.swift` | `TrackGraphConfig` (what the user picked), `TrackGraphData` (read from the activity), `TrackGraphBuilder` → `TrackGraphModel` |
@@ -447,7 +450,26 @@ The card under the map with the library photos taken during the activity.
   doesn't pass for one of the activity. Screenshots are left out.
 - **Selected photos only** (`.limited`): the card and the setting say that some may be missing.
   Use `authorizationStatus(for: .readWrite)`: the old call answers `authorized` for limited access.
-- Not in the UI test fixture. Not done: photos on the full map.
+- **Where it was taken** (`PhotoPosition`, issue #206): the photo's own location, else an estimate from the track at
+  that time, between the two points around it. By time, never by the closest point (out and back). None before the
+  start or after the end. An estimate is drawn dashed and labelled, and never goes on the full map.
+- **Photo page** (`PhotoViewer`): `UIScrollView` zoom inside the page `TabView`, because SwiftUI gestures take the
+  swipe. A 4096 px image is read only while zoomed in. **One map for all pages**, hidden while zoomed; its room is
+  kept when one photo of the set has no position, so that the photo doesn't jump between pages. It works on the
+  photos as they were when it opened: one deleted since says so.
+- **Sharing** always leaves the location out (EXIF and XMP GPS), and the page says so under the map. The encoded
+  picture is copied with `CGImageDestinationCopyImageSource`; `withoutLocation` checks the result and makes a
+  JPEG when the location is still there (raw), so it never returns a file that has it. Place names typed in the
+  IPTC by another app stay. A `UIActivityViewController`, as `ShareLink` can't leave out "Save Image", which needs a
+  permission the app doesn't have. The temporary file goes when the sheet closes.
+- **Photos on the full map**: a toggle in the map menu, there only with a located photo, off at first
+  (`net.ro-z.connectstats.modern.mapPhotos`). The provider reports metres per point (`onScale`), the screen groups
+  (`PhotoGrouping`, a group sits at its first photo), the provider draws. The automatic camera frames all that is
+  drawn, so it would follow the photos and the groups in a loop: `draw` holds the camera first, and moves it only
+  if a photo is out of view. Images load once their marker comes within a screen of the view.
+- **Taps**: the map's tap looks for a photo before a track point, and the marker has its own tap too, as it isn't
+  known which of the two MapKit gives it to; opening twice is harmless.
+- Tests give invented images through `ActivityPhotoSource`.
 
 ## Strength sets (issue #180)
 
