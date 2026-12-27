@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/roznet/FitFileParser.git",
       "state" : {
-        "revision" : "83c40e5cedcbd5cdce20d9b0f0f2d8ff52409994",
-        "version" : "2.1.0"
+        "revision" : "35fccc03a3dc3279e278d6e8551c26aeab32b570",
+        "version" : "2.2.0"
       }
     },
     {
