@@ -207,4 +207,26 @@ class GCTestModernUI: XCTestCase {
         organizer.notify()
         organizer.notify(for: "act-1")
     }
+
+    // MARK: - Quick actions
+
+    /// iOS sends a quick action to the scene delegate, which hands it to the app delegate. Called as
+    /// iOS does: driving the Home Screen icon from a UI test failed more often than not.
+    @MainActor
+    func testQuickActionShowsStats() throws {
+        let scene = try XCTUnwrap(UIWindow.forTest(size: CGSize(width: 1, height: 1)).windowScene)
+        let delegate = try XCTUnwrap(scene.delegate as? GCAppSceneDelegate)
+        guard let tabs = delegate.actionDelegate as? UITabBarController else {
+            throw XCTSkip("The iPad app has no tabs")
+        }
+        let before = tabs.selectedIndex
+        defer { tabs.selectedIndex = before }
+        tabs.selectedIndex = 0
+
+        var handled: Bool?
+        delegate.windowScene(scene, performActionFor: UIApplicationShortcutItem(
+            type: "net.ro-z.connectstats.shortcut.summarystats", localizedTitle: "Summary Statistics")) { handled = $0 }
+        XCTAssertEqual(handled, true)
+        XCTAssertEqual(tabs.selectedViewController?.tabBarItem.accessibilityIdentifier, "tab.stats")
+    }
 }

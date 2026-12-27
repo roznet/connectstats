@@ -390,6 +390,7 @@ enum GCGarminOAuth2LoginError : Error {
         let finish : (GCGarminOAuth2Credentials?, Error?) -> Void = { credentials, error in
             DispatchQueue.main.async {
                 self.authenticationSession = nil
+                self.presentation = nil
                 completion(credentials, error)
             }
         }
