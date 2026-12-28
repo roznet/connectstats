@@ -135,8 +135,8 @@ the inventory the new engine must reproduce. It doubles as the test list.
 | Bucket by distance or time | `summedBy:` when the field can sum, else `filledForUnit:` | The can-sum test is on the field. |
 | Cumulative | `cumulative` | |
 | Compare two activities | `cumulativeDifferenceWith:` on progress series | Time ahead or distance ahead. |
-| Best rolling (critical curve) | `filledSerieForUnit:` then `movingBestByUnitOf:` | Stopped time removed first. Speed is computed as time by distance. Monotonicity corrected. Log x for power. |
-| Standardized best rolling | resampled on a standard x grid | Needed to compare across activities. |
+| Best rolling (critical curve) | **Replaced (#186)**: exact, from the `BestEfforts` library of FitFileParser, see [best-efforts](best-efforts.md) | Never across a pause. Pace is time by distance. No monotonic correction. Log x for power. |
+| Standardized best rolling | its points on a standard x grid | Needed to compare across activities. |
 | Calculated tracks | altitude-derived and speed-derived fields, normalized power | Cached per activity, computed on a worker. |
 | Calculated laps | rolling best lap for a distance or time, ski laps, accumulated, by zone, by index serie | |
 | Swim | stroke type as a step colour, per length | Categorical data in a double today. |
@@ -191,7 +191,7 @@ These are the ones to write down as tests before anything is rewritten.
 4. **Inverse units with an offset.** `GCUnitInverseLinear` and `UnitConverterInverseLinear` both
    invert `m/x + o` as `m/y - o`. The inverse is `m/(y - o)`. Harmless while every offset is 0.
 5. **Cached results and versions.** `GCDerivedOrganizer` has a version per processed activity
-   (currently 3). Calculated tracks and summary values have no such stamp.
+   (currently 4: [best-efforts](best-efforts.md)). Calculated tracks and summary values have no such stamp.
 
 ---
 

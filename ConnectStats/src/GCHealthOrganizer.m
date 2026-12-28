@@ -557,7 +557,7 @@ NSString * kNotifyHealthLoadNewData = @"kNotifyHealthLoadNewData";
     }
     GCStatsDataSerieWithUnit * curve = derivedSerie.serieWithUnit;
     double rv = 0.;
-    // The curve has a point every CONFIG_CRITICAL_CALC_UNIT seconds. Take the first one at or
+    // The curves have a point at 20 minutes (GCActivity.bestEffortSizes). Take the first one at or
     // after 20 minutes: an earlier one would be a shorter, higher effort.
     for (GCStatsDataPoint * point in curve.serie) {
         if( point.x_data >= 20.*60. ){
