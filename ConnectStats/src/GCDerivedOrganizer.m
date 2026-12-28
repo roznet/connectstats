@@ -898,10 +898,10 @@ static BOOL kDerivedEnabled = true;
                         [self.processedWithoutSerie addObject:activity.activityId];
                     }
                 }
+                // Not the one on screen
                 if (activity != [[GCAppGlobal organizer] currentActivity]) {
                     [activity purgeCache];
                 }
-                [activity purgeCache];
             }
             
             if ([performance significant]) {
@@ -947,7 +947,9 @@ static BOOL kDerivedEnabled = true;
         while( self.queue.count > 0){
             GCDerivedQueueElement * element = self.queue.lastObject;
             [self notifyForString:kNOTIFY_DERIVED_NEXT];
-            [self processQueueElement:element];
+            @autoreleasepool {
+                [self processQueueElement:element];
+            }
             [self.queue removeLastObject];
         }
         [self processDone];
@@ -971,7 +973,11 @@ static BOOL kDerivedEnabled = true;
             lastElement = (self.queue.count == 0);
         }
 
-        [self processQueueElement:element];
+        // The next block follows without a break, so the worker's own pool isn't emptied: 5 MB per activity would stay
+        // until the last one.
+        @autoreleasepool {
+            [self processQueueElement:element];
+        }
         
         [element release];
         
