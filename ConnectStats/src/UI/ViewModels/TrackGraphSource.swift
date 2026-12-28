@@ -76,7 +76,8 @@ enum TrackGraphSource {
         let zoneCalculator = GCAppGlobal.health().zoneCalculator(for: field)
         var views: [TrackGraphConfig.View] = [.line]
         if !isSwim && bestRollingFlags.contains(field.fieldFlag) {
-            views += [.rollingBest, .histogram]
+            // No best speed on a bike
+            views += activity.canHaveBestEfforts(for: field) ? [.rollingBest, .histogram] : [.histogram]
         }
         if zoneCalculator != nil {
             views.append(.zones)

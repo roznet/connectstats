@@ -583,7 +583,7 @@ lengths with their stroke, and the strokes colour the chart.
   still break the line, and the first rows of a segment average what is there (legacy counted
   missing as 0 and dropped the first rows). Display only: no calculated track or cache
   changes.
-- **Views** offered per field: line always; rolling best and histogram for speed, HR and
+- **Views** offered per field: line always; rolling best (no speed on a bike, `canHaveBestEfforts`) and histogram for speed, HR and
   power, not for swims (legacy list); time in zone when a zone calculator exists (for a lap:
   the lap's time over the activity's, same buckets); compare when a compare activity is
   set, for any field (legacy offered the cumulative difference from speed only).

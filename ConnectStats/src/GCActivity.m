@@ -1179,7 +1179,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
             [self saveToDb:self.db];
         }
         
-        if ([GCAppGlobal derived].processesAutomatically) {
+        if ([GCAppGlobal derived].processesAutomatically && [[GCAppGlobal derived] isInAutomaticProcessingRange:self]) {
             if( self.settings.worker ){
                 dispatch_async(self.settings.worker,^(){
                     [[GCAppGlobal derived] processActivities:@[self]];

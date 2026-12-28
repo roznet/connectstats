@@ -48,7 +48,6 @@ NSString * const CONFIG_USE_MAP                  = @"config_use_map";
 NSString * const CONFIG_BUG_INCLUDE_DATA         = @"config_bug_include_data_v2";
 NSString * const CONFIG_USE_NEW_TRACK_API        = @"config_use_new_track_api";
 NSString * const CONFIG_FASTER_MAPS              = @"config_faster_maps";
-NSString * const CONFIG_CRITICAL_CALC_UNIT       = @"config_critical_calc_unit_v2";
 NSString * const CONFIG_PERIOD_TYPE              = @"config_period_type";
 NSString * const CONFIG_TODATE_LAST_ACTIVITY     = @"config_period_todate_last_activity";
 NSString * const CONFIG_STATS_INLINE_GRAPHS      = @"config_stats_inline_graphs";

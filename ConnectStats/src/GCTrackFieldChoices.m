@@ -138,7 +138,9 @@
             // Add Rolling best
             if (first.fieldFlag==gcFieldFlagWeightedMeanSpeed || first.fieldFlag==gcFieldFlagWeightedMeanHeartRate || first.fieldFlag==gcFieldFlagPower) {
                 if (![first.activityType isEqualToString:GC_TYPE_SWIMMING]) {
-                    [styles addObject:[GCTrackFieldChoiceHolder trackFieldChoice:first style:gcTrackStatsRollingBest]];
+                    if( [activity canHaveBestEffortsFor:first] ){
+                        [styles addObject:[GCTrackFieldChoiceHolder trackFieldChoice:first style:gcTrackStatsRollingBest]];
+                    }
                     [styles addObject:[GCTrackFieldChoiceHolder trackFieldChoice:first style:gcTrackStatsHistogram]];
                 }
             }

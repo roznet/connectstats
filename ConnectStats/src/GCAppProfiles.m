@@ -154,11 +154,13 @@ NSInteger kServiceNoAnchor = 0;
 +(NSString*)healthDatabasePathFor:(NSString*)dbpath{
     return [@"health_" stringByAppendingString:dbpath];
 }
+// v4: the exact curves (#186). They don't mix with the older ones, which were too low for power, so they
+// start from empty in files of their own. The older files are left where they are.
 -(NSString*)currentDerivedDatabasePath{
-    return [NSString stringWithFormat:@"derived_%@.db", [self stringForKey:PROFILE_NAME]];
+    return [NSString stringWithFormat:@"derived_v4_%@.db", [self stringForKey:PROFILE_NAME]];
 }
 -(NSString*)currentDerivedFilePrefix{
-    return [NSString stringWithFormat:@"derived_%@", [self stringForKey:PROFILE_NAME]];
+    return [NSString stringWithFormat:@"derived_v4_%@", [self stringForKey:PROFILE_NAME]];
 }
 -(NSString*)currentProfileName{
     return [self stringForKey:PROFILE_NAME];

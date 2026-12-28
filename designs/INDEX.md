@@ -61,6 +61,11 @@ Key exports: `UITestFixture` (`GCUITestFixture`), `ShowcaseFixtureGenerator`, `F
 Proposal (not built): review of the statistics, time-series and graph engine in RZUtils and its use here, and what replaces it. Typed unit-aware columns in Swift, Swift Charts behind a `ChartSpec`, statistics defined once for the app, the server and MCP. Feature inventory to preserve, migration steps, decisions recorded (2026-12-02). Power weighted by time shipped in the legacy engine (#123).
 → Full doc: stats-graphs-modernization.md
 
+### Best Efforts
+Best power, heart rate and pace curves: exact calculation by the `BestEfforts` library of FitFileParser (the server's definition), what the app gives it, and how the month, year and all-time curves are stored, versioned and caught up (12 months). Read before touching a best rolling value.
+Key exports: `GCActivity.bestEffortSeries`, `bestEffortSizes`, `canHaveBestEfforts(for:)`, `GCDerivedOrganizer.processSome`
+→ Full doc: best-efforts.md
+
 ### training-zones
 How HR, power and pace zones are built (source order, automatic HR zones, power zones from FTP; #171), and a proposal, not built: what the training literature uses (max HR, LTHR, FTP, critical power, VT1/VT2), and a plan for dated anchors estimated from history and from the watch's FIT zones, with a phone-first zone editor.
 Key exports (existing, to be reworked): `GCHealthZoneCalculator`, `GCHealthOrganizer`, `HealthZonesScreen`, `ZoneEditorScreen`

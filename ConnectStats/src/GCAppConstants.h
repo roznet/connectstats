@@ -45,7 +45,6 @@ extern NSString * const  CONFIG_USE_MAP;
 extern NSString * const  CONFIG_BUG_INCLUDE_DATA;
 extern NSString * const  CONFIG_USE_NEW_TRACK_API;
 extern NSString * const  CONFIG_FASTER_MAPS;
-extern NSString * const  CONFIG_CRITICAL_CALC_UNIT;
 extern NSString * const  CONFIG_PERIOD_TYPE;
 extern NSString * const  CONFIG_TODATE_LAST_ACTIVITY;
 extern NSString * const  CONFIG_STATS_INLINE_GRAPHS;

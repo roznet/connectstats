@@ -296,10 +296,6 @@
             && self.fieldFlag==loaded.fieldFlag
             && [self.activityType isEqualToString:loaded.activityType]) {
             self.cacheSerieWithUnit = loaded.serieWithUnit;
-            // rescale for current unitstride
-            double unitstride = [GCAppGlobal configGetDouble:CONFIG_CRITICAL_CALC_UNIT defaultValue:10.];
-            GCStatsDataSerie * resampled = [loaded.serieWithUnit.serie filledSerieForUnit:unitstride];
-            self.cacheSerieWithUnit.serie = resampled;
         }else{
             RZLog(RZLogWarning, @"Ignoring load %@ from incompatible %@", self.key, loaded.key);
         }

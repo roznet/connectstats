@@ -207,8 +207,8 @@ track field choices keep working. Add `zoneCalculatorForField:date:`; the old me
      activities where HR rises in step with pace or power, to skip heat and drift days.
    - *Critical power / FTP:* fit the 2-parameter CP model to the mean-maximal power at about
      3, 5, 12 and 20 min over the last 90 days. The monthly best rolling curves
-     (`GCDerivedOrganizer`, `gcDerivedTypeBestRolling`) have a point every
-     `CONFIG_CRITICAL_CALC_UNIT` seconds, so all four. The standard grid
+     (`GCDerivedOrganizer`, `gcDerivedTypeBestRolling`) have all
+     four (`GCActivity.bestEffortSizes`). The standard grid
      (`standardSerieSampleForXUnit:`) used per activity and for the history has 2, 5, 10, 15 and
      20 min only: fit on those, or extend it and rebuild. FTP shown
      as CP-derived, with the classic 0.95 x best 20 min as a cross-check.

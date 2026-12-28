@@ -294,6 +294,7 @@
 		422DCB8C258A2807000DEE4B /* FMDB in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCB8B258A2807000DEE4B /* FMDB */; };
 		422DCC0D258A62EE000DEE4B /* RZUtilsTouch in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC0C258A62EE000DEE4B /* RZUtilsTouch */; };
 		422DCC18258A630E000DEE4B /* FitFileParser in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC17258A630E000DEE4B /* FitFileParser */; };
+		BE1860000000000000000001 /* BestEfforts in Frameworks */ = {isa = PBXBuildFile; productRef = BE1860000000000000000002 /* BestEfforts */; };
 		422DCC1E258A6325000DEE4B /* RZUtilsTestInfra in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC1D258A6325000DEE4B /* RZUtilsTestInfra */; };
 		422DCC20258A6325000DEE4B /* RZUtilsTouch in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC1F258A6325000DEE4B /* RZUtilsTouch */; };
 		422DCC28258A633A000DEE4B /* RZUtilsTouch in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC27258A633A000DEE4B /* RZUtilsTouch */; };
@@ -302,11 +303,13 @@
 		422DCC34258A6350000DEE4B /* FMDB in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC33258A6350000DEE4B /* FMDB */; };
 		422DCC36258A6357000DEE4B /* FitFileParser in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC35258A6357000DEE4B /* FitFileParser */; };
 		422DCC4D258A639F000DEE4B /* FitFileParser in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCC4C258A639F000DEE4B /* FitFileParser */; };
+		BE1860000000000000000005 /* BestEfforts in Frameworks */ = {isa = PBXBuildFile; productRef = BE1860000000000000000006 /* BestEfforts */; };
 		422DCC8C258A656A000DEE4B /* FITFitEnumMap.m in Sources */ = {isa = PBXBuildFile; fileRef = 421418471CF054B300642F37 /* FITFitEnumMap.m */; };
 		422DCC8D258A656B000DEE4B /* FITFitEnumMap.m in Sources */ = {isa = PBXBuildFile; fileRef = 421418471CF054B300642F37 /* FITFitEnumMap.m */; };
 		422DCC8E258A656B000DEE4B /* FITFitEnumMap.m in Sources */ = {isa = PBXBuildFile; fileRef = 421418471CF054B300642F37 /* FITFitEnumMap.m */; };
 		422DCC8F258A656C000DEE4B /* FITFitEnumMap.m in Sources */ = {isa = PBXBuildFile; fileRef = 421418471CF054B300642F37 /* FITFitEnumMap.m */; };
 		422DCD45258A7266000DEE4B /* FitFileParser in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCD44258A7266000DEE4B /* FitFileParser */; };
+		BE1860000000000000000003 /* BestEfforts in Frameworks */ = {isa = PBXBuildFile; productRef = BE1860000000000000000004 /* BestEfforts */; };
 		422DCD4A258A737A000DEE4B /* GCStatsMultiFieldConfigViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42656CE824CE0129004E9EE6 /* GCStatsMultiFieldConfigViewController.swift */; };
 		422DCD69258A73FE000DEE4B /* GCCellEntryFieldChoiceViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B89E7A1C8109C600F7142E /* GCCellEntryFieldChoiceViewController.m */; };
 		422DCD74258A74DF000DEE4B /* RZUtilsMacOS in Frameworks */ = {isa = PBXBuildFile; productRef = 422DCD73258A74DF000DEE4B /* RZUtilsMacOS */; };
@@ -644,10 +647,13 @@
 		426F42461DB247FB00937DD8 /* GCTestsHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 426F42451DB247FB00937DD8 /* GCTestsHelper.m */; };
 		427208621DE7A35300924C90 /* GCActivity+Import.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427208611DE7A35300924C90 /* GCActivity+Import.swift */; };
 		D54931BBFEA67A3745DE7B84 /* GCActivity+StrengthSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */; };
+		BE1860000000000000000008 /* GCActivity+BestEfforts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1860000000000000000007 /* GCActivity+BestEfforts.swift */; };
 		427208631DE7A35300924C90 /* GCActivity+Import.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427208611DE7A35300924C90 /* GCActivity+Import.swift */; };
 		8EDD8356E9B58F504DAFD957 /* GCActivity+StrengthSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */; };
+		BE1860000000000000000009 /* GCActivity+BestEfforts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1860000000000000000007 /* GCActivity+BestEfforts.swift */; };
 		427208641DE7A35300924C90 /* GCActivity+Import.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427208611DE7A35300924C90 /* GCActivity+Import.swift */; };
 		17F460245B584E6EC95E0A18 /* GCActivity+StrengthSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */; };
+		BE186000000000000000000A /* GCActivity+BestEfforts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1860000000000000000007 /* GCActivity+BestEfforts.swift */; };
 		427208651DE7A4A800924C90 /* FITFitFileInterpret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42769BC71DD2A81D000390F1 /* FITFitFileInterpret.swift */; };
 		42734B6916941D46003E2177 /* GCGarminActivityDetailJsonParser.m in Sources */ = {isa = PBXBuildFile; fileRef = 42734B6816941D45003E2177 /* GCGarminActivityDetailJsonParser.m */; };
 		42734CE31695797A003E2177 /* GCActivitySummaryValue.m in Sources */ = {isa = PBXBuildFile; fileRef = 42734CE21695797A003E2177 /* GCActivitySummaryValue.m */; };
@@ -1491,6 +1497,7 @@
 		1C9B5AC08E95C79279A262F5 /* GCModernDetailBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */; };
 		BB8725935310CE428A51F897 /* GCTestActivityDetailBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */; };
 		7B34AB3746B1EB8CE68CD4D0 /* GCTestStrengthSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA02C9A042C218B68F0571C /* GCTestStrengthSets.swift */; };
+		BE18600000000000000000A1 /* GCTestBestEfforts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE18600000000000000000A2 /* GCTestBestEfforts.swift */; };
 		4B1566E4C4D868A83C6AFFBA /* GCTestMuscles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 948150AFBE52EA2D1163549B /* GCTestMuscles.swift */; };
 		C97A1B3A2763CD06EC198456 /* GCTestActivityPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35036427B55DE15250475E85 /* GCTestActivityPhotos.swift */; };
 		FC0218BDA588C7FC2002C4D8 /* GCTestMuscleStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */; };
@@ -1983,6 +1990,7 @@
 		426F42451DB247FB00937DD8 /* GCTestsHelper.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GCTestsHelper.m; sourceTree = "<group>"; };
 		427208611DE7A35300924C90 /* GCActivity+Import.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = "GCActivity+Import.swift"; path = "src/GCActivity+Import.swift"; sourceTree = "<group>"; };
 		8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GCActivity+StrengthSets.swift"; path = "src/GCActivity+StrengthSets.swift"; sourceTree = "<group>"; };
+		BE1860000000000000000007 /* GCActivity+BestEfforts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GCActivity+BestEfforts.swift"; path = "src/GCActivity+BestEfforts.swift"; sourceTree = "<group>"; };
 		42734B6716941D45003E2177 /* GCGarminActivityDetailJsonParser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCGarminActivityDetailJsonParser.h; path = src/GCGarminActivityDetailJsonParser.h; sourceTree = "<group>"; };
 		42734B6816941D45003E2177 /* GCGarminActivityDetailJsonParser.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCGarminActivityDetailJsonParser.m; path = src/GCGarminActivityDetailJsonParser.m; sourceTree = "<group>"; };
 		42734CE11695797A003E2177 /* GCActivitySummaryValue.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCActivitySummaryValue.h; path = src/GCActivitySummaryValue.h; sourceTree = "<group>"; };
@@ -2596,6 +2604,7 @@
 		B860D6F0B44B62039F863073 /* GCModernDetailBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCModernDetailBridge.m; path = src/GCModernDetailBridge.m; sourceTree = "<group>"; };
 		BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityDetailBuilder.swift; sourceTree = "<group>"; };
 		EAA02C9A042C218B68F0571C /* GCTestStrengthSets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestStrengthSets.swift; sourceTree = "<group>"; };
+		BE18600000000000000000A2 /* GCTestBestEfforts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestBestEfforts.swift; sourceTree = "<group>"; };
 		948150AFBE52EA2D1163549B /* GCTestMuscles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestMuscles.swift; sourceTree = "<group>"; };
 		35036427B55DE15250475E85 /* GCTestActivityPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityPhotos.swift; sourceTree = "<group>"; };
 		BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestMuscleStats.swift; sourceTree = "<group>"; };
@@ -2637,6 +2646,7 @@
 				422DCB81258A27AF000DEE4B /* RZUtilsSwift in Frameworks */,
 				422FAFB919A1DD6000D09773 /* Accounts.framework in Frameworks */,
 				422DCD45258A7266000DEE4B /* FitFileParser in Frameworks */,
+				BE1860000000000000000003 /* BestEfforts in Frameworks */,
 				42A95BDB259A158E00A52DB6 /* OAuthSwift in Frameworks */,
 				422FAFBA19A1DD6000D09773 /* AdSupport.framework in Frameworks */,
 				422FAFBB19A1DD6000D09773 /* MessageUI.framework in Frameworks */,
@@ -2710,6 +2720,7 @@
 				424B7F2A16CB049A000B38AD /* Security.framework in Frameworks */,
 				42E18A3E16AC6B9100D4513B /* Accounts.framework in Frameworks */,
 				422DCC18258A630E000DEE4B /* FitFileParser in Frameworks */,
+				BE1860000000000000000001 /* BestEfforts in Frameworks */,
 				42E18A3C16AC6B4600D4513B /* AdSupport.framework in Frameworks */,
 				42E186C516A6151A00D4513B /* MessageUI.framework in Frameworks */,
 				42EEAEE016A2BDDC0058965A /* Social.framework in Frameworks */,
@@ -2745,6 +2756,7 @@
 				422DCB8C258A2807000DEE4B /* FMDB in Frameworks */,
 				427A2EC92ADA8A0C0003A99D /* KeychainAccess in Frameworks */,
 				422DCC4D258A639F000DEE4B /* FitFileParser in Frameworks */,
+				BE1860000000000000000005 /* BestEfforts in Frameworks */,
 				422DCB7D258A278E000DEE4B /* RZUtilsUniversal in Frameworks */,
 				4211D574259A0BDA00967874 /* RZExternalTestUtils in Frameworks */,
 				422DCC20258A6325000DEE4B /* RZUtilsTouch in Frameworks */,
@@ -3736,6 +3748,7 @@
 				42959CD718D5F5F100C0B841 /* GCActivity+Database.m */,
 				427208611DE7A35300924C90 /* GCActivity+Import.swift */,
 				8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */,
+				BE1860000000000000000007 /* GCActivity+BestEfforts.swift */,
 				426A135C1C5CCEFA00D61098 /* GCActivitySettings.h */,
 				426A135D1C5CCEFA00D61098 /* GCActivitySettings.m */,
 				428DD4B8219A3BA2006DF5B5 /* GCGarminActivityInterpret.h */,
@@ -4050,6 +4063,7 @@
 				256E34586BD6763BE66708D8 /* GCTestModernListParity.swift */,
 				BED0FD3CECC1687075FF11F0 /* GCTestActivityDetailBuilder.swift */,
 				EAA02C9A042C218B68F0571C /* GCTestStrengthSets.swift */,
+				BE18600000000000000000A2 /* GCTestBestEfforts.swift */,
 				948150AFBE52EA2D1163549B /* GCTestMuscles.swift */,
 				35036427B55DE15250475E85 /* GCTestActivityPhotos.swift */,
 				BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */,
@@ -5045,6 +5059,7 @@
 				422DCB82258A27AF000DEE4B /* RZUtilsUniversal */,
 				422DCC27258A633A000DEE4B /* RZUtilsTouch */,
 				422DCD44258A7266000DEE4B /* FitFileParser */,
+				BE1860000000000000000004 /* BestEfforts */,
 				42BD3416258CB69E004D5E0F /* DeviceGuru */,
 				42BD3428258CB6E1004D5E0F /* MBProgressHUD */,
 				42A95BDA259A158E00A52DB6 /* OAuthSwift */,
@@ -5127,6 +5142,7 @@
 				422DCB85258A27EF000DEE4B /* FMDB */,
 				422DCC0C258A62EE000DEE4B /* RZUtilsTouch */,
 				422DCC17258A630E000DEE4B /* FitFileParser */,
+				BE1860000000000000000002 /* BestEfforts */,
 				42BD31AD258B53C7004D5E0F /* DeviceGuru */,
 				42BD322C258BBA8A004D5E0F /* MBProgressHUD */,
 				4211D4702597832D00967874 /* OAuthSwift */,
@@ -5183,6 +5199,7 @@
 				422DCC1D258A6325000DEE4B /* RZUtilsTestInfra */,
 				422DCC1F258A6325000DEE4B /* RZUtilsTouch */,
 				422DCC4C258A639F000DEE4B /* FitFileParser */,
+				BE1860000000000000000006 /* BestEfforts */,
 				42BD32A2258BC88B004D5E0F /* DeviceGuru */,
 				4211D4BD2598B33900967874 /* OAuthSwift */,
 				4211D573259A0BDA00967874 /* RZExternalTestUtils */,
@@ -6164,6 +6181,7 @@
 				4281AF5E22F732B000BFE408 /* GCConnectStatsRequestSearch.m in Sources */,
 				427208641DE7A35300924C90 /* GCActivity+Import.swift in Sources */,
 				17F460245B584E6EC95E0A18 /* GCActivity+StrengthSets.swift in Sources */,
+				BE186000000000000000000A /* GCActivity+BestEfforts.swift in Sources */,
 				422FAF7F19A1DD6000D09773 /* GCSettingsHelpViewController.m in Sources */,
 				422FAF8019A1DD6000D09773 /* GCActivity+CalculatedLaps.m in Sources */,
 				4269E9E52598D3BA00DF469D /* GCStravaRequestStreams.swift in Sources */,
@@ -6414,6 +6432,7 @@
 				420063FA18C238530031395F /* GCWebConnect+Requests.m in Sources */,
 				427208621DE7A35300924C90 /* GCActivity+Import.swift in Sources */,
 				D54931BBFEA67A3745DE7B84 /* GCActivity+StrengthSets.swift in Sources */,
+				BE1860000000000000000008 /* GCActivity+BestEfforts.swift in Sources */,
 				42EAA3AB1EDBA6150081B130 /* GCAppProfiles+Swift.m in Sources */,
 				428FF78E15FB40D0007A88FA /* main.m in Sources */,
 				42BF8D8824B7708B001E1C72 /* GCWebImagesRequests.m in Sources */,
@@ -6664,6 +6683,7 @@
 				8512504214A44070FF53403A /* GCTestShowcaseFixture.swift in Sources */,
 				BB8725935310CE428A51F897 /* GCTestActivityDetailBuilder.swift in Sources */,
 				7B34AB3746B1EB8CE68CD4D0 /* GCTestStrengthSets.swift in Sources */,
+				BE18600000000000000000A1 /* GCTestBestEfforts.swift in Sources */,
 				4B1566E4C4D868A83C6AFFBA /* GCTestMuscles.swift in Sources */,
 				C97A1B3A2763CD06EC198456 /* GCTestActivityPhotos.swift in Sources */,
 				FC0218BDA588C7FC2002C4D8 /* GCTestMuscleStats.swift in Sources */,
@@ -6852,6 +6872,7 @@
 				42B5E2A81BA5B216000FAE4E /* GCWebUrl.m in Sources */,
 				427208631DE7A35300924C90 /* GCActivity+Import.swift in Sources */,
 				8EDD8356E9B58F504DAFD957 /* GCActivity+StrengthSets.swift in Sources */,
+				BE1860000000000000000009 /* GCActivity+BestEfforts.swift in Sources */,
 				42B5E2A91BA5B216000FAE4E /* GCService.m in Sources */,
 				42B5E2AA1BA5B216000FAE4E /* GCWeather.m in Sources */,
 				42A31AF723A0F8A7006F5664 /* GCActivity+TestBackwardCompat.m in Sources */,
@@ -8021,8 +8042,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/roznet/FitFileParser.git";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.2.0;
+				kind = revision;
+				revision = 74ff9ef01c6f0c97716d59d147add993dd0f05a7;
 			};
 		};
 		422DCD72258A74DF000DEE4B /* XCRemoteSwiftPackageReference "rzutils-macos" */ = {
@@ -8181,6 +8202,11 @@
 			package = 422DCC16258A630E000DEE4B /* XCRemoteSwiftPackageReference "FitFileParser" */;
 			productName = FitFileParser;
 		};
+		BE1860000000000000000002 /* BestEfforts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 422DCC16258A630E000DEE4B /* XCRemoteSwiftPackageReference "FitFileParser" */;
+			productName = BestEfforts;
+		};
 		422DCC1D258A6325000DEE4B /* RZUtilsTestInfra */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 422DCC0B258A62EE000DEE4B /* XCRemoteSwiftPackageReference "rzutils-touch" */;
@@ -8221,10 +8247,20 @@
 			package = 422DCC16258A630E000DEE4B /* XCRemoteSwiftPackageReference "FitFileParser" */;
 			productName = FitFileParser;
 		};
+		BE1860000000000000000006 /* BestEfforts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 422DCC16258A630E000DEE4B /* XCRemoteSwiftPackageReference "FitFileParser" */;
+			productName = BestEfforts;
+		};
 		422DCD44258A7266000DEE4B /* FitFileParser */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 422DCC16258A630E000DEE4B /* XCRemoteSwiftPackageReference "FitFileParser" */;
 			productName = FitFileParser;
+		};
+		BE1860000000000000000004 /* BestEfforts */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 422DCC16258A630E000DEE4B /* XCRemoteSwiftPackageReference "FitFileParser" */;
+			productName = BestEfforts;
 		};
 		422DCD73258A74DF000DEE4B /* RZUtilsMacOS */ = {
 			isa = XCSwiftPackageProductDependency;

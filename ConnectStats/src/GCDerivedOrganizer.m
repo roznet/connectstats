@@ -72,7 +72,11 @@
 NSString * kNOTIFY_DERIVED_END = @"derived_end";
 NSString * kNOTIFY_DERIVED_NEXT = @"derived_next";
 
-static NSInteger kDerivedCurrentVersion = 3;
+// 4: BestEfforts of FitFileParser (#186). With a new version, the curves have to start again from empty: they are merged by
+// maximum, so values that were too high would stay. That is what the files' names are for (GCAppProfiles).
+static NSInteger kDerivedCurrentVersion = 4;
+/// Activities calculated between two saves, by processSome.
+static NSUInteger kDerivedBatchSize = 8;
 static BOOL kDerivedEnabled = true;
 
 
@@ -96,6 +100,16 @@ static BOOL kDerivedEnabled = true;
 @property (nonatomic,retain) NSMutableDictionary<NSDictionary*,GCStatsDataSerie*> * historicalSeriesByKeys;
 
 @property (nonatomic, retain) NSString * useDerivedFilePrefix;
+/// Calculated, but without any curve to save: nothing in modifiedSeries says that they are done.
+@property (nonatomic,retain) NSMutableSet<NSString*> * processedWithoutSerie;
+/// Tried by processSome since the profile was loaded. What couldn't be recorded isn't tried again and again.
+@property (nonatomic,retain) NSMutableSet<NSString*> * attemptedActivities;
+/// processSome goes on until every recent activity is done.
+@property (nonatomic,assign) BOOL continueProcessing;
+@property (nonatomic,assign) NSUInteger continuedBatches;
+/// The automatic power zones were made without the curves being calculated now.
+@property (nonatomic,assign) BOOL zonesRequireRefresh;
+
 @property (nonatomic, assign) BOOL loadDetailsNeeded;
 @property (nonatomic, assign) BOOL loadDetailsCompleted;
 @end
@@ -137,6 +151,8 @@ static BOOL kDerivedEnabled = true;
     [self.web detach:self];
     [_modifiedSeries release];
     [_processedActivities release];
+    [_processedWithoutSerie release];
+    [_attemptedActivities release];
     [_db release];
     [_performance release];
     [_derivedSeries release];
@@ -248,17 +264,6 @@ static BOOL kDerivedEnabled = true;
         RZLog(RZLogInfo, @"Converted all in %@", perf);
     }
     self.historicalSeriesByKeys = [NSMutableDictionary dictionaryWithDictionary:[statsDb loadByKeys]];
-}
-
--(BOOL)debugCheckSerie:(GCStatsDataSerie*)serie{
-    for( NSUInteger i=0;i<MIN(serie.count,10);i++){
-        double x = [serie dataPointAtIndex:i].x_data;
-        if( lround(x) % 5 != 0  ){
-            return true;
-            break;
-        }
-    }
-    return false;
 }
 
 #pragma mark - access Standardized Series
@@ -414,6 +419,9 @@ static BOOL kDerivedEnabled = true;
     if (updateCount > 0) {
         RZLog(RZLogInfo, @"Derived updated %lu series", (unsigned long)updateCount);
     }
+    for (NSString * activityId in self.processedWithoutSerie) {
+        activities[activityId] = activityId;
+    }
     BOOL haserror = false;
     [self.deriveddb beginTransaction];
     for (NSString * aId in activities) {
@@ -424,6 +432,7 @@ static BOOL kDerivedEnabled = true;
     if( !haserror ){
         [self.deriveddb commit];
         self.modifiedSeries = [NSMutableDictionary dictionary];
+        self.processedWithoutSerie = nil;
     }
 }
 
@@ -436,7 +445,7 @@ static BOOL kDerivedEnabled = true;
     ];
     NSMutableArray * rv = [NSMutableArray array];
     for (GCField * field in fields) {
-        if( [activity hasField:field] ){
+        if( [activity hasField:field] && [activity canHaveBestEffortsFor:field] ){
             [rv addObject:field];
         }
     }
@@ -590,10 +599,27 @@ static BOOL kDerivedEnabled = true;
         ![self activityAlreadyProcessed:activity] ;
 }
 
+/// The first day of the month, 12 months ago. The curves aren't calculated by themselves for what is before: only when
+/// their month is rebuilt.
++(NSDate*)automaticProcessingStartFrom:(NSDate*)date{
+    NSCalendar * calendar = [GCAppGlobal calculationCalendar];
+    NSDate * start = nil;
+    [calendar rangeOfUnit:NSCalendarUnitMonth startDate:&start interval:nil forDate:date];
+    return [calendar dateByAddingUnit:NSCalendarUnitMonth value:-12 toDate:start options:0];
+}
+
+-(BOOL)isInAutomaticProcessingRange:(GCActivity*)activity{
+    return [activity.date compare:[GCDerivedOrganizer automaticProcessingStartFrom:[NSDate date]]] != NSOrderedAscending;
+}
+
+-(NSArray<GCActivity*>*)activitiesToKeepUpToDate{
+    return [[GCAppGlobal organizer] activities];
+}
+
 -(NSArray*)activitiesRequiringProcessingIn:(NSArray*)activities limit:(NSUInteger)limit{
     NSMutableArray * rv = [NSMutableArray arrayWithCapacity:limit < activities.count ? limit : activities.count];
     for (GCActivity * act in activities) {
-        if ([self activityRequireProcessing:act]) {
+        if ([self isInAutomaticProcessingRange:act] && ![self.attemptedActivities containsObject:act.activityId] && [self activityRequireProcessing:act]) {
             [rv addObject:act];
         }
         if (rv.count>=limit) {
@@ -772,12 +798,12 @@ static BOOL kDerivedEnabled = true;
     }
 }
 
--(void)processAggregatedSerieForActivity:(GCActivity*)activity derivedType:(gcDerivedType)derivedType andField:(GCField*)field{
+/// Returns false if the activity has no curve for the field.
+-(BOOL)processAggregatedSerieForActivity:(GCActivity*)activity derivedType:(gcDerivedType)derivedType andField:(GCField*)field{
     // no worker here, this function should already be on worker
     GCStatsDataSerieWithUnit * serie =  [activity calculatedSerieForField:field.correspondingBestRollingField thread:nil];
-    
-    if( [self debugCheckSerie:serie.serie] ){
-        RZLog(RZLogError,@"Bad input serie");
+    if( serie.count == 0 ){
+        return false;
     }
 
     for (NSNumber * num in @[ @(gcDerivedPeriodAll),@(gcDerivedPeriodMonth),@(gcDerivedPeriodYear)]) {
@@ -786,16 +812,11 @@ static BOOL kDerivedEnabled = true;
                                                              field:field
                                                             period:period
                                                            forDate:activity.date];
-        if([self debugCheckSerie:derivedserie.serieWithUnit.serie]){
-            RZLog(RZLogError,@"bad derived start");
-        }
         gcStatsOperand operand = [derivedserie.serieWithUnit.unit betterIsMin] ? gcStatsOperandMin : gcStatsOperandMax;
         [derivedserie operate:operand with:serie from:activity];
-        if( [self debugCheckSerie:derivedserie.serieWithUnit.serie]){
-            RZLog(RZLogError,@"bad out serie");
-        }
         [self recordModifiedSerie:derivedserie withActivity:activity];
     }
+    return true;
 }
 
 -(void)processActivities:(NSArray<GCActivity*>*)activities{
@@ -843,11 +864,23 @@ static BOOL kDerivedEnabled = true;
         case gcQueueElementTypeBestRolling:
         {
             for (GCActivity * activity in element.activities) {
+                BOOL obsolete = [activity trackdbIsObsolete:activity.trackdb];
+                BOOL hasCurve = false;
                 for (GCField * field in element.fields) {
-                    if (![activity trackdbIsObsolete:activity.trackdb] && [activity hasField:field]) {
-                        [self processAggregatedSerieForActivity:activity derivedType:gcDerivedTypeBestRolling andField:field];
-                        [self processStandardizedSerieForActivity:activity andField:field];
+                    if (!obsolete && [activity hasField:field]) {
+                        if( [self processAggregatedSerieForActivity:activity derivedType:gcDerivedTypeBestRolling andField:field] ){
+                            hasCurve = true;
+                            [self processStandardizedSerieForActivity:activity andField:field];
+                        }
                     }
+                }
+                // Its track was read and gives nothing (or it has no field to read): done. A track that couldn't be read may come later.
+                BOOL read = element.fields.count == 0 || ( [activity trackpointsReadyNoLoad] && activity.trackpoints.count > 0 );
+                if( !obsolete && !hasCurve && read ){
+                    if( self.processedWithoutSerie == nil ){
+                        self.processedWithoutSerie = [NSMutableSet set];
+                    }
+                    [self.processedWithoutSerie addObject:activity.activityId];
                 }
                 if (activity != [[GCAppGlobal organizer] currentActivity]) {
                     [activity purgeCache];
@@ -948,6 +981,43 @@ static BOOL kDerivedEnabled = true;
     RZLog(RZLogInfo, @"queue end %@", self.performance);
     [self saveModifiedSeries];
     [self notifyForString:kNOTIFY_DERIVED_END];
+    if( self.continueProcessing ){
+        self.continuedBatches += 1;
+        // After what is already waiting for the worker, so that a long catch up doesn't hold it
+        dispatch_async(self.worker, ^(){
+            [self processNextBatch];
+        });
+    }
+}
+
+/// The next activities of the catch up, nothing if a queue is already running: its end comes back here.
+-(void)processNextBatch{
+    if( !self.continueProcessing || self.queue ){
+        return;
+    }
+    NSArray<GCActivity*> * toProcess = [self activitiesRequiringProcessingIn:[self activitiesToKeepUpToDate] limit:kDerivedBatchSize];
+    if( toProcess.count == 0 ){
+        self.continueProcessing = false;
+        if( self.zonesRequireRefresh || self.continuedBatches > 1 ){
+            RZLog(RZLogInfo, @"best efforts up to date after %@ batches", @(self.continuedBatches));
+            self.zonesRequireRefresh = false;
+            dispatch_async(dispatch_get_main_queue(), ^(){
+                [[GCAppGlobal health] forceZoneRefresh];
+            });
+        }
+        return;
+    }
+    [self processBatch:toProcess];
+}
+
+-(void)processBatch:(NSArray<GCActivity*>*)activities{
+    if( self.attemptedActivities == nil ){
+        self.attemptedActivities = [NSMutableSet set];
+    }
+    for (GCActivity * activity in activities) {
+        [self.attemptedActivities addObject:activity.activityId];
+    }
+    [self processActivities:activities];
 }
 
 #pragma mark - Database and notify
@@ -971,13 +1041,17 @@ static BOOL kDerivedEnabled = true;
         return;
     }
 
-    /*
-     NSDate * current = [[[GCAppGlobal organizer] currentActivity] date];
-     NSArray * twoMonths = [[GCAppGlobal organizer] activitiesWithin:3600.*60.*24. of:current];
-     [self processActivities:twoMonths];
-     */
-    NSArray * toProcess = [self activitiesRequiringProcessingIn:[[GCAppGlobal organizer] activities] limit:8];
-    [self processActivities:toProcess];
+    // The first ones now, the others by themselves after (processDone), most recent first. What was saved stays done when
+    // the app is closed in the middle, and the next refresh goes on.
+    if( self.continueProcessing && self.queue ){
+        return; // already running: its next end answers the caller
+    }
+    self.continuedBatches = 0;
+    if( self.processedActivities.count == 0 ){
+        self.zonesRequireRefresh = true;
+    }
+    self.continueProcessing = self.worker != nil && self.processesAutomatically;
+    [self processBatch:[self activitiesRequiringProcessingIn:[self activitiesToKeepUpToDate] limit:kDerivedBatchSize]];
 
 }
 -(void)notifyCallBack:(id)theParent info:(RZDependencyInfo *)theInfo{
@@ -1004,6 +1078,9 @@ static BOOL kDerivedEnabled = true;
 }
 //
 -(void)updateForNewProfile{
+    self.continueProcessing = false;
+    self.attemptedActivities = nil;
+    self.processedWithoutSerie = nil;
     self.processedActivities = [NSMutableDictionary dictionary];
     self.derivedSeries = [NSMutableDictionary dictionary];
     self.modifiedSeries = [NSMutableDictionary dictionary];

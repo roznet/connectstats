@@ -84,7 +84,14 @@ typedef void (^GCDerivedDidCompleteBestMatchingSeriesBlock)(NSArray<GCDerivedDat
 -(NSArray<GCActivity*>*)bestMatchingActivitySerieFor:(GCDerivedDataSerie*)serie within:(NSArray<GCActivity*>*)activities completion:(GCDerivedDidCompleteBestMatchingActivitiesBlock)handler;
 
 -(void)processActivities:(NSArray<GCActivity*>*)activities;
+/// Calculates the curves of the activities of the last 12 months that don't have them yet, until all are done.
 -(void)processSome;
+/// What processSome goes through, most recent first. Tests give their own.
+-(NSArray<GCActivity*>*)activitiesToKeepUpToDate;
+/// The first day of the month, 12 months before date.
++(NSDate*)automaticProcessingStartFrom:(NSDate*)date;
+/// Recent enough to be calculated without being asked.
+-(BOOL)isInAutomaticProcessingRange:(GCActivity*)activity;
 
 /// Rebuild all the series matchin a type that contains the activity given in input
 /// This will be done asynchronously if worker is provided and give notify callback to child object when done

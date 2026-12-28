@@ -117,15 +117,22 @@ extension GCActivity {
         return true
     }
 
-    /// The sets in the FIT file of the activity, `nil` when it isn't on the phone. Loads nothing in the
-    /// activity. Only for ConnectStats activities: the file names hold the id of that service.
-    func strengthSetsInCachedFile() -> [StrengthSetMessage]? {
-        guard downloadMethod == .methodConnectStats, activityTypeDetail.key == GCActivity.strengthTypeKey else { return nil }
+    /// Where the FIT file of the activity is on the phone, if it is. Only for ConnectStats activities: the
+    /// file names hold the id of that service.
+    func cachedFitFileNames() -> [String] {
+        guard downloadMethod == .methodConnectStats else { return [] }
         var names = [GCConnectStatsRequestFitFile(activity: self).fitFileName]
         if let external = externalServiceActivityId {
             names.append("track_csalt_\(external).fit")
         }
-        for name in names {
+        return names
+    }
+
+    /// The sets in the FIT file of the activity, `nil` when it isn't on the phone. Loads nothing in the
+    /// activity.
+    func strengthSetsInCachedFile() -> [StrengthSetMessage]? {
+        guard activityTypeDetail.key == GCActivity.strengthTypeKey else { return nil }
+        for name in cachedFitFileNames() {
             guard let path = RZFileOrganizer.writeableFilePathIfExists(name),
                   let data = try? Data(contentsOf: URL(fileURLWithPath: path)), data.count > 13 else { continue }
             let file = FitFile(data: data)

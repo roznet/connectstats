@@ -30,6 +30,7 @@
 #import "GCActivity+BestRolling.h"
 #import "GCActivity+Series.h"
 #import "GCFieldInfo.h"
+#import "ConnectStats-Swift.h"
 
 @implementation GCActivity (CalculatedTracks)
 
@@ -64,11 +65,18 @@
     for (GCCalculatedCachedTrackInfo * info in missing) {
         if( info.requiresCalculation ){
             if (info.field.isBestRollingField) {
-                GCStatsDataSerieWithUnit * serie = [self calculatedRollingBest:info];
-                if( serie ){
-                    info.serie = serie;
-                    processedPointsCount = info.processedPointsCount;
+                // All the curves come from one reading of the file: keep the others too
+                NSDictionary<GCField*,GCStatsDataSerieWithUnit*> * curves = [self bestEffortSeries];
+                for (GCField * one in curves) {
+                    GCCalculatedCachedTrackInfo * existing = self.cachedCalculatedTracks[one];
+                    if( existing ){
+                        existing.serie = curves[one];
+                    }else{
+                        additional[one] = [GCCalculatedCachedTrackInfo infoForField:one andSerie:curves[one]];
+                    }
+                    processedPointsCount += curves[one].count;
                 }
+                processedSeriesCount += curves.count;
             }else{
                 if ([info.field.key isEqualToString:CALC_VERTICAL_SPEED]) {
                     NSDictionary * standard = [self calculateAltitudeDerivedFields];

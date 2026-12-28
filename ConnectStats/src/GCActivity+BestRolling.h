@@ -35,7 +35,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface GCActivity (BestRolling)
 
--(GCStatsDataSerieWithUnit*)calculatedRollingBest:(GCCalculatedCachedTrackInfo *)info;
+/// One curve of `bestEffortSeries`, nil if the activity has none for the field.
+-(nullable GCStatsDataSerieWithUnit*)calculatedRollingBest:(GCCalculatedCachedTrackInfo *)info;
 
 @end
 
