@@ -116,7 +116,8 @@ final class GCTestModernOneField: XCTestCase {
         config.controls = controls
         config.secondGraph = second
         return OneFieldSource.Request(config: config, legacy: legacy, field: field, xField: x, allFields: fields,
-                                      organizer: organizer, cutOff: nil, histogramBuckets: 24)
+                                      organizer: organizer, cutOff: nil, histogramBuckets: 24,
+                                      now: organizer.lastActivity()!.date, calendar: GCAppGlobal.calculationCalendar())
     }
 
     func serie(_ x: [Double], _ y: [Double]) -> GCStatsDataSerie {
@@ -211,14 +212,6 @@ final class GCTestModernOneField: XCTestCase {
                 if let histogram = OneFieldSource.histogram(history, buckets: request.histogramBuckets) {
                     lines.append("histogram \(c.name): \(GCTestOneFieldLegacy.summary(serie(histogram.x, histogram.y), dated: false))")
                 }
-                if let performance = OneFieldSource.performance(request) {
-                    for one in [performance.fitness, performance.fatigue] {
-                        let x = one.x.map { $0 - offset }
-                        lines.append("performance \(c.name): \(GCTestOneFieldLegacy.summary(serie(x, one.y), dated: true))")
-                    }
-                } else {
-                    lines.append("performance \(c.name): none")
-                }
             }
         }
         return lines
@@ -248,7 +241,8 @@ final class GCTestModernOneField: XCTestCase {
         compare(lines)
     }
 
-    /// The modern source gives the legacy screen's numbers.
+    /// The modern source gives the legacy screen's numbers, except performance: exponential
+    /// averages there (issue #209, `GCTestPerformanceLoad`), simple ones in the classic UI.
     func testGoldenOneFieldModern() throws {
         guard let db = GCTestsSamples.sampleActivityDatabase("test_activities_stats.db") else {
             throw XCTSkip("test_activities_stats.db not available")
@@ -256,15 +250,16 @@ final class GCTestModernOneField: XCTestCase {
         guard FileManager.default.fileExists(atPath: goldenURL.path) else {
             throw XCTSkip("No golden file yet: testGoldenOneFieldLegacy records it")
         }
-        compare(modernLines(GCActivitiesOrganizer(testModeWithDb: db)))
+        compare(modernLines(GCActivitiesOrganizer(testModeWithDb: db)), without: "performance ")
     }
 
-    func compare(_ lines: [String]) {
+    func compare(_ lines: [String], without prefix: String? = nil) {
         guard let golden = try? String(contentsOf: goldenURL, encoding: .utf8) else {
             XCTFail("no golden file")
             return
         }
         let expected = golden.split(separator: "\n").map(String.init)
+            .filter { line in prefix.map { !line.hasPrefix($0) } ?? true }
         XCTAssertEqual(lines.count, expected.count)
         var failures = 0
         for (line, want) in zip(lines, expected) where line != want {

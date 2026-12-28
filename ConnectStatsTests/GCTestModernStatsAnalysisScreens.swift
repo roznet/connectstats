@@ -247,7 +247,8 @@ final class GCTestModernStatsAnalysisScreens: XCTestCase {
         XCTAssertFalse(best.points.isEmpty)
         let performance = builder().performance(StatsPerformanceScreenInput(
             performance: StatsPerformanceInput(fitness: line([(1e9, 15), (1e9 + 86_400, 20)], label: "Fitness"),
-                                               fatigue: line([(1e9, 10), (1e9 + 86_400, 30)], label: "Fatigue")),
+                                               fatigue: line([(1e9, 10), (1e9 + 86_400, 30)], label: "Fatigue"),
+                                               highestFatigue: 40),
             description: "Performance Distance"))
         for model in [best, performance] {
             let controls = StatsControls()
@@ -283,7 +284,7 @@ final class GCTestModernStatsAnalysisScreens: XCTestCase {
         var controls = StatsControls()
         controls.typeKey = typeKey
         return StatsAnalysisScreensSource.Request(kind: kind, controls: controls, config: controls.config(from: nil),
-                                                  organizer: organizer, now: Date(), calendar: calendar)
+                                                  organizer: organizer, now: organizer.lastActivity()!.date, calendar: calendar)
     }
 
     /// With the card's options, a screen reads the card's numbers.
@@ -349,15 +350,18 @@ final class GCTestModernStatsAnalysisScreens: XCTestCase {
         request.performance.lookback = .none
         let all = try XCTUnwrap(StatsAnalysisScreensSource.performance(request, typeKey: GC_TYPE_RUNNING).performance)
         XCTAssertGreaterThan(all.fitness.x.count, card.fitness.x.count, "all the history is longer than six months")
-        // The daily loads are calendar days: the lookback no longer moves them, so both end
-        // on the same day with the same values (the lookback reads a month and a week more
-        // before its start, enough for the averages to be full).
-        XCTAssertEqual(all.fitness.x.last, card.fitness.x.last)
-        XCTAssertEqual(try XCTUnwrap(all.fitness.y.last), try XCTUnwrap(card.fitness.y.last), accuracy: 1e-9)
-        XCTAssertEqual(try XCTUnwrap(all.fatigue.y.last), try XCTUnwrap(card.fatigue.y.last), accuracy: 1e-9)
-        let common = Set(card.fitness.x)
-        let shared = zip(all.fitness.x, all.fitness.y).filter { common.contains($0.0) }
-        XCTAssertEqual(shared.count, card.fitness.x.count, "every day of the six months is a day of all the history")
+        // The averages start at the first activity whatever is shown: every day has the same
+        // values, and the same scale, with every lookback.
+        for lookback in StatsPerformanceScreenConfig.lookbacks {
+            request.performance.lookback = lookback
+            let one = try XCTUnwrap(StatsAnalysisScreensSource.performance(request, typeKey: GC_TYPE_RUNNING).performance)
+            let count = one.fitness.x.count
+            XCTAssertGreaterThan(count, 80)
+            XCTAssertEqual(one.fitness.x, Array(all.fitness.x.suffix(count)), "\(lookback)")
+            XCTAssertEqual(one.fitness.y, Array(all.fitness.y.suffix(count)), "\(lookback)")
+            XCTAssertEqual(one.fatigue.y, Array(all.fatigue.y.suffix(count)), "\(lookback)")
+            XCTAssertEqual(one.highestFatigue, all.highestFatigue, "\(lookback)")
+        }
     }
 
     // MARK: - Performance daily loads (calendar days)

@@ -44,6 +44,15 @@ struct StatsCumulativeInput {
 struct StatsPerformanceInput {
     var fitness: StatsAnalysisLine
     var fatigue: StatsAnalysisLine
+    /// The highest Fatigue of all the history of the sport, shown or not: 100 on the graph,
+    /// so that a day reads the same with every lookback.
+    var highestFatigue: Double
+    /// Days from the first activity to today, and those of the long term average: Fitness is
+    /// still building up while there are fewer.
+    var historyDays = Int.max
+    var longTermDays = 0
+    /// Activities shown that lack one of the two fields of the load: they count as rest.
+    var withoutLoad = 0
 }
 
 /// A best rolling curve of one period. The card shows the first four; the full screen
@@ -107,6 +116,8 @@ struct StatsAnalysisCard: Identifiable {
     let legend: [StatsLegendItem]
     /// Shown instead of the chart when `spec` is nil.
     let empty: String
+    /// Under the chart: Fitness still building up.
+    var note: String?
 }
 
 struct StatsAnalysesModel {
@@ -165,7 +176,7 @@ struct StatsAnalysesBuilder {
         let performanceTitle = s("ui.stats.analysis.performance")
         if let performance = input.performance, let built = performanceSpec(performance) {
             cards.append(StatsAnalysisCard(kind: .performance, title: performanceTitle, spec: built.spec,
-                                           legend: built.legend, empty: empty))
+                                           legend: built.legend, empty: empty, note: buildingUpNote(performance)))
         } else {
             cards.append(StatsAnalysisCard(kind: .performance, title: performanceTitle, spec: nil, legend: [],
                                            empty: empty))
@@ -281,19 +292,24 @@ struct StatsAnalysesBuilder {
 
     // MARK: Performance
 
-    /// Long term ("Fitness") and short term ("Fatigue") on the legacy scale: 0 to 100 over
-    /// the range of the short term (`GCUnitPerformanceRange`). A relative index, not a unit.
+    /// "Fitness is still building up", with less history than its average needs.
+    func buildingUpNote(_ input: StatsPerformanceInput) -> String? {
+        guard input.historyDays < input.longTermDays else { return nil }
+        return String(format: s("ui.stats.performance.building"), locale: locale, input.historyDays, input.longTermDays)
+    }
+
+    /// Long term ("Fitness") and short term ("Fatigue") from 0 to 100, the highest Fatigue
+    /// of the user's history of the sport. A relative index, not a unit.
     func performanceSpec(_ input: StatsPerformanceInput) -> (spec: ChartSpec, legend: [StatsLegendItem])? {
-        let range = input.fatigue.y.filter(\.isFinite)
-        guard let lo = range.min(), let hi = range.max(), hi > lo,
-              !input.fitness.x.isEmpty else { return nil }
+        let top = input.highestFatigue
+        guard top > 0, input.fitness.x.count > 1 else { return nil }
         let xSpec = FieldSpec(key: "date", unit: UnitKey(rawValue: "second"))
         let ySpec = FieldSpec(key: "performance", unit: UnitKey(rawValue: "dimensionless"))
         func makeSeries(_ line: StatsAnalysisLine, id: String, colorIndex: Int, role: SeriesSpec.Role) -> SeriesSpec {
             let points = zip(line.x, line.y).filter { $0.0.isFinite && $0.1.isFinite }
             return SeriesSpec(id: id, name: line.label ?? id, mark: .line,
                               x: NumericColumn(spec: xSpec, values: points.map { Optional($0.0) }),
-                              y: NumericColumn(spec: ySpec, values: points.map { Optional(($0.1 - lo) / (hi - lo) * 100) }),
+                              y: NumericColumn(spec: ySpec, values: points.map { Optional($0.1 / top * 100) }),
                               colorIndex: colorIndex, role: role)
         }
         let series = [
@@ -307,7 +323,8 @@ struct StatsAnalysesBuilder {
         let spec = ChartSpec(title: "performance",
                              x: AxisSpec(label: "", unit: UnitKey(rawValue: "second"), unitLabel: "",
                                          format: .date(unit: .month)),
-                             y: [AxisSpec(label: "", unit: UnitKey(rawValue: "dimensionless"), unitLabel: "")],
+                             y: [AxisSpec(label: "", unit: UnitKey(rawValue: "dimensionless"), unitLabel: "",
+                                          includesZero: true)],
                              series: series)
         return (spec, legend)
     }

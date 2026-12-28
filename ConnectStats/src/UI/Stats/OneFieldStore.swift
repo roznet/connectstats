@@ -99,7 +99,8 @@ final class OneFieldStore {
                                              // Reads the app's organizer and profile: on main.
                                              cutOff: legacy.calendarConfig.cutOff,
                                              // Every iPhone the app runs on is wider than 320 points.
-                                             histogramBuckets: 24)
+                                             histogramBuckets: 24, now: Date(),
+                                             calendar: GCAppGlobal.calculationCalendar())
         let builder = OneFieldBuilder(system: GCUnit.getGlobalSystem(), locale: Locale.autoupdatingCurrent,
                                       calendar: GCAppGlobal.calculationCalendar())
         let config = self.config

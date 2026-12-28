@@ -70,22 +70,10 @@ enum StatsAnalysisScreensSource {
             return StatsPerformanceScreenInput()
         }
         let scaling = options.scaling.flatMap { GCField(for: $0.flag, andActivityType: typeKey) }
-        let analysis = GCModernStatsAnalysesBridge.performance(summable: summable, scaling: scaling,
-                                                               lookback: options.lookback.legacy,
-                                                               longTerm: options.longTerm.legacy,
-                                                               shortTerm: options.shortTerm.legacy,
-                                                               organizer: request.organizer)
-        guard analysis.lines.count == 2 else { return StatsPerformanceScreenInput() }
-        func convert(_ legacy: GCModernStatsLine) -> StatsAnalysisLine {
-            var rv = StatsAnalysesSource.line(legacy.serie, from: legacy.unit, to: legacy.unit,
-                                              xOffset: StatsAnalysesSource.referenceOffset)
-            rv.label = legacy.label
-            rv.secondary = legacy.secondary
-            return rv
-        }
-        return StatsPerformanceScreenInput(performance: StatsPerformanceInput(fitness: convert(analysis.lines[0]),
-                                                                              fatigue: convert(analysis.lines[1])),
-                                           description: analysis.title)
+        let result = PerformanceSource.read(summable: summable, scaling: scaling, lookback: options.lookback,
+                                            longTerm: options.longTerm, shortTerm: options.shortTerm,
+                                            organizer: request.organizer, now: request.now, calendar: request.calendar)
+        return StatsPerformanceScreenInput(performance: result?.input, description: result?.description)
     }
 
     // MARK: Best rolling

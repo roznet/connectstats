@@ -89,12 +89,6 @@ NS_ASSUME_NONNULL_BEGIN
 +(nullable GCStatsDataSerie*)histogramFor:(GCHistoryFieldDataSerie*)history buckets:(NSUInteger)buckets
     NS_SWIFT_NAME(histogram(history:buckets:));
 
-/// The legacy one-field performance analysis: the field (or distance scaled by it, when it
-/// does not sum) over the six months to the last activity, long term ("Fitness") and short
-/// term ("Fatigue"). Empty when not enough points.
-+(GCModernStatsAnalysis*)performanceForField:(GCField*)field organizer:(GCActivitiesOrganizer*)organizer
-    NS_SWIFT_NAME(performance(field:organizer:));
-
 /// The per-period rows: every activity of the selection aggregated per calendar unit, with
 /// the field, x, distance, duration and the field's related fields, as the legacy screen.
 /// Rolling periods end at the config's reference date; `cutOff` (to date) is passed in

@@ -117,17 +117,6 @@ typedef NS_ENUM(NSUInteger, gcModernRebuildStage) {
                                calendarUnit:(NSCalendarUnit)unit
     NS_SWIFT_NAME(cumulative(field:config:organizer:calendarUnit:));
 
-/// `GCHistoryPerformanceAnalysis` with its every option: the summable field, scaled
-/// (multiplied) by another field or not, from lookback before the last activity (none:
-/// all), long and short term periods. Empty when not enough points. Worker.
-+(GCModernStatsAnalysis*)performanceForSummableField:(GCField*)summable
-                                        scalingField:(nullable GCField*)scaling
-                                            lookback:(gcLagPeriod)lookback
-                                            longTerm:(gcLagPeriod)longTerm
-                                           shortTerm:(gcLagPeriod)shortTerm
-                                           organizer:(GCActivitiesOrganizer*)organizer
-    NS_SWIFT_NAME(performance(summable:scaling:lookback:longTerm:shortTerm:organizer:));
-
 /// `GCStatsDerivedHistory` of a field with options. Reads the derived curves of the
 /// activities: worker only.
 +(GCModernDerivedHistoryResult*)derivedHistoryForField:(GCField*)field

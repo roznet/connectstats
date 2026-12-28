@@ -776,6 +776,7 @@
 "ui.stats.lag.week" = "1 week";
 "ui.stats.lag.twoWeeks" = "2 weeks";
 "ui.stats.lag.month" = "1 month";
+"ui.stats.lag.days42" = "42 days";
 "ui.stats.lag.threeMonths" = "3 months";
 "ui.stats.lag.sixMonths" = "6 months";
 "ui.stats.lag.year" = "1 year";
@@ -815,7 +816,9 @@
 "ui.stats.performance.summable" = "Load from";
 "ui.stats.performance.scaling" = "Multiplied by";
 "ui.stats.performance.scaling.none" = "Nothing";
-"ui.stats.performance.footer" = "Daily load, averaged over the long term (fitness) and the short term (fatigue), on a relative scale of 0 to 100 over the range of the short term.";
+"ui.stats.performance.footer" = "Daily load, averaged over the long term (fitness) and the short term (fatigue), recent days counting more. 100 is your highest fatigue ever for this sport.";
+"ui.stats.performance.building" = "Fitness is still building up: %d of %d days of history.";
+"ui.stats.performance.withoutLoad" = "Activities missing a value for the load, counted as rest: %d.";
 "ui.stats.performance.terms" = "Long %@, short %@";
 "ui.stats.history.method" = "Method";
 "ui.stats.history.method.maxTrend" = "Max / Trend";

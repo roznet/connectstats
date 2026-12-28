@@ -32,7 +32,6 @@
 #import "GCHistoryFieldDataSerie.h"
 #import "GCHistoryFieldDataSerieConfig.h"
 #import "GCHistoryAggregatedStats.h"
-#import "GCHistoryPerformanceAnalysis.h"
 #import "GCStatsMultiFieldConfig.h"
 #import "GCStatsCalendarAggregationConfig.h"
 #import "GCActivitiesOrganizer.h"
@@ -202,34 +201,6 @@
 
 +(nullable GCStatsDataSerie*)histogramFor:(GCHistoryFieldDataSerie*)history buckets:(NSUInteger)buckets{
     return [[history dataSerie:0] histogramWith:buckets];
-}
-
-+(GCModernStatsAnalysis*)performanceForField:(GCField*)field organizer:(GCActivitiesOrganizer*)organizer{
-    GCModernStatsAnalysis * rv = RZReturnAutorelease([[GCModernStatsAnalysis alloc] init]);
-    NSDate * last = [organizer lastActivity].date;
-    if (last == nil) {
-        return rv;
-    }
-    // GCStatsOneFieldViewController secondaryGraphCell: six months to the last activity.
-    NSDate * from = [last dateByAddingGregorianComponents:[NSDateComponents dateComponentsFromString:@"-6m"]];
-    GCHistoryPerformanceAnalysis * analysis = [GCHistoryPerformanceAnalysis performanceAnalysisFromDate:from forField:field];
-    [analysis useOrganizer:organizer];
-    [analysis calculate];
-    if ([analysis isEmpty]) {
-        return rv;
-    }
-    GCModernStatsLine * fitness = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
-    fitness.label = NSLocalizedString(@"Fitness", @"Performance");
-    fitness.serie = analysis.longTermSerie.serie;
-    fitness.unit = analysis.longTermSerie.unit;
-    GCModernStatsLine * fatigue = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
-    fatigue.label = NSLocalizedString(@"Fatigue", @"Performance");
-    fatigue.serie = analysis.shortTermSerie.serie;
-    fatigue.unit = analysis.shortTermSerie.unit;
-    fatigue.secondary = true;
-    rv.lines = @[ fitness, fatigue ];
-    rv.title = [NSString stringWithFormat:NSLocalizedString(@"Performance %@", @"Graph Title"), analysis.seriesDescription];
-    return rv;
 }
 
 #pragma mark - Periods

@@ -569,6 +569,12 @@ On `test_activities_stats.db` the running and cycling curves end on the same val
 all-sports curve, where activities near midnight changed day, ends 3% lower (fitness) and
 11% higher (fatigue).
 
+Already shipped (issue #209): **the modern UI's Fitness and Fatigue are exponential averages**
+(42 and 7 days) from the first activity to today, on the scale of the user's own history. In
+Swift (`PerformanceLoad`), the first of these analyses out of the legacy engine, whose simple
+averages remain for the classic UI only. The definition, for the server and MCP later, is in
+`ui-modern-foundation.md`, "Fitness and Fatigue".
+
 Already shipped as a display-only difference (no cache affected, issue #122 second PR): the
 modern track graph smooths speed and pace in m/s and converts to pace afterwards, and a
 missing row restarts the window instead of counting as 0 (`ui-modern-foundation.md`).

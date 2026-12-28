@@ -83,16 +83,12 @@ enum StatsAnalysesSource {
         return StatsCumulativeInput(metric: request.cumulative, unit: unit, component: component, lines: lines)
     }
 
+    /// Distance x heart rate, the defaults of the Performance screen.
     static func performance(_ request: Request, typeKey: String) -> StatsPerformanceInput? {
-        let analysis = GCModernStatsBridge.performance(activityType: typeKey, organizer: request.organizer)
-        guard analysis.lines.count == 2 else { return nil }
-        func convert(_ legacy: GCModernStatsLine) -> StatsAnalysisLine {
-            var rv = line(legacy.serie, from: legacy.unit, to: legacy.unit, xOffset: referenceOffset)
-            rv.label = legacy.label
-            rv.secondary = legacy.secondary
-            return rv
-        }
-        return StatsPerformanceInput(fitness: convert(analysis.lines[0]), fatigue: convert(analysis.lines[1]))
+        guard let distance = GCField(for: StatsMetric.distance.flag, andActivityType: typeKey) else { return nil }
+        return PerformanceSource.read(summable: distance,
+                                      scaling: GCField(for: StatsMetric.heartRate.flag, andActivityType: typeKey),
+                                      organizer: request.organizer, now: request.now, calendar: request.calendar)?.input
     }
 
     /// The curves of the month (its start), its previous month, its year and the previous
