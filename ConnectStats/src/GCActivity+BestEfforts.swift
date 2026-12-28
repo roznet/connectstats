@@ -111,7 +111,10 @@ extension GCActivity {
         let own = input.sessions.count == 1 ? 0 : input.sessions.firstIndex {
             $0.startTime.map { abs($0 - date.timeIntervalSince1970) < 1 } ?? false
         }
-        guard let own else { return nil }
+        guard let own else {
+            RZSLog.info("best efforts: none of the \(input.sessions.count) sessions of the file starts with \(activityId ?? "?"), using its track points")
+            return nil
+        }
         return BestEfforts.curves(of: input, sizes: GCActivity.bestEffortSizes)[own]
     }
 
