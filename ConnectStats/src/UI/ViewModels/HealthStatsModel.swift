@@ -63,6 +63,13 @@ struct HealthStatsModel {
         let value: Double
     }
 
+    struct BandPoint: Identifiable, Equatable {
+        let id: Int
+        let piece: Int
+        let low: Double
+        let high: Double
+    }
+
     struct Tick: Identifiable, Equatable {
         let id: Int
         let label: String
@@ -87,8 +94,12 @@ struct HealthStatsModel {
         /// The 7-day average up to today. nil with too few values in these days, as for the line
         let headline: String?
         let caption: String
+        /// Below, within or above the usual range. nil without a headline or a range
+        let usual: String?
         let dots: [Dot]
         let line: [LinePoint]
+        /// The usual range of each day
+        let band: [BandPoint]
         let low: Double
         let high: Double
         var id: Kind { kind }
@@ -116,19 +127,37 @@ struct HealthStatsBuilder {
         let strings = HealthStrings(locale: locale)
         let today = GarminHealthDate.string(now, in: calendar.timeZone)
         let oldest = days.lazy.filter { $0.hasData }.map(\.date).min() ?? today
-        let count = min(range.days, max(Self.fewestDays, (Self.days(from: oldest, to: today) ?? 0) + 1))
+        let count = min(range.days, max(Self.fewestDays, (GarminHealthDate.days(from: oldest, to: today) ?? 0) + 1))
         let dates = (0..<count).compactMap { GarminHealthDate.adding($0 - count + 1, to: today) }
-        // The days before the window count in its first averages
         let byDate = Dictionary(days.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
         let shown = dates.map { byDate[$0] }
 
-        let axis = HealthStatsModel.Axis(days: count, ticks: [0, (count - 1) / 2, count - 1].map {
-            HealthStatsModel.Tick(id: $0, label: tick(dates[$0]))
+        return HealthStatsModel(axis: axis(count, today: today), sleep: sleep(dates, shown: shown, range: range, strings: strings),
+                                trends: trends(days, count: count, today: today, strings: strings))
+    }
+
+    /// HRV and resting HR alone, from the day of `start` to today, to go with another graph of these
+    /// dates. nil without any value in them.
+    func trends(days: [GarminHealthDay], from start: Date) -> HealthStatsModel? {
+        let today = GarminHealthDate.string(now, in: calendar.timeZone)
+        guard let length = GarminHealthDate.days(from: GarminHealthDate.string(start, in: calendar.timeZone), to: today),
+              length > 0 else { return nil }
+        let trends = trends(days, count: length + 1, today: today, strings: HealthStrings(locale: locale))
+        return trends.isEmpty ? nil : HealthStatsModel(axis: axis(length + 1, today: today), sleep: nil, trends: trends)
+    }
+
+    private func axis(_ count: Int, today: String) -> HealthStatsModel.Axis {
+        // Not twice the same day on a very short axis
+        let ids = count > 2 ? [0, (count - 1) / 2, count - 1] : Array(0..<count)
+        return HealthStatsModel.Axis(days: count, ticks: ids.map {
+            HealthStatsModel.Tick(id: $0, label: tick(GarminHealthDate.adding($0 - count + 1, to: today) ?? today, year: count > 366))
         })
-        let trends = [trend(.hrv, \.hrv, unit: "ms", dates: dates, shown: shown, byDate: byDate, strings: strings),
-                      trend(.restingHR, \.restingHR, unit: strings.text("ui.day.bpm"), dates: dates, shown: shown, byDate: byDate, strings: strings)]
-        return HealthStatsModel(axis: axis, sleep: sleep(dates, shown: shown, range: range, strings: strings),
-                                trends: trends.compactMap { $0 })
+    }
+
+    private func trends(_ days: [GarminHealthDay], count: Int, today: String, strings: HealthStrings) -> [HealthStatsModel.Trend] {
+        [trend(.hrv, \.hrv, unit: "ms", days: days, count: count, today: today, strings: strings),
+         trend(.restingHR, \.restingHR, unit: strings.text("ui.day.bpm"), days: days, count: count, today: today, strings: strings)]
+            .compactMap { $0 }
     }
 
     // MARK: - Sleep
@@ -166,55 +195,63 @@ struct HealthStatsBuilder {
 
     // MARK: - HRV and resting HR
 
-    private func trend(_ kind: HealthStatsModel.Trend.Kind, _ path: KeyPath<GarminHealthDay, Double?>, unit: String, dates: [String],
-                       shown: [GarminHealthDay?], byDate: [String: GarminHealthDay], strings: HealthStrings) -> HealthStatsModel.Trend? {
-        let dots = shown.enumerated().compactMap { index, day in
-            day?[keyPath: path].map { HealthStatsModel.Dot(id: index, value: $0) }
-        }
+    private func trend(_ kind: HealthStatsModel.Trend.Kind, _ path: KeyPath<GarminHealthDay, Double?>, unit: String, days: [GarminHealthDay],
+                       count: Int, today: String, strings: HealthStrings) -> HealthStatsModel.Trend? {
+        let dots = days.compactMap { day -> HealthStatsModel.Dot? in
+            guard let value = day[keyPath: path], let back = GarminHealthDate.days(from: day.date, to: today),
+                  (0..<count).contains(back) else { return nil }
+            return .init(id: count - 1 - back, value: value)
+        }.sorted { $0.id < $1.id }
         guard !dots.isEmpty else { return nil }
 
-        func average(_ date: String) -> GarminHealthAverage {
-            let week = (0..<7).compactMap { back in GarminHealthDate.adding(-back, to: date).flatMap { byDate[$0] } }
-            return GarminHealthAverage(path, of: week, over: 7, endingWith: date)
+        let usual = GarminHealthUsual(path, of: days, count: count, endingWith: today, scale: kind == .hrv ? .logarithmic : .linear)
+        func average(_ index: Int) -> GarminHealthUsual.Average? {
+            usual.average(at: index).flatMap { $0.count >= Self.fewestForLine ? $0 : nil }
         }
         var line: [HealthStatsModel.LinePoint] = []
-        var piece = 0
-        var previous = -1
-        for (index, date) in dates.enumerated() {
-            let week = average(date)
-            guard let value = week.value, week.count >= Self.fewestForLine else { continue }
-            if index != previous + 1 { piece += 1 }
-            previous = index
-            line.append(.init(id: index, piece: piece, value: value))
+        var band: [HealthStatsModel.BandPoint] = []
+        for index in 0..<count {
+            if let value = average(index)?.value {
+                let piece = line.last.map { $0.id == index - 1 ? $0.piece : $0.piece + 1 } ?? 1
+                line.append(.init(id: index, piece: piece, value: value))
+            }
+            if let range = usual.range(at: index) {
+                let piece = band.last.map { $0.id == index - 1 ? $0.piece : $0.piece + 1 } ?? 1
+                band.append(.init(id: index, piece: piece, low: range.low, high: range.high))
+            }
         }
 
-        let last = dates.last.map(average).flatMap { $0.count >= Self.fewestForLine ? $0 : nil }
-        let headline = last?.value.map { "\(Int($0.rounded())) \(unit)" }
+        let last = average(count - 1)
+        let headline = last.map { "\(Int($0.value.rounded())) \(unit)" }
         let name = kind == .hrv ? "hrv" : "restinghr"
         let caption = headline == nil ? strings.text("ui.healthstats.none7")
             : strings.format("ui.healthstats.\(name).caption", last?.count ?? 0)
-        let values = dots.map(\.value) + line.map(\.value)
+        var usualText: String?
+        if let last, let range = usual.range(at: count - 1) {
+            let low = Int(range.low.rounded()), high = Int(range.high.rounded())
+            let position = GarminHealthUsual.position(of: last.value, in: range)
+            usualText = strings.format("ui.healthstats.usual.\(position.rawValue)", (low == high ? "\(low)" : "\(low)–\(high)") + " \(unit)")
+            if range.isProvisional {
+                usualText! += ". " + strings.format("ui.healthstats.usual.provisional", range.count)
+            }
+        }
+        let values = dots.map(\.value) + line.map(\.value) + band.flatMap { [$0.low, $0.high] }
         let low = values.min() ?? 0
         let high = values.max() ?? 1
         // Room around the dots; a flat series still gets a scale
         let margin = max(2, (high - low) * 0.15)
         return HealthStatsModel.Trend(kind: kind, title: strings.text("ui.healthstats.\(name)"), headline: headline, caption: caption,
-                                      dots: dots, line: line, low: low - margin, high: high + margin)
+                                      usual: usualText, dots: dots, line: line, band: band, low: low - margin, high: high + margin)
     }
 
     // MARK: - Dates
 
-    private static func days(from: String, to: String) -> Int? {
-        guard let a = GarminHealthDate.noon(from), let b = GarminHealthDate.noon(to) else { return nil }
-        return Int((b.timeIntervalSince(a) / 86_400).rounded())
-    }
-
-    private func tick(_ date: String) -> String {
+    private func tick(_ date: String, year: Bool) -> String {
         guard let noon = GarminHealthDate.noon(date) else { return date }
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        formatter.setLocalizedDateFormatFromTemplate("dMMM")
+        formatter.setLocalizedDateFormatFromTemplate(year ? "MMMyyyy" : "dMMM")
         return formatter.string(from: noon)
     }
 }

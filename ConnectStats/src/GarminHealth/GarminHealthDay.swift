@@ -269,6 +269,11 @@ enum GarminHealthDate {
         noon(date).map { string($0.addingTimeInterval(Double(days) * 86_400), in: utc.timeZone) }
     }
 
+    static func days(from: String, to: String) -> Int? {
+        guard let a = noon(from), let b = noon(to) else { return nil }
+        return Int((b.timeIntervalSince(a) / 86_400).rounded())
+    }
+
     /// The date it is at a moment, in a time zone
     static func string(_ moment: Date, in timeZone: TimeZone) -> String {
         let local = moment.addingTimeInterval(Double(timeZone.secondsFromGMT(for: moment)))

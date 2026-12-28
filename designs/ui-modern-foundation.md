@@ -253,13 +253,31 @@ A choice at the end of the sport menu, only there when there are health days (`S
 the legacy engine, and health is no sport.
 
 - 4 weeks, 3 months or a year, ending today. Sleep is a bar per night with the average of the nights, a bar per week over a year.
-  HRV and resting HR are dots with the 7-day average (`GarminHealthAverage`).
+  HRV and resting HR are dots with the 7-day average, in front of the usual range ("Usual range" below).
 - **A missing night is a gap**, never 0, and is counted in the caption. Not counted as missing: the nights before the first one, and
   last night when it isn't synced yet.
 - The 7-day average needs 3 values, on the line and for the number on top, else there are only the dots. That number is the average up to today, with how many
   nights it has.
 - With little history the axis starts at the first day, with at least 14 days.
 - Weight is Apple Health's latest, as in the activity detail.
+
+### Usual range (issue #209, part B)
+
+`GarminHealth/GarminHealthUsual.swift` (pure), drawn by `HealthTrendCards`, which knows nothing of its screen: used in
+Health stats and under the graph of the Performance screen, and easy to put elsewhere.
+
+- **Range of a date:** average +/- 0.5 standard deviation of the daily values of the 60 days before its last 7. It moves
+  with the date: a flat band would judge an old week by what is usual today.
+- **HRV on the logarithm, the 7-day average too** (a plain one is always a little higher, so it would lean to "above").
+  So this number can be a little under the 7-day average Claude gets from the server (`GarminHealthAverage`, plain).
+- **0.5 is narrow** (`GarminHealthUsual.width`): with nights as alike as real ones (lag-1 correlation of 0.3 to 0.5), a
+  simulation has 35 to 45% of days outside with nothing unusual; 15 to 25% at 0.75, 5 to 12% at 1. Owner to settle.
+- 21 values at least, provisional until 60 days after the first value. A flat series still has half a unit each side.
+- Below, within or above is decided on the rounded numbers, so that the words never contradict what is shown.
+- **Performance screen:** same dates as the graph above, health or not, so a new user's month is a small part of six. It
+  doesn't follow the zoom of the graph. Nothing at all without days (off, not offered, iPad) or without the graph, and no
+  hint that health exists: the owner said no (2026-12-28). `needs_permission` keeps what is there.
+- No good or bad colour, no single number, no "ready".
 
 ## Search, chips, quick filter (issue #121)
 

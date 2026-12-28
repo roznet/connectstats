@@ -146,6 +146,7 @@ struct StatsScreen: View {
                 .contentShape(Rectangle())
                 .onTapGesture { open(card.kind) }
                 .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("statsAnalysis-\(card.kind)")
             }
         } else {
             DetailCard {

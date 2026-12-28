@@ -23,6 +23,9 @@ struct StatsAnalysisScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 chartCard
+                if let health = store.model?.health {
+                    HealthTrendCards(model: health)
+                }
                 if store.kind == .bestRolling, let model = store.model {
                     if !model.points.isEmpty {
                         StatsBestRollingPointsCard(model: model, store: store)
@@ -33,6 +36,7 @@ struct StatsAnalysisScreen: View {
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
         }
+        .accessibilityIdentifier("statsAnalysisScreen")
         .background(Theme.Color.background.ignoresSafeArea())
         .navigationTitle(store.model?.title ?? L10n.string(StatsAnalysisScreen.titleKey(store.kind)))
         .navigationBarTitleDisplayMode(.inline)

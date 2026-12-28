@@ -72,7 +72,8 @@ final class ModernStatsViewController: UIViewController {
         let analysis = StatsAnalysisStore(kind: kind, controls: store.controls, config: store.config,
                                           organizer: GCAppGlobal.organizer(),
                                           cumulativeMetric: store.cumulativeMetric,
-                                          bestRollingKey: store.analyses?.bestRollingKey ?? store.bestRollingKey)
+                                          bestRollingKey: store.analyses?.bestRollingKey ?? store.bestRollingKey,
+                                          healthDays: HealthStatsStore.currentDays)
         let host = UIHostingController(rootView: StatsAnalysisScreen(store: analysis))
         navigationController?.pushViewController(host, animated: true)
     }

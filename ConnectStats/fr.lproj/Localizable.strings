@@ -937,6 +937,10 @@
 "ui.healthstats.restinghr" = "Fréquence cardiaque au repos";
 "ui.healthstats.restinghr.caption" = "Moyenne sur 7 jours, jours : %d. Un point par jour";
 "ui.healthstats.none7" = "Moins de 3 valeurs ces 7 derniers jours";
+"ui.healthstats.usual.below" = "En dessous de votre plage habituelle (%@)";
+"ui.healthstats.usual.within" = "Dans votre plage habituelle (%@)";
+"ui.healthstats.usual.above" = "Au-dessus de votre plage habituelle (%@)";
+"ui.healthstats.usual.provisional" = "Provisoire, sur %d valeurs";
 "ui.healthstats.weight.caption" = "Dernier, dans Apple Santé, %@";
 "ui.healthstats.empty" = "Rien pour cette période";
 "ui.healthswitch.title" = "Santé Garmin";

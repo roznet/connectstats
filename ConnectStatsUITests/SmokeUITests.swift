@@ -233,6 +233,32 @@ final class SmokeUITests: ConnectStatsUITestCase {
         attachScreenshot(app, "health-stats")
     }
 
+    /// HRV and resting HR under the Performance graph (#209), and nothing there without health.
+    @MainActor
+    func testPerformanceWithHealth() throws {
+        try XCTSkipIf(isPad, "health is on iPhone only for now")
+        for health in [true, false] {
+            let app = launchFixtureApp(environment: health ? ["CS_HEALTH": Self.healthFixture.path] : [:])
+            waitForList(app)
+            select(app, tab: "stats")
+            waitFor(app, "statsScreen", "the modern stats should show")
+            let card = element(app, "statsAnalysis-performance")
+            scroll(element(app, "statsScreen"), to: card)
+            card.tap()
+            waitFor(app, "statsAnalysisScreen", "the Performance screen")
+            if health {
+                let hr = element(app, "healthStats-restingHR")
+                scroll(element(app, "statsAnalysisScreen"), to: hr)
+                XCTAssertTrue(hr.exists, "resting HR under the graph")
+                attachScreenshot(app, "performance-health")
+            } else {
+                XCTAssertFalse(element(app, "healthStats-hrv").exists, "nothing about health")
+                attachScreenshot(app, "performance-no-health")
+            }
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testCalendar() {
         let app = launchFixtureApp()

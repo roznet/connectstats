@@ -63,9 +63,14 @@ final class HealthStatsStore {
         self.now = now
     }
 
-    /// The Garmin days of the current login, iPhone only for now, and Apple Health's weight.
+    /// The Garmin days of the current login, iPhone only for now. Empty when health is off.
+    static func currentDays() -> [GarminHealthDay] {
+        UIDevice.current.userInterfaceIdiom == .phone ? GarminHealth.shared.days : []
+    }
+
+    /// The Garmin days of the current login and Apple Health's weight.
     static func current() -> HealthStatsStore {
-        HealthStatsStore(days: { UIDevice.current.userInterfaceIdiom == .phone ? GarminHealth.shared.days : [] },
+        HealthStatsStore(days: currentDays,
                          latestWeight: {
             let health = GCAppGlobal.health()
             guard health.hasHealthData(), let measure = health.measure(for: Date(), field: GCHealthMeasure.weight()),
