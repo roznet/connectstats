@@ -100,6 +100,7 @@ static BOOL kDerivedEnabled = true;
 @property (nonatomic,retain) NSMutableDictionary<NSDictionary*,GCStatsDataSerie*> * historicalSeriesByKeys;
 
 @property (nonatomic, retain) NSString * useDerivedFilePrefix;
+// The next two are used on the worker, and emptied by a profile switch on the main thread: always @synchronized(self).
 /// Calculated, but without any curve to save: nothing in modifiedSeries says that they are done.
 @property (nonatomic,retain) NSMutableSet<NSString*> * processedWithoutSerie;
 /// Tried by processSome since the profile was loaded. What couldn't be recorded isn't tried again and again.
@@ -419,7 +420,11 @@ static BOOL kDerivedEnabled = true;
     if (updateCount > 0) {
         RZLog(RZLogInfo, @"Derived updated %lu series", (unsigned long)updateCount);
     }
-    for (NSString * activityId in self.processedWithoutSerie) {
+    NSSet<NSString*> * withoutSerie = nil;
+    @synchronized (self) {
+        withoutSerie = [NSSet setWithSet:self.processedWithoutSerie ?: [NSSet set]];
+    }
+    for (NSString * activityId in withoutSerie) {
         activities[activityId] = activityId;
     }
     BOOL haserror = false;
@@ -432,7 +437,9 @@ static BOOL kDerivedEnabled = true;
     if( !haserror ){
         [self.deriveddb commit];
         self.modifiedSeries = [NSMutableDictionary dictionary];
-        self.processedWithoutSerie = nil;
+        @synchronized (self) {
+            [self.processedWithoutSerie minusSet:withoutSerie];
+        }
     }
 }
 
@@ -616,10 +623,17 @@ static BOOL kDerivedEnabled = true;
     return [[GCAppGlobal organizer] activities];
 }
 
+-(NSSet<NSString*>*)attemptedActivitiesSnapshot{
+    @synchronized (self) {
+        return [NSSet setWithSet:self.attemptedActivities ?: [NSSet set]];
+    }
+}
+
 -(NSArray*)activitiesRequiringProcessingIn:(NSArray*)activities limit:(NSUInteger)limit{
     NSMutableArray * rv = [NSMutableArray arrayWithCapacity:limit < activities.count ? limit : activities.count];
+    NSSet<NSString*> * attempted = [self attemptedActivitiesSnapshot];
     for (GCActivity * act in activities) {
-        if ([self isInAutomaticProcessingRange:act] && ![self.attemptedActivities containsObject:act.activityId] && [self activityRequireProcessing:act]) {
+        if ([self isInAutomaticProcessingRange:act] && ![attempted containsObject:act.activityId] && [self activityRequireProcessing:act]) {
             [rv addObject:act];
         }
         if (rv.count>=limit) {
@@ -877,10 +891,12 @@ static BOOL kDerivedEnabled = true;
                 // Its track was read and gives nothing (or it has no field to read): done. A track that couldn't be read may come later.
                 BOOL read = element.fields.count == 0 || ( [activity trackpointsReadyNoLoad] && activity.trackpoints.count > 0 );
                 if( !obsolete && !hasCurve && read ){
-                    if( self.processedWithoutSerie == nil ){
-                        self.processedWithoutSerie = [NSMutableSet set];
+                    @synchronized (self) {
+                        if( self.processedWithoutSerie == nil ){
+                            self.processedWithoutSerie = [NSMutableSet set];
+                        }
+                        [self.processedWithoutSerie addObject:activity.activityId];
                     }
-                    [self.processedWithoutSerie addObject:activity.activityId];
                 }
                 if (activity != [[GCAppGlobal organizer] currentActivity]) {
                     [activity purgeCache];
@@ -998,6 +1014,15 @@ static BOOL kDerivedEnabled = true;
     NSArray<GCActivity*> * toProcess = [self activitiesRequiringProcessingIn:[self activitiesToKeepUpToDate] limit:kDerivedBatchSize];
     if( toProcess.count == 0 ){
         self.continueProcessing = false;
+        NSUInteger notRecorded = 0;
+        for (NSString * activityId in [self attemptedActivitiesSnapshot]) {
+            if( [self.processedActivities[activityId] integerValue] < kDerivedCurrentVersion ){
+                notRecorded += 1;
+            }
+        }
+        if( notRecorded > 0 ){
+            RZLog(RZLogInfo, @"best efforts: %@ activities tried but not recorded, tried again at the next launch", @(notRecorded));
+        }
         if( self.zonesRequireRefresh || self.continuedBatches > 1 ){
             RZLog(RZLogInfo, @"best efforts up to date after %@ batches", @(self.continuedBatches));
             self.zonesRequireRefresh = false;
@@ -1011,11 +1036,13 @@ static BOOL kDerivedEnabled = true;
 }
 
 -(void)processBatch:(NSArray<GCActivity*>*)activities{
-    if( self.attemptedActivities == nil ){
-        self.attemptedActivities = [NSMutableSet set];
-    }
-    for (GCActivity * activity in activities) {
-        [self.attemptedActivities addObject:activity.activityId];
+    @synchronized (self) {
+        if( self.attemptedActivities == nil ){
+            self.attemptedActivities = [NSMutableSet set];
+        }
+        for (GCActivity * activity in activities) {
+            [self.attemptedActivities addObject:activity.activityId];
+        }
     }
     [self processActivities:activities];
 }
@@ -1079,8 +1106,10 @@ static BOOL kDerivedEnabled = true;
 //
 -(void)updateForNewProfile{
     self.continueProcessing = false;
-    self.attemptedActivities = nil;
-    self.processedWithoutSerie = nil;
+    @synchronized (self) {
+        self.attemptedActivities = nil;
+        self.processedWithoutSerie = nil;
+    }
     self.processedActivities = [NSMutableDictionary dictionary];
     self.derivedSeries = [NSMutableDictionary dictionary];
     self.modifiedSeries = [NSMutableDictionary dictionary];
