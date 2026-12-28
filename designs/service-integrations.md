@@ -336,7 +336,7 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
 (`database-schema.md`), `GarminHealth` (`shared`: the days of the current login, and the sync). Contract:
 `designs/api-endpoints.md` in connectstats_server, "Garmin health".
 
-- **Start**: the `health` field of `validateuser` (every refresh) and of the background `search`, through
+- **Start**: the `health` field (with `health_history`) of `validateuser` (every refresh) and of the background `search`, through
   `GCGarminHealth`. `on` and `needs_permission` sync, `off` deletes the phone's data, absent or anything else
   changes nothing. So nothing happens on a server without the feature.
 - **Beside `GCWebConnect`, not in it**: there a failure would show as a refresh error and hold up the
@@ -356,6 +356,9 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
   once the server answered `off`: it's all sent again when health is on. A page still on its way is dropped (`clearings`).
 - **Deleting is a button of its own** (`deleteData()`, `confirm=delete`), with a confirmation. It turns health off too, and works when it's off.
   A server from before 2026-12-26 refuses a plain off with `confirmation_needed`: the screen says to try again, and nothing is lost. `needs_permission` offers a new Garmin login, as the historical data does.
+- **`health_history: "needs_permission"`** beside `on` (`GarminHealthStatus.historyMissing`): health is allowed at Garmin, historical data isn't, so
+  only new days arrive. The screen then doesn't announce the last month and offers the login (`HealthSwitchStore.loginReason`). A server
+  from before 2026-12-28 doesn't send it, and says `on` to users whose permissions it doesn't know.
 - After off and on, assistants connected before have no health until they're connected again: said when turning on.
 - **7 and 28-day averages are computed here** (`GarminHealthAverage`), not sent: a correction of one day changes the
   averages of 28. The definition and `ConnectStatsTests/health_cases/averages.json` are the server's

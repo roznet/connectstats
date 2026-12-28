@@ -53,14 +53,14 @@ struct HealthSwitchScreen: View {
                     Label(L10n.string(message.key), systemImage: message.icon)
                 }
             } footer: {
-                if store.state == .on && store.firstDay == nil {
+                if store.waitsForHistory {
                     Text(L10n.string("ui.healthswitch.waiting"))
                 } else if store.state == .off {
                     Text(L10n.string("ui.healthswitch.off.footer"))
                 }
             }
-            if store.offersLogin {
-                login
+            if let reason = store.loginReason {
+                login(reason)
             }
             if store.showsReconnect {
                 Section {
@@ -92,9 +92,9 @@ struct HealthSwitchScreen: View {
         }
     }
 
-    private var login: some View {
+    private func login(_ reason: String) -> some View {
         Section {
-            paragraph(store.needsNewLogin ? "ui.healthswitch.login.old" : "ui.healthswitch.login.permission")
+            paragraph(reason)
             if store.assistantsMayBeConnected {
                 paragraph("ui.claude.logout.also")
             }

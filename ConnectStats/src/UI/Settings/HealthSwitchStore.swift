@@ -47,6 +47,8 @@ final class HealthSwitchStore {
     }
 
     private(set) var state: GarminHealthState?
+    /// On, but the last month won't come: historical data isn't allowed at Garmin
+    private(set) var historyMissing = false
     private(set) var busy = false
     private(set) var message: Message?
     /// The switch was refused to this login, an old one
@@ -69,11 +71,21 @@ final class HealthSwitchStore {
 
     var isOn: Bool { state != nil && state != .off }
 
-    /// Garmin sends nothing, or the switch can't be turned, until the user logs in again
-    var offersLogin: Bool { needsNewLogin || state == .needsPermission }
+    /// Why the user is offered a new Garmin login: the text that says it, `nil` when there's no need.
+    /// The first two are needed for any data, the last one only for the last month.
+    var loginReason: String? {
+        if needsNewLogin { return "ui.healthswitch.login.old" }
+        if state == .needsPermission { return "ui.healthswitch.login.permission" }
+        return historyMissing ? "ui.healthswitch.login.history" : nil
+    }
+
+    /// Turned on, nothing here yet, and the last month was asked for
+    var waitsForHistory: Bool { state == .on && firstDay == nil && !historyMissing }
 
     func reload() {
-        state = health.state
+        let status = health.status
+        state = status?.state
+        historyMissing = status?.historyMissing ?? false
         // Newest first
         firstDay = health.days.last(where: { $0.hasData })?.date
         assistantsMayBeConnected = mayHaveAssistants()

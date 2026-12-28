@@ -417,18 +417,19 @@ class GCTestGarminHealth: XCTestCase {
         serve([(403, ["error": "login_needed"])])
         await store.turn(on: true)
         XCTAssertFalse(store.isOn)
-        XCTAssertTrue(store.offersLogin)
+        XCTAssertEqual(store.loginReason, "ui.healthswitch.login.old")
         XCTAssertNil(store.message)
 
         serve([(500, [:])])
         await store.turn(on: true)
         XCTAssertEqual(store.message, .unavailable)
-        XCTAssertFalse(store.offersLogin)
+        XCTAssertNil(store.loginReason)
 
         serve([(200, ["health": "needs_permission"])])
         await store.turn(on: true)
         XCTAssertTrue(store.isOn)
-        XCTAssertTrue(store.offersLogin)
+        XCTAssertEqual(store.loginReason, "ui.healthswitch.login.permission")
+        XCTAssertFalse(store.waitsForHistory)
         XCTAssertTrue(store.showsReconnect, "assistants connected before don't get health")
         XCTAssertNil(store.message)
         // The sync that follows
@@ -452,6 +453,49 @@ class GCTestGarminHealth: XCTestCase {
         await store.turn(on: true)
         XCTAssertEqual(store.message, .notAllowed)
         XCTAssertNil(store.state, "not offered any more")
+    }
+
+    /// Health allowed at Garmin, but not historical data: the last month must not be promised.
+    func testSwitchScreenWithoutHistory() async {
+        let health = makeHealth(Phone(loggedIn))
+        serve([])
+        health.record(status: "off", history: "needs_permission", tokenId: 11)
+        _ = await settledDays(health)
+        let store = HealthSwitchStore(health: health, mayHaveAssistants: { false })
+        XCTAssertNil(store.loginReason, "nothing is missing while it is off")
+
+        serve([(200, ["health": "on", "health_history": "needs_permission"])])
+        await store.turn(on: true)
+        XCTAssertEqual(store.state, .on)
+        XCTAssertEqual(store.loginReason, "ui.healthswitch.login.history")
+        XCTAssertFalse(store.waitsForHistory)
+        _ = await settledDays(health)
+
+        health.record(status: nil, tokenId: 11)
+        store.reload()
+        XCTAssertTrue(store.historyMissing, "nothing known in this answer: kept")
+
+        // Allowed at a new login, or an older server: no such field
+        health.record(status: "on", tokenId: 11)
+        store.reload()
+        XCTAssertNil(store.loginReason)
+        XCTAssertTrue(store.waitsForHistory)
+        _ = await settledDays(health)
+    }
+
+    func testFieldsOfAnAnswer() {
+        XCTAssertNil(GarminHealthStatus(health: nil, history: "needs_permission"))
+        XCTAssertNil(GarminHealthStatus(health: "later", history: nil))
+        XCTAssertEqual(GarminHealthStatus(health: "on", history: "later"), GarminHealthStatus(.on))
+        XCTAssertFalse(GarminHealthStatus(.needsPermission, historyMissing: true).historyMissing, "said by the state already")
+        for status in [GarminHealthStatus(.on), GarminHealthStatus(.on, historyMissing: true), GarminHealthStatus(.off), GarminHealthStatus(.needsPermission)] {
+            XCTAssertEqual(GarminHealthStatus(stored: status.stored.split(separator: " ")), status)
+        }
+        XCTAssertNil(GarminHealthStatus(stored: []))
+        let answer = #"{"activityList": [], "health": "on", "health_history": "needs_permission"}"#
+        let parser = GCConnectStatsSearchJsonParser(data: Data(answer.utf8))
+        XCTAssertEqual(parser.healthStatus, "on")
+        XCTAssertEqual(parser.healthHistoryStatus, "needs_permission")
     }
 
     func testSwitchTexts() {
