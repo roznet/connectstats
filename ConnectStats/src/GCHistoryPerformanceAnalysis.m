@@ -34,6 +34,8 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
 @property (nonatomic,retain) NSArray * series;
 @property (nonatomic,retain) NSString * seriesDescription;
 @property (nonatomic,retain) NSArray<NSDate*> * datesWithoutLoad;
+/// Start of every activity read, with or without the fields.
+@property (nonatomic,retain) NSSet<NSNumber*> * activityDates;
 @end
 
 @implementation GCHistoryPerformanceAnalysis
@@ -69,6 +71,7 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
     [_series release];
     [_seriesDescription release];
     [_datesWithoutLoad release];
+    [_activityDates release];
 
     [_shortTermPeriod release];
     [_longTermPeriod release];
@@ -140,6 +143,14 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
     }
 
     self.series = [NSArray arrayWithArray:seriesArray];
+
+    NSMutableSet<NSNumber*> * dates = [NSMutableSet set];
+    for (GCActivity * act in self.useFilter ? [self.organizer filteredActivities] : [self.organizer activities]) {
+        if (![act ignoreForStats:ignoreMode] && (filter == nil || filter(act))) {
+            [dates addObject:@(act.date.timeIntervalSinceReferenceDate)];
+        }
+    }
+    self.activityDates = dates;
 }
 
 +(GCStatsDataSerie*)dailySumsOf:(GCStatsDataSerie*)serie calendar:(NSCalendar*)calendar{
@@ -218,7 +229,6 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
 }
 -(GCStatsDataSerieWithUnit*)loadPerActivity{
     [self loadFromOrganizer];
-    self.datesWithoutLoad = @[];
 
     GCStatsDataSerieWithUnit * serie = nil;
     NSString * scaleDesc = [self.scalingField displayName];
@@ -234,25 +244,19 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
         [s2 sortByX];
         self.seriesDescription = [NSString stringWithFormat:@"%@ x %@", sumdesc, scaleDesc];
         serie = [GCStatsDataSerieWithUnit dataSerieWithUnit:[GCUnit unitForKey:@"dimensionless"] andSerie:[s1 operate:gcStatsOperandMultiply with:s2]];
-
-        // The product keeps only the activities that have both.
-        NSMutableSet<NSNumber*> * dates = [NSMutableSet set];
-        for (GCStatsDataSerie * one in @[ s1, s2 ]) {
-            for (GCStatsDataPoint * point in one) {
-                [dates addObject:@(point.x_data)];
-            }
-        }
-        for (GCStatsDataPoint * point in serie.serie) {
-            [dates removeObject:@(point.x_data)];
-        }
-        NSMutableArray<NSDate*> * without = [NSMutableArray arrayWithCapacity:dates.count];
-        for (NSNumber * x in dates) {
-            [without addObject:[NSDate dateWithTimeIntervalSinceReferenceDate:x.doubleValue]];
-        }
-        self.datesWithoutLoad = without;
     }else if( self.series.count != 0){
         RZLog(RZLogError, @"Invalid number of series %lu", (unsigned long)self.series.count);
     }
+
+    NSMutableSet<NSNumber*> * dates = [NSMutableSet setWithSet:self.activityDates];
+    for (GCStatsDataPoint * point in serie.serie) {
+        [dates removeObject:@(point.x_data)];
+    }
+    NSMutableArray<NSDate*> * without = [NSMutableArray arrayWithCapacity:dates.count];
+    for (NSNumber * x in dates) {
+        [without addObject:[NSDate dateWithTimeIntervalSinceReferenceDate:x.doubleValue]];
+    }
+    self.datesWithoutLoad = without;
     return serie;
 }
 

@@ -63,8 +63,8 @@
 /// Sets `seriesDescription`. nil without any.
 -(GCStatsDataSerieWithUnit*)loadPerActivity;
 
-/// After `loadPerActivity`: the activities that had only one of the two fields, so count as
-/// a load of 0.
+/// After `loadPerActivity`: the activities without a load, for want of one of its fields.
+/// They count as a load of 0.
 @property (nonatomic,readonly,retain) NSArray<NSDate*> * datesWithoutLoad;
 
 /// Sum of the values of each calendar day of `calendar`, every day from the first to the

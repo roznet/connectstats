@@ -143,23 +143,24 @@ final class GCTestPerformanceLoad: XCTestCase {
     /// had any uses distance alone.
     func testActivitiesWithoutHeartRateOrDistance() throws {
         let now = at(6, 4, 20)
-        let some = organizer([activity("4", at(6, 4), km: nil, hr: 120), activity("3", at(6, 3), km: 10, hr: nil),
+        let some = organizer([activity("4", at(6, 4), km: nil, hr: 120), activity("5", at(6, 4, 15), km: nil, hr: nil),
+                              activity("3", at(6, 3), km: 10, hr: nil),
                               activity("b", at(6, 2), km: 50, hr: 100, type: .cycling()),
                               activity("1", at(6, 1), km: 10, hr: 140)])
         let mixed = try read(some, now: now)
         XCTAssertEqual(mixed.input.fatigue.y[0], 1_400.0 / 7, accuracy: 1e-6)
         XCTAssertEqual(mixed.input.fatigue.y[3], 1_400.0 / 7 * pow(6.0 / 7, 3), accuracy: 1e-6, "nothing added, no cycling")
-        XCTAssertEqual(mixed.input.withoutLoad, 2)
+        XCTAssertEqual(mixed.input.withoutLoad, 3, "no distance, no heart rate, neither")
         XCTAssertEqual(mixed.description, "Performance Distance x Avg HR")
         let screen = StatsAnalysisScreenBuilder(system: .metric, locale: en, calendar: london)
             .performance(StatsPerformanceScreenInput(performance: mixed.input, description: mixed.description))
         XCTAssertEqual(screen.notes, ["Fitness is still building up: 4 of 42 days of history.",
-                                      "Activities missing a value for the load, counted as rest: 2."])
+                                      "Activities missing a value for the load, counted as rest: 3."])
 
-        let never = organizer([activity("2", at(6, 2), km: 5, hr: nil), activity("1", at(6, 1), km: 7, hr: nil)])
+        let never = organizer([activity("3", at(6, 3), km: nil, hr: nil), activity("2", at(6, 2), km: 5, hr: nil), activity("1", at(6, 1), km: 7, hr: nil)])
         let distance = try read(never, now: now)
         XCTAssertEqual(distance.input.fatigue.y[0], 1, accuracy: 1e-9)
-        XCTAssertEqual(distance.input.withoutLoad, 0)
+        XCTAssertEqual(distance.input.withoutLoad, 1, "no distance, with distance alone")
         XCTAssertEqual(distance.description, "Performance Distance")
     }
 
