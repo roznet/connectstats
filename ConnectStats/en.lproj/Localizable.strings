@@ -937,6 +937,10 @@
 "ui.healthstats.restinghr" = "Resting heart rate";
 "ui.healthstats.restinghr.caption" = "7-day average, days: %d. Dots are days";
 "ui.healthstats.none7" = "Fewer than 3 values in the last 7 days";
+"ui.healthstats.usual.below" = "Below your usual range (%@)";
+"ui.healthstats.usual.within" = "Within your usual range (%@)";
+"ui.healthstats.usual.above" = "Above your usual range (%@)";
+"ui.healthstats.usual.provisional" = "Provisional, from %d values";
 "ui.healthstats.weight.caption" = "Latest, from Apple Health, %@";
 "ui.healthstats.empty" = "Nothing in this period";
 "ui.healthswitch.title" = "Garmin health";

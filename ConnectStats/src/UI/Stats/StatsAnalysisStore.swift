@@ -33,6 +33,8 @@ final class StatsAnalysisStore {
     @ObservationIgnored let controls: StatsControls
     @ObservationIgnored let config: GCStatsMultiFieldConfig
     @ObservationIgnored private let organizer: GCActivitiesOrganizer
+    /// For HRV and resting HR under the Performance graph
+    @ObservationIgnored private let healthDays: () -> [GarminHealthDay]
     @ObservationIgnored private(set) var generation = 0
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
@@ -41,11 +43,13 @@ final class StatsAnalysisStore {
     /// Opens on what the card showed: its field (cumulative, best rolling and derived
     /// history share the card's best rolling field, as legacy).
     init(kind: StatsAnalysisKind, controls: StatsControls, config: GCStatsMultiFieldConfig,
-         organizer: GCActivitiesOrganizer, cumulativeMetric: StatsMetric = .distance, bestRollingKey: String? = nil) {
+         organizer: GCActivitiesOrganizer, cumulativeMetric: StatsMetric = .distance, bestRollingKey: String? = nil,
+         healthDays: @escaping () -> [GarminHealthDay] = { [] }) {
         self.kind = kind
         self.controls = controls
         self.config = config
         self.organizer = organizer
+        self.healthDays = healthDays
         var cumulative = StatsCumulativeScreenConfig()
         cumulative.metric = cumulativeMetric
         self.cumulative = cumulative
@@ -77,6 +81,12 @@ final class StatsAnalysisStore {
                         if self.rebuildStage != .download && self.rebuildStage != .calculate {
                             self.rebuildModel()
                         }
+                    case .healthChanged where self.kind == .performance:
+                        if self.healthDays().isEmpty {
+                            // Turned off, or another user: gone at once, not after the build
+                            self.model?.health = nil
+                        }
+                        self.rebuildModel()
                     default:
                         break
                     }
@@ -140,7 +150,8 @@ final class StatsAnalysisStore {
         let request = StatsAnalysisScreensSource.Request(kind: kind, controls: controls, config: config,
                                                          organizer: organizer, now: Date(), calendar: calendar,
                                                          cumulative: cumulative, performance: performance,
-                                                         bestRolling: bestRolling, derivedHistory: derivedHistory)
+                                                         bestRolling: bestRolling, derivedHistory: derivedHistory,
+                                                         healthDays: kind == .performance ? healthDays() : [])
         let locale = Locale.autoupdatingCurrent
         let system = GCUnit.getGlobalSystem()
         isBuilding = true
@@ -157,7 +168,14 @@ final class StatsAnalysisStore {
         let builder = StatsAnalysisScreenBuilder(system: system, locale: locale, calendar: request.calendar)
         switch StatsAnalysisScreensSource.input(request) {
         case .cumulative(let input): return builder.cumulative(input, config: request.cumulative, now: request.now)
-        case .performance(let input): return builder.performance(input)
+        case .performance(let input):
+            var model = builder.performance(input)
+            // The dates of the graph above. No graph, no health
+            if model.spec != nil, let start = input.performance?.fitness.x.first {
+                model.health = HealthStatsBuilder(locale: locale, calendar: request.calendar, now: request.now)
+                    .trends(days: request.healthDays, from: Date(timeIntervalSince1970: start))
+            }
+            return model
         case .bestRolling(let input): return builder.bestRolling(input, config: request.bestRolling)
         case .derivedHistory(let input): return builder.derivedHistory(input)
         }

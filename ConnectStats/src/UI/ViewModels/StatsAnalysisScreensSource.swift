@@ -26,6 +26,8 @@ enum StatsAnalysisScreensSource {
         var performance = StatsPerformanceScreenConfig()
         var bestRolling = StatsBestRollingScreenConfig()
         var derivedHistory = StatsDerivedHistoryScreenConfig()
+        /// Garmin's days, for the Performance screen. Empty when health is off or not offered.
+        var healthDays: [GarminHealthDay] = []
     }
 
     static func input(_ request: Request) -> StatsAnalysisScreenInput {

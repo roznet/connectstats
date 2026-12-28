@@ -776,6 +776,97 @@ class GCTestGarminHealth: XCTestCase {
         XCTAssertEqual(three.headline, "50 ms")
     }
 
+    // MARK: - Usual range (issue #209)
+
+    func usual(_ days: [GarminHealthDay], count: Int = 28) -> GarminHealthUsual {
+        GarminHealthUsual(\.restingHR, of: days, count: count, endingWith: "2026-12-18", scale: .linear)
+    }
+
+    /// Worked out by hand: 30 values each side of the middle, so a deviation of the distance x sqrt(60/59).
+    func testUsualRange() throws {
+        let days = history(67) { back, day in
+            day.restingHR = back < 7 ? 53 : back % 2 == 0 ? 48 : 52
+            day.hrv = back < 7 ? (back == 0 ? 80 : 40) : back % 2 == 0 ? 40 : 62.5
+        }
+        let hr = usual(days)
+        let range = try XCTUnwrap(hr.range(at: 27))
+        XCTAssertEqual(range.low, 48.99156, accuracy: 1e-5, "50 - 0.5 x 2 x sqrt(60/59)")
+        XCTAssertEqual(range.high, 51.00844, accuracy: 1e-5)
+        XCTAssertEqual(range.count, 60, "the last 7 days aren't in it")
+        XCTAssertFalse(range.isProvisional)
+        XCTAssertEqual(hr.average(at: 27), .init(value: 53, count: 7))
+
+        let hrv = GarminHealthUsual(\.hrv, of: days, count: 28, endingWith: "2026-12-18", scale: .logarithmic)
+        let nights = try XCTUnwrap(hrv.range(at: 27))
+        XCTAssertEqual(nights.low, 44.6793, accuracy: 1e-3, "50 is the middle of 40 and 62.5 on the logarithm")
+        XCTAssertEqual(nights.high, 55.9543, accuracy: 1e-3)
+        XCTAssertEqual(try XCTUnwrap(hrv.average(at: 27)).value, 44.1631, accuracy: 1e-3, "40 x 2^(1/7), the plain average is 45.7")
+
+        let trends = stats(days).trends
+        XCTAssertEqual(trends.first?.usual, "Below your usual range (45–56 ms)")
+        XCTAssertEqual(trends.last?.usual, "Above your usual range (49–51 bpm)")
+    }
+
+    func testUsualRangeNeedsEnoughValues() throws {
+        XCTAssertNil(usual(history(27)).range(at: 27), "20 values before the last week")
+        XCTAssertNil(stats(history(27)).trends.first?.usual)
+        XCTAssertTrue(stats(history(27)).trends.allSatisfy { $0.band.isEmpty })
+        let least = try XCTUnwrap(usual(history(28)).range(at: 27))
+        XCTAssertEqual(least.count, 21)
+        XCTAssertTrue(least.isProvisional)
+        XCTAssertEqual(stats(history(28)).trends.last?.usual, "Within your usual range (48–49 bpm). Provisional, from 21 values")
+        XCTAssertEqual(usual(history(66)).range(at: 27)?.isProvisional, true, "59 days")
+        XCTAssertEqual(usual(history(67)).range(at: 27)?.isProvisional, false, "60 days")
+
+        // Nights without the watch aren't zeros, and don't make a long history provisional
+        let gaps = try XCTUnwrap(usual(history(90) { back, day in
+            if back % 3 == 0 { day.restingHR = nil }
+        }).range(at: 27))
+        XCTAssertEqual(gaps.count, 40)
+        XCTAssertFalse(gaps.isProvisional)
+        XCTAssertEqual((gaps.low + gaps.high) / 2, 48, accuracy: 1e-9)
+    }
+
+    func testFlatSeriesHasARange() throws {
+        let range = try XCTUnwrap(usual(history(80)).range(at: 27))
+        XCTAssertEqual(range.low, 47.5)
+        XCTAssertEqual(range.high, 48.5)
+        XCTAssertEqual(GarminHealthUsual.position(of: 48, in: range), .within)
+        XCTAssertEqual(GarminHealthUsual.position(of: 50, in: range), .above)
+        XCTAssertEqual(GarminHealthUsual.position(of: 47, in: range), .below)
+        XCTAssertEqual(stats(history(80)).trends.first?.usual, "Within your usual range (50–51 ms)")
+    }
+
+    /// Each date is read against the 60 days before it, whatever came later and whatever is shown.
+    func testUsualRangeMoves() throws {
+        let days = history(300) { back, day in day.restingHR = back < 100 ? 60 : 48 }
+        let long = usual(days, count: 250)
+        XCTAssertEqual(try XCTUnwrap(long.range(at: 249)).high, 60.5)
+        XCTAssertEqual(try XCTUnwrap(long.range(at: 100)).high, 48.5)
+        for back in [0, 20, 90] {
+            XCTAssertEqual(long.range(at: 249 - back), usual(days, count: 100).range(at: 99 - back), "same with fewer days shown")
+        }
+    }
+
+    // MARK: - With the Performance graph
+
+    func testTrendsOverTheDatesOfAnotherGraph() throws {
+        let builder = HealthStatsBuilder(locale: Locale(identifier: "en_GB"), calendar: calendar, now: moment("2026-12-18T20:00:00Z"))
+        let start = moment("2026-06-18T00:00:00Z")
+        let model = try XCTUnwrap(builder.trends(days: history(40), from: start))
+        XCTAssertEqual(model.axis.days, 184, "18 June to 18 December, not only the days with health")
+        XCTAssertNil(model.sleep)
+        XCTAssertEqual(model.trends.map(\.kind), [.hrv, .restingHR])
+        XCTAssertEqual(model.trends.first?.dots.map(\.id), Array(144..<184))
+        XCTAssertEqual(model.trends.first?.band.map(\.id), Array(171..<184))
+        XCTAssertNil(builder.trends(days: [], from: start), "off, or not offered")
+        XCTAssertNil(builder.trends(days: history(3), from: moment("2026-12-18T00:00:00Z")), "a graph of one day")
+        let withoutHRV = history(40) { _, day in day.hrv = nil }
+        XCTAssertEqual(builder.trends(days: withoutHRV, from: start)?.trends.map(\.kind), [.restingHR])
+        let old = history(40).filter { $0.date < "2026-12-01" }
+        XCTAssertNil(builder.trends(days: old, from: moment("2026-12-02T00:00:00Z")), "nothing in these dates")
+    }
+
     // MARK: - Calendar
 
     func testHealthIsOnlyOfferedWithData() {

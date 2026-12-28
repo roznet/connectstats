@@ -15,7 +15,7 @@ Key exports: `GCActivity`, `GCField`, `GCTrackPoint`, `GCLap`, `GCActivitySummar
 
 ### service-integrations
 Garmin, Strava, HealthKit, and ConnectStats Server sync. Auth flows, request handling, multi-service duplicate merging, and error recovery. Connect Claude, *AI Assistants* in the app (pairing, connections) and what a logout tells the server. Garmin health: how sleep and HRV are synced and kept apart.
-Key exports: `GCWebConnect`, `GCGarminReqBase`, `GCConnectStatsRequest`, `ClaudeAccessClient`, `GCClaudeLogout`, `ConnectClaudeStore`, `GarminHealth`, `GarminHealthDay`, `GarminHealthAverage`
+Key exports: `GCWebConnect`, `GCGarminReqBase`, `GCConnectStatsRequest`, `ClaudeAccessClient`, `GCClaudeLogout`, `ConnectClaudeStore`, `GarminHealth`, `GarminHealthDay`, `GarminHealthAverage`, `GarminHealthUsual`
 → Full doc: service-integrations.md
 
 ### database-schema

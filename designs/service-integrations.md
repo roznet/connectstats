@@ -359,7 +359,8 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
 - After off and on, assistants connected before have no health until they're connected again: said when turning on.
 - **7 and 28-day averages are computed here** (`GarminHealthAverage`), not sent: a correction of one day changes the
   averages of 28. The definition and `ConnectStatsTests/health_cases/averages.json` are the server's
-  (`setup/health_cases/`), which computes them for Claude: change both or neither.
+  (`setup/health_cases/`), which computes them for Claude: change both or neither. The 7-day line and the usual range
+  of the stats are `GarminHealthUsual`, app only (`ui-modern-foundation.md`, "Usual range").
 - `GCHealthSleepBlock` and `GCHealthSleepMeasure` are dead code from an earlier attempt, not used here.
 
 ### Request Classes

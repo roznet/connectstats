@@ -37,17 +37,12 @@ struct HealthStatsView: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             if let model = store.model {
                 if let sleep = model.sleep {
-                    card(L10n.string("ui.healthstats.sleep"), sleep.caption, sleep.headline) {
+                    HealthStatsCard(title: L10n.string("ui.healthstats.sleep"), caption: sleep.caption, headline: sleep.headline) {
                         SleepBars(sleep: sleep, axis: model.axis)
                     }
                     .accessibilityIdentifier("healthStatsSleep")
                 }
-                ForEach(model.trends) { trend in
-                    card(trend.title, trend.caption, trend.headline) {
-                        TrendChart(trend: trend, axis: model.axis)
-                    }
-                    .accessibilityIdentifier("healthStats-\(trend.kind.rawValue)")
-                }
+                HealthTrendCards(model: model)
                 if model.isEmpty {
                     DetailCard {
                         Text(L10n.string("ui.healthstats.empty"))
@@ -57,20 +52,47 @@ struct HealthStatsView: View {
                 }
             }
             if let weight = store.weight {
-                card(L10n.string("ui.detail.health.weight"),
-                     String(format: L10n.string("ui.healthstats.weight.caption"), weight.date), weight.value) { EmptyView() }
+                HealthStatsCard(title: L10n.string("ui.detail.health.weight"),
+                                caption: String(format: L10n.string("ui.healthstats.weight.caption"), weight.date),
+                                headline: weight.value) { EmptyView() }
                     .accessibilityIdentifier("healthStatsWeight")
             }
         }
     }
+}
 
-    private func card<Content: View>(_ title: String, _ caption: String, _ headline: String?,
-                                     @ViewBuilder content: () -> Content) -> some View {
+/// HRV and resting HR with their usual range, a card each. Knows nothing of the screen it is on: Health
+/// in Stats and the Performance screen both use it.
+struct HealthTrendCards: View {
+    let model: HealthStatsModel
+
+    var body: some View {
+        ForEach(model.trends) { trend in
+            HealthStatsCard(title: trend.title, caption: trend.caption, headline: trend.headline, note: trend.usual) {
+                TrendChart(trend: trend, axis: model.axis)
+            }
+            .accessibilityIdentifier("healthStats-\(trend.kind.rawValue)")
+        }
+    }
+}
+
+private struct HealthStatsCard<Content: View>: View {
+    let title: String
+    let caption: String
+    let headline: String?
+    var note: String?
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
         DetailCard {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text(title).font(Theme.Font.cardTitle).foregroundStyle(Theme.Color.textPrimary)
                     Text(caption).font(Theme.Font.cardSubtitle).foregroundStyle(Theme.Color.textSecondary)
+                    if let note {
+                        Text(note).font(Theme.Font.cardSubtitle).foregroundStyle(Theme.Color.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer()
                 if let headline {
@@ -123,6 +145,11 @@ private struct TrendChart: View {
 
     var body: some View {
         Chart {
+            ForEach(trend.band) { point in
+                AreaMark(x: .value("day", Double(point.id)), yStart: .value("low", point.low), yEnd: .value("high", point.high),
+                         series: .value("piece", "band \(point.piece)"))
+                    .foregroundStyle(color.opacity(0.18))
+            }
             ForEach(trend.dots) { dot in
                 PointMark(x: .value("day", Double(dot.id)), y: .value(trend.title, dot.value))
                     .foregroundStyle(color.opacity(0.55))
@@ -130,7 +157,7 @@ private struct TrendChart: View {
             }
             ForEach(trend.line) { point in
                 LineMark(x: .value("day", Double(point.id)), y: .value(trend.title, point.value),
-                         series: .value("piece", point.piece))
+                         series: .value("piece", "line \(point.piece)"))
                     .foregroundStyle(color)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineJoin: .round))
             }

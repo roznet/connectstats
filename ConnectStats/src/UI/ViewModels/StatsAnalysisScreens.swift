@@ -197,6 +197,8 @@ struct StatsAnalysisScreenModel {
     var minimumSpan: Double = 30
     /// Under the chart (performance): what to know to read the lines.
     var notes: [String] = []
+    /// HRV and resting HR over the dates of the chart (performance), when there are any.
+    var health: HealthStatsModel?
 
     // Best rolling and derived history
     var fields: [StatsAnalysisFieldChoice] = []
