@@ -33,6 +33,7 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
 @property (nonatomic,retain) GCActivitiesOrganizer * organizer;
 @property (nonatomic,retain) NSArray * series;
 @property (nonatomic,retain) NSString * seriesDescription;
+@property (nonatomic,retain) NSArray<NSDate*> * datesWithoutLoad;
 @end
 
 @implementation GCHistoryPerformanceAnalysis
@@ -67,6 +68,7 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
     [_scalingField release];
     [_series release];
     [_seriesDescription release];
+    [_datesWithoutLoad release];
 
     [_shortTermPeriod release];
     [_longTermPeriod release];
@@ -214,8 +216,9 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
 -(BOOL)isEmpty{
     return self.series.count == 0 || (self.series.count > 0 && [self.series[0] count] ==0 );
 }
--(void)calculate{
+-(GCStatsDataSerieWithUnit*)loadPerActivity{
     [self loadFromOrganizer];
+    self.datesWithoutLoad = @[];
 
     GCStatsDataSerieWithUnit * serie = nil;
     NSString * scaleDesc = [self.scalingField displayName];
@@ -231,9 +234,30 @@ static const NSTimeInterval kOneDayTimeInterval = 24.*60.*60.;
         [s2 sortByX];
         self.seriesDescription = [NSString stringWithFormat:@"%@ x %@", sumdesc, scaleDesc];
         serie = [GCStatsDataSerieWithUnit dataSerieWithUnit:[GCUnit unitForKey:@"dimensionless"] andSerie:[s1 operate:gcStatsOperandMultiply with:s2]];
+
+        // The product keeps only the activities that have both.
+        NSMutableSet<NSNumber*> * dates = [NSMutableSet set];
+        for (GCStatsDataSerie * one in @[ s1, s2 ]) {
+            for (GCStatsDataPoint * point in one) {
+                [dates addObject:@(point.x_data)];
+            }
+        }
+        for (GCStatsDataPoint * point in serie.serie) {
+            [dates removeObject:@(point.x_data)];
+        }
+        NSMutableArray<NSDate*> * without = [NSMutableArray arrayWithCapacity:dates.count];
+        for (NSNumber * x in dates) {
+            [without addObject:[NSDate dateWithTimeIntervalSinceReferenceDate:x.doubleValue]];
+        }
+        self.datesWithoutLoad = without;
     }else if( self.series.count != 0){
         RZLog(RZLogError, @"Invalid number of series %lu", (unsigned long)self.series.count);
     }
+    return serie;
+}
+
+-(void)calculate{
+    GCStatsDataSerieWithUnit * serie = [self loadPerActivity];
     if (serie) {
         // Daily load by calendar day of the stats calendar. Was bucketed from the first
         // activity's time of day, so the days moved with the lookback.

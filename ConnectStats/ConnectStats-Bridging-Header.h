@@ -70,6 +70,7 @@
 #import "GCActivity+CalculatedLaps.h"
 #import "GCActivity+CSSearch.h"
 #import "GCModernDetailBridge.h"
+#import "GCHistoryPerformanceAnalysis.h"
 #import "GCModernStatsBridge.h"
 #import "GCModernStatsAnalysesBridge.h"
 #import "GCModernOneFieldBridge.h"

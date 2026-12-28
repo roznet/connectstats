@@ -77,20 +77,21 @@ struct StatsDerivedHistoryScreenConfig: Equatable, Sendable {
     static let lookbacks: [StatsLagPeriod] = [.month, .threeMonths, .sixMonths, .year]
 }
 
-/// Performance screen: `GCHistoryPerformanceAnalysis` with its options.
+/// Performance screen: the options of `PerformanceSource`.
 struct StatsPerformanceScreenConfig: Equatable, Sendable {
     var summable: StatsMetric = .distance
     /// Multiplies the summable field per activity; nil for none.
     var scaling: StatsMetric? = .heartRate
-    /// Before the last activity; `.none` for all the history.
-    var lookback: StatsLagPeriod = .sixMonths
-    var longTerm: StatsLagPeriod = .month
-    var shortTerm: StatsLagPeriod = .week
+    /// Before today; `.none` for all the history.
+    var lookback = PerformanceSource.lookback
+    /// Days of the exponential averages, Fitness and Fatigue.
+    var longTerm = PerformanceSource.longTerm
+    var shortTerm = PerformanceSource.shortTerm
 
     static let summables: [StatsMetric] = [.distance, .duration]
     static let scalings: [StatsMetric] = [.heartRate, .power]
     static let lookbacks: [StatsLagPeriod] = [.threeMonths, .sixMonths, .year, .none]
-    static let terms: [StatsLagPeriod] = [.day, .week, .twoWeeks, .month, .threeMonths]
+    static let terms = StatsAverageDays.allCases
 }
 
 /// Cumulative screen: field, calendar unit and how many periods are overlaid.
@@ -194,6 +195,8 @@ struct StatsAnalysisScreenModel {
     /// For `ChartView`: x distance of the ruler, and the narrowest zoom, in x units.
     var rulerTolerance: Double = 15
     var minimumSpan: Double = 30
+    /// Under the chart (performance): what to know to read the lines.
+    var notes: [String] = []
 
     // Best rolling and derived history
     var fields: [StatsAnalysisFieldChoice] = []
@@ -253,10 +256,14 @@ struct StatsAnalysisScreenBuilder {
             return StatsAnalysisScreenModel(kind: .performance, title: title, subtitle: input.description, spec: nil,
                                             legend: [], empty: s("Not enough points"))
         }
+        var notes = [cards.buildingUpNote(performance)].compactMap { $0 }
+        if performance.withoutLoad > 0 {
+            notes.append(String(format: s("ui.stats.performance.withoutLoad"), locale: locale, performance.withoutLoad))
+        }
         // Daily points.
         return StatsAnalysisScreenModel(kind: .performance, title: title, subtitle: input.description, spec: built.spec,
                                         legend: built.legend, empty: s("Not enough points"),
-                                        rulerTolerance: Self.day, minimumSpan: 14 * Self.day)
+                                        rulerTolerance: Self.day, minimumSpan: 14 * Self.day, notes: notes)
     }
 
     // MARK: Best rolling

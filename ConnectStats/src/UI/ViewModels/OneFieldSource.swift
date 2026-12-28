@@ -28,6 +28,9 @@ enum OneFieldSource {
         var cutOff: Date?
         /// Buckets of the histogram (legacy: 24 on a screen wider than 320 points, else 16).
         var histogramBuckets: UInt = 24
+        /// The performance lines run to today, in calendar days.
+        var now: Date
+        var calendar: Calendar
     }
 
     static func input(_ request: Request) -> OneFieldInput {
@@ -111,16 +114,8 @@ enum OneFieldSource {
     }
 
     static func performance(_ request: Request) -> StatsPerformanceInput? {
-        let analysis = GCModernOneFieldBridge.performance(field: request.field, organizer: request.organizer)
-        guard analysis.lines.count == 2 else { return nil }
-        func convert(_ legacy: GCModernStatsLine) -> StatsAnalysisLine {
-            var rv = StatsAnalysesSource.line(legacy.serie, from: legacy.unit, to: legacy.unit,
-                                              xOffset: StatsAnalysesSource.referenceOffset)
-            rv.label = legacy.label
-            rv.secondary = legacy.secondary
-            return rv
-        }
-        return StatsPerformanceInput(fitness: convert(analysis.lines[0]), fatigue: convert(analysis.lines[1]))
+        PerformanceSource.read(field: request.field, organizer: request.organizer, now: request.now,
+                               calendar: request.calendar)?.input
     }
 
     // MARK: Periods

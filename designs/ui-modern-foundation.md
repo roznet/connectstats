@@ -64,6 +64,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `ViewModels/StatsDashboard.swift` | Dashboard inputs, `StatsDashboardModel`, `StatsDashboardBuilder` (tiles, bars, trend, records) |
 | `ViewModels/StatsAnalyses.swift` | Analysis card inputs, `StatsAnalysesModel`, `StatsAnalysesBuilder` (cumulative, performance, best rolling, derived history specs and legends) |
 | `ViewModels/StatsAnalysesSource.swift` | Reads the four summary analyses through `GCModernStatsBridge`, in display units |
+| `ViewModels/PerformanceLoad.swift` | Fitness and Fatigue (#209): `PerformanceLoad` (pure: load per calendar day, exponential averages), `PerformanceSource` (reads the loads, for the card, the screen and the one-field chart), `StatsAverageDays` |
 | `ViewModels/StatsLists.swift` | Fields and Calendar view rows and their builders (comparison rules of the legacy cells) |
 | `Stats/StatsStore.swift` | `@MainActor @Observable` store: controls, builds the view on screen on the worker |
 | `Stats/StatsScreen.swift` | SwiftUI stats screen: control bar, options sheet, Dashboard, Fields, Calendar |
@@ -76,7 +77,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `ViewModels/StatsAnalysisScreens.swift` | Options of the four analysis screens, their inputs, `StatsAnalysisScreenModel`, `StatsAnalysisScreenBuilder` (charts through `StatsAnalysesBuilder`, best rolling points) |
 | `ViewModels/StatsAnalysisScreensSource.swift` | Reads the analysis screens through `GCModernStatsAnalysesBridge`, with their options |
 | `Stats/StatsAnalysisStore.swift`, `Stats/StatsAnalysisScreen.swift` | Store and SwiftUI screen of one analysis: chart, legend, options sheet, best rolling points and rebuild |
-| `../GCModernStatsAnalysesBridge.{h,m}` | Obj-C: the analyses with every legacy option (cumulative by unit, `GCHistoryPerformanceAnalysis`, `GCStatsDerivedHistory`), best rolling months and activity of a point, `GCModernBestRollingRebuild` |
+| `../GCModernStatsAnalysesBridge.{h,m}` | Obj-C: the analyses with every legacy option (cumulative by unit, `GCStatsDerivedHistory`), best rolling months and activity of a point, `GCModernBestRollingRebuild` |
 | `Calendar/DayMarkersBuilder.swift` | Dots per day for the month view (max 3, overflow flag), month interval with padding |
 | `Calendar/CalendarStats.swift` | Day / week / month buckets of a day and the stats cards with their comparison cycle |
 | `Calendar/CalendarStore.swift` | `@MainActor @Observable` calendar store: month, day, sport, segment, comparison; builds on the worker |
@@ -626,14 +627,13 @@ tab index 2); on iPad, the detail column (see "iPad").
   generation), and cleared only when the sport or the search changes.
   - Data: `GCModernStatsBridge` runs the legacy code and returns lines
     (`GCModernStatsAnalysis`): `cumulativeForField:` (the card's `rescaleWithinCalendarUnit`
-    and `running:`), `performanceForActivityType:` (`GCHistoryPerformanceAnalysis`, six months
-    to the last activity), `bestRollingForField:year:date:` and `derivedHistoryForField:`.
+    and `running:`), `bestRollingForField:year:date:` and `derivedHistoryForField:`.
     None calls `derivedDataSerie:`: a curve is looked up by key
     (`GCDerivedOrganizer derivedDataSerieForKey:`). The derived history lines come from
     `GCStatsDerivedHistory linesFor:maxPoints:`, which the legacy graph now uses too.
   - Cumulative: years (months under a year of data) laid over the current one, the newest six
     plus the best older one when it ends above them. Field menu: distance, time, elevation.
-  - Performance: legacy scale, 0 to 100 over the short term's range (a relative index).
+  - Performance: Swift, not the legacy averages: "Fitness and Fatigue" below.
   - Best rolling: this month, last month, this year, last year; the field menu lists the
     type's best rolling fields and also drives the derived history card (legacy shares one
     config). Speed is in the field's display unit (pace for running), from 400 m. Power is
@@ -661,10 +661,8 @@ its default options shows exactly its card** (tested against `test_activities_st
   - Cumulative: field (distance, time, elevation), unit (automatic as the card, week,
     month, year), periods shown (3, 6 + the best older one, all). The current one on top.
   - Performance: summable field (distance, time), multiplied by heart rate, power or
-    nothing, lookback (3 m, 6 m, 1 y, all), long and short term. Still the legacy relative
-    scale (0 to 100 over the short term's range); the subtitle is the legacy description
-    ("Performance Distance x Avg HR"). A scaling field with no data falls back to the
-    summable alone, as legacy, and the subtitle says so.
+    nothing, lookback (3 m, 6 m, 1 y, all), days of the long and short term. The subtitle is
+    the legacy description ("Performance Distance x Avg HR"). See "Fitness and Fatigue".
   - Best rolling: field, month (those with a curve, newest first), curves overlaid (month,
     previous month, year, previous year, all time; the card's four by default, at least
     one), log x for power (initial value from `CONFIG_POWER_CURVE_LOG_SCALE`, not written).
@@ -702,6 +700,31 @@ its default options shows exactly its card** (tested against `test_activities_st
   curves keeps the current serie (it used to read past the end of the array);
   `availableDataSeries` reads the config's `derived` (the app's unless set, for tests).
 
+## Fitness and Fatigue (issue #209, part A)
+
+`PerformanceLoad.swift`, for the card, the Performance screen and the one-field chart, which
+must agree. The classic UI and the watch thumbnail keep the simple averages of
+`GCHistoryPerformanceAnalysis calculate` until #197.
+
+- **Average:** each calendar day `value += (load - value) / N`, 42 days for Fitness and 7 for
+  Fatigue, a rest day being 0. No shift of the long term. Chosen over fitted formulas or
+  Garmin's load because none predicted better (see the issue), and the same for everyone.
+- **From the first activity of the sport, never from the lookback**, or a day would change
+  value with the days shown. The lookback only cuts the lines, and counts back **from today**,
+  where the lines end: during a break they go down.
+- **Scale:** 100 is the highest Fatigue of all the history of the sport, for the N chosen
+  (`highestFatigue`), same for every lookback. One extreme week does compress the rest: on
+  the sample database the 99th percentile is at 91 (running) and 75 (cycling).
+- **"Still building up"** (card, screen, one-field) with fewer days of history than N.
+- **Load of an activity:** `GCHistoryPerformanceAnalysis loadPerActivity`, field x scaling
+  field. One without heart rate (or distance) **counts as rest**, as before; the screen says
+  how many (`withoutLoad`). Only when no activity of the sport has the scaling field is the
+  summable one used alone. That test is now over all the history, it was over the days read:
+  a sport whose heart rate stopped a year ago goes down to 0 instead of switching to distance.
+  Two activities with the same start time count once.
+- Nothing is stored: no migration, no cache. 10k activities over ten years: about 15 ms in a
+  debug build on a simulator. Golden values checked against a separate Python computation.
+
 ## One-field screen (issue #123 part 2, step 2)
 
 Replaces `GCStatsOneFieldViewController` (and its popover `GCStatsOneFieldConfigViewController`
@@ -729,7 +752,7 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
   are the sum per period, or the plain mean of the activities' values for a field that
   does not sum (so a pace bar is the mean of paces, while the period row's average is
   total distance over total time); cumulative ignores the lookback; periods aggregate all
-  activities, not the list search; performance is six months to the last activity;
+  activities, not the list search; performance is the card's (six months to today, #209);
   histogram 24 buckets (legacy drops the maximum value from the count).
 - **Presentation changes.** Scatter points are one colour (legacy coloured them by date:
   `ChartView` colours lines, not points); bars of averages are a line broken where a period

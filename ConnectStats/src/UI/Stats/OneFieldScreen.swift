@@ -207,6 +207,9 @@ struct OneFieldScreen: View {
             if !chart.legend.isEmpty {
                 OneFieldLegend(items: chart.legend)
             }
+            if let note = chart.note {
+                StatsNote(text: note)
+            }
         } else {
             Text(store.isBuilding ? L10n.string("Pending...") : empty)
                 .font(Theme.Font.secondary)

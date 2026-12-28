@@ -40,7 +40,6 @@
 #import "GCStatsOneFieldViewController.h"
 #import "GCStatsOneFieldGraphViewController.h"
 #import "GCStatsCalendarAggregationConfig.h"
-#import "GCHistoryPerformanceAnalysis.h"
 #import "GCStatsDerivedHistory.h"
 #import "GCStatsDerivedHistoryConfig.h"
 #import "GCActivitiesOrganizer.h"
@@ -182,17 +181,6 @@
 +(GCModernStatsAnalysis*)cumulativeForField:(GCField*)field config:(GCStatsMultiFieldConfig*)config organizer:(GCActivitiesOrganizer*)organizer{
     // 0: the summary card's unit (year, month under a year of data).
     return [GCModernStatsAnalysesBridge cumulativeForField:field config:config organizer:organizer calendarUnit:0];
-}
-
-+(GCModernStatsAnalysis*)performanceForActivityType:(NSString*)activityType organizer:(GCActivitiesOrganizer*)organizer{
-    // As the legacy summary card: six months to the last activity, distance scaled by
-    // heart rate (GCHistoryPerformanceAnalysis performanceAnalysisFromDate:forField:).
-    return [GCModernStatsAnalysesBridge performanceForSummableField:[GCField fieldForFlag:gcFieldFlagSumDistance andActivityType:activityType]
-                                                       scalingField:[GCField fieldForKey:@"WeightedMeanHeartRate" andActivityType:activityType]
-                                                           lookback:gcLagPeriodSixMonths
-                                                           longTerm:gcLagPeriodMonth
-                                                          shortTerm:gcLagPeriodWeek
-                                                          organizer:organizer];
 }
 
 +(GCModernStatsAnalysis*)derivedHistoryForField:(GCField*)field{

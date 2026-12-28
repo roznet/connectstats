@@ -776,6 +776,7 @@
 "ui.stats.lag.week" = "1 semaine";
 "ui.stats.lag.twoWeeks" = "2 semaines";
 "ui.stats.lag.month" = "1 mois";
+"ui.stats.lag.days42" = "42 jours";
 "ui.stats.lag.threeMonths" = "3 mois";
 "ui.stats.lag.sixMonths" = "6 mois";
 "ui.stats.lag.year" = "1 an";
@@ -815,7 +816,9 @@
 "ui.stats.performance.summable" = "Charge en";
 "ui.stats.performance.scaling" = "Multipliée par";
 "ui.stats.performance.scaling.none" = "Rien";
-"ui.stats.performance.footer" = "Charge quotidienne, moyennée sur le long terme (forme) et le court terme (fatigue), sur une échelle relative de 0 à 100 sur l'étendue du court terme.";
+"ui.stats.performance.footer" = "Charge quotidienne, moyennée sur le long terme (forme) et le court terme (fatigue), les jours récents comptant davantage. 100 est votre fatigue la plus élevée pour ce sport.";
+"ui.stats.performance.building" = "La forme se construit encore : %d jours d'historique sur %d.";
+"ui.stats.performance.withoutLoad" = "Activités sans valeur pour la charge, comptées comme du repos : %d.";
 "ui.stats.performance.terms" = "Long %@, court %@";
 "ui.stats.history.method" = "Méthode";
 "ui.stats.history.method.maxTrend" = "Max / Tendance";

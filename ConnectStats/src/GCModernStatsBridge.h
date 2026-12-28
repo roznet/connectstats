@@ -105,13 +105,6 @@ NS_ASSUME_NONNULL_BEGIN
                                   organizer:(GCActivitiesOrganizer*)organizer
     NS_SWIFT_NAME(cumulative(field:config:organizer:));
 
-/// The legacy summary's performance analysis: distance over the six months to the last
-/// activity, long term ("Fitness") and short term ("Fatigue"). Empty when not enough
-/// points. Worker.
-+(GCModernStatsAnalysis*)performanceForActivityType:(NSString*)activityType
-                                          organizer:(GCActivitiesOrganizer*)organizer
-    NS_SWIFT_NAME(performance(activityType:organizer:));
-
 /// The legacy summary's derived history of a field: the best at two points of its best
 /// rolling curve over six months, smoothed as the legacy default (max over two weeks).
 /// Reads the derived curves of the activities: worker only.

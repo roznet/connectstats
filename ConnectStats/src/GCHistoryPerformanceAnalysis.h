@@ -53,7 +53,19 @@
 +(GCHistoryPerformanceAnalysis*)performanceAnalysisFromDate:(NSDate*)date
                                                    forField:(GCField *)field;
 
+/// Simple moving averages, the long term shifted by the short one: the classic screens.
+/// The modern ones average `loadPerActivity` exponentially (`PerformanceLoad`, issue #209).
 -(void)calculate;
+
+/// The load of each activity since `fromDate` (nil: all): the summable field multiplied by
+/// the scaling field. An activity without one of the two has no point, see
+/// `datesWithoutLoad`; when no activity has the scaling field, the summable one alone.
+/// Sets `seriesDescription`. nil without any.
+-(GCStatsDataSerieWithUnit*)loadPerActivity;
+
+/// After `loadPerActivity`: the activities that had only one of the two fields, so count as
+/// a load of 0.
+@property (nonatomic,readonly,retain) NSArray<NSDate*> * datesWithoutLoad;
 
 /// Sum of the values of each calendar day of `calendar`, every day from the first to the
 /// last: a day without a value is a no-value point (a load of 0 in the moving averages).

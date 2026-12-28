@@ -96,6 +96,7 @@ struct StatsAnalysisScreen: View {
                         .frame(height: 320)
                         .accessibilityLabel(model.title)
                     StatsLegendView(items: model.legend)
+                    ForEach(model.notes, id: \.self) { StatsNote(text: $0) }
                     Text(L10n.string("ui.graph.help"))
                         .font(Theme.Font.secondary)
                         .foregroundStyle(Theme.Color.textSecondary)
@@ -337,11 +338,20 @@ private struct StatsAnalysisOptionsSheet: View {
         Section {
             lagPicker("ui.stats.lookback", StatsPerformanceScreenConfig.lookbacks, allWhenNone: true,
                       get: { $0.performance.lookback }, set: { value in store.update(performance: { $0.lookback = value }) })
-            lagPicker("ui.stats.longTerm", StatsPerformanceScreenConfig.terms,
-                      get: { $0.performance.longTerm }, set: { value in store.update(performance: { $0.longTerm = value }) })
-            lagPicker("ui.stats.shortTerm", StatsPerformanceScreenConfig.terms,
-                      get: { $0.performance.shortTerm }, set: { value in store.update(performance: { $0.shortTerm = value }) })
+            averagePicker("ui.stats.longTerm", \.longTerm)
+            averagePicker("ui.stats.shortTerm", \.shortTerm)
         }
+    }
+
+    private func averagePicker(_ title: String,
+                               _ term: WritableKeyPath<StatsPerformanceScreenConfig, StatsAverageDays>) -> some View {
+        Picker(L10n.string(title), selection: Binding(
+            get: { store.performance[keyPath: term] },
+            set: { value in store.update(performance: { $0[keyPath: term] = value }) })) {
+                ForEach(StatsPerformanceScreenConfig.terms, id: \.self) { days in
+                    Text(L10n.string(days.key)).tag(days)
+                }
+            }
     }
 
     // MARK: Best rolling

@@ -34,7 +34,6 @@
 #import "GCHistoryFieldDataSerieConfig.h"
 #import "GCStatsMultiFieldConfig.h"
 #import "GCStatsCalendarAggregationConfig.h"
-#import "GCHistoryPerformanceAnalysis.h"
 #import "GCStatsDerivedHistory.h"
 #import "GCStatsDerivedHistoryConfig.h"
 #import "GCActivitiesOrganizer.h"
@@ -381,44 +380,6 @@
     }
     rv.lines = lines;
     rv.calendarUnit = unit;
-    return rv;
-}
-
-+(GCModernStatsAnalysis*)performanceForSummableField:(GCField*)summable
-                                        scalingField:(GCField*)scaling
-                                            lookback:(gcLagPeriod)lookback
-                                            longTerm:(gcLagPeriod)longTerm
-                                           shortTerm:(gcLagPeriod)shortTerm
-                                           organizer:(GCActivitiesOrganizer*)organizer{
-    GCModernStatsAnalysis * rv = RZReturnAutorelease([[GCModernStatsAnalysis alloc] init]);
-    NSDate * last = [organizer lastActivity].date;
-    if (last == nil || summable == nil) {
-        return rv;
-    }
-    NSDate * from = lookback == gcLagPeriodNone ? nil : [[GCLagPeriod periodFor:lookback] applyToDate:last];
-    GCHistoryPerformanceAnalysis * analysis = [GCHistoryPerformanceAnalysis performanceAnalysisFromDate:from forField:summable];
-    // performanceAnalysisFromDate: picks the scaling field (heart rate for a summable
-    // field): set every option explicitly.
-    analysis.summableField = summable;
-    analysis.scalingField = scaling;
-    analysis.longTermPeriod = [GCLagPeriod periodFor:longTerm];
-    analysis.shortTermPeriod = [GCLagPeriod periodFor:shortTerm];
-    [analysis useOrganizer:organizer];
-    [analysis calculate];
-    if ([analysis isEmpty]) {
-        return rv;
-    }
-    GCModernStatsLine * fitness = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
-    fitness.label = NSLocalizedString(@"Fitness", @"Performance");
-    fitness.serie = analysis.longTermSerie.serie;
-    fitness.unit = analysis.longTermSerie.unit;
-    GCModernStatsLine * fatigue = RZReturnAutorelease([[GCModernStatsLine alloc] init]);
-    fatigue.label = NSLocalizedString(@"Fatigue", @"Performance");
-    fatigue.serie = analysis.shortTermSerie.serie;
-    fatigue.unit = analysis.shortTermSerie.unit;
-    fatigue.secondary = true;
-    rv.lines = @[ fitness, fatigue ];
-    rv.title = [NSString stringWithFormat:NSLocalizedString(@"Performance %@", @"Graph Title"), analysis.seriesDescription];
     return rv;
 }
 

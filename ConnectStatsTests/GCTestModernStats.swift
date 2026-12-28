@@ -365,18 +365,20 @@ final class GCTestModernStats: XCTestCase {
         XCTAssertEqual(without.spec.series.count, 6)
     }
 
-    func testPerformanceIsOnTheLegacyScale() throws {
+    func testPerformanceIsOnTheScaleOfTheHistory() throws {
         let builder = StatsAnalysesBuilder(locale: en, calendar: calendar)
         let input = StatsPerformanceInput(fitness: line([(1, 15), (2, 20)], label: "Fitness"),
-                                          fatigue: line([(1, 10), (2, 30)], label: "Fatigue", secondary: true))
+                                          fatigue: line([(1, 10), (2, 30)], label: "Fatigue", secondary: true),
+                                          highestFatigue: 40)
         let built = try XCTUnwrap(builder.performanceSpec(input))
         let fitness = try XCTUnwrap(built.spec.series.first { $0.id == "fitness" })
-        // 0 to 100 over the range of the short term (GCUnitPerformanceRange).
-        XCTAssertEqual(fitness.y[0] ?? -1, 25, accuracy: 1e-9)
+        // 100 is the highest Fatigue of all the history, 40, although only 30 is shown.
+        XCTAssertEqual(fitness.y[0] ?? -1, 37.5, accuracy: 1e-9)
         XCTAssertEqual(fitness.y[1] ?? -1, 50, accuracy: 1e-9)
+        XCTAssertEqual(built.spec.y.first?.includesZero, true)
         XCTAssertEqual(built.legend.map(\.name), ["Fitness", "Fatigue"])
-        let flat = StatsPerformanceInput(fitness: input.fitness, fatigue: line([(1, 10), (2, 10)]))
-        XCTAssertNil(builder.performanceSpec(flat), "no range: not enough points")
+        let none = StatsPerformanceInput(fitness: line([(1, 0), (2, 0)]), fatigue: line([(1, 0), (2, 0)]), highestFatigue: 0)
+        XCTAssertNil(builder.performanceSpec(none), "no load at all: not enough points")
     }
 
     func testBestRollingSpeedAsPaceInMiles() throws {
@@ -475,8 +477,8 @@ final class GCTestModernStats: XCTestCase {
                 }
             }
             let request = StatsAnalysesSource.Request(controls: controls, config: controls.config(from: nil),
-                                                      organizer: organizer, now: Date(), calendar: calendar,
-                                                      cumulative: .distance, bestRollingKey: nil, readDerived: false)
+                                                      organizer: organizer, now: organizer.lastActivity()!.date,
+                                                      calendar: calendar, cumulative: .distance, bestRollingKey: nil, readDerived: false)
             if let performance = StatsAnalysesSource.performance(request, typeKey: StatsSource.fieldTypeKey(controls)) {
                 for one in [performance.fitness, performance.fatigue] {
                     lines.append(["\(typeKey)", "performance", one.label ?? "-", "n=\(one.x.count)",

@@ -111,6 +111,8 @@ struct OneFieldInput {
 struct OneFieldChart {
     let spec: ChartSpec
     let legend: [StatsLegendItem]
+    /// Under the chart: Fitness still building up.
+    var note: String?
 }
 
 struct OneFieldPeriodRow: Identifiable {
@@ -167,6 +169,7 @@ struct OneFieldBuilder {
         let scatterTitle = xName.isEmpty ? input.fieldName
             : String(format: s("ui.stats.onefield.scatter"), locale: locale, input.fieldName, xName)
 
+        let cards = StatsAnalysesBuilder(locale: locale, calendar: calendar)
         var second: OneFieldChart?
         let secondTitle: String
         switch config.secondGraph {
@@ -176,8 +179,8 @@ struct OneFieldBuilder {
         case .performance:
             secondTitle = s("ui.stats.analysis.performance")
             if let performance = input.performance,
-               let built = StatsAnalysesBuilder(locale: locale, calendar: calendar).performanceSpec(performance) {
-                second = OneFieldChart(spec: built.spec, legend: built.legend)
+               let built = cards.performanceSpec(performance) {
+                second = OneFieldChart(spec: built.spec, legend: built.legend, note: cards.buildingUpNote(performance))
             }
         case .histogram:
             secondTitle = String(format: s("ui.stats.onefield.histogram"), locale: locale, input.fieldName)

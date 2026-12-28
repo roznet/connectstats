@@ -585,6 +585,9 @@ private struct StatsAnalysisCardView<Accessory: View>: View {
                     .frame(height: 180)
                     .accessibilityLabel(card.title)
                 StatsLegendView(items: card.legend)
+                if let note = card.note {
+                    StatsNote(text: note)
+                }
             } else {
                 Text(card.empty)
                     .font(Theme.Font.secondary)
@@ -601,6 +604,18 @@ private struct StatsAnalysisCardView<Accessory: View>: View {
         case .bestRolling: return "bolt.heart"
         case .derivedHistory: return "clock.arrow.circlepath"
         }
+    }
+}
+
+/// A line of text under an analysis chart.
+struct StatsNote: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(Theme.Font.secondary)
+            .foregroundStyle(Theme.Color.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
