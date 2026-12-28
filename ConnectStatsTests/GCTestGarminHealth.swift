@@ -786,25 +786,25 @@ class GCTestGarminHealth: XCTestCase {
     func testUsualRange() throws {
         let days = history(67) { back, day in
             day.restingHR = back < 7 ? 53 : back % 2 == 0 ? 48 : 52
-            day.hrv = back < 7 ? (back == 0 ? 80 : 40) : back % 2 == 0 ? 40 : 62.5
+            day.hrv = back < 7 ? (back == 0 ? 72 : 36) : back % 2 == 0 ? 40 : 62.5
         }
         let hr = usual(days)
         let range = try XCTUnwrap(hr.range(at: 27))
-        XCTAssertEqual(range.low, 48.99156, accuracy: 1e-5, "50 - 0.5 x 2 x sqrt(60/59)")
-        XCTAssertEqual(range.high, 51.00844, accuracy: 1e-5)
+        XCTAssertEqual(range.low, 48.48734, accuracy: 1e-5, "50 - 0.75 x 2 x sqrt(60/59)")
+        XCTAssertEqual(range.high, 51.51266, accuracy: 1e-5)
         XCTAssertEqual(range.count, 60, "the last 7 days aren't in it")
         XCTAssertFalse(range.isProvisional)
         XCTAssertEqual(hr.average(at: 27), .init(value: 53, count: 7))
 
         let hrv = GarminHealthUsual(\.hrv, of: days, count: 28, endingWith: "2026-12-18", scale: .logarithmic)
         let nights = try XCTUnwrap(hrv.range(at: 27))
-        XCTAssertEqual(nights.low, 44.6793, accuracy: 1e-3, "50 is the middle of 40 and 62.5 on the logarithm")
-        XCTAssertEqual(nights.high, 55.9543, accuracy: 1e-3)
-        XCTAssertEqual(try XCTUnwrap(hrv.average(at: 27)).value, 44.1631, accuracy: 1e-3, "40 x 2^(1/7), the plain average is 45.7")
+        XCTAssertEqual(nights.low, 42.2352, accuracy: 1e-3, "50 is the middle of 40 and 62.5 on the logarithm")
+        XCTAssertEqual(nights.high, 59.1924, accuracy: 1e-3)
+        XCTAssertEqual(try XCTUnwrap(hrv.average(at: 27)).value, 39.7472, accuracy: 1e-3, "36 x 2^(1/7), the plain average is 41.1")
 
         let trends = stats(days).trends
-        XCTAssertEqual(trends.first?.usual, "Below your usual range (45–56 ms)")
-        XCTAssertEqual(trends.last?.usual, "Above your usual range (49–51 bpm)")
+        XCTAssertEqual(trends.first?.usual, "Below your usual range (42–59 ms)")
+        XCTAssertEqual(trends.last?.usual, "Above your usual range (48–52 bpm)")
     }
 
     func testUsualRangeNeedsEnoughValues() throws {
