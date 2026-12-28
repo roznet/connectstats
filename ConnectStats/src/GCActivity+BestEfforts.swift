@@ -23,18 +23,31 @@ extension GCActivity {
         func merged(_ sizes: [Double], _ xUnit: GCUnit, _ server: [Double]) -> [Double] {
             var all = sizes + server
             if let standard = GCActivity.standardSerieSample(forXUnit: xUnit) {
-                all += (0 ..< standard.count()).map { standard.dataPoint(at: $0).x_data }
+                for index in 0 ..< standard.count() {
+                    all.append(standard.dataPoint(at: index).x_data)
+                }
             }
             // The same distance can come from two sums, a rounding error apart
-            return all.filter { $0 > 0 }.sorted().reduce(into: []) { kept, x in
-                if kept.last.map({ x - $0 > 1e-3 }) ?? true { kept.append(x) }
+            var kept: [Double] = []
+            for x in all.sorted() where x > 0 {
+                if let last = kept.last, x - last <= 1e-3 { continue }
+                kept.append(x)
             }
+            return kept
         }
-        let seconds = Array(stride(from: 5.0, to: 60, by: 5)) + Array(stride(from: 60.0, to: 300, by: 15))
-            + Array(stride(from: 300.0, to: 1200, by: 60)) + Array(stride(from: 1200.0, to: 3600, by: 300))
-            + Array(stride(from: 3600.0, to: 6 * 3600, by: 600)) + Array(stride(from: 6 * 3600.0, through: 24 * 3600, by: 1800))
-        let meters = Array(stride(from: 100.0, to: 2000, by: 100)) + Array(stride(from: 2000.0, to: 10_000, by: 500))
-            + Array(stride(from: 10_000.0, to: 50_000, by: 1000)) + Array(stride(from: 50_000.0, through: 200_000, by: 5000))
+        // One range at a time: in one expression, Xcode 26 gives up on the types
+        func grid(_ ranges: [(from: Double, to: Double, by: Double)], last: Double) -> [Double] {
+            var all: [Double] = []
+            for range in ranges {
+                all += Array(stride(from: range.from, to: range.to, by: range.by))
+            }
+            all.append(last)
+            return all
+        }
+        let seconds: [Double] = grid([(5, 60, 5), (60, 300, 15), (300, 1200, 60), (1200, 3600, 300),
+                                      (3600, 21_600, 600), (21_600, 86_400, 1800)], last: 86_400)
+        let meters: [Double] = grid([(100, 2000, 100), (2000, 10_000, 500), (10_000, 50_000, 1000),
+                                     (50_000, 200_000, 5000)], last: 200_000)
         let durations = merged(seconds, GCUnit.second(), BestEfforts.Sizes.standard.power)
         return BestEfforts.Sizes(power: durations, heartRate: durations, climbRate: [],
                                  pace: merged(meters, GCUnit.meter(), BestEfforts.Sizes.standard.pace))
