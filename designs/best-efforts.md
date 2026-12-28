@@ -27,6 +27,7 @@ All the curves of an activity are calculated at once, as reading the file is mos
 - **Only the last 12 months are calculated by themselves** (whole months), also when an older track is downloaded. An older month only if it is rebuilt by hand. So "all time" means since then: #210 is to say it.
 - Activities whose track isn't on the phone aren't in the curves. Their old values are not kept: they can't be compared with the new ones.
 - **It catches up by itself**: `processSome`, at every refresh, does 8 activities, most recent first, saves, and goes on through the worker until all are done. Closed in the middle, the next refresh goes on from there.
+- **Nothing of an activity stays in memory once it is done**: an autorelease pool per activity, as the worker goes from one to the next without a break, and `purgeCache`, except for the one on screen. Without them it grew by about 5 MB per activity (`testCatchUpKeepsNoMemoryPerActivity`).
 - What gives no curve is recorded as done, and what can't be recorded (an obsolete track) isn't tried twice in a session. Without both, it would never end.
 - Automatic power zones are made from these curves (95% of the best 20 min), so they are made again when a catch-up ends. Until then after the update, there are none.
 

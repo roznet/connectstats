@@ -68,10 +68,11 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
 @property (nonatomic,retain) FMDatabase * useDb;
 @property (nonatomic,retain) FMDatabase * useTrackDb;
 
-@property (nonatomic,retain) NSArray * trackpointsCache;
+// Atomic, and the next one too: the worker can purge them while another thread reads the points
+@property (atomic,retain) NSArray * trackpointsCache;
 @property (nonatomic,retain) NSArray * lapsCache;
 
-@property (nonatomic,retain) NSMutableDictionary<NSString*,NSArray<GCTrackPoint*>*>* calculatedTrackPoints;
+@property (atomic,retain) NSMutableDictionary<NSString*,NSArray<GCTrackPoint*>*>* calculatedTrackPoints;
 @property (nonatomic,retain) NSMutableDictionary<NSString*,NSArray*> * calculatedLaps;
 
 @property (nonatomic,retain) NSDictionary<NSString*,GCActivityMetaValue*> * metaData;
@@ -1800,6 +1801,8 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
 
 -(void)purgeCache{
     [self setTrackpointsCache:nil];
+    // It holds the same points: they would stay. Loading the track sets both.
+    [self setCalculatedTrackPoints:nil];
     [self setLapsCache:nil];
     [self setCachedCalculatedTracks:nil];
     [self setStrengthSetRows:nil];

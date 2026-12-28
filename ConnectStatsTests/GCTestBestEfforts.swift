@@ -204,6 +204,66 @@ class GCTestBestEfforts: XCTestCase {
                        "saved and loaded without resampling")
     }
 
+    /// Memory of the app in MB, as iOS counts it before it closes an app.
+    func footprint() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : .nan
+    }
+
+    /// The worker goes from one activity to the next without a break: what each one needs has to go before the next.
+    /// It grew by 4.5 MB per activity on an iPhone, enough for iOS to close the app after a few hundred.
+    func testCatchUpKeepsNoMemoryPerActivity() throws {
+        let worker = DispatchQueue(label: "besteffort.memory")
+        let data = try fitData("track_cs_834323.fit")
+        var activities: [GCActivity] = []
+        var files: [String] = []
+        defer { files.forEach { RZFileOrganizer.removeEditableFile($0) } }
+        for n in 0 ..< 60 {
+            try autoreleasepool {
+                let activity = try activity("track_cs_834323.fit", id: "__connectstats__99900\(100 + n)")
+                activity.downloadMethod = .methodConnectStats
+                activity.date = Date().addingTimeInterval(-Double(n + 1) * 86_400)
+                let track = "track_\(activity.activityId).db"
+                RZFileOrganizer.removeEditableFile(track)
+                files.append(track)
+                let db = FMDatabase(path: RZFileOrganizer.writeableFilePath(track))
+                db.open()
+                activity.fullSave(toDb: db)
+                db.close()
+                activity.purgeCache() // as after a launch: only on disk
+                let name = try XCTUnwrap(activity.cachedFitFileNames().first, "read from its file, as on the phone")
+                try data.write(to: URL(fileURLWithPath: RZFileOrganizer.writeableFilePath(name)))
+                files.append(name)
+                activities.append(activity)
+            }
+        }
+        let organizer = try organizer("test_besteffort_memory", worker: worker, activities: activities)
+        worker.sync {}
+        var samples: [Double] = []
+        // Nothing else may run on the worker meanwhile: its thread would rest, and free what the app doesn't
+        let done = expectation(description: "all activities")
+        let observer = NextObserver {
+            samples.append(self.footprint())
+            if samples.count == 60 { done.fulfill() }
+        }
+        organizer.attach(observer)
+        worker.async { organizer.processSome() }
+        wait(for: [done], timeout: 30)
+        worker.sync {}
+        organizer.detach(observer)
+
+        XCTAssertEqual(samples.count, 60)
+        // The first ones fill caches that stay
+        let growth = (try XCTUnwrap(samples.last) - samples[20]) / Double(samples.count - 21)
+        XCTAssertLessThan(growth, 0.2, "MB kept per activity, samples \(samples.map { Int($0) })")
+    }
+
     func testOnlyTheLast12MonthsByThemselves() throws {
         let calendar = GCAppGlobal.calculationCalendar()
         let start = try XCTUnwrap(GCDerivedOrganizer.automaticProcessingStart(from: Date(timeIntervalSince1970: 1_798_459_200))) // 28 Dec 2026
@@ -217,5 +277,13 @@ class EndObserver: NSObject, RZChildObject {
     init(onEnd: @escaping () -> Void) { self.onEnd = onEnd }
     func notifyCallBack(_ theParent: Any!, info theInfo: RZDependencyInfo!) {
         if theInfo.stringInfo == kNOTIFY_DERIVED_END { onEnd() }
+    }
+}
+
+class NextObserver: NSObject, RZChildObject {
+    let onNext: () -> Void
+    init(onNext: @escaping () -> Void) { self.onNext = onNext }
+    func notifyCallBack(_ theParent: Any!, info theInfo: RZDependencyInfo!) {
+        if theInfo.stringInfo == kNOTIFY_DERIVED_NEXT { onNext() }
     }
 }
