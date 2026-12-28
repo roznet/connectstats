@@ -46,6 +46,34 @@ enum GarminHealthState: String, Sendable {
     case needsPermission = "needs_permission"
 }
 
+/// The switch, and whether the last month can come: that takes a permission of its own at Garmin.
+struct GarminHealthStatus: Equatable, Sendable {
+    var state: GarminHealthState
+    /// On, but the user didn't allow historical data: only new days arrive, until a new login allows it
+    var historyMissing: Bool
+
+    init(_ state: GarminHealthState, historyMissing: Bool = false) {
+        self.state = state
+        self.historyMissing = historyMissing && state == .on
+    }
+
+    /// The `health` and `health_history` fields of an answer. An older server has no `health_history`
+    init?(health: String?, history: String?) {
+        guard let state = health.flatMap(GarminHealthState.init(rawValue:)) else { return nil }
+        self.init(state, historyMissing: history == GarminHealthState.needsPermission.rawValue)
+    }
+
+    /// As kept with the settings: "on", or "on history_missing"
+    init?(stored: [Substring]) {
+        guard let state = stored.first.flatMap({ GarminHealthState(rawValue: String($0)) }) else { return nil }
+        self.init(state, historyMissing: stored.dropFirst().first.map(String.init) == Self.historyMissingKey)
+    }
+
+    var stored: String { historyMissing ? "\(state.rawValue) \(Self.historyMissingKey)" : state.rawValue }
+
+    private static let historyMissingKey = "history_missing"
+}
+
 /// The app's side of the health endpoints, for one login with a `server_token`.
 /// An answer is never logged nor written to a debug file: it is health data. It is only kept in
 /// `GarminHealthDatabase`.
@@ -86,12 +114,13 @@ struct GarminHealthClient {
         }
     }
 
-    func change(_ change: Change) async throws -> GarminHealthState {
+    func change(_ change: Change) async throws -> GarminHealthStatus {
         let answer = try await send("health_switch", post: true, fields: change.fields)
-        guard let state = (answer["health"] as? String).flatMap(GarminHealthState.init(rawValue:)), (state != .off) == (change == .on) else {
+        guard let status = GarminHealthStatus(health: answer["health"] as? String, history: answer["health_history"] as? String),
+              (status.state != .off) == (change == .on) else {
             throw GarminHealthError.unavailable
         }
-        return state
+        return status
     }
 
     private func get(_ endpoint: String, fields: [(String, String)]) async throws -> [String: Any] {
@@ -136,7 +165,7 @@ final class GarminHealth: NSObject {
                                      client: { _ in ClaudeAccessClient.forCurrentLogin().map(GarminHealthClient.init(access:)) },
                                      storage: .profile)
 
-    /// Posted on main when `days` or `state` changed
+    /// Posted on main when `days` or `status` changed
     nonisolated static let didChange = Notification.Name("GarminHealthDidChange")
 
     /// Whose data it is, and where it is
@@ -234,15 +263,18 @@ final class GarminHealth: NSObject {
     // MARK: - Switch
 
     /// `nil`: health isn't offered to this login, or nothing is known yet
-    var state: GarminHealthState? {
+    var state: GarminHealthState? { status?.state }
+
+    /// `state`, with what is missing for the last month
+    var status: GarminHealthStatus? {
         let parts = storage.load().split(separator: " ")
-        guard parts.count == 2, let tokenId = UInt(parts[0]), tokenId != 0, tokenId == login().tokenId else { return nil }
-        return GarminHealthState(rawValue: String(parts[1]))
+        guard let tokenId = parts.first.flatMap({ UInt($0) }), tokenId != 0, tokenId == login().tokenId else { return nil }
+        return GarminHealthStatus(stored: Array(parts.dropFirst()))
     }
 
-    private func set(_ state: GarminHealthState?, for login: Login) {
-        guard login.tokenId != 0, login.tokenId == self.login().tokenId, state != self.state else { return }
-        storage.save(state.map { "\(login.tokenId) \($0.rawValue)" } ?? "")
+    private func set(_ status: GarminHealthStatus?, for login: Login) {
+        guard login.tokenId != 0, login.tokenId == self.login().tokenId, status != self.status else { return }
+        storage.save(status.map { "\(login.tokenId) \($0.stored)" } ?? "")
         NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 
@@ -267,13 +299,13 @@ final class GarminHealth: NSObject {
         switching = true
         defer { switching = false }
         do {
-            let state = try await client.change(change)
-            RZSLog.info("Garmin health, \(change): \(state.rawValue)")
+            let status = try await client.change(change)
+            RZSLog.info("Garmin health, \(change): \(status.stored)")
             guard login == self.login() else { return }
-            if state == .off {
+            if status.state == .off {
                 await clear(login)
             } else {
-                set(state, for: login)
+                set(status, for: login)
                 Task { await self.sync() }
             }
         } catch GarminHealthError.notAllowed {
@@ -284,18 +316,19 @@ final class GarminHealth: NSObject {
 
     // MARK: - Sync
 
-    /// The `health` field of an answer to this login: `validateuser` in the app, `search` in the background.
-    func record(status: String?, tokenId: UInt) {
+    /// The `health` and `health_history` fields of an answer to this login: `validateuser` in the app, `search`
+    /// in the background.
+    func record(status: String?, history: String? = nil, tokenId: UInt) {
         let login = self.login()
         guard login.tokenId == tokenId, login.userId != 0, !switching else { return }
-        switch status.flatMap(GarminHealthState.init(rawValue:)) {
-        case let state? where state != .off:
+        switch GarminHealthStatus(health: status, history: history) {
+        case let known? where known.state != .off:
             // needsPermission: nothing new arrives, but what is there can be read
-            set(state, for: login)
+            set(known, for: login)
             Task { await self.sync() }
-        case .off?:
+        case .some:
             Task { await self.clear(login) }
-        default:
+        case nil:
             if status != nil {
                 RZSLog.warning("Garmin health: unknown state in the answer, ignored")
             }
@@ -381,7 +414,7 @@ final class GarminHealth: NSObject {
     /// Health was turned off, here or on another device: the phone keeps no copy
     private func clear(_ login: Login) async {
         clearings += 1
-        set(.off, for: login)
+        set(GarminHealthStatus(.off), for: login)
         guard await perform("clear", { try GarminHealthDatabase(path: login.path).delete() }) != nil else { return }
         await reload(login)
     }
@@ -418,16 +451,16 @@ final class GarminHealth: NSObject {
 /// For the Obj-C requests, from any thread
 @objc final class GCGarminHealth: NSObject {
     @objc(recordAnswer:tokenId:) static func record(answer: [AnyHashable: Any], tokenId: UInt) {
-        record(status: answer["health"] as? String, tokenId: tokenId)
+        record(status: answer["health"] as? String, history: answer["health_history"] as? String, tokenId: tokenId)
     }
 
     @MainActor @objc(deleteFileAtPath:) static func deleteFile(at path: String) {
         GarminHealth.shared.deleteFile(at: path)
     }
 
-    static func record(status: String?, tokenId: UInt) {
+    static func record(status: String?, history: String?, tokenId: UInt) {
         Task { @MainActor in
-            GarminHealth.shared.record(status: status, tokenId: tokenId)
+            GarminHealth.shared.record(status: status, history: history, tokenId: tokenId)
         }
     }
 }

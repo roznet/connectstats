@@ -51,6 +51,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,assign) BOOL historyPermissionNeeded;
 /// `health` of the answer (`GCGarminHealth`), nil when it has none
 @property (nonatomic,retain,nullable) NSString * healthStatus;
+/// `health_history` of the answer (`GCGarminHealth`), nil when it has none
+@property (nonatomic,retain,nullable) NSString * healthHistoryStatus;
 
 -(instancetype)initWithData:(NSData*)theData;
 

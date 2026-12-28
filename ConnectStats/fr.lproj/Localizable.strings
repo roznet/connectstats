@@ -953,6 +953,7 @@
 "ui.healthswitch.waiting" = "Garmin envoie d'abord environ le dernier mois. Cela peut prendre du temps : actualisez vos activités plus tard.";
 "ui.healthswitch.reconnect" = "Les assistants IA déjà connectés ne peuvent pas lire vos données de santé. Pour les partager avec un assistant, reconnectez-le.";
 "ui.healthswitch.login.permission" = "Garmin ne partage pas encore vos données de santé avec ConnectStats. Reconnectez-vous à Garmin et autorisez les données de santé sur la page de Garmin. Activez aussi les données historiques pour obtenir le dernier mois.";
+"ui.healthswitch.login.history" = "Les nouvelles journées arrivent à partir de maintenant, mais pas le dernier mois : les données historiques ne sont pas autorisées chez Garmin. Pour l'obtenir, reconnectez-vous à Garmin et activez les données historiques sur la page de Garmin. Laissez les données de santé activées.";
 "ui.healthswitch.login.old" = "Pour activer, reconnectez-vous à Garmin : votre connexion actuelle est d'un ancien type. Revenez ensuite ici.";
 "ui.healthswitch.login.button" = "Se reconnecter à Garmin";
 "ui.healthswitch.off.footer" = "Rien de nouveau n'est conservé, et ni cette app ni les assistants IA ne peuvent lire vos données de santé. Ce que le serveur a déjà y reste, et revient ici si vous réactivez.";
