@@ -62,8 +62,9 @@ struct GarminHealthUsual {
     static let rangeDays = 60
     static let fewestForRange = 21
     /// Half of the range, in standard deviations. Nights in a row are alike, so with nothing unusual the
-    /// 7-day average is still outside about 35 to 45% of days at 0.5, 15 to 25% at 0.75, 5 to 12% at 1.
-    static let width = 0.5
+    /// 7-day average is still outside on about 35 to 45% of days at 0.5, 15 to 25% at 0.75, 5 to 12% at 1.
+    /// 0.75 chosen by the owner: 0.5 speaks too often to be heard, 1 misses a real drift.
+    static let width = 0.75
     /// Garmin sends whole numbers: a flat series still gets half a unit on each side
     static let smallestMargin = 0.5
 

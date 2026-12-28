@@ -266,12 +266,13 @@ the legacy engine, and health is no sport.
 `GarminHealth/GarminHealthUsual.swift` (pure), drawn by `HealthTrendCards`, which knows nothing of its screen: used in
 Health stats and under the graph of the Performance screen, and easy to put elsewhere.
 
-- **Range of a date:** average +/- 0.5 standard deviation of the daily values of the 60 days before its last 7. It moves
+- **Range of a date:** average +/- 0.75 standard deviation of the daily values of the 60 days before its last 7. It moves
   with the date: a flat band would judge an old week by what is usual today.
 - **HRV on the logarithm, the 7-day average too** (a plain one is always a little higher, so it would lean to "above").
   So this number can be a little under the 7-day average Claude gets from the server (`GarminHealthAverage`, plain).
-- **0.5 is narrow** (`GarminHealthUsual.width`): with nights as alike as real ones (lag-1 correlation of 0.3 to 0.5), a
-  simulation has 35 to 45% of days outside with nothing unusual; 15 to 25% at 0.75, 5 to 12% at 1. Owner to settle.
+- **Why 0.75** (`GarminHealthUsual.width`, the owner's choice, 2026-12-28; the plan had 0.5): with nights as alike as real ones (lag-1 correlation of 0.3 to 0.5), a
+  simulation has 35 to 45% of days outside at 0.5 with nothing unusual, 15 to 25% at 0.75, 5 to 12% at 1. To look at
+  again with a few months of data.
 - 21 values at least, provisional until 60 days after the first value. A flat series still has half a unit each side.
 - Below, within or above is decided on the rounded numbers, so that the words never contradict what is shown.
 - **Performance screen:** same dates as the graph above, health or not, so a new user's month is a small part of six. It
