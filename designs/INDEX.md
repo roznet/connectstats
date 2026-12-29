@@ -79,6 +79,10 @@ Key exports (existing, to be reworked): `GCHealthZoneCalculator`, `GCHealthOrgan
 | [FitFileParser](https://github.com/roznet/FitFileParser) | Garmin FIT file parsing |
 | [connectstats_server](https://github.com/roznet/connectstats_server) | Backend for FIT files, weather |
 
+### cloud-handoff
+How cloud agents and Mac agents pass work to each other on issues and PRs: who does what, the `## Handoff →`, `## Landed` comments and their exact format, approval in chat only, how to see what is live.
+→ Full doc: cloud-handoff.md
+
 ## Getting Started
 
 1. **Understand the architecture**: Start with architecture.md

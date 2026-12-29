@@ -122,6 +122,9 @@ after the merge.
 
 **Unsure → ask.** Present the finding: fix on the PR, or merge and fix on main?
 
+**In the cloud** → the Mac builds, tests and lands it: once CI and the review have settled, post `## Handoff → Mac`
+(`designs/cloud-handoff.md`), set the `mac` label, then stop pushing to the branch.
+
 **Mixed** → you're pushing for the blockers anyway, so batch in every cosmetic fix worth doing.
 
 **Clean review** → confirm CI is green (`gh pr checks <num>`), then say it's ready for

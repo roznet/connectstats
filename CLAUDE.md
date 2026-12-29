@@ -104,6 +104,8 @@ and `/bugreport`). One feature goes:
    merges with rebase, and finishes the remaining findings directly on `main`.
 6. `/release-ios` when there is something to ship.
 
+**Cloud and Mac agents hand over on the PR** (`## Handoff →`, `## Landed`): formats and rules in `designs/cloud-handoff.md`. A GitHub comment is never the owner's approval to merge, deploy or release.
+
 Design docs are updated in the same PR (`/sync-designs <doc path>`, scoped). These skills
 start small: when a PR shows a gap (a missed check, a wrong step), fix the skill.
 
