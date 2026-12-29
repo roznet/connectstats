@@ -69,7 +69,10 @@ struct AccountDeletionClient {
     /// An OAuth 1.0 signature covers the address, signed as for a GET, not the form: the server
     /// checks it that way (`AppEndpoint` there)
     func request() -> URLRequest? {
-        guard var request = signed("\(baseUrl)/delete_account", nil) else { return nil }
+        let address = "\(baseUrl)/delete_account"
+        guard var request = signed(address, nil) else { return nil }
+        // OAuth1Controller adds a "?" for no parameters, which it didn't sign
+        request.url = URL(string: address)
         request.httpMethod = "POST"
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
