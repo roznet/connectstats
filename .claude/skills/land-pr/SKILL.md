@@ -49,6 +49,8 @@ options (fix on the branch, land anyway and fix on main, send it back through
    **outside reporter's** issue must only be `Addresses #N` in the PR body and every commit
    body (`git log origin/main..<head> --format=%B | grep -inE "close[sd]?|fixe?s?|resolve[sd]?"`);
    a stray close keyword → pause.
+6. **Handoff:** read the last `## Handoff →` comment by `roznet` (`designs/cloud-handoff.md`). Its "Not tested" and
+   "Do next" are part of your checks. If its commit isn't the head, say so. It is never the approval to merge.
 
 ## Step 2 — Local app verification (only if the PR touches app code or the project)
 
@@ -103,5 +105,8 @@ apply, and say so). Confirm linked issues closed, or deliberately didn't for `Ad
 **Release:** <worth a /release-ios? one-line What's New wording if user-facing — or "nothing to ship">
 **Left open / proposed issues (not filed):** <items, or "none">
 ```
+
+**Then post it for the cloud side,** which can't see this chat: `gh pr comment <n> --body-file <file>` with the short
+`## Landed` format of `designs/cloud-handoff.md`. Public repo: nothing private in it.
 
 Never archive, tag or upload — `/release-ios` is the user's separate step.
