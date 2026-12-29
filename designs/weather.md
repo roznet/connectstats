@@ -36,7 +36,8 @@ Called by both detail screens when an activity is opened (`activityOpened`), and
 1. Only if it has no complete weather, has a start position, and is since 1 August 2021 (start of Apple's hourly
    history).
 2. Weather already in the database is put back (a refresh clears it in memory).
-3. A ConnectStats activity asks **our server first**. With no track yet, `loadTrackPoints` already asks for both.
+3. A ConnectStats activity asks **our server first**. With no track yet, `loadTrackPoints` already asks for both,
+   except while the track is on hold because the server had none (`trackDownloadOnHold`): then the weather is asked here.
    Otherwise the fallback sends the request, only with a working login, so that it never opens a sign-in.
    FIT files downloaded in the background come without a weather request, so having a track doesn't mean that the
    server was asked.

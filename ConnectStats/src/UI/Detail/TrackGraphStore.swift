@@ -27,6 +27,8 @@ final class TrackGraphStore {
     private(set) var isBuilding = false
     /// The last build found nothing to draw (no track for the field).
     private(set) var isEmpty = false
+    /// Empty because the server had no track file when last asked (#176).
+    private(set) var isTrackUnavailable = false
 
     @ObservationIgnored let activity: GCActivity
     @ObservationIgnored private let compare: GCActivity?
@@ -133,19 +135,22 @@ final class TrackGraphStore {
                     StrengthBuilder(system: system, locale: locale).detail(for: $0, index: index)
                 }
             }
+            let unavailable = data == nil && !activity.trackpointsReadyNoLoad() && activity.trackDownloadOnHold()
             Task { @MainActor [weak self] in
-                self?.publish(model: model, lap: lap, set: set, generation: gen)
+                self?.publish(model: model, lap: lap, set: set, trackUnavailable: unavailable, generation: gen)
             }
         }
     }
 
     /// Not private for tests, which replay a build that finishes late.
-    func publish(model: TrackGraphModel?, lap: LapDetailModel?, set: StrengthSetDetailModel? = nil, generation gen: Int) {
+    func publish(model: TrackGraphModel?, lap: LapDetailModel?, set: StrengthSetDetailModel? = nil,
+                 trackUnavailable: Bool = false, generation gen: Int) {
         guard gen == generation else { return }
         isBuilding = false
         self.model = model
         self.lap = lap
         self.set = set
         isEmpty = model?.spec == nil
+        isTrackUnavailable = trackUnavailable
     }
 }

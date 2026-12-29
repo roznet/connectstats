@@ -62,9 +62,13 @@ CREATE TABLE gc_activities (
     trackFlags INT,                 -- Available trackpoint fields
     garminSwimAlgorithm INT,
     downloadMethod INT,             -- gcDownloadMethod enum
-    serviceStatus INT               -- Download completion status
+    serviceStatus INT,              -- Download completion status
+    trackEmptyDate REAL             -- When the server last had no track file, else NULL (migration 15)
 );
 ```
+
+`trackEmptyDate`: see "No track file on the server" in `service-integrations.md`. Loaded with the activity, as the list
+and the screens read it on any thread; changed only with `markTrackEmptyAt:`.
 
 ### gc_activities_values
 

@@ -600,6 +600,8 @@
 "ui.detail.empty" = "Aucune activité";
 "ui.detail.empty.detail" = "Choisissez une activité dans la liste pour voir son détail.";
 "ui.detail.loading" = "Chargement du parcours…";
+"ui.track.unavailable" = "Parcours non disponible";
+"ui.track.unavailable.detail" = "Le serveur n'a pas le parcours de cette activité : pas de carte, de graphique ni de tours. Le résumé reste correct. Pour vérifier à nouveau, tirez vers le bas sur l'écran de l'activité.";
 "ui.detail.map" = "Carte";
 "ui.detail.map.open" = "Ouvrir la carte";
 "ui.detail.graph.open" = "Ouvrir le graphique";

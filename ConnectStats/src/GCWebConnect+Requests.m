@@ -65,7 +65,7 @@
     NSDate * mostRecent = nil;
     NSDate * oldest = nil;
     for (GCActivity * activity in activities) {
-        if ([activity trackPointsRequireDownload]) {
+        if ([activity trackPointsShouldDownload]) {
             NSTimeInterval since = [[activity date] timeIntervalSinceNow];
             // Only load the last year
             if (since > -3600. * 24.0 * 365.) {

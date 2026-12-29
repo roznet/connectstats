@@ -57,6 +57,12 @@ NSString * GC_TRACKPOINTS_MATCHED = @"__TrackPointsMatched__";
 NSString * kGCActivityNotifyDownloadDone = @"kGCActivityNotifyDownloadDone";
 NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady";
 
+// #176: after the server said it has no track file, when to ask again. The file normally reaches the server seconds to
+// minutes after the summary, so an activity younger than kTrackRecentAge when asked is retried soon.
+static const NSTimeInterval kTrackRecentAge = 24. * 3600.;
+static const NSTimeInterval kTrackRetryRecent = 5. * 60.;
+static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
+
 @interface GCActivity (){
     BOOL _downloadRequested;
     BOOL _skipAlwaysFlag;
@@ -124,6 +130,7 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     [_calculatedTrackPoints release];
     [_lapsCache release];
     [_strengthSetRows release];
+    [_trackEmptyDate release];
     [_metaData release];
 
     [_date release];
@@ -1343,6 +1350,8 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     [RZFileOrganizer removeEditableFile:[NSString stringWithFormat:@"track_%@.db",_activityId]];
 
     _downloadRequested = false;
+    // Clearing is how a refresh asks for the track again
+    [self markTrackEmptyAt:nil];
 }
 
 -(void)loadTrackPointsFromDb:(FMDatabase*)trackdb{
@@ -1459,6 +1468,46 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     return  rv;
 }
 
+-(BOOL)trackPointsShouldDownload{
+    return [self trackPointsRequireDownload] && ![self trackDownloadOnHold];
+}
+
+-(BOOL)trackDownloadOnHold{
+    NSDate * asked = self.trackEmptyDate;
+    if( asked == nil ){
+        return false;
+    }
+    NSDate * date = self.date;
+    BOOL recent = date != nil && [asked timeIntervalSinceDate:date] < kTrackRecentAge;
+    NSTimeInterval elapsed = -[asked timeIntervalSinceNow];
+    // Negative if the clock was changed since: ask again
+    return elapsed >= 0. && elapsed < (recent ? kTrackRetryRecent : kTrackRetryOlder);
+}
+
+-(void)markTrackEmptyAt:(NSDate*)date{
+    if( date == nil && self.trackEmptyDate == nil ){
+        return;
+    }
+    self.trackEmptyDate = date;
+
+    NSString * activityId = self.activityId;
+    FMDatabase * db = self.db;
+    if( db == nil || activityId == nil ){
+        return;
+    }
+    void (^save)(void) = ^(){
+        RZEXECUTEUPDATE(db, @"UPDATE gc_activities SET trackEmptyDate = ? WHERE activityId = ?", date ?: (id)[NSNull null], activityId);
+    };
+    dispatch_queue_t worker = self.settings.worker;
+    if( worker ){
+        // The main db belongs to the worker
+        dispatch_async(worker, save);
+    }else{
+        // No worker only in tests, where the db belongs to the calling thread
+        save();
+    }
+}
+
 -(BOOL)pendingUpdate{
     return _downloadRequested;
 }
@@ -1479,8 +1528,8 @@ NSString * kGCActivityNotifyTrackpointReady = @"kGCActivityNotifyTrackpointReady
     }
 
     if (!rv) {
-        // don't do it repeatedly
-        if (!_downloadRequested) {
+        // don't do it repeatedly, nor soon after the server said it has no file
+        if (!_downloadRequested && ![self trackDownloadOnHold]) {
             _downloadRequested = true;
             [[GCAppGlobal web] attach:self];
             switch (_downloadMethod) {

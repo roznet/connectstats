@@ -600,6 +600,8 @@
 "ui.detail.empty" = "No Activity";
 "ui.detail.empty.detail" = "Pick an activity in the list to see its details.";
 "ui.detail.loading" = "Loading the track…";
+"ui.track.unavailable" = "Track not available";
+"ui.track.unavailable.detail" = "The server doesn't have the track of this activity, so there is no map, chart or laps. The summary is still correct. To check again, pull down on the activity's screen.";
 "ui.detail.map" = "Map";
 "ui.detail.map.open" = "Open the map";
 "ui.detail.graph.open" = "Open the graph";

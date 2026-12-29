@@ -74,6 +74,10 @@ struct ActivityFullMapView: View {
                                                                        onScale: { onScale($0) }),
                                            onTap: onTap)
                     .ignoresSafeArea(edges: .bottom)
+            } else if trackState == .unavailable {
+                DetailCard { TrackUnavailableText() }
+                    .padding(Theme.Spacing.l)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -136,10 +140,10 @@ struct ActivityFullMapView: View {
                 .accessibilityIdentifier("mapMenu")
             }
         }
-        .task(id: fieldKey) {
+        .task(id: BuildKey(fieldKey: fieldKey, track: trackState)) {
             await build()
         }
-        .task {
+        .task(id: trackState) {
             await buildSelection()
         }
         .task(id: showFastest) {
@@ -147,15 +151,8 @@ struct ActivityFullMapView: View {
                 await buildFastest()
             }
         }
-        .onAppear {
-            if fields.isEmpty {
-                fields = ActivityMapModel.gradientFields(for: activity).map { .init(key: $0.key, name: $0.displayName() ?? $0.key) }
-                if fieldKey == nil {
-                    fieldKey = TrackChartBuilder.defaultField(in: ActivityMapModel.gradientFields(for: activity),
-                                                              activityType: activity.activityType)?.key
-                }
-            }
-        }
+        .onAppear { loadFields() }
+        .onChange(of: trackState) { loadFields() }
         .onChange(of: options.mapType) {
             ActivityFullMapView.storedMapType = options.mapType
         }
@@ -205,6 +202,31 @@ struct ActivityFullMapView: View {
     }
 
     // MARK: - Track
+
+    private enum TrackState { case ready, loading, unavailable }
+
+    /// From the summary of the detail screen, which follows a track that arrives, or that the server doesn't
+    /// have, while the map is open.
+    private var trackState: TrackState {
+        guard let shown = store.model, shown.activityId == activity.activityId else { return .ready }
+        if shown.isTrackUnavailable { return .unavailable }
+        return shown.isLoadingTrack ? .loading : .ready
+    }
+
+    /// Built again when the track arrives, not only for another field.
+    private struct BuildKey: Hashable {
+        let fieldKey: String?
+        let track: TrackState
+    }
+
+    private func loadFields() {
+        guard fields.isEmpty else { return }
+        let gradients = ActivityMapModel.gradientFields(for: activity)
+        fields = gradients.map { .init(key: $0.key, name: $0.displayName() ?? $0.key) }
+        if fieldKey == nil {
+            fieldKey = TrackChartBuilder.defaultField(in: gradients, activityType: activity.activityType)?.key
+        }
+    }
 
     private func build() async {
         let activity = activity

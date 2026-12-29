@@ -454,6 +454,22 @@ If ConnectStats server doesn't have the FIT file:
 }
 ```
 
+### No track file on the server
+
+The server has no FIT file for some activities (never got it from Garmin, or not yet), and says so with an empty 200 (#176).
+
+- **It arrives as text**: without a file the server sets no `Content-Type`, so PHP sends `text/html` and `RZRemoteDownload`
+  calls the text version of `process`. `GCConnectStatsRequestFitFile` handles both. Any other status, or a body, isn't
+  "no track": it stays on the error path and is asked again.
+- **Recorded with the time** in `trackEmptyDate`, not as completed: the file can come later. Not recorded when the
+  Garmin fallback above will be tried. A background download (`GCBackgroundSync`) ignores empty answers.
+- **Asked again** (`trackDownloadOnHold`) after 5 minutes if the activity had started less than 24 hours before we asked,
+  as a file normally arrives minutes after the summary, else after 24 hours. Checked when something wants the track, there is
+  no timer. Pull to refresh (`clearTrackdb`) forgets the date. A file that arrives by any request does too.
+- **Two questions, two methods**: `trackPointsRequireDownload` says if the track is there, and stays true: best efforts
+  calculate from activities where it is false, and would mark an empty one as done. To choose what to download, use
+  `trackPointsShouldDownload`: else the stats rebuild waits for a download that is never queued.
+
 ---
 
 ## HealthKit Integration
