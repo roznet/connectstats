@@ -320,6 +320,15 @@ class GCTestAccountDeletion: XCTestCase {
         XCTAssertNil(GCAccountDeletion.notice)
     }
 
+    /// Updated, then signed out before any answer of the server
+    func testUserIsRememberedBySigningOut() {
+        let profile = GCAppGlobal.profile()
+        profile.serviceCursor(gcService.connectStats, set: 50)
+        GCConnectStatsRequest.signout()
+        GCAccountDeletion.signedIn(userId: UInt(userId) + 1)
+        XCTAssertEqual(profile.serviceCursor(gcService.connectStats), 0)
+    }
+
     /// The new account has the same runs with new ids, and not the ones Garmin didn't send again
     func testNewAccountBesideKeptActivities() {
         let kept: [(String, Double)] = [("__connectstats__10", 0), ("__connectstats__11", 24), ("__connectstats__12", 48)]

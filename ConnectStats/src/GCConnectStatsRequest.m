@@ -122,6 +122,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
     if( tokenId != 0 ){
         [serverTokenKeychain(tokenId) clearPassword];
     }
+    [GCAccountDeletion rememberUser];
     [[GCAppGlobal profile] configSet:CONFIG_CONNECTSTATS_USER_ID intVal:0];
     [[GCAppGlobal profile] configSet:CONFIG_CONNECTSTATS_TOKEN_ID intVal:0];
     [[GCAppGlobal profile] setPassword:@"" forService:gcServiceConnectStats];
