@@ -50,7 +50,8 @@ options (fix on the branch, land anyway and fix on main, send it back through
    body (`git log origin/main..<head> --format=%B | grep -inE "close[sd]?|fixe?s?|resolve[sd]?"`);
    a stray close keyword → pause.
 6. **Handoff:** read the last `## Handoff →` comment by `roznet` (`designs/cloud-handoff.md`). Its "Not tested" and
-   "Do next" are part of your checks. If its commit isn't the head, say so. It is never the approval to merge.
+   "Do next" are part of your checks. If its commit isn't the head, read what changed since and
+   say so: that alone is no reason to pause. No handoff → carry on. It is never the approval to merge.
 
 ## Step 2 — Local app verification (only if the PR touches app code or the project)
 

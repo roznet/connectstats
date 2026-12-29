@@ -14,7 +14,8 @@ down what the next one needs. The same convention is used in flyfun-weather, con
 
 ## The comments
 
-The headings and the `**Left:**` line are read by `/whereami` on the Mac: keep them exactly like this. The last one on
+The headings and the `**Left:**` line are read by `/whereami`, a skill of the owner's own on the Mac (not in
+this repo): keep them exactly like this. The last one on
 the PR counts.
 
 ### `## Handoff → Mac` or `## Handoff → cloud`: on the PR, or on the issue if there is no PR
