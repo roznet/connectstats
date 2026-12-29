@@ -1121,6 +1121,36 @@
 "ui.claude.error.passcode" = "Définissez d'abord un code sur cet appareil : il protège l'accès à vos activités.";
 "ui.claude.error.nothing" = "Rien n'est en attente sur cet appareil. Le code a peut-être expiré, ou il vient d'un autre appareil : autorisez-le là-bas.";
 
+/* Delete account and data (#187) */
+"ui.deleteaccount.title" = "Supprimer le compte et les données";
+"ui.deleteaccount.goes" = "Ce qui est supprimé";
+"ui.deleteaccount.goes.data" = "Vos activités et leurs fichiers FIT sur le serveur de ConnectStats, et vos données de santé Garmin, là-bas et sur ce téléphone.";
+"ui.deleteaccount.goes.access" = "La connexion avec Garmin, qui n'envoie plus vos données à ConnectStats, et l'accès de vos assistants IA. Vous êtes déconnecté sur tous vos appareils.";
+"ui.deleteaccount.goes.undone" = "C'est définitif. Si vous vous reconnectez plus tard, vous repartez avec un nouveau compte, et Garmin envoie au maximum vos 3 derniers mois environ.";
+"ui.deleteaccount.stays" = "Ce qui reste";
+"ui.deleteaccount.stays.garmin" = "Tout ce qui est dans Garmin Connect. Les activités de Strava et d'Apple Santé sur ce téléphone restent aussi.";
+"ui.deleteaccount.stays.logout" = "Si vous voulez seulement ne plus utiliser ConnectStats sur cet appareil, déconnectez-vous plutôt : cela ne supprime rien.";
+"ui.deleteaccount.phone" = "Retirer aussi mes activités de ce téléphone";
+"ui.deleteaccount.phone.footer" = "Désactivé : les activités déjà sur ce téléphone y restent, années anciennes comprises, mais les détails pas encore téléchargés ne pourront plus l'être. Activé : celles venues par le serveur de ConnectStats sont retirées.";
+"ui.deleteaccount.button" = "Supprimer mon compte et mes données";
+"ui.deleteaccount.auth" = "Supprimer votre compte ConnectStats et ses données";
+"ui.deleteaccount.confirm.title" = "Supprimer votre compte ?";
+"ui.deleteaccount.confirm.message" = "Votre compte ConnectStats et ses données sur le serveur seront supprimés définitivement. Les activités sur ce téléphone restent.";
+"ui.deleteaccount.confirm.phone" = "Votre compte ConnectStats et ses données sur le serveur seront supprimés définitivement, et les activités qui en viennent sont retirées de ce téléphone.";
+"ui.deleteaccount.confirm.button" = "Supprimer définitivement";
+"ui.deleteaccount.done.title" = "Vos données sont en cours de suppression";
+"ui.deleteaccount.done.message" = "Le serveur de ConnectStats a accepté votre demande et supprime vos données sans cette app. Cela peut prendre un moment. Vous êtes déconnecté, et le téléchargement depuis Garmin est désactivé ici.";
+"ui.deleteaccount.done.garmin" = "Il vous reste une chose à faire : ConnectStats ne peut pas couper la connexion chez Garmin. Dans Garmin Connect, ouvrez les paramètres, puis les applications connectées, et retirez ConnectStats.";
+"ui.deleteaccount.done.garmin.check" = "Vérifiez Garmin Connect dans quelques jours : si ConnectStats est encore dans les applications connectées des paramètres, retirez-le.";
+"ui.deleteaccount.done.kept" = "Les activités sur ce téléphone sont toujours là.";
+"ui.deleteaccount.done.removed" = "Les activités venues du serveur de ConnectStats sont retirées de ce téléphone.";
+"ui.deleteaccount.error.notaccepted" = "Le serveur n'a pas pris la demande. Rien n'a été supprimé et vous êtes toujours connecté. Vérifiez votre connexion et réessayez.";
+"ui.deleteaccount.error.unknown" = "Le serveur n'a pas répondu. Il a peut-être reçu votre demande : réessayez, ou actualisez vos activités plus tard, pour le savoir.";
+"ui.deleteaccount.error.signedout" = "Votre connexion à ConnectStats n'est plus valide. Si vous avez supprimé votre compte sur un autre appareil, il n'y a plus rien à faire. Sinon, reconnectez-vous d'abord.";
+"ui.deleteaccount.error.notallowed" = "La suppression du compte depuis l'app n'est pas disponible pour le moment. Rien n'a été supprimé.";
+"ui.deleteaccount.wait.title" = "Votre ancien compte est encore en cours de suppression";
+"ui.deleteaccount.wait.message" = "Vous pourrez vous reconnecter une fois que ce sera terminé. Réessayez plus tard.";
+
 /* Strength sets */
 "ui.strength.exercises" = "Exercices";
 "ui.strength.sets.one" = "%ld série";

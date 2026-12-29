@@ -206,6 +206,7 @@ static const NSUInteger kCursorRequestCount = 100;
     }
 
     GCActivitiesOrganizerListRegister * listRegister = [GCActivitiesOrganizerListRegister activitiesOrganizerListRegister:parser.activities from:[GCService service:gcServiceConnectStats] isFirst:(self.start==0)];
+    listRegister.earlierActivityId = [GCAccountDeletion earlierActivityId];
     [listRegister addToOrganizer:organizer];
 
     NSDate * newDate = parser.activities.lastObject.date;

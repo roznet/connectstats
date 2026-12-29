@@ -208,6 +208,7 @@ class GCConnectStatsRequestBackgroundSearch: GCConnectStatsRequest, @unchecked S
         if self.cursor != nil {
             listRegister.detectDeletes = false
         }
+        listRegister.earlierActivityId = GCAccountDeletion.earlierActivityId
         listRegister.updateNewOnly = true;
         // don't use the normal download track, we'll use dedicated background load
         listRegister.loadTracks = 0;

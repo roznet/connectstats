@@ -29,6 +29,7 @@ import Foundation
 enum ServicesRow: Hashable {
     case garminDownload, connectStatsConfig, debugKey, garminLogin
     case notifications, connectStatsAccount, claudeLogoutPending, historyPermission, garminHealth, connectClaude, garminHelp
+    case deleteAccount, accountDeleted
     case stravaDownload, stravaAccount
     case healthKitEnable, healthKitDaily, healthKitWorkout, healthKitSource, healthKitUnsupported
     case photos
@@ -56,6 +57,10 @@ struct ServicesFlags: Hashable {
     var connectClaude = false
     /// The server hasn't confirmed a logout: Claude may still have access
     var claudeLogoutPending = false
+    /// The server lets the user delete their account
+    var deleteAccount = false
+    /// The account is being deleted, and the user hasn't put the message away
+    var accountDeleted = false
     var healthKit = false
     var healthKitSupported = false
     var photos = false
@@ -92,7 +97,15 @@ enum ServicesModel {
         if flags.claudeLogoutPending {
             garmin.append(.claudeLogoutPending)
         }
+        // In place of the account, so before anything else to sign in with
+        if flags.accountDeleted {
+            garmin.append(.accountDeleted)
+        }
         garmin.append(.garminHelp)
+        // Last: far from the row that logs out, which deletes nothing
+        if flags.connectStatsAccount && flags.deleteAccount {
+            garmin.append(.deleteAccount)
+        }
 
         var sections = [ServicesSection(kind: .garmin, rows: garmin),
                         ServicesSection(kind: .strava, rows: [.stravaDownload, .stravaAccount])]
@@ -160,6 +173,8 @@ enum ServicesModel {
         case .connectClaude: return "ui.claude.title"
         case .claudeLogoutPending: return "ui.claude.logout.title"
         case .garminHelp: return "ui.services.help"
+        case .deleteAccount: return "ui.deleteaccount.title"
+        case .accountDeleted: return "ui.deleteaccount.done.title"
         case .healthKitEnable: return "ui.services.healthkit.enable"
         case .healthKitDaily: return "ui.services.healthkit.daily"
         case .healthKitWorkout: return "ui.services.healthkit.workout"

@@ -1121,6 +1121,36 @@
 "ui.claude.error.passcode" = "Set a passcode on this device first: it protects access to your activities.";
 "ui.claude.error.nothing" = "Nothing is waiting on this device. The code may have expired, or it was started on another device: allow it there.";
 
+/* Delete account and data (#187) */
+"ui.deleteaccount.title" = "Delete account and data";
+"ui.deleteaccount.goes" = "What is deleted";
+"ui.deleteaccount.goes.data" = "Your activities and their FIT files on the ConnectStats server, and your Garmin health data, there and on this phone.";
+"ui.deleteaccount.goes.access" = "The connection with Garmin, which stops sending your data to ConnectStats, and the access of your AI assistants. You are signed out on all your devices.";
+"ui.deleteaccount.goes.undone" = "It can't be undone. If you sign in again later, you start with a new account, and Garmin sends about your last 3 months at most.";
+"ui.deleteaccount.stays" = "What stays";
+"ui.deleteaccount.stays.garmin" = "Everything in Garmin Connect. Activities from Strava and Apple Health on this phone stay too.";
+"ui.deleteaccount.stays.logout" = "If you only want to stop using ConnectStats on this device, sign out instead: that deletes nothing.";
+"ui.deleteaccount.phone" = "Also remove my activities from this phone";
+"ui.deleteaccount.phone.footer" = "Off: the activities already on this phone stay here, older years included, but details not downloaded yet can't be any more. On: the ones that came through the ConnectStats server are removed.";
+"ui.deleteaccount.button" = "Delete my account and data";
+"ui.deleteaccount.auth" = "Delete your ConnectStats account and data";
+"ui.deleteaccount.confirm.title" = "Delete your account?";
+"ui.deleteaccount.confirm.message" = "Your ConnectStats account and its data on the server will be deleted for good. The activities on this phone stay.";
+"ui.deleteaccount.confirm.phone" = "Your ConnectStats account and its data on the server will be deleted for good, and the activities that came from it are removed from this phone.";
+"ui.deleteaccount.confirm.button" = "Delete for good";
+"ui.deleteaccount.done.title" = "Your data is being deleted";
+"ui.deleteaccount.done.message" = "The ConnectStats server has accepted your request and deletes your data without this app. It can take a while. You are signed out, and downloading from Garmin is turned off here.";
+"ui.deleteaccount.done.garmin" = "One thing is left for you: ConnectStats can't end the connection at Garmin. In Garmin Connect, open the settings, then Connected Apps, and remove ConnectStats.";
+"ui.deleteaccount.done.garmin.check" = "Check Garmin Connect in a few days: if ConnectStats is still under Connected Apps in the settings, remove it there.";
+"ui.deleteaccount.done.kept" = "The activities on this phone are still here.";
+"ui.deleteaccount.done.removed" = "The activities that came from the ConnectStats server are removed from this phone.";
+"ui.deleteaccount.error.notaccepted" = "The server didn't take the request. Nothing was deleted and you are still signed in. Check your connection and try again.";
+"ui.deleteaccount.error.unknown" = "The server didn't answer. It may have received your request: try again, or refresh your activities later, to find out.";
+"ui.deleteaccount.error.signedout" = "Your ConnectStats login is no longer valid. If you deleted your account on another device, there is nothing left to do. Otherwise sign in again first.";
+"ui.deleteaccount.error.notallowed" = "Deleting the account from the app isn't available right now. Nothing was deleted.";
+"ui.deleteaccount.wait.title" = "Your earlier account is still being deleted";
+"ui.deleteaccount.wait.message" = "You can sign in again once that is done. Try again later.";
+
 /* Strength sets */
 "ui.strength.exercises" = "Exercises";
 "ui.strength.sets.one" = "%ld set";

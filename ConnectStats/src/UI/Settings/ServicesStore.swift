@@ -61,6 +61,8 @@ final class ServicesStore {
     private(set) var claudeConnections: Int?
     /// Logging out also ends Claude's access: say so before
     private(set) var claudeMayBeConnected = false
+    /// The account is being deleted: what is left to do at Garmin
+    private(set) var accountDeleted: AccountDeletionGarmin?
     /// Photos in activities: on only if iOS allows it too
     private(set) var photosOn = false
     /// iOS is asking for photo access: a reload meanwhile must not show the toggle off
@@ -75,6 +77,7 @@ final class ServicesStore {
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private var logoutTask: Task<Void, Never>?
+    @ObservationIgnored private var deletionTask: Task<Void, Never>?
 
     init() {
         reload()
@@ -83,6 +86,7 @@ final class ServicesStore {
     deinit {
         changesTask?.cancel()
         logoutTask?.cancel()
+        deletionTask?.cancel()
     }
 
     func start() {
@@ -98,6 +102,12 @@ final class ServicesStore {
         }
         logoutTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: GCClaudeLogout.changed).map({ _ in () }) {
+                guard let self = self else { return }
+                self.reload()
+            }
+        }
+        deletionTask = Task { [weak self] in
+            for await _ in NotificationCenter.default.notifications(named: GCAccountDeletion.changed).map({ _ in () }) {
                 guard let self = self else { return }
                 self.reload()
             }
@@ -119,6 +129,9 @@ final class ServicesStore {
         flags.connectClaude = !claude.offeredScopes.isEmpty || (claude.connections ?? 0) > 0
             || (claude.kind == .loginNeeded && GCGarminLoginSetting.isOAuth2)
         flags.claudeLogoutPending = GCClaudeLogout.shared.accessMayBeOpen
+        accountDeleted = GCAccountDeletion.notice
+        flags.accountDeleted = accountDeleted != nil
+        flags.deleteAccount = GCAccountDeletion.isOffered
         claudeConnections = claude.connections.flatMap { $0 > 0 ? $0 : nil }
         claudeMayBeConnected = claude.mayHaveConnections
         flags.healthKit = GCModernServicesBridge.showsHealthKit()
@@ -222,6 +235,11 @@ final class ServicesStore {
 
     func retryClaudeLogout() {
         GCClaudeLogout.shared.retryNow()
+    }
+
+    func dismissAccountDeleted() {
+        GCAccountDeletion.setNotice(nil)
+        reload()
     }
 
     func allowHistoricalData() {

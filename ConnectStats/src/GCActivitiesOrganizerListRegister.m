@@ -194,7 +194,11 @@ NSUInteger kDownloadTrackPointCount = 5;
                 for (NSString * one in deleteCandidate) {
                     // Only delete if it's coming from same service, never delete cross-service activities
                     if ([GCService serviceForActivityId:one].service == self.service.service){
-                        [toTrash addObject:one];
+                        if( self.earlierActivityId > 0 && [[self.service serviceIdFromActivityId:one] integerValue] <= self.earlierActivityId ){
+                            RZLog(RZLogInfo, @"Skipping delete of activity from an earlier account: %@", one);
+                        }else{
+                            [toTrash addObject:one];
+                        }
                     }else{
                         RZLog(RZLogInfo, @"Skipping delete of cross-service activity: %@ from %@ (syncing %@)", one, [GCService serviceForActivityId:one], self.service);
                     }
