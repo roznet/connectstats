@@ -21,3 +21,6 @@ jobs:
     - name: Build tests
       # Compiles the unit tests too (they run on a Mac: CI has no signing for the keychain tests)
       run: xcodebuild -sdk iphonesimulator -workspace ConnectStats.xcworkspace -scheme ConnectStats -destination 'generic/platform=iOS Simulator' build-for-testing CODE_SIGNING_REQUIRED=NO
+    - name: Build and test FitFileExplorer
+      # Signed to run locally only: no certificate here, so no keychain group and no iCloud or maps entitlement
+      run: xcodebuild -workspace ConnectStats.xcworkspace -scheme FitFileExplorer -destination 'platform=macOS' test CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= PROVISIONING_PROFILE_SPECIFIER=
