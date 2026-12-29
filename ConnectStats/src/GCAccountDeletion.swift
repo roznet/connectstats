@@ -60,11 +60,10 @@ struct AccountDeletionClient {
 
     /// nil when signed out
     static func forCurrentLogin() -> AccountDeletionClient? {
-        let login = GCConnectStatsRequest()
-        guard login.isSignedIn() else { return nil }
+        guard let login = GCConnectStatsRequest(), login.isSignedIn() else { return nil }
         return AccountDeletionClient(baseUrl: GCWebConnectStatsApiPrefix(GCAppGlobal.webConnectsStatsConfig()),
                                      tokenId: login.tokenId,
-                                     signed: { path, parameters in login.preparedUrlRequest(path, params: parameters) })
+                                     signed: { path, parameters in login.preparedUrlRequest(path, params: parameters ?? [:]) })
     }
 
     /// An OAuth 1.0 signature covers the address, signed as for a GET, not the form: the server
@@ -119,7 +118,7 @@ struct AccountDeletionClient {
     static func neverSent(_ error: Error) -> Bool {
         switch (error as? URLError)?.code {
         case .notConnectedToInternet?, .cannotFindHost?, .cannotConnectToHost?, .dnsLookupFailed?,
-             .dataNotAllowed?, .internationalRoamingOff?, .secureConnectionFailed?:
+             .dataNotAllowed?, .internationalRoamingOff?:
             return true
         default:
             return false
@@ -222,20 +221,19 @@ struct AccountDeletionClient {
     }
 
     /// A new login. Another user than before, such as after a deletion: a new account on the server,
-    /// with new ids for the same activities
+    /// with new ids for the same activities. At once, on the caller's thread: the next search reads
+    /// `earlierActivityId` to tell which activities it may delete
     @objc(signedInAsUser:) static func signedIn(userId: UInt) {
-        onMain {
-            let before = int(Key.user)
-            if before != 0, before != Int(userId) {
-                RZSLog.info("New account on the server: its activities are read from the start")
-                let highest = GCConnectStatsRequestSearch.cursorSeed(for: GCAppGlobal.organizer())
-                set(Key.earlier, max(int(Key.earlier), highest))
-                GCAppGlobal.profile().serviceCompletedFull(gcService.connectStats, set: false)
-            }
-            set(Key.user, Int(userId))
-            set(Key.asked, 0)
-            setNotice(nil)
+        let before = int(Key.user)
+        if before != 0, before != Int(userId) {
+            RZSLog.info("New account on the server: its activities are read from the start")
+            let highest = GCConnectStatsRequestSearch.cursorSeed(for: GCAppGlobal.organizer())
+            set(Key.earlier, max(int(Key.earlier), highest))
+            GCAppGlobal.profile().serviceCompletedFull(gcService.connectStats, set: false)
         }
+        set(Key.user, Int(userId))
+        set(Key.asked, 0)
+        onMain { setNotice(nil) }
     }
 
     /// The server refuses a login while it still deletes the account (409). Returns whether it was that
@@ -250,7 +248,7 @@ struct AccountDeletionClient {
 
     // MARK: - The deletion
 
-    /// A request is on its way: a 401 or an older answer doesn't decide meanwhile
+    /// A request is on its way: a 401 or an older answer doesn't decide meanwhile. Main thread only
     static var sending = false
 
     /// The server accepted: every login of the user has ended. Signs out here, and turns the download off, or
@@ -274,7 +272,7 @@ struct AccountDeletionClient {
     /// too. The ones of other services stay. On the worker, which owns the database
     static func removeActivities(from organizer: GCActivitiesOrganizer) {
         func isFromServer(_ id: String) -> Bool {
-            GCService(forActivityId: id)?.service == gcService.connectStats
+            GCService(forActivityId: id)?.service() == gcService.connectStats
         }
         var ids: Set<String> = []
         // Of another service, and never imported or shown because the ConnectStats one was there
@@ -303,7 +301,7 @@ struct AccountDeletionClient {
                 RZFileOrganizer.removeEditableFile("track_cs_\(serverId).fit")
             }
         }
-        if hidden.contains(where: { GCService(forActivityId: $0)?.service == gcService.strava }) {
+        if hidden.contains(where: { GCService(forActivityId: $0)?.service() == gcService.strava }) {
             // Strava's own copies come back with the next refresh
             GCAppGlobal.profile().serviceCompletedFull(gcService.strava, set: false)
             GCAppGlobal.saveSettings()
