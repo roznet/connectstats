@@ -28,6 +28,7 @@
 #import "GCConnectStatsRequestSearch.h"
 #import "GCWebUrl.h"
 #import "GCAppGlobal.h"
+#import "ConnectStats-Swift.h"
 #import "GCConnectStatsSearchJsonParser.h"
 #import "GCActivitiesOrganizerListRegister.h"
 #import "GCService.h"
