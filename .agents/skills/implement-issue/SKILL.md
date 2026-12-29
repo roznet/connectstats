@@ -158,8 +158,8 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
   summary for the activity, the FIT file's session message, or a hand calculation) and say
   which one.
 - **No Xcode (cloud): get CI to compile it before opening the PR.** CI
-  (`.github/workflows/main.yml`) builds the ConnectStats scheme on every push
-  to any branch, in about 7 minutes. The review bot only runs on PRs, so pushing the
+  (`.github/workflows/main.yml`) builds the ConnectStats scheme, and builds and tests
+  FitFileExplorer, on every push to any branch, in about 10 minutes once a runner is free. The review bot only runs on PRs, so pushing the
   branch first costs no review round.
   1. Re-read every file you touched for type, optional and retain/release mistakes, and
      run `scripts/check_pbxproj.py`.
@@ -184,9 +184,10 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
      Fix, push, wait again. Stop after 3 failing rounds and hand the remaining errors to
      the Mac checklist. Keep the fix commits (the PR lands with rebase) and say in the
      brief's "How we know it works" how many CI rounds it took and what they fixed.
-  CI proves only that the ConnectStats scheme compiles, with `CODE_SIGNING_REQUIRED=NO`
-  and the sample credentials (no `credentials.json` on the runner). It runs no tests and
-  does not build FitFileExplorer, so those stay in the Mac checklist with exact commands.
+  CI proves only that the ConnectStats scheme and its tests compile, with
+  `CODE_SIGNING_REQUIRED=NO` and the sample credentials (no `credentials.json` on the runner),
+  and that FitFileExplorer builds and passes its tests with ad hoc signing. It runs no
+  ConnectStats test, so those stay in the Mac checklist with exact commands.
 
 Anything you could not run is **unverified**, and the brief says so.
 

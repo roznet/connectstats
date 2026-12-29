@@ -55,8 +55,8 @@ options (fix on the branch, land anyway and fix on main, send it back through
 
 ## Step 2 — Local app verification (only if the PR touches app code or the project)
 
-CI (`.github/workflows/main.yml`) only **builds** the ConnectStats scheme for the simulator.
-It runs no tests and doesn't build FitFileExplorer.
+CI (`.github/workflows/main.yml`) only **builds** the ConnectStats scheme for the simulator,
+without running its tests. It builds and tests FitFileExplorer, but not with the real signing.
 
 1. Check the head out in a throwaway worktree (`git worktree add ../land-<n> <head-sha>`)
    and copy `ConnectStats/credentials.json` into it; never switch the main checkout.
