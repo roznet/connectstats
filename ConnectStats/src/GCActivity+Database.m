@@ -389,7 +389,10 @@
         if (![db columnExists:@"trackEmptyDate" inTableWithName:@"gc_activities"]) {
             RZEXECUTEUPDATE(db, @"ALTER TABLE gc_activities ADD COLUMN trackEmptyDate REAL");
         }
-        RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(15)");
+        // Saving an activity needs the column: if it couldn't be added, try again at the next launch
+        if ([db columnExists:@"trackEmptyDate" inTableWithName:@"gc_activities"]) {
+            RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(15)");
+        }
     }
 }
 
