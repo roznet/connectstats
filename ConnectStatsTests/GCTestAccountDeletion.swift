@@ -81,7 +81,7 @@ class GCTestAccountDeletion: XCTestCase {
 
     private var client: AccountDeletionClient {
         AccountDeletionClient(baseUrl: "https://example.test/prod/api/connectstats", tokenId: tokenId, signed: { path, parameters in
-            var request = URLRequest(url: URL(string: path + (parameters.map { "?token_id=\($0["token_id"] ?? "")" } ?? ""))!)
+            var request = URLRequest(url: URL(string: path + "?" + (parameters.map { "token_id=\($0["token_id"] ?? "")" } ?? ""))!)
             request.setValue("Bearer test", forHTTPHeaderField: "Authorization")
             return request
         }, session: GCTestMockServer.session())
@@ -139,7 +139,7 @@ class GCTestAccountDeletion: XCTestCase {
         XCTAssertEqual(GCTestMockServer.requests.map { $0.url!.lastPathComponent }, ["delete_account"], "no mcp_logout")
         let request = try XCTUnwrap(GCTestMockServer.requests.first)
         XCTAssertEqual(request.httpMethod, "POST")
-        XCTAssertNil(request.url?.query, "an OAuth 1.0 signature covers the address without a query")
+        XCTAssertEqual(request.url?.absoluteString, "https://example.test/prod/api/connectstats/delete_account", "an OAuth 1.0 signature covers the address without a query")
         XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer test")
         XCTAssertEqual(GCTestMockServer.bodies.first, "token_id=\(tokenId)&confirm=delete")
     }
