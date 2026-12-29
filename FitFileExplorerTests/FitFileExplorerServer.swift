@@ -322,6 +322,46 @@ class FitFileExplorerServer: XCTestCase {
         XCTAssertEqual(ServerMock.requests.count, 1, "nothing is asked without a login")
     }
 
+    /// Signing out and back in while the list and a file are still on their way
+    @MainActor func testSignInAgainStartsNewDownloads() async throws {
+        let fitFile = self.fitFile
+        let store = ServerLoginStore(settings: FITSettings(path: self.settingsPath), secrets: self.secrets, server: self.server)
+        try store.save(self.login)
+        let organizer = ActivitiesOrganizer()
+        let settings = FITSettings(path: self.settingsPath)
+        let session = ServerMock.session { request in
+            if request.url!.lastPathComponent == "search" {
+                return (200, ServerFixture.page([ ServerFixture.activity(1) ], total: 1))
+            }
+            return (200, fitFile)
+        }
+        let manager = FITDownloadManager(organizer: organizer, worker: DispatchQueue(label: "test"), settings: settings,
+                                         secrets: self.secrets, server: self.server, session: session)
+        let signInAgain = {
+            manager.signOut()
+            try ServerLoginStore(settings: settings, secrets: self.secrets, server: self.server).save(self.login)
+            manager.start()
+            XCTAssertEqual(manager.signInState, .signedIn)
+        }
+        manager.start()
+
+        // Nothing is awaited in between, so that the first task is still there
+        manager.refresh()
+        try signInAgain()
+        let listed = expectation(forNotification: FITDownloadManager.Notifications.listEnd, object: manager)
+        manager.refresh()
+        await fulfillment(of: [ listed ], timeout: 10.0)
+        XCTAssertEqual(organizer.activityList.map { $0.activityId }, [ "900001" ])
+
+        manager.downloadFitFiles(activities: organizer.activityList)
+        try signInAgain()
+        let finished = expectation(forNotification: FITDownloadManager.Notifications.filesEnd, object: manager)
+        manager.downloadFitFiles(activities: organizer.activityList)
+        await fulfillment(of: [ finished ], timeout: 10.0)
+        XCTAssertTrue(organizer.activityList[0].downloaded)
+        XCTAssertEqual(manager.statusDescription, "Ready")
+    }
+
     @MainActor func testServerErrorKeepsTheLogin() async throws {
         try ServerLoginStore(settings: FITSettings(path: self.settingsPath), secrets: self.secrets, server: self.server).save(self.login)
         let manager = self.manager(organizer: ActivitiesOrganizer(), handler: { _ in (503, Data()) })

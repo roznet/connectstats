@@ -154,14 +154,22 @@ final class FITDownloadManager {
     }
 
     @MainActor private func forgetLogin(notice : String?) {
+        // Forgotten now, not when they end: signing in again must be able to start new ones. A cancelled
+        // task changes nothing any more, so their end is told here
+        let ended = [ self.listTask.map { _ in Notifications.listEnd }, self.filesTask.map { _ in Notifications.filesEnd } ]
         self.listTask?.cancel()
+        self.listTask = nil
         self.filesTask?.cancel()
+        self.filesTask = nil
         self.pendingFiles = []
         if let login = self.login {
             self.loginStore.clear(login)
         }
         self.login = nil
         self.report(progress: nil, notice: notice)
+        for name in ended.compactMap({ $0 }) {
+            NotificationCenter.default.post(name: name, object: self)
+        }
     }
 
     // MARK: - List
@@ -191,6 +199,9 @@ final class FITDownloadManager {
             return
         }
         self.listTask = Task { @MainActor in
+            guard !Task.isCancelled else {
+                return
+            }
             let client = ConnectStatsClient(server: self.server, login: login, session: self.session)
             var received = 0
             self.report(progress: "Downloading the list...", notice: keepingNotice ? self.notice : nil)
@@ -200,11 +211,14 @@ final class FITDownloadManager {
                         return false
                     }
                     received += page.count
-                    await self.report(received: received, page: page)
+                    self.report(received: received, page: page)
                     return true
                 }
             }catch{
                 self.failed(error, login: login)
+            }
+            guard !Task.isCancelled else {
+                return
             }
             self.listTask = nil
             if self.filesTask == nil {
@@ -229,6 +243,9 @@ final class FITDownloadManager {
     }
 
     @MainActor private func report(received : Int, page : ConnectStatsClient.SearchPage) {
+        guard !Task.isCancelled else {
+            return
+        }
         let progress = page.total.map { "Downloading the list... \(received) of \($0)" } ?? "Downloading the list... \(received)"
         self.report(progress: progress, notice: page.historyPermissionNeeded ? Self.notice(for: .historyPermission) : self.notice)
     }
@@ -248,6 +265,9 @@ final class FITDownloadManager {
             return
         }
         self.filesTask = Task { @MainActor in
+            guard !Task.isCancelled else {
+                return
+            }
             let client = ConnectStatsClient(server: self.server, login: login, session: self.session)
             var missing = 0
             self.report(progress: nil, notice: nil)
@@ -258,15 +278,24 @@ final class FITDownloadManager {
                         throw ConnectStatsClientError.noFile
                     }
                     let data = try await client.fitFile(serverActivityId: serverActivityId)
+                    guard !Task.isCancelled else {
+                        return
+                    }
                     try data.write(to: URL(fileURLWithPath: RZFileOrganizer.writeableFilePath("\(activity.activityId).fit")), options: .atomic)
                     NotificationCenter.default.post(name: Notifications.downloaded, object: activity.activityId)
                 }catch ConnectStatsClientError.noFile {
                     missing += 1
                 }catch{
+                    guard !Task.isCancelled else {
+                        return
+                    }
                     self.pendingFiles = []
                     self.failed(error, login: login)
                 }
                 self.pendingFiles.removeAll { $0.activityId == activity.activityId }
+            }
+            guard !Task.isCancelled else {
+                return
             }
             self.filesTask = nil
             let notice = missing == 0 ? self.notice : "The server has no FIT file for \(missing) of the activities"
