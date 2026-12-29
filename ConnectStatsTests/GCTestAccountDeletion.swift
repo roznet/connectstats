@@ -271,7 +271,7 @@ class GCTestAccountDeletion: XCTestCase {
     }
 
     private func ids(_ organizer: GCActivitiesOrganizer) -> Set<String> {
-        Set(organizer.activities().compactMap(\.activityId))
+        Set(organizer.activities.compactMap(\.activityId))
     }
 
     func testPhoneCopyKeptOrRemoved() async {
