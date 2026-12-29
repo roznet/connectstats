@@ -50,8 +50,8 @@ extension GCField {
 class FITDownloadViewController: NSViewController {
     
     
-    @IBOutlet weak var userName: NSTextField!
-    @IBOutlet weak var password: NSSecureTextField!
+    @IBOutlet weak var signInStatus: NSTextField!
+    @IBOutlet weak var signInButton: NSButton!
     
     @IBOutlet weak var activityTable: NSTableView!
     @IBOutlet weak var rightStatus: NSTextField!
@@ -62,20 +62,6 @@ class FITDownloadViewController: NSViewController {
     var dataSource = FITDownloadListDataSource()
     
     // MARK: -
-    
-    func databaseFileName() -> String {
-        let saved_username = FITAppGlobal.currentLoginName()
-        
-        var invalidCharacters = CharacterSet(charactersIn: ":/")
-        
-        invalidCharacters.formUnion(CharacterSet.newlines)
-        invalidCharacters.formUnion(CharacterSet.illegalCharacters)
-        invalidCharacters.formUnion(CharacterSet.controlCharacters)
-        
-        let filename = saved_username.components(separatedBy: invalidCharacters).joined(separator: "")
-        
-        return "activities_\(filename).db"
-    }
     
     func selectedActivities() -> [Activity] {
         let rows = self.activityTable.selectedRowIndexes
@@ -126,17 +112,16 @@ class FITDownloadViewController: NSViewController {
     // MARK: - Buttons and actions
     
     @IBAction func refresh(_ sender: Any) {
-        activityTable.dataSource = self.dataSource
-        activityTable.delegate = self.dataSource
-        
-        let dbpath = RZFileOrganizer.writeableFilePath(self.databaseFileName())
-        
-        let db = FMDatabase(path: dbpath) 
-        db.open()
-        FITAppGlobal.shared.organizer.load(db: db)
-        
-        
-        FITAppGlobal.downloadManager().startDownloadList()
+        FITAppGlobal.downloadManager().refresh()
+    }
+
+    @IBAction func signInOrOut(_ sender: Any) {
+        let manager = FITAppGlobal.downloadManager()
+        if manager.signInState == .signedIn {
+            manager.signOut()
+        }else{
+            manager.signIn(anchor: self.view.window)
+        }
     }
 
     @IBAction func downloadFitFile(_ sender: Any) {
@@ -150,10 +135,7 @@ class FITDownloadViewController: NSViewController {
         }
         
         if( needDownload.count > 0){
-            NotificationCenter.default.addObserver(self, selector: #selector(notificationNewFitFile(notification:)),
-                                                   name: GarminRequestFitFile.Notifications.downloaded, object: nil)
-            
-            FITAppGlobal.downloadManager().startDownloadFitFiles(activities: needDownload )
+            FITAppGlobal.downloadManager().downloadFitFiles(activities: needDownload)
 
         }
     }
@@ -174,10 +156,7 @@ class FITDownloadViewController: NSViewController {
         
         if( needDownload.count > 0){
             self.pendingOpen.append(contentsOf: needDownload)
-            NotificationCenter.default.addObserver(self, selector: #selector(notificationNewFitFile(notification:)),
-                                                   name: GarminRequestFitFile.Notifications.downloaded, object: nil)
-            
-            FITAppGlobal.downloadManager().startDownloadFitFiles(activities: needDownload )
+            FITAppGlobal.downloadManager().downloadFitFiles(activities: needDownload)
 
         }
 
@@ -205,16 +184,6 @@ class FITDownloadViewController: NSViewController {
         
     }
     
-    @IBAction func editUserName(_ sender: Any) {
-        let entered_username = userName.stringValue
-        FITAppGlobal.setCurrentLoginName( entered_username )
-    }
-    
-    @IBAction func editPassword(_ sender: Any) {
-        let entered_password = password.stringValue
-        FITAppGlobal.setCurrentPassword(entered_password)
-    }
-
     // MARK: - notifications
     
     @objc func downloadFinished(notification : Notification){
@@ -233,6 +202,17 @@ class FITDownloadViewController: NSViewController {
             self.activityTable.reloadData()
             self.updateStatus()
         }
+    }
+    
+    @objc func managerChanged(notification : Notification){
+        self.updateStatus()
+    }
+    
+    @objc func filesFinished(notification : Notification){
+        // What didn't arrive must not open by itself later
+        self.pendingOpen.removeAll()
+        self.activityTable.reloadData()
+        self.updateStatus()
     }
     
     @objc func notificationNewFitFile(notification:Notification){
@@ -258,7 +238,7 @@ class FITDownloadViewController: NSViewController {
         super.viewWillAppear()
         NotificationCenter.default.addObserver(self,
                                                selector: #selector(downloadFinished(notification:)),
-                                               name: FITGarminDownloadManager.Notifications.end,
+                                               name: FITDownloadManager.Notifications.listEnd,
                                                object: nil)
 
         NotificationCenter.default.addObserver(self,
@@ -266,36 +246,48 @@ class FITDownloadViewController: NSViewController {
                                                name: ActivitiesOrganizer.Notifications.listChange,
                                                object: nil)
         
-        userName.stringValue = FITAppGlobal.currentLoginName()
-        password.stringValue = FITAppGlobal.currentPassword()
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(managerChanged(notification:)),
+                                               name: FITDownloadManager.Notifications.update,
+                                               object: nil)
         
-
-        //FITAppGlobal.downloadManager().loadFromFile()
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(notificationNewFitFile(notification:)),
+                                               name: FITDownloadManager.Notifications.downloaded,
+                                               object: nil)
+        
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(filesFinished(notification:)),
+                                               name: FITDownloadManager.Notifications.filesEnd,
+                                               object: nil)
+        
         activityTable.dataSource = self.dataSource
         activityTable.delegate = self.dataSource
         rebuildColumns()
         self.activityTable.reloadData()
         self.updateStatus()
         
-        if let dbpath = RZFileOrganizer.writeableFilePathIfExists(self.databaseFileName()) {
-            FITAppGlobal.shared.worker.async {
-                let db = FMDatabase(path: dbpath )
-                db.open()
-                FITAppGlobal.shared.organizer.load(db: db)
-            }
-        }
-
+        FITAppGlobal.downloadManager().loadDatabase()
     }
     
     func updateStatus() {
         let text = self.dataSource.statusString()
         self.leftStatus.stringValue = "\(text)"
-        if let activity = FITAppGlobal.shared.web.currentDescription() {
-            self.rightStatus.stringValue = activity
-        }else{
-            self.rightStatus.stringValue = "Ready"
-        }
         
+        let manager = FITAppGlobal.downloadManager()
+        self.rightStatus.stringValue = manager.statusDescription
+        switch manager.signInState {
+        case .signedOut:
+            self.signInStatus.stringValue = "Not signed in"
+            self.signInButton.title = "Sign In"
+        case .signingIn:
+            self.signInStatus.stringValue = "Signing in..."
+            self.signInButton.title = "Sign In"
+        case .signedIn:
+            self.signInStatus.stringValue = "Signed in"
+            self.signInButton.title = "Sign Out"
+        }
+        self.signInButton.isEnabled = manager.signInState != .signingIn
     }
     
     override func viewWillDisappear() {
@@ -305,7 +297,7 @@ class FITDownloadViewController: NSViewController {
     
     
     func rebuildColumns(){
-        let samples = FITAppGlobal.downloadManager().samples()
+        let samples = FITAppGlobal.shared.organizer.sample().numbers
         
         let columns : [NSTableColumn] = self.activityTable.tableColumns
         

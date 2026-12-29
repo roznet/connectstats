@@ -26,6 +26,7 @@
 
 
 import Foundation
+import CoreLocation
 import GenericJSON
 import RZUtils
 import RZUtilsSwift
@@ -57,6 +58,11 @@ class Activity {
         return fitFilePath != nil
     }
 
+    /// The server's id of the activity, to ask for its FIT file. nil for one listed by a version before 3.6
+    var serverActivityId : String? {
+        return self.labels[ConnectStatsSummaryInterpreter.Label.serverActivityId]
+    }
+
     private var originalJson : [String:JSON]
     
     init() {
@@ -70,31 +76,21 @@ class Activity {
         self.originalJson = [:]
     }
     
+    /// An activity of the server's `search` answer. nil without an id or a start time
     init?(json:[String:JSON]) {
-        if let aId = json["activityId"]?.doubleValue {
-            self.activityId = String(format: "%.0f", aId)
-            
-            if let interp = GarminDataInterpreter(json: json) {
-                self.numbers = interp.numbers()
-                self.labels  = interp.labels()
-                self.dates   = interp.dates()
-                self.coordinates = interp.coordinates()
-                self.activityType = interp.activityType()
-                self.originalJson = interp.json
-                if let found =  self.dates["startTimeGMT"] {
-                    self.time = found
-                }else if let found = self.dates["startDateGMT"] {
-                    self.time = found
-                }else{
-                    self.time = Date()
-                }
-            }
-            else{
-                return nil
-            }
-        }else{
+        let interp = ConnectStatsSummaryInterpreter(json: json)
+        guard let activityId = interp.activityId, let startTime = interp.startTime else {
+            RZSLog.error("activity without id or start time: \(interp.labels())")
             return nil
         }
+        self.activityId = activityId
+        self.activityType = interp.activityType
+        self.time = startTime
+        self.numbers = interp.numbers()
+        self.labels = interp.labels()
+        self.dates = interp.dates()
+        self.coordinates = interp.coordinates()
+        self.originalJson = interp.json
     }
     
     init?(res:FMResultSet, units:[String:GCUnit]) {

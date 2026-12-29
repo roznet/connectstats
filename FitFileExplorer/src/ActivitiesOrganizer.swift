@@ -203,6 +203,7 @@ class ActivitiesOrganizer {
                 res.close()
             }
         }
+        newRep.reorder()
         self.repr = newRep
         NotificationCenter.default.post(name: Notifications.listChange, object:self)
     }
@@ -229,6 +230,8 @@ class ActivitiesOrganizer {
         var rv : ParseResult = (0,0)
         if let acts = json["activityList"]?.arrayValue {
             var newRepr = self.repr
+            // One transaction for the page: one per activity takes seconds
+            self.db?.beginTransaction()
             for one in acts {
                 if let info = one.objectValue,
                     let act = Activity(json: info) {
@@ -238,6 +241,7 @@ class ActivitiesOrganizer {
                     }
                 }
             }
+            self.db?.commit()
             if( rv.updated > 0 ){
                 self.repr = newRepr
                 self.repr.reorder()

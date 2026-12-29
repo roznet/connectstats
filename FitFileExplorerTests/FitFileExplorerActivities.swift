@@ -26,234 +26,204 @@
 
 
 import XCTest
-import RZUtilsSwift
+import GenericJSON
+import FMDB
+import RZUtils
 
 @testable import FitFileExplorer
 
+/// Invented activities, in the format of the server's `search` answer
+enum ServerFixture {
+    static let start = 1_700_000_000
+
+    static func activity(_ n : Int, _ values : [String:Any] = [:], without : [String] = []) -> [String:Any] {
+        var rv : [String:Any] = [
+            "cs_activity_id": String(1000 + n),
+            "summaryId": String(900_000 + n),
+            "activityId": 900_000 + n,
+            "activityType": "RUNNING",
+            "deviceName": "invented watch",
+            "startTimeInSeconds": start - n * 86400,
+            "startTimeOffsetInSeconds": 3600,
+            "durationInSeconds": 3600,
+            "distanceInMeters": 10000.0,
+            "averageSpeedInMetersPerSecond": 2.5,
+            "averageHeartRateInBeatsPerMinute": 140 + n % 10,
+            "averageRunCadenceInStepsPerMinute": 170.0,
+            "activeKilocalories": 600,
+            "totalElevationGainInMeters": 12.5,
+            "startingLatitudeInDegree": 0.5,
+            "startingLongitudeInDegree": -0.25,
+        ]
+        rv.merge(values) { $1 }
+        without.forEach { rv.removeValue(forKey: $0) }
+        return rv
+    }
+
+    static func page(_ activities : [[String:Any]], total : Int? = nil, extra : [String:Any] = [:]) -> Data {
+        var rv : [String:Any] = [ "activityList": activities ]
+        if let total = total {
+            rv["paging"] = [ "total": total, "start": 0, "limit": activities.count ]
+        }
+        rv.merge(extra) { $1 }
+        return try! JSONSerialization.data(withJSONObject: rv)
+    }
+
+    static func json(_ data : Data) throws -> JSON {
+        return try JSONDecoder().decode(JSON.self, from: data)
+    }
+
+    static func interpreter(_ activity : [String:Any]) throws -> ConnectStatsSummaryInterpreter {
+        let data = try JSONSerialization.data(withJSONObject: activity)
+        return ConnectStatsSummaryInterpreter(json: try XCTUnwrap(self.json(data).objectValue))
+    }
+}
+
 class FitFileExplorerActivities: XCTestCase {
 
-    override func setUp() {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
+    // MARK: - One activity
+
+    func testNumbersUseTheSharedTable() throws {
+        let numbers = try ServerFixture.interpreter(ServerFixture.activity(1)).numbers()
+
+        XCTAssertEqual(numbers["SumDuration"], GCNumberWithUnit(name: "second", andValue: 3600.0))
+        XCTAssertEqual(numbers["SumDistance"], GCNumberWithUnit(name: "meter", andValue: 10000.0))
+        XCTAssertEqual(numbers["WeightedMeanSpeed"], GCNumberWithUnit(name: "mps", andValue: 2.5))
+        XCTAssertEqual(numbers["WeightedMeanHeartRate"], GCNumberWithUnit(name: "bpm", andValue: 141.0))
+        XCTAssertEqual(numbers["WeightedMeanRunCadence"], GCNumberWithUnit(name: "doubleStepsPerMinute", andValue: 170.0))
+        XCTAssertEqual(numbers["SumEnergy"], GCNumberWithUnit(name: "kilocalorie", andValue: 600.0))
+        // 2.5 m/s is 400 s for a km
+        let pace = try XCTUnwrap(numbers["WeightedMeanPace"])
+        XCTAssertEqual(pace.unit.key, "minperkm")
+        XCTAssertEqual(pace.value, 400.0 / 60.0, accuracy: 1.0e-6)
+        // ids, times and coordinates aren't numbers to show
+        XCTAssertEqual(numbers.count, 8)
     }
 
-    override func tearDown() {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+    func testZeroIsMissing() throws {
+        let numbers = try ServerFixture.interpreter(ServerFixture.activity(1, [
+            "averageSpeedInMetersPerSecond": 0.0,
+            "averageHeartRateInBeatsPerMinute": 0,
+            "totalElevationGainInMeters": 0.0,
+        ])).numbers()
+        XCTAssertNil(numbers["WeightedMeanSpeed"])
+        XCTAssertNil(numbers["WeightedMeanPace"])
+        XCTAssertNil(numbers["WeightedMeanHeartRate"])
+        XCTAssertEqual(numbers["GainElevation"]?.value, 0.0, "a flat run")
     }
 
-    func testExample() {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        
-        let garmin_sample = "last_modern_search_0.json"
-        let garmin_sample_url = URL(fileURLWithPath: RZFileOrganizer.bundleFilePath(garmin_sample, for: type(of:self)))
-        RZSLog.info("Started shown")
-        if let organizer = ActivitiesOrganizer(url: garmin_sample_url) {
-            
-            XCTAssertEqual(organizer.activityList.count, 20)
-            
-            // Load a second time adds nothing
-            let result = organizer.load(url: garmin_sample_url)
-            XCTAssertEqual(result.updated, 0)
-            
-            let outfile = "saved.json"
-            let outfile_url = URL(fileURLWithPath: RZFileOrganizer.writeableFilePath(outfile))
-            
-            do {
-                try organizer.save(url: outfile_url)
-            }catch{
-                RZSLog.error("\(error)")
-            }
-            
-            let reloaded = ActivitiesOrganizer(url: outfile_url)
-            XCTAssertEqual(reloaded?.activityList.count, organizer.activityList.count)
-            
-            let csv = organizer.csv()
-            XCTAssertEqual(csv.count, organizer.activityList.count + 1)
-            
-            var size :Int? = nil
-            var counter = 0
-            for line in csv {
-                
-                let elements = line.split(separator: ",", maxSplits: Int.max, omittingEmptySubsequences: false)
-                if size == nil {
-                    size = elements.count
-                }else{
-                    XCTAssertEqual(size, elements.count, "line \(counter)")
-                }
-                counter+=1
-            }
-        }
+    func testPaceOnlyWhereItIsUsed() throws {
+        XCTAssertNil(try ServerFixture.interpreter(ServerFixture.activity(1, [ "activityType": "ROAD_BIKING" ])).numbers()["WeightedMeanPace"])
+        XCTAssertNotNil(try ServerFixture.interpreter(ServerFixture.activity(1, [ "activityType": "TRAIL_RUNNING" ])).numbers()["WeightedMeanPace"])
     }
 
-    func testParseAndSaveBig() {
-        let organizer = ActivitiesOrganizer()
-        var reachedEnd = false
-        RZFileOrganizer.removeEditableFile("test_save_big.db")
-        let db = FMDatabase(path: RZFileOrganizer.writeableFilePath("test_save_big.db"))
-        db.open()
-        organizer.db = db
-        
-        let rawfiles = RZFileOrganizer.writeableFiles(matching: { (s) -> Bool in s.hasPrefix("last_modern_search") } )
-        
-        
-        let files = rawfiles.sorted {
-            if let l = Int($0.replacingOccurrences(of: "last_modern_search_", with: "").replacingOccurrences(of: ".json", with: "")),
-               let r = Int($1.replacingOccurrences(of: "last_modern_search_", with: "").replacingOccurrences(of: ".json", with: "")) {
-                return l < r
-            }else{
-                return false
-            }
-        }
-        
-        var count = 0
-        var samplecount = 0
-        var samplechange = 0
-        var empty = 0
-        
-        for fn in files {
-            let url = URL( fileURLWithPath: RZFileOrganizer.writeableFilePath(fn) )
-            let res = organizer.load(url: url)
-            if res.updated == 0 {
-                empty+=1
-            }
-            
-            count += 1
-            if samplecount != 0 && organizer.sample().numbers.count != samplecount {
-                samplechange += 1
-            }
-            samplecount = organizer.sample().numbers.count
-        }
-        RZSLog.info("loaded \(count) files, samplecount: \(samplecount), samplechange: \(samplechange) empty: \(empty)")
-        
-        reachedEnd = true
-        XCTAssertTrue(reachedEnd)
+    func testDateIgnoresTheOffset() throws {
+        let activity = try XCTUnwrap(ServerFixture.json(ServerFixture.page([ ServerFixture.activity(0, [ "startTimeOffsetInSeconds": -7200 ]) ]))["activityList"]?[0]?.objectValue)
+        let found = try XCTUnwrap(Activity(json: activity))
+        let start = Date(timeIntervalSince1970: Double(ServerFixture.start))
+        XCTAssertEqual(found.time, start)
+        XCTAssertEqual(found.dates["startTimeGMT"], start)
+        XCTAssertEqual(found.dates["startTimeLocal"], start.addingTimeInterval(-7200.0))
     }
-    
-    func testLoadBig() throws {
-        // Needs the private last_modern_search_*.json set in the writeable dir, loaded by
-        // testParseAndSaveBig. Without it that test leaves an empty db behind: skip, don't fail.
-        guard let fp = RZFileOrganizer.writeableFilePathIfExists("test_save_big.db") else {
-            throw XCTSkip("no test_save_big.db: run testParseAndSaveBig with the big search set first")
-        }
-        let db = FMDatabase(path: fp)
-        db.open()
-        guard db.tableExists("activities") else {
-            throw XCTSkip("test_save_big.db is empty: no last_modern_search_*.json in the writeable dir")
-        }
-        let organizer = ActivitiesOrganizer(db: db)
-        XCTAssertTrue(organizer.count > 1000)
-    }
-    
-    func testLoadManyJson() {
-        
-        let files = RZFileOrganizer.bundleFiles(matching: { (s) -> Bool in s.hasPrefix("last_modern_search") }, for: type(of:self))
-        //let files = RZFileOrganizer.writeableFiles(matching: { (s) -> Bool in s.hasPrefix("last_modern_search") } )
-        
-        let organizer = ActivitiesOrganizer()
 
-        var count = 0
-        var fn_nums : [Int] = []
-        for fn in files {
-            if let f = fn.lastIndex(of: "_"),
-                let t = fn.firstIndex(of: "."){
-                if let n = Int(fn[fn.index(f,offsetBy:1)...fn.index(t,offsetBy: -1)]){
-                    fn_nums.append(n)
-                }
-            }
+    func testTypes() throws {
+        func type(_ name : String) throws -> String {
+            return try ServerFixture.interpreter(ServerFixture.activity(1, [ "activityType": name ])).activityType.key
         }
-        
-        fn_nums.sort()
-        
-        var foundEnd = false
-        var first : Bool = true
-        for n in fn_nums {
-            let fn = "last_modern_search_\(n).json"
-            let url = URL( fileURLWithPath: RZFileOrganizer.bundleFilePath(fn, for: type(of:self)) )
-            // check something was added
-            let added = organizer.load(url: url)
-            
-            if added.updated == 0 {
-                XCTAssertFalse(foundEnd)
-                foundEnd = true
-            }else{
-                if first {
-                    XCTAssertEqual( added.total, added.updated )
-                }else{
-                    XCTAssertEqual( added.total, added.updated+1 )
-                }
-            }
-            first = false
-            XCTAssertEqual(organizer.activityList.count, count+added.updated)
-            count = organizer.activityList.count
-        }
-        // Only load two as test, skip the empty one
-        //XCTAssertTrue(foundEnd)
-        
-        let activityIds = [ organizer.activityList[0].activityId, organizer.activityList[1].activityId ]
-        let count_added = organizer.remove(activityIds: activityIds)
-        XCTAssertEqual(count_added, activityIds.count)
-        XCTAssertEqual(organizer.activityList.count, count-count_added)
-        let firstfile = RZFileOrganizer.bundleFilePath("last_modern_search_0.json", for: type(of: self))
-        let addedback = organizer.load(url: URL(fileURLWithPath: firstfile))
-        XCTAssertEqual(organizer.activityList.count, count)
-        XCTAssertEqual(addedback.updated, count_added)
-        XCTAssertEqual(addedback.total, 20)
+        XCTAssertEqual(try type("RUNNING"), "running")
+        XCTAssertEqual(try type("RESORT_SKIING"), "resort_skiing_snowboarding_ws")
+        XCTAssertEqual(try type("RESORT_SKIING_SNOWBOARDING_WS"), "resort_skiing_snowboarding_ws", "the name before Garmin changed it")
+        XCTAssertEqual(try type("INVENTED_SPORT"), "other")
+
+        let unknown = try ServerFixture.interpreter(ServerFixture.activity(1, [ "activityType": "INVENTED_SPORT" ]))
+        XCTAssertNotNil(Activity(json: unknown.json), "not dropped")
+        XCTAssertEqual(unknown.labels()["serverActivityType"], "INVENTED_SPORT")
     }
-    
-    func intForQuery(db : FMDatabase, query : String) -> Int {
-        let res = db.executeQuery(query, withArgumentsIn: [])
-        if let res = res, res.next() {
-            return Int(res.int(forColumnIndex: 0))
+
+    func testActivityId() throws {
+        func id(_ activity : [String:Any]) throws -> String? {
+            return try ServerFixture.interpreter(activity).activityId
         }
-        return 0
+        XCTAssertEqual(try id(ServerFixture.activity(1, [ "activityId": 21_234_567_890 ])), "21234567890")
+        XCTAssertEqual(try id(ServerFixture.activity(1, [ "activityId": "21234567890" ])), "21234567890")
+        XCTAssertEqual(try id(ServerFixture.activity(1, without: [ "activityId" ])), "900001", "older summaries only have summaryId")
+        XCTAssertNil(try id(ServerFixture.activity(1, without: [ "activityId", "summaryId" ])))
+        XCTAssertNil(try id(ServerFixture.activity(1, [ "activityId": "../settings" ])), "it names a file")
     }
-    
-    func testDatabase() {
-        var reachedEnd = false
-        let garmin_sample = "last_modern_search_20.json"
-        let garmin_sample_url = URL(fileURLWithPath: RZFileOrganizer.bundleFilePath(garmin_sample, for: type(of:self)))
+
+    func testLabelsAreOnlyTheKnownOnes() throws {
+        let labels = try ServerFixture.interpreter(ServerFixture.activity(1, [
+            "parentSummaryId": 900_002,
+            "a key); DROP TABLE activities": "text",
+        ])).labels()
+        XCTAssertEqual(labels, [
+            "cs_activity_id": "1001",
+            "summaryId": "900001",
+            "parentSummaryId": "900002",
+            "deviceName": "invented watch",
+            "serverActivityType": "RUNNING",
+        ])
+    }
+
+    // MARK: - The list
+
+    /// Different sports and missing values, so that the columns aren't the same in each
+    private func list() throws -> JSON {
+        return try ServerFixture.json(ServerFixture.page([
+            ServerFixture.activity(1),
+            ServerFixture.activity(2, [ "activityType": "ROAD_BIKING", "averageBikeCadenceInRoundsPerMinute": 85.0 ], without: [ "averageRunCadenceInStepsPerMinute" ]),
+            ServerFixture.activity(3, [ "activityType": "INVENTED_SPORT" ], without: [ "distanceInMeters", "startingLatitudeInDegree", "startingLongitudeInDegree" ]),
+            ServerFixture.activity(4, [ "activityType": "LAP_SWIMMING", "averageSpeedInMetersPerSecond": 1.0 ]),
+        ]))
+    }
+
+    func testListSaveAndCsv() throws {
+        let organizer = try XCTUnwrap(ActivitiesOrganizer(json: self.list()))
+        XCTAssertEqual(organizer.count, 4)
+        XCTAssertEqual(organizer.load(json: try self.list()).updated, 0, "a second time adds nothing")
+
+        let file = URL(fileURLWithPath: RZFileOrganizer.writeableFilePath("test_saved.json"))
+        try organizer.save(url: file)
+        XCTAssertEqual(ActivitiesOrganizer(url: file)?.count, organizer.count)
+
+        let csv = organizer.csv()
+        XCTAssertEqual(csv.count, organizer.count + 1)
+        let sizes = Set(csv.map { $0.split(separator: ",", omittingEmptySubsequences: false).count })
+        XCTAssertEqual(sizes.count, 1, "as many columns on each line")
+        let columns = csv[0].split(separator: ",").map { String($0) }
+        for column in [ "activityId", "SumDistance_meter", "WeightedMeanPace_minperkm", "startTimeGMT", "start_lat" ] {
+            XCTAssertTrue(columns.contains(column), "\(column) in \(columns)")
+        }
+
+        XCTAssertEqual(organizer.remove(activityIds: [ "900001", "900002" ]), 2)
+        XCTAssertEqual(organizer.count, 2)
+        XCTAssertEqual(organizer.load(json: try self.list()).updated, 2)
+        XCTAssertEqual(organizer.count, 4)
+    }
+
+    func testDatabase() throws {
         RZFileOrganizer.removeEditableFile("test_activities.db")
-        if let organizer = ActivitiesOrganizer(url: garmin_sample_url) {
-            
-            let db = FMDatabase(path: RZFileOrganizer.writeableFilePath("test_activities.db"))
-            db.open()
-            
-            if db.tableExists("activities") {
-                XCTAssertEqual(self.intForQuery(db: db, query: "SELECT COUNT(*) FROM activities"), 0)
-            }
-            
-            organizer.save(to: db)
-            organizer.db = db
-            
-            XCTAssertEqual(self.intForQuery(db: db, query: "SELECT COUNT(*) FROM activities"), organizer.activityList.count)
-            
-            let reloaded = ActivitiesOrganizer(db: db)
-            XCTAssertEqual(reloaded.activityList.count, organizer.activityList.count)
-            
-            var count = 0
-            for activity in organizer.activityList {
-                if let reloaded_activity = reloaded.activity(activityId: activity.activityId) {
-                    count+=1
-                    XCTAssertEqual(activity.time, reloaded_activity.time)
-                    XCTAssertEqual(activity.numbers.count, reloaded_activity.numbers.count)
-                }
-            }
-            XCTAssertEqual(count, organizer.count)
-            
-            let garmin_sample_next = "last_modern_search_0.json"
-            let garmin_sample_next_url = URL(fileURLWithPath: RZFileOrganizer.bundleFilePath(garmin_sample_next, for: type(of:self)))
-            
-            let startcount = organizer.count
-            let samplecount = organizer.sample().numbers.count
-            let res = organizer.load(url: garmin_sample_next_url)
-            XCTAssertEqual(organizer.count, startcount+res.updated)
-            
-            let newsamplecount = organizer.sample().numbers.count
-            XCTAssertEqual(newsamplecount, samplecount)
-            
-            reachedEnd = true
+        let path = RZFileOrganizer.writeableFilePath("test_activities.db")
+        let db = FMDatabase(path: path)
+        db.open()
+        let organizer = ActivitiesOrganizer(db: db)
+        XCTAssertEqual(organizer.load(json: try self.list()).updated, 4)
+
+        let reloaded = ActivitiesOrganizer(db: db)
+        XCTAssertEqual(reloaded.activityList.map { $0.activityId }, organizer.activityList.map { $0.activityId }, "newest first in both")
+        for activity in organizer.activityList {
+            let other = try XCTUnwrap(reloaded.activity(activityId: activity.activityId))
+            XCTAssertEqual(other.time, activity.time)
+            XCTAssertEqual(other.labels, activity.labels)
+            XCTAssertEqual(other.numbers.count, activity.numbers.count)
+            XCTAssertEqual(other.serverActivityId, activity.serverActivityId, "needed to download its file")
         }
-        
-        XCTAssertTrue(reachedEnd)
+
+        // A value that changes on the server is updated, without a second row
+        let changed = try ServerFixture.json(ServerFixture.page([ ServerFixture.activity(1, [ "distanceInMeters": 9000.0 ]) ]))
+        XCTAssertEqual(organizer.load(json: changed).updated, 1)
+        let again = ActivitiesOrganizer(db: db)
+        XCTAssertEqual(again.count, 4)
+        XCTAssertEqual(again.activity(activityId: "900001")?.numbers["SumDistance"]?.value, 9000.0)
     }
 }

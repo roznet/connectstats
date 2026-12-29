@@ -164,7 +164,7 @@
 		4202638B261B6C27005D36A2 /* GCActivityTypeSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4202638A261B6C27005D36A2 /* GCActivityTypeSelection.swift */; };
 		4202638C261B6C27005D36A2 /* GCActivityTypeSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4202638A261B6C27005D36A2 /* GCActivityTypeSelection.swift */; };
 		4202638D261B6C27005D36A2 /* GCActivityTypeSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4202638A261B6C27005D36A2 /* GCActivityTypeSelection.swift */; };
-		4202AE2E21A8A20800D8D696 /* FITGarminDownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4202AE2121A72D9600D8D696 /* FITGarminDownloadManager.swift */; };
+		4202AE2E21A8A20800D8D696 /* FITDownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4202AE2121A72D9600D8D696 /* FITDownloadManager.swift */; };
 		42091CFF1B19F3E600E9DD34 /* GCHealthKitDailySummaryRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42091CFE1B19F3E600E9DD34 /* GCHealthKitDailySummaryRequest.m */; };
 		42091D001B19F3E600E9DD34 /* GCHealthKitDailySummaryRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42091CFE1B19F3E600E9DD34 /* GCHealthKitDailySummaryRequest.m */; };
 		420967511895566200D32CA7 /* GCDerivedDataSerie.m in Sources */ = {isa = PBXBuildFile; fileRef = 420967501895566200D32CA7 /* GCDerivedDataSerie.m */; };
@@ -231,8 +231,6 @@
 		42200EDB17F831B30078B45A /* GCGarminActivityLapsParser.m in Sources */ = {isa = PBXBuildFile; fileRef = 42200EDA17F831B30078B45A /* GCGarminActivityLapsParser.m */; };
 		4221EDE826F091D3006049DE /* GenericJSON in Frameworks */ = {isa = PBXBuildFile; productRef = 4221EDE726F091D3006049DE /* GenericJSON */; };
 		4221EDEA26F09219006049DE /* GenericJSON in Frameworks */ = {isa = PBXBuildFile; productRef = 4221EDE926F09219006049DE /* GenericJSON */; };
-		42247AC121E26242005148F9 /* GarminDataDefinitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42247AC021E26242005148F9 /* GarminDataDefinitions.swift */; };
-		42247AC921E2683C005148F9 /* GarminDataInterpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42247AC821E2683C005148F9 /* GarminDataInterpreter.swift */; };
 		42247ACD21E29B09005148F9 /* FitFileExplorerActivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42247ACC21E29B09005148F9 /* FitFileExplorerActivities.swift */; };
 		4225018916641D2B002CD429 /* GCSplitViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4225018816641D2B002CD429 /* GCSplitViewController.m */; };
 		42250226166A0D4D002CD429 /* GCFormattedFieldText.m in Sources */ = {isa = PBXBuildFile; fileRef = 42250225166A0D4D002CD429 /* GCFormattedFieldText.m */; };
@@ -516,7 +514,6 @@
 		424053B721E0F20800375795 /* activity_2944936628.fit in Resources */ = {isa = PBXBuildFile; fileRef = 424053AE21E0F1FE00375795 /* activity_2944936628.fit */; };
 		424053B821E0F36F00375795 /* activity_2477200414.fit in Resources */ = {isa = PBXBuildFile; fileRef = 421A76492027534A00D12B6C /* activity_2477200414.fit */; };
 		424053B921E0F55800375795 /* activity_2545022458.fit in Resources */ = {isa = PBXBuildFile; fileRef = 422F283620551AE100187478 /* activity_2545022458.fit */; };
-		424053BB21E12B8E00375795 /* GarminRequestActivityList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424053BA21E12B8E00375795 /* GarminRequestActivityList.swift */; };
 		42418F0A299797D20027986F /* RZUtilsTouchHealthKit in Frameworks */ = {isa = PBXBuildFile; productRef = 42418F09299797D20027986F /* RZUtilsTouchHealthKit */; };
 		42418F0C299798C50027986F /* RZUtilsTouchHealthKit in Frameworks */ = {isa = PBXBuildFile; productRef = 42418F0B299798C50027986F /* RZUtilsTouchHealthKit */; };
 		424208901BCAF71500F3DB12 /* GCActivity+UI.m in Sources */ = {isa = PBXBuildFile; fileRef = 42C4159917B1A23800EBBAFB /* GCActivity+UI.m */; };
@@ -778,14 +775,8 @@
 		4289CD882668C09B003BC3EB /* GCConnectStatsRequestBackgroundFitFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4289CD872668C09B003BC3EB /* GCConnectStatsRequestBackgroundFitFile.swift */; };
 		4289CD892668C09B003BC3EB /* GCConnectStatsRequestBackgroundFitFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4289CD872668C09B003BC3EB /* GCConnectStatsRequestBackgroundFitFile.swift */; };
 		4289CD8A2668C09B003BC3EB /* GCConnectStatsRequestBackgroundFitFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4289CD872668C09B003BC3EB /* GCConnectStatsRequestBackgroundFitFile.swift */; };
-		428B8D44242F465C00A8CF6E /* last_modern_search_0.json in Resources */ = {isa = PBXBuildFile; fileRef = 42A5D8E023272C7F00898FD5 /* last_modern_search_0.json */; };
-		428B8D45242F465C00A8CF6E /* last_modern_search_20.json in Resources */ = {isa = PBXBuildFile; fileRef = 42A5D8DE23272C7F00898FD5 /* last_modern_search_20.json */; };
-		428B8D46242F465C00A8CF6E /* last_modern_search_40.json in Resources */ = {isa = PBXBuildFile; fileRef = 42A5D8F023272C8200898FD5 /* last_modern_search_40.json */; };
-		428B8D47242F465C00A8CF6E /* last_modern_search_60.json in Resources */ = {isa = PBXBuildFile; fileRef = 42A5D8EB23272C8100898FD5 /* last_modern_search_60.json */; };
 		428C70361A4AF52500243DC0 /* ConnectStatsLaunchScreen.xib in Resources */ = {isa = PBXBuildFile; fileRef = 428C70351A4AF52500243DC0 /* ConnectStatsLaunchScreen.xib */; };
-		428DD4A1219A1D0A006DF5B5 /* GCWebConnect.m in Sources */ = {isa = PBXBuildFile; fileRef = 428FF79C15FB412C007A88FA /* GCWebConnect.m */; };
 		428DD4B4219A3056006DF5B5 /* FITDownloadViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 428DD4B3219A3056006DF5B5 /* FITDownloadViewController.swift */; };
-		428DD4BA219A3BA2006DF5B5 /* GCGarminActivityInterpret.m in Sources */ = {isa = PBXBuildFile; fileRef = 428DD4B9219A3BA2006DF5B5 /* GCGarminActivityInterpret.m */; };
 		428E0DEE235CCC1C006F4BC5 /* weather_cs_4646.json in Resources */ = {isa = PBXBuildFile; fileRef = 428E0DED235CCC1B006F4BC5 /* weather_cs_4646.json */; };
 		428EBF5B186A2A2C0057021D /* GCDerivedOrganizer.m in Sources */ = {isa = PBXBuildFile; fileRef = 428EBF5A186A2A2C0057021D /* GCDerivedOrganizer.m */; };
 		428F9EEE244C505100666625 /* GCAppReferenceData.m in Sources */ = {isa = PBXBuildFile; fileRef = 428F9EED244C505100666625 /* GCAppReferenceData.m */; };
@@ -817,7 +808,6 @@
 		429190A621E2422100E0B114 /* ActivitiesOrganizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429190A521E2422100E0B114 /* ActivitiesOrganizer.swift */; };
 		429190A821E2423500E0B114 /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429190A721E2423500E0B114 /* Activity.swift */; };
 		429190AA21E2431600E0B114 /* ActivityValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429190A921E2431600E0B114 /* ActivityValue.swift */; };
-		429190AC21E24DDD00E0B114 /* GarminRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429190AB21E24DDD00E0B114 /* GarminRequest.swift */; };
 		4292B6CC1B1C66B400C7C05D /* GCHealthKitDayDetailRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 4292B6CB1B1C66B400C7C05D /* GCHealthKitDayDetailRequest.m */; };
 		4292B6CD1B1C66B400C7C05D /* GCHealthKitDayDetailRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 4292B6CB1B1C66B400C7C05D /* GCHealthKitDayDetailRequest.m */; };
 		42939CE623AAD79600D2403A /* fields.db in Resources */ = {isa = PBXBuildFile; fileRef = 42939CE423AAD79500D2403A /* fields.db */; };
@@ -855,9 +845,6 @@
 		429AFD1122B77EC7006343F0 /* GCConnectStatsRequestFitFile.m in Sources */ = {isa = PBXBuildFile; fileRef = 429AFD0D22B77EC7006343F0 /* GCConnectStatsRequestFitFile.m */; };
 		429D752E1651AAB800232BED /* GCActivitiesCacheManagement.m in Sources */ = {isa = PBXBuildFile; fileRef = 429D752D1651AAB800232BED /* GCActivitiesCacheManagement.m */; };
 		429D75351651B14E00232BED /* GCGarminRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 429D75341651B14E00232BED /* GCGarminRequest.m */; };
-		429DD650219E3CE2004FD716 /* GCGarminRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 429D75341651B14E00232BED /* GCGarminRequest.m */; };
-		429DD651219E3E13004FD716 /* GCWebRequestStandard.m in Sources */ = {isa = PBXBuildFile; fileRef = 4226B4281F65E2ED009E1104 /* GCWebRequestStandard.m */; };
-		429DD652219E3E36004FD716 /* GCWebUrl.m in Sources */ = {isa = PBXBuildFile; fileRef = 428FF79E15FB412C007A88FA /* GCWebUrl.m */; };
 		429E879717C4A10300B44A3A /* GCTrackFieldChoices.m in Sources */ = {isa = PBXBuildFile; fileRef = 429E879617C4A10300B44A3A /* GCTrackFieldChoices.m */; };
 		429E9A7D2625B11A0002820E /* GCConnectStatsRequestBackgroundSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429E9A7C2625B11A0002820E /* GCConnectStatsRequestBackgroundSearch.swift */; };
 		429E9A7E2625B11A0002820E /* GCConnectStatsRequestBackgroundSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429E9A7C2625B11A0002820E /* GCConnectStatsRequestBackgroundSearch.swift */; };
@@ -939,8 +926,6 @@
 		42A89C1F1D627444007CF90D /* GCUnitTrainingZone.m in Sources */ = {isa = PBXBuildFile; fileRef = 42A89C1E1D627444007CF90D /* GCUnitTrainingZone.m */; };
 		42A89C201D627444007CF90D /* GCUnitTrainingZone.m in Sources */ = {isa = PBXBuildFile; fileRef = 42A89C1E1D627444007CF90D /* GCUnitTrainingZone.m */; };
 		42A89C261D63B2D7007CF90D /* GCTestHealthZones.m in Sources */ = {isa = PBXBuildFile; fileRef = 42A89C251D63B2D7007CF90D /* GCTestHealthZones.m */; };
-		42A93F9725A99CA00080A541 /* GCGarminLoginSSO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BE679825A860E2002505A2 /* GCGarminLoginSSO.swift */; };
-		42A93FA125A99CF90080A541 /* GarminRequestLogin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A93FA025A99CF90080A541 /* GarminRequestLogin.swift */; };
 		42A95B1C16321320000B2082 /* GCLap.m in Sources */ = {isa = PBXBuildFile; fileRef = 42A95B1B16321320000B2082 /* GCLap.m */; };
 		42A95B3A1632DB4B000B2082 /* GCMapAnnotation.m in Sources */ = {isa = PBXBuildFile; fileRef = 42A95B391632DB4B000B2082 /* GCMapAnnotation.m */; };
 		42A95B3D1632FC24000B2082 /* GCMapLegendView.m in Sources */ = {isa = PBXBuildFile; fileRef = 42A95B3C1632FC24000B2082 /* GCMapLegendView.m */; };
@@ -972,7 +957,6 @@
 		42ABD30E241CE31F00D805DF /* GCConnectStatsStatus.m in Sources */ = {isa = PBXBuildFile; fileRef = 42ABD30B241CE31F00D805DF /* GCConnectStatsStatus.m */; };
 		42ACFE9518C0931F00BF27A5 /* GCGarminLoginSimulatorRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42ACFE9418C0931F00BF27A5 /* GCGarminLoginSimulatorRequest.m */; };
 		42ACFE9818C099AB00BF27A5 /* GCGarminLoginSSORequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42ACFE9718C099AB00BF27A5 /* GCGarminLoginSSORequest.m */; };
-		42ADFAF621F2834F007BC683 /* GarminRequestFitFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42ADFAF521F2834F007BC683 /* GarminRequestFitFile.swift */; };
 		42AE24621DF2E556002B48D9 /* FITGraphConfigViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42AE24611DF2E556002B48D9 /* FITGraphConfigViewController.swift */; };
 		42B088451C38894D00113306 /* GCTestFields.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B088441C38894D00113306 /* GCTestFields.m */; };
 		42B0B96415FC9206008275FF /* GCActivity.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B0B96315FC9206008275FF /* GCActivity.m */; };
@@ -1293,7 +1277,6 @@
 		42DB6CB725D56107003AC195 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 42DB6CB625D56107003AC195 /* ZIPFoundation */; };
 		42DB6CBD25D5611D003AC195 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 42DB6CBC25D5611D003AC195 /* ZIPFoundation */; };
 		42DB6CBF25D56129003AC195 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 42DB6CBE25D56129003AC195 /* ZIPFoundation */; };
-		42DB6CD425D561A5003AC195 /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = 42DB6CD325D561A5003AC195 /* ZIPFoundation */; };
 		42DC51551B2784B600B5C12F /* GCHealthKitDailySummaryParser.m in Sources */ = {isa = PBXBuildFile; fileRef = 42DC51541B2784B600B5C12F /* GCHealthKitDailySummaryParser.m */; };
 		42DC51581B2784F200B5C12F /* GCHealthKitWorkoutsRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42DC51571B2784F200B5C12F /* GCHealthKitWorkoutsRequest.m */; };
 		42DC51591B2784F200B5C12F /* GCHealthKitWorkoutsRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42DC51571B2784F200B5C12F /* GCHealthKitWorkoutsRequest.m */; };
@@ -1513,6 +1496,17 @@
 		3950773A870134DCEC385E63 /* ConnectStatsUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFF18F9E73A51E72264818B0 /* ConnectStatsUITestCase.swift */; };
 		88E65C63C7AAFD5B0F4FFB68 /* SmokeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 935CFA25EBC5367F09FC4638 /* SmokeUITests.swift */; };
 		7912F07F047CD214B68642BB /* ScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26697FB09F399EBD7790213 /* ScreenshotUITests.swift */; };
+		A1650000000000000001B001 /* GCGarminLoginSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F001 /* GCGarminLoginSetting.swift */; };
+		A1650000000000000002B001 /* GCGarminLoginSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F001 /* GCGarminLoginSetting.swift */; };
+		A1650000000000000001B003 /* GCConnectStatsServerFields.m in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F003 /* GCConnectStatsServerFields.m */; };
+		A1650000000000000002B003 /* GCConnectStatsServerFields.m in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F003 /* GCConnectStatsServerFields.m */; };
+		A1650000000000000003B003 /* GCConnectStatsServerFields.m in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F003 /* GCConnectStatsServerFields.m */; };
+		A1650000000000000001B004 /* ConnectStatsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F004 /* ConnectStatsClient.swift */; };
+		A1650000000000000001B005 /* ConnectStatsSummaryInterpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F005 /* ConnectStatsSummaryInterpreter.swift */; };
+		A1650000000000000001B006 /* FITSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F006 /* FITSettings.swift */; };
+		A1650000000000000001B007 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F007 /* PrivacyInfo.xcprivacy */; };
+		A1650000000000000001B008 /* FitFileExplorerServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1650000000000000000F008 /* FitFileExplorerServer.swift */; };
+		A1650000000000000001B009 /* GCGarminOAuth2Login.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1120000000000000000F001 /* GCGarminOAuth2Login.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1695,7 +1689,7 @@
 		42018E9E18F32E2F0089AB7A /* GCTableHeaderFieldsCategory.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCTableHeaderFieldsCategory.h; path = src/GCTableHeaderFieldsCategory.h; sourceTree = "<group>"; };
 		42018E9F18F32E2F0089AB7A /* GCTableHeaderFieldsCategory.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCTableHeaderFieldsCategory.m; path = src/GCTableHeaderFieldsCategory.m; sourceTree = "<group>"; };
 		4202638A261B6C27005D36A2 /* GCActivityTypeSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCActivityTypeSelection.swift; path = src/GCActivityTypeSelection.swift; sourceTree = "<group>"; };
-		4202AE2121A72D9600D8D696 /* FITGarminDownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FITGarminDownloadManager.swift; path = src/FITGarminDownloadManager.swift; sourceTree = "<group>"; };
+		4202AE2121A72D9600D8D696 /* FITDownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FITDownloadManager.swift; path = src/FITDownloadManager.swift; sourceTree = "<group>"; };
 		42091CFD1B19F3E600E9DD34 /* GCHealthKitDailySummaryRequest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCHealthKitDailySummaryRequest.h; path = src/GCHealthKitDailySummaryRequest.h; sourceTree = "<group>"; };
 		42091CFE1B19F3E600E9DD34 /* GCHealthKitDailySummaryRequest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCHealthKitDailySummaryRequest.m; path = src/GCHealthKitDailySummaryRequest.m; sourceTree = "<group>"; };
 		4209674F1895566200D32CA7 /* GCDerivedDataSerie.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; name = GCDerivedDataSerie.h; path = src/GCDerivedDataSerie.h; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objcpp; };
@@ -1751,8 +1745,6 @@
 		42200ED717F8270D0078B45A /* GCGarminActivityTrack13Request.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCGarminActivityTrack13Request.m; path = src/GCGarminActivityTrack13Request.m; sourceTree = "<group>"; };
 		42200ED917F831B30078B45A /* GCGarminActivityLapsParser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCGarminActivityLapsParser.h; path = src/GCGarminActivityLapsParser.h; sourceTree = "<group>"; };
 		42200EDA17F831B30078B45A /* GCGarminActivityLapsParser.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCGarminActivityLapsParser.m; path = src/GCGarminActivityLapsParser.m; sourceTree = "<group>"; };
-		42247AC021E26242005148F9 /* GarminDataDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GarminDataDefinitions.swift; path = src/GarminDataDefinitions.swift; sourceTree = "<group>"; };
-		42247AC821E2683C005148F9 /* GarminDataInterpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GarminDataInterpreter.swift; path = src/GarminDataInterpreter.swift; sourceTree = "<group>"; };
 		42247ACC21E29B09005148F9 /* FitFileExplorerActivities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitFileExplorerActivities.swift; sourceTree = "<group>"; };
 		4225018716641D2B002CD429 /* GCSplitViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCSplitViewController.h; path = src/GCSplitViewController.h; sourceTree = "<group>"; };
 		4225018816641D2B002CD429 /* GCSplitViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCSplitViewController.m; path = src/GCSplitViewController.m; sourceTree = "<group>"; };
@@ -1872,7 +1864,6 @@
 		423F9FC719AD2ACA0057DB5A /* GCStatsHistGraphConfig.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCStatsHistGraphConfig.h; path = src/GCStatsHistGraphConfig.h; sourceTree = "<group>"; };
 		423F9FC819AD2ACA0057DB5A /* GCStatsHistGraphConfig.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCStatsHistGraphConfig.m; path = src/GCStatsHistGraphConfig.m; sourceTree = "<group>"; };
 		424053AE21E0F1FE00375795 /* activity_2944936628.fit */ = {isa = PBXFileReference; lastKnownFileType = file; path = activity_2944936628.fit; sourceTree = "<group>"; };
-		424053BA21E12B8E00375795 /* GarminRequestActivityList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GarminRequestActivityList.swift; path = src/GarminRequestActivityList.swift; sourceTree = "<group>"; };
 		424340FB1B741652001E22BB /* GCActivity+CSSearch.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "GCActivity+CSSearch.h"; path = "src/GCActivity+CSSearch.h"; sourceTree = "<group>"; };
 		424340FC1B741652001E22BB /* GCActivity+CSSearch.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = "GCActivity+CSSearch.m"; path = "src/GCActivity+CSSearch.m"; sourceTree = "<group>"; };
 		4244675D1849E2D8009F807E /* GCLapCompound.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCLapCompound.h; path = src/GCLapCompound.h; sourceTree = "<group>"; };
@@ -2132,7 +2123,6 @@
 		429190A521E2422100E0B114 /* ActivitiesOrganizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ActivitiesOrganizer.swift; path = src/ActivitiesOrganizer.swift; sourceTree = "<group>"; };
 		429190A721E2423500E0B114 /* Activity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Activity.swift; path = src/Activity.swift; sourceTree = "<group>"; };
 		429190A921E2431600E0B114 /* ActivityValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ActivityValue.swift; path = src/ActivityValue.swift; sourceTree = "<group>"; };
-		429190AB21E24DDD00E0B114 /* GarminRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GarminRequest.swift; path = src/GarminRequest.swift; sourceTree = "<group>"; };
 		4292B6CA1B1C66B400C7C05D /* GCHealthKitDayDetailRequest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCHealthKitDayDetailRequest.h; path = src/GCHealthKitDayDetailRequest.h; sourceTree = "<group>"; };
 		4292B6CB1B1C66B400C7C05D /* GCHealthKitDayDetailRequest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCHealthKitDayDetailRequest.m; path = src/GCHealthKitDayDetailRequest.m; sourceTree = "<group>"; };
 		42934F041979AD960031532D /* ConnectStats.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = ConnectStats.entitlements; sourceTree = "<group>"; };
@@ -2240,7 +2230,6 @@
 		42A89C1D1D627444007CF90D /* GCUnitTrainingZone.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCUnitTrainingZone.h; path = src/GCUnitTrainingZone.h; sourceTree = "<group>"; };
 		42A89C1E1D627444007CF90D /* GCUnitTrainingZone.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCUnitTrainingZone.m; path = src/GCUnitTrainingZone.m; sourceTree = "<group>"; };
 		42A89C251D63B2D7007CF90D /* GCTestHealthZones.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GCTestHealthZones.m; sourceTree = "<group>"; };
-		42A93FA025A99CF90080A541 /* GarminRequestLogin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GarminRequestLogin.swift; path = src/GarminRequestLogin.swift; sourceTree = "<group>"; };
 		42A95B1A16321320000B2082 /* GCLap.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCLap.h; path = src/GCLap.h; sourceTree = "<group>"; };
 		42A95B1B16321320000B2082 /* GCLap.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCLap.m; path = src/GCLap.m; sourceTree = "<group>"; };
 		42A95B381632DB4B000B2082 /* GCMapAnnotation.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; name = GCMapAnnotation.h; path = src/GCMapAnnotation.h; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objcpp; };
@@ -2282,7 +2271,6 @@
 		42ACFE9418C0931F00BF27A5 /* GCGarminLoginSimulatorRequest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCGarminLoginSimulatorRequest.m; path = src/GCGarminLoginSimulatorRequest.m; sourceTree = "<group>"; };
 		42ACFE9618C099AB00BF27A5 /* GCGarminLoginSSORequest.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCGarminLoginSSORequest.h; path = src/GCGarminLoginSSORequest.h; sourceTree = "<group>"; };
 		42ACFE9718C099AB00BF27A5 /* GCGarminLoginSSORequest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; name = GCGarminLoginSSORequest.m; path = src/GCGarminLoginSSORequest.m; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objc; };
-		42ADFAF521F2834F007BC683 /* GarminRequestFitFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GarminRequestFitFile.swift; path = src/GarminRequestFitFile.swift; sourceTree = "<group>"; };
 		42AE24611DF2E556002B48D9 /* FITGraphConfigViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = FITGraphConfigViewController.swift; path = src/FITGraphConfigViewController.swift; sourceTree = "<group>"; };
 		42B088441C38894D00113306 /* GCTestFields.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GCTestFields.m; sourceTree = "<group>"; };
 		42B0B96215FC9206008275FF /* GCActivity.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCActivity.h; path = src/GCActivity.h; sourceTree = "<group>"; };
@@ -2620,6 +2608,14 @@
 		935CFA25EBC5367F09FC4638 /* SmokeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeUITests.swift; sourceTree = "<group>"; };
 		A26697FB09F399EBD7790213 /* ScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotUITests.swift; sourceTree = "<group>"; };
 		E2898D0688BFEA6D84253894 /* ConnectStatsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ConnectStatsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1650000000000000000F001 /* GCGarminLoginSetting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCGarminLoginSetting.swift; path = src/GCGarminLoginSetting.swift; sourceTree = "<group>"; };
+		A1650000000000000000F002 /* GCConnectStatsServerFields.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = GCConnectStatsServerFields.h; path = src/GCConnectStatsServerFields.h; sourceTree = "<group>"; };
+		A1650000000000000000F003 /* GCConnectStatsServerFields.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GCConnectStatsServerFields.m; path = src/GCConnectStatsServerFields.m; sourceTree = "<group>"; };
+		A1650000000000000000F004 /* ConnectStatsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConnectStatsClient.swift; path = src/ConnectStatsClient.swift; sourceTree = "<group>"; };
+		A1650000000000000000F005 /* ConnectStatsSummaryInterpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ConnectStatsSummaryInterpreter.swift; path = src/ConnectStatsSummaryInterpreter.swift; sourceTree = "<group>"; };
+		A1650000000000000000F006 /* FITSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FITSettings.swift; path = src/FITSettings.swift; sourceTree = "<group>"; };
+		A1650000000000000000F007 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A1650000000000000000F008 /* FitFileExplorerServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitFileExplorerServer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2678,7 +2674,6 @@
 				422DCC32258A6348000DEE4B /* RZUtilsUniversal in Frameworks */,
 				4211D578259A0BDA00967874 /* RZExternalUniversal in Frameworks */,
 				422DCD74258A74DF000DEE4B /* RZUtilsMacOS in Frameworks */,
-				42DB6CD425D561A5003AC195 /* ZIPFoundation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3539,6 +3534,7 @@
 			children = (
 				4253B47A1CDA81EA00437E6A /* FitFileExplorer.entitlements */,
 				4253B4691CD49F7E00437E6A /* FitFileExplorer-Info.plist */,
+				A1650000000000000000F007 /* PrivacyInfo.xcprivacy */,
 				4262ADD01DCC8F0300F089AA /* OldObjC */,
 				4253B4841CDA858F00437E6A /* main.m */,
 				4248ED991DCFF6E100254216 /* FitFileExplorer-Prefix.pch */,
@@ -3764,6 +3760,7 @@
 			children = (
 				423E8F6E21DCE5F300FB795B /* examples */,
 				42247ACC21E29B09005148F9 /* FitFileExplorerActivities.swift */,
+				A1650000000000000000F008 /* FitFileExplorerServer.swift */,
 				42769BCF1DD2ABC9000390F1 /* FitFileExplorerTests.swift */,
 				42769BD11DD2ABC9000390F1 /* Info.plist */,
 			);
@@ -3915,11 +3912,10 @@
 		428DD4BE219AC989006DF5B5 /* Garmin */ = {
 			isa = PBXGroup;
 			children = (
-				4202AE2121A72D9600D8D696 /* FITGarminDownloadManager.swift */,
-				429190AB21E24DDD00E0B114 /* GarminRequest.swift */,
-				424053BA21E12B8E00375795 /* GarminRequestActivityList.swift */,
-				42ADFAF521F2834F007BC683 /* GarminRequestFitFile.swift */,
-				42A93FA025A99CF90080A541 /* GarminRequestLogin.swift */,
+				4202AE2121A72D9600D8D696 /* FITDownloadManager.swift */,
+				A1650000000000000000F006 /* FITSettings.swift */,
+				A1650000000000000000F005 /* ConnectStatsSummaryInterpreter.swift */,
+				A1650000000000000000F004 /* ConnectStatsClient.swift */,
 			);
 			name = Garmin;
 			sourceTree = "<group>";
@@ -4208,8 +4204,6 @@
 		4291909E21E241F900E0B114 /* Activities */ = {
 			isa = PBXGroup;
 			children = (
-				42247AC021E26242005148F9 /* GarminDataDefinitions.swift */,
-				42247AC821E2683C005148F9 /* GarminDataInterpreter.swift */,
 				429190A521E2422100E0B114 /* ActivitiesOrganizer.swift */,
 				429190A721E2423500E0B114 /* Activity.swift */,
 				429190A921E2431600E0B114 /* ActivityValue.swift */,
@@ -4777,6 +4771,8 @@
 			children = (
 				42C5A1AF22AC5D5D00D0F6EE /* GCConnectStatsSearchJsonParser.h */,
 				42C5A1B022AC5D5D00D0F6EE /* GCConnectStatsSearchJsonParser.m */,
+				A1650000000000000000F002 /* GCConnectStatsServerFields.h */,
+				A1650000000000000000F003 /* GCConnectStatsServerFields.m */,
 				4277C0BB23BC7C9B00C1B1B9 /* GCConnectStatsActivityTCXParser.h */,
 				4277C0BC23BC7C9B00C1B1B9 /* GCConnectStatsActivityTCXParser.m */,
 			);
@@ -4802,6 +4798,7 @@
 				42863D61264695B900A3FCB5 /* GCConnectStatsRequestRegisterNotifications.swift */,
 				42E231722AD36628009E9CDE /* GCConnectStatsRequestAPICheck.swift */,
 				A1120000000000000000F001 /* GCGarminOAuth2Login.swift */,
+				A1650000000000000000F001 /* GCGarminLoginSetting.swift */,
 				CF71E6EAA32EE5333D77A056 /* GCWeatherFallback.swift */,
 				40B54BC3E4FA1018A0E0924A /* GarminHealth.swift */,
 				987C92D5837DD25CBF91C84D /* GarminHealthDatabase.swift */,
@@ -5091,7 +5088,6 @@
 				422DCC35258A6357000DEE4B /* FitFileParser */,
 				422DCD73258A74DF000DEE4B /* RZUtilsMacOS */,
 				4211D577259A0BDA00967874 /* RZExternalUniversal */,
-				42DB6CD325D561A5003AC195 /* ZIPFoundation */,
 				4221EDE926F09219006049DE /* GenericJSON */,
 				427A2EC62ADA89FF0003A99D /* KeychainAccess */,
 			);
@@ -5442,6 +5438,7 @@
 				4253B4651CD49F7E00437E6A /* Assets.xcassets in Resources */,
 				42628A4C23ACCFF100EC6673 /* fit_developer.json in Resources */,
 				4253B4681CD49F7E00437E6A /* Main.storyboard in Resources */,
+				A1650000000000000001B007 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -5450,9 +5447,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				423E8F8E21DCE5F300FB795B /* DeveloperData.fit in Resources */,
-				428B8D45242F465C00A8CF6E /* last_modern_search_20.json in Resources */,
 				42CD0FF6242F48BB0082B597 /* activity_1382772474.fit in Resources */,
-				428B8D47242F465C00A8CF6E /* last_modern_search_60.json in Resources */,
 				423E8F9521DCE5F300FB795B /* WorkoutRepeatSteps.csv in Resources */,
 				423E8F8921DCE5F300FB795B /* Settings.fit in Resources */,
 				423E8F9421DCE5F300FB795B /* WorkoutRepeatGreaterThanStep.csv in Resources */,
@@ -5465,7 +5460,6 @@
 				423E8F8821DCE5F300FB795B /* WorkoutRepeatSteps.fit in Resources */,
 				423E8F8721DCE5F300FB795B /* WeightScaleSingleUser.csv in Resources */,
 				423E8F8B21DCE5F300FB795B /* WorkoutRepeatGreaterThanStep.fit in Resources */,
-				428B8D44242F465C00A8CF6E /* last_modern_search_0.json in Resources */,
 				424053B921E0F55800375795 /* activity_2545022458.fit in Resources */,
 				42CD0FEB242F48A40082B597 /* activity_1378220136.fit in Resources */,
 				423E8F8C21DCE5F300FB795B /* WorkoutIndividualSteps.csv in Resources */,
@@ -5476,7 +5470,6 @@
 				423E8F8621DCE5F300FB795B /* WorkoutCustomTargetValues.csv in Resources */,
 				423E8F9621DCE5F300FB795B /* Settings.csv in Resources */,
 				423E8F9121DCE5F300FB795B /* WeightScaleSingleUser.fit in Resources */,
-				428B8D46242F465C00A8CF6E /* last_modern_search_40.json in Resources */,
 				423E8F8421DCE5F300FB795B /* DeveloperData.csv in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -6234,25 +6227,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				4262ADCF1DCC8DB100F089AA /* FITAppDelegate.swift in Sources */,
-				42247AC921E2683C005148F9 /* GarminDataInterpreter.swift in Sources */,
 				426B04C021ED026C00AFBA2E /* GCNumberWithUnitExtension.swift in Sources */,
 				428DD4B4219A3056006DF5B5 /* FITDownloadViewController.swift in Sources */,
-				429DD650219E3CE2004FD716 /* GCGarminRequest.m in Sources */,
 				423B462F1CDFE03400743D79 /* GCUnit+FIT.m in Sources */,
 				429190AA21E2431600E0B114 /* ActivityValue.swift in Sources */,
 				42C0589921D04B0900109D54 /* RZFitFieldValueExtensions.swift in Sources */,
 				42C0589E21D0525200109D54 /* RZFitMessageExtensions.swift in Sources */,
-				42A93F9725A99CA00080A541 /* GCGarminLoginSSO.swift in Sources */,
 				423EF01921D2A044005C2605 /* RZFitFileExtensions.swift in Sources */,
 				42BFC2321DCE2FBC00EAD40E /* FITDetailTableViewController.swift in Sources */,
-				42ADFAF621F2834F007BC683 /* GarminRequestFitFile.swift in Sources */,
 				42F4E5091DE08C26001AB244 /* FITMapViewController.swift in Sources */,
 				4273DB7321A1B80B00C09D68 /* FITDownloadListDataSource.swift in Sources */,
 				42F3FB351DD783550042A9B1 /* GCFieldsDefs.m in Sources */,
-				429DD651219E3E13004FD716 /* GCWebRequestStandard.m in Sources */,
-				42247AC121E26242005148F9 /* GarminDataDefinitions.swift in Sources */,
-				428DD4BA219A3BA2006DF5B5 /* GCGarminActivityInterpret.m in Sources */,
-				4202AE2E21A8A20800D8D696 /* FITGarminDownloadManager.swift in Sources */,
+				4202AE2E21A8A20800D8D696 /* FITDownloadManager.swift in Sources */,
 				42BFC2301DCE2F7F00EAD40E /* FITOutlineViewController.swift in Sources */,
 				426DA9602596200200413AEB /* FITAccessoryViewController.swift in Sources */,
 				422DCC8E258A656B000DEE4B /* FITFitEnumMap.m in Sources */,
@@ -6274,12 +6260,8 @@
 				42F4E5131DE08D55001AB244 /* GCMapRouteLogicPointHolder.m in Sources */,
 				429190A621E2422100E0B114 /* ActivitiesOrganizer.swift in Sources */,
 				42F4E5101DE08D49001AB244 /* GCMapGradientPathOverlayView.m in Sources */,
-				424053BB21E12B8E00375795 /* GarminRequestActivityList.swift in Sources */,
 				42D1D2001DEE66DB00F13D52 /* FITWindowController.swift in Sources */,
-				428DD4A1219A1D0A006DF5B5 /* GCWebConnect.m in Sources */,
-				42A93FA125A99CF90080A541 /* GarminRequestLogin.swift in Sources */,
 				4248ED981DCFF56A00254216 /* GCHealthMeasure.m in Sources */,
-				429190AC21E24DDD00E0B114 /* GarminRequest.swift in Sources */,
 				42A672C81DECC4EA00BE8E26 /* FITSelectionContext.swift in Sources */,
 				4248ED971DCFF55D00254216 /* GCField.m in Sources */,
 				42E10BC721D670E300175C83 /* FITDocument.swift in Sources */,
@@ -6294,13 +6276,17 @@
 				42AE24621DF2E556002B48D9 /* FITGraphConfigViewController.swift in Sources */,
 				42F3FBFF1DD7A4D30042A9B1 /* FITGraphViewController.swift in Sources */,
 				4253B4831CDA857B00437E6A /* FITViewController.m in Sources */,
-				429DD652219E3E36004FD716 /* GCWebUrl.m in Sources */,
 				4253B4851CDA858F00437E6A /* main.m in Sources */,
 				426DA959259602F100413AEB /* FITDocumentController.swift in Sources */,
 				4248ED9B1DCFFB5600254216 /* GCFieldCache.m in Sources */,
 				42DCEF831E181CF700F66AF1 /* FITFitFieldsStatistics.swift in Sources */,
 				424F1A7B21E20477009DD368 /* FITAppGlobal.swift in Sources */,
 				1C07D5D20DFB869B1FC8958E /* GCAppReviewPrompt.swift in Sources */,
+				A1650000000000000001B009 /* GCGarminOAuth2Login.swift in Sources */,
+				A1650000000000000001B006 /* FITSettings.swift in Sources */,
+				A1650000000000000001B005 /* ConnectStatsSummaryInterpreter.swift in Sources */,
+				A1650000000000000001B004 /* ConnectStatsClient.swift in Sources */,
+				A1650000000000000003B003 /* GCConnectStatsServerFields.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -6310,6 +6296,7 @@
 			files = (
 				42769BD01DD2ABC9000390F1 /* FitFileExplorerTests.swift in Sources */,
 				42247ACD21E29B09005148F9 /* FitFileExplorerActivities.swift in Sources */,
+				A1650000000000000001B008 /* FitFileExplorerServer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -6452,6 +6439,8 @@
 				429889A41D90371700A22571 /* GCAppDelegate+Swift.m in Sources */,
 				42B85887229DB6D9009E309A /* GCConnectStatsRequest.m in Sources */,
 				A1120000000000000000B002 /* GCGarminOAuth2Login.swift in Sources */,
+				A1650000000000000001B003 /* GCConnectStatsServerFields.m in Sources */,
+				A1650000000000000001B001 /* GCGarminLoginSetting.swift in Sources */,
 				892D119021083B392E1B60E2 /* GCWeatherFallback.swift in Sources */,
 				69D33506B78639D8C4FE9B0D /* GarminHealth.swift in Sources */,
 				3220CD9F8967D9E3CA27BB55 /* GarminHealthDatabase.swift in Sources */,
@@ -6934,6 +6923,8 @@
 				42B5E2CB1BA5B216000FAE4E /* GCHistoryPerformanceAnalysis.m in Sources */,
 				42B85888229DB6D9009E309A /* GCConnectStatsRequest.m in Sources */,
 				A1120000000000000000B003 /* GCGarminOAuth2Login.swift in Sources */,
+				A1650000000000000002B003 /* GCConnectStatsServerFields.m in Sources */,
+				A1650000000000000002B001 /* GCGarminLoginSetting.swift in Sources */,
 				462F6EDC1EEF244D7AB33E1D /* GCWeatherFallback.swift in Sources */,
 				602BC2BA098B30B90EB6392E /* GarminHealth.swift in Sources */,
 				6F158035246F6AACCA1943C2 /* GarminHealthDatabase.swift in Sources */,
@@ -7185,7 +7176,7 @@
 				CODE_SIGN_ENTITLEMENTS = FitFileExplorer/FitFileExplorer.entitlements;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = M7QSSF3624;
@@ -7204,7 +7195,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 3.5;
+				MARKETING_VERSION = 3.6;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = "net.ro-z.FitFileExplorer";
@@ -7231,7 +7222,7 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = M7QSSF3624;
@@ -7251,7 +7242,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 3.5;
+				MARKETING_VERSION = 3.6;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "net.ro-z.FitFileExplorer";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -8358,11 +8349,6 @@
 			productName = ZIPFoundation;
 		};
 		42DB6CBE25D56129003AC195 /* ZIPFoundation */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 42DB6CB525D56107003AC195 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
-			productName = ZIPFoundation;
-		};
-		42DB6CD325D561A5003AC195 /* ZIPFoundation */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 42DB6CB525D56107003AC195 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
 			productName = ZIPFoundation;

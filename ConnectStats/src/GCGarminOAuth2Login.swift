@@ -26,10 +26,13 @@
 
 
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 import AuthenticationServices
 import CryptoKit
-import RZUtilsSwift
 
 /// Answer of `GET /api/status/api`
 struct GCConnectStatsAPIStatus : Decodable {
@@ -52,106 +55,6 @@ struct GCConnectStatsAPIStatus : Decodable {
         // Any unexpected value means OAuth 1.0, and must not lose the rest of the answer
         self.garminLogin = try? container.decodeIfPresent(String.self, forKey: .garminLogin)
         self.oauth2ClientId = try? container.decodeIfPresent(String.self, forKey: .oauth2ClientId)
-    }
-}
-
-/// The server setting choosing the flow for a new login. It plays no part for a signed-in user:
-/// a stored server token means Bearer, otherwise OAuth 1.0
-@objc class GCGarminLoginSetting : NSObject {
-    private static let oauth2Value = "oauth2"
-    /// An answer this recent, usually from the check queued just before login, doesn't need asking again
-    private static let answerValidity : TimeInterval = 300.0
-    private static let statusCheckTimeout : TimeInterval = 5.0
-
-    private static let lock = NSLock()
-    private static var lastAnswer : Date? = nil
-
-    static var isOAuth2 : Bool {
-        return GCAppGlobal.profile().configGet(CONFIG_CONNECTSTATS_GARMIN_LOGIN, defaultValue: "") == oauth2Value
-    }
-
-    /// The client id from the server, which is only issued once Garmin converts the app, so a build made
-    /// before that can still turn on OAuth 2.0. Not secret. Empty if the server didn't provide one
-    static var serverClientId : String {
-        return GCAppGlobal.profile().configGet(CONFIG_CONNECTSTATS_GARMIN_CLIENT_ID, defaultValue: "") ?? ""
-    }
-
-    /// Save the values from a valid answer. Absent means OAuth 1.0, so that it can be turned back off
-    static func record(status : GCConnectStatsAPIStatus) {
-        guard status.status == 1 else {
-            return
-        }
-        let profile = GCAppGlobal.profile()
-        let login = status.garminLogin ?? ""
-        let clientId = status.oauth2ClientId ?? ""
-        let loginChanged = login != profile.configGet(CONFIG_CONNECTSTATS_GARMIN_LOGIN, defaultValue: "")
-        let clientIdChanged = clientId != serverClientId
-        if loginChanged {
-            RZSLog.info("Garmin login setting changed to '\(login)'")
-            profile.configSet(CONFIG_CONNECTSTATS_GARMIN_LOGIN, stringVal: login)
-        }
-        if clientIdChanged {
-            RZSLog.info("Garmin OAuth 2.0 client id from server \(clientId.isEmpty ? "removed" : "changed")")
-            profile.configSet(CONFIG_CONNECTSTATS_GARMIN_CLIENT_ID, stringVal: clientId)
-        }
-        if loginChanged || clientIdChanged {
-            GCAppGlobal.saveSettings()
-        }
-        lock.lock()
-        lastAnswer = Date()
-        lock.unlock()
-    }
-
-    static func clearLastAnswer() {
-        lock.lock()
-        lastAnswer = nil
-        lock.unlock()
-    }
-
-    private static var hasRecentAnswer : Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        if let lastAnswer = lastAnswer {
-            return Date().timeIntervalSince(lastAnswer) < answerValidity
-        }
-        return false
-    }
-
-    private static var useOAuth2 : Bool {
-        guard isOAuth2 else {
-            return false
-        }
-        if GCGarminOAuth2Login.Configuration.current() == nil {
-            RZSLog.error("Garmin login setting is oauth2 but no client id available (garmin_client_id from the server or oauth2_client_id in credentials.json), using OAuth 1.0")
-            return false
-        }
-        return true
-    }
-
-    /// Decide the flow for a new login, on the main queue. The check in the request queue normally
-    /// answered just before, and this then calls back immediately. The queue doesn't guarantee it though:
-    /// after a connection error requests stay queued, and on the next sync a new check lands behind the
-    /// left over login. So without a recent answer ask here, and fall back on the last saved value.
-    @objc static func resolveUseOAuth2(session : URLSession, completion : @escaping (Bool) -> Void) {
-        if hasRecentAnswer {
-            completion(useOAuth2)
-            return
-        }
-        guard let url = URL(string: GCWebConnectStatsApiCheck(GCAppGlobal.webConnectsStatsConfig())) else {
-            completion(useOAuth2)
-            return
-        }
-        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: statusCheckTimeout)
-        session.dataTask(with: request) { data, _, _ in
-            DispatchQueue.main.async {
-                if let data = data, let status = try? JSONDecoder().decode(GCConnectStatsAPIStatus.self, from: data) {
-                    record(status: status)
-                }else{
-                    RZSLog.warning("No answer from status check, using last saved Garmin login setting")
-                }
-                completion(useOAuth2)
-            }
-        }.resume()
     }
 }
 
@@ -230,6 +133,8 @@ enum GCGarminOAuth2LoginError : Error {
 /// New login with Garmin's OAuth 2.0 PKCE flow. The app only gets a code and hands it to our server:
 /// Garmin requires the exchange to run on the backend, which is the only one to hold the client secret.
 /// It deliberately doesn't use OAuthSwift as for Strava, as that would call the token endpoint itself.
+/// Compiled into FitFileExplorer too, so nothing here may use the app's globals. What only ConnectStats
+/// needs, such as its configuration, is in GCGarminLoginSetting.swift
 @objc class GCGarminOAuth2Login : NSObject {
 
     struct Configuration {
@@ -242,31 +147,6 @@ enum GCGarminOAuth2LoginError : Error {
         let authorizeUrl : URL
         let redirectUri : String
         let registerUrl : URL
-
-        static func current() -> Configuration? {
-            let config = GCAppGlobal.webConnectsStatsConfig()
-            // same choice of service as for the OAuth 1.0 credentials
-            let service = (config == .remoteDevTesting || config == .localDevTesting) ? "garmin_dev" : "garmin"
-            // The server's value first, the one bundled in credentials.json is only a fallback
-            let serverClientId = GCGarminLoginSetting.serverClientId
-            let clientId : String = serverClientId.isEmpty ? GCAppGlobal.credentials(forService: service, andKey: "oauth2_client_id") : serverClientId
-            guard !clientId.isEmpty && clientId != "***" else {
-                return nil
-            }
-            let configuredUrl : String = GCAppGlobal.credentials(forService: service, andKey: "oauth2_authenticate_url")
-            let authorizeUrl = URL(string: configuredUrl.isEmpty ? defaultAuthorizeUrl : configuredUrl)
-            let registerUrl = URL(string: GCWebConnectStatsRegisterUserOAuth2(config))
-            // Same value as the OAuth 1.0 login: the one registered in Garmin's Developer Portal
-            let configuredRedirect : String = GCAppGlobal.credentials(forService: service, andKey: "oauth_callback")
-            let redirectUri = configuredRedirect.isEmpty || configuredRedirect == "***" ? defaultRedirectUri : configuredRedirect
-            if let authorizeUrl = authorizeUrl, let registerUrl = registerUrl {
-                return Configuration(clientId: clientId,
-                                     authorizeUrl: authorizeUrl,
-                                     redirectUri: redirectUri,
-                                     registerUrl: registerUrl)
-            }
-            return nil
-        }
     }
 
     typealias Browser = (_ authorizationUrl : URL, _ completion : @escaping (URL?, Error?) -> Void) -> Bool
@@ -284,14 +164,6 @@ enum GCGarminOAuth2LoginError : Error {
         self.session = session
         self.browser = browser
         super.init()
-    }
-
-    /// nil if no OAuth 2.0 client id is available
-    @objc static func forCurrentConfig(session : URLSession) -> GCGarminOAuth2Login? {
-        guard let configuration = Configuration.current() else {
-            return nil
-        }
-        return GCGarminOAuth2Login(configuration: configuration, session: session)
     }
 
     //MARK: - Steps
@@ -380,13 +252,13 @@ enum GCGarminOAuth2LoginError : Error {
             activityExport = !["false", "0", ""].contains(string.lowercased())
         }
         return GCGarminOAuth2Credentials(tokenId: tokenId, userId: userId, serverToken: serverToken, activityExport: activityExport,
-                                         historyPermissionNeeded: GCConnectStatsSearchJsonParser.historyPermissionNeeded(inAnswer: json))
+                                         historyPermissionNeeded: GCConnectStatsServerFields.historyPermissionNeeded(inAnswer: json))
     }
 
     //MARK: - Flow
 
     /// Must be called from the main queue. Completion is called on the main queue
-    @objc func start(anchor : UIWindow?, completion : @escaping (GCGarminOAuth2Credentials?, Error?) -> Void) {
+    @objc func start(anchor : ASPresentationAnchor?, completion : @escaping (GCGarminOAuth2Credentials?, Error?) -> Void) {
         let finish : (GCGarminOAuth2Credentials?, Error?) -> Void = { credentials, error in
             DispatchQueue.main.async {
                 self.authenticationSession = nil
@@ -448,18 +320,25 @@ enum GCGarminOAuth2LoginError : Error {
               let scheme = URL(string: self.configuration.redirectUri)?.scheme else {
             return false
         }
+        #if os(macOS)
+        // The `callback:` initializer needs macOS 14.4, FitFileExplorer still runs on 13
+        let authenticationSession = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { callback, error in
+            completion(callback, error)
+        }
+        #else
         let authenticationSession = ASWebAuthenticationSession(url: url, callback: .customScheme(scheme)) { callback, error in
             completion(callback, error)
         }
+        #endif
         authenticationSession.presentationContextProvider = presentation
         self.authenticationSession = authenticationSession
         return authenticationSession.start()
     }
 
     private final class Presentation : NSObject, ASWebAuthenticationPresentationContextProviding {
-        let anchor : UIWindow
+        let anchor : ASPresentationAnchor
 
-        init(anchor : UIWindow) {
+        init(anchor : ASPresentationAnchor) {
             self.anchor = anchor
         }
 

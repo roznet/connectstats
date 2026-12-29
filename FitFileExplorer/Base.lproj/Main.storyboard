@@ -85,7 +85,7 @@
                                             </menu>
                                         </menuItem>
                                         <menuItem isSeparatorItem="YES" id="m54-Is-iLE"/>
-                                        <menuItem title="Download" enabled="NO" id="Yit-iC-Kx4">
+                                        <menuItem title="Download From ConnectStats" enabled="NO" id="Yit-iC-Kx4">
                                             <modifierMask key="keyEquivalentModifierMask"/>
                                             <connections>
                                                 <segue destination="1qV-F5-QB0" kind="show" id="AWJ-i3-aTJ"/>
@@ -1489,51 +1489,36 @@
                         <subviews>
                             <textField focusRingType="none" horizontalHuggingPriority="751" verticalHuggingPriority="750" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="oAz-t0-vVq">
                                 <rect key="frame" x="18" y="84" width="200" height="16"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="Download From Garmin Account" id="nNl-iP-ppF">
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Download From ConnectStats" id="nNl-iP-ppF">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
                             <textField focusRingType="none" verticalHuggingPriority="750" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="oKi-sf-doD">
-                                <rect key="frame" x="224" y="81" width="210" height="21"/>
+                                <rect key="frame" x="224" y="84" width="414" height="16"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="206" id="Cz8-06-I2P"/>
+                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="120" id="Cz8-06-I2P"/>
                                 </constraints>
-                                <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="User Name" placeholderString="User Name" drawsBackground="YES" id="gB7-n0-M6v">
+                                <textFieldCell key="cell" lineBreakMode="truncatingTail" title="Not signed in" id="gB7-n0-M6v">
                                     <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    <connections>
-                                        <action selector="editUserName:" target="1qV-F5-QB0" id="JcQ-Me-LaI"/>
-                                    </connections>
-                                </textFieldCell>
-                            </textField>
-                            <textField focusRingType="none" horizontalHuggingPriority="750" verticalHuggingPriority="750" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="w6Q-hM-j5d">
-                                <rect key="frame" x="444" y="84" width="89" height="16"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="and Password" id="Gi0-5q-63d">
-                                    <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
                                 </textFieldCell>
                             </textField>
-                            <secureTextField focusRingType="none" verticalHuggingPriority="750" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="wHO-cn-gNk">
-                                <rect key="frame" x="535" y="81" width="210" height="21"/>
+                            <button horizontalHuggingPriority="750" verticalHuggingPriority="750" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="sIg-nI-n01">
+                                <rect key="frame" x="649" y="74" width="98" height="32"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="207" id="zhp-Aj-t1h"/>
+                                    <constraint firstAttribute="width" constant="84" id="sIg-wI-d01"/>
                                 </constraints>
-                                <secureTextFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" title="Password" placeholderString="Password" drawsBackground="YES" usesSingleLineMode="YES" id="V8g-zU-96T">
+                                <buttonCell key="cell" type="push" title="Sign In" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="sIg-ce-l01">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                     <font key="font" metaFont="system"/>
-                                    <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
-                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
-                                    <allowedInputSourceLocales>
-                                        <string>NSAllRomanInputSourcesLocaleIdentifier</string>
-                                    </allowedInputSourceLocales>
-                                </secureTextFieldCell>
+                                </buttonCell>
                                 <connections>
-                                    <action selector="editPassword:" target="1qV-F5-QB0" id="cmf-Ca-0TI"/>
+                                    <action selector="signInOrOut:" target="1qV-F5-QB0" id="sIg-ac-t01"/>
                                 </connections>
-                            </secureTextField>
+                            </button>
                             <button horizontalHuggingPriority="750" verticalHuggingPriority="750" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="s7j-K9-z0k">
                                 <rect key="frame" x="759" y="74" width="87" height="32"/>
                                 <buttonCell key="cell" type="push" title="Refresh" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="SHD-Yw-FMt">
@@ -1775,11 +1760,9 @@
                             </textField>
                         </subviews>
                         <constraints>
-                            <constraint firstItem="s7j-K9-z0k" firstAttribute="leading" secondItem="wHO-cn-gNk" secondAttribute="trailing" constant="20" id="05q-W6-Jr4"/>
-                            <constraint firstItem="w6Q-hM-j5d" firstAttribute="firstBaseline" secondItem="oAz-t0-vVq" secondAttribute="firstBaseline" id="4Ee-8R-ooL"/>
-                            <constraint firstItem="w6Q-hM-j5d" firstAttribute="leading" secondItem="oKi-sf-doD" secondAttribute="trailing" constant="12" id="6cl-qy-9Q3"/>
+                            <constraint firstItem="s7j-K9-z0k" firstAttribute="leading" secondItem="sIg-nI-n01" secondAttribute="trailing" constant="20" id="05q-W6-Jr4"/>
+                            <constraint firstItem="sIg-nI-n01" firstAttribute="leading" secondItem="oKi-sf-doD" secondAttribute="trailing" constant="20" id="sIg-le-a01"/>
                             <constraint firstAttribute="trailing" secondItem="q8I-cB-Gbz" secondAttribute="trailing" id="6up-PL-xoH"/>
-                            <constraint firstItem="wHO-cn-gNk" firstAttribute="leading" secondItem="w6Q-hM-j5d" secondAttribute="trailing" constant="4" id="7Vy-XE-YaT"/>
                             <constraint firstItem="ALR-lc-nub" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="hPd-Yz-Nfc" secondAttribute="trailing" constant="10" id="BA2-E5-dWc"/>
                             <constraint firstAttribute="bottom" secondItem="hPd-Yz-Nfc" secondAttribute="bottom" constant="3" id="OsC-zH-NRg"/>
                             <constraint firstItem="hPd-Yz-Nfc" firstAttribute="leading" secondItem="pHj-sO-UMX" secondAttribute="leading" constant="10" id="PLV-wO-Grm"/>
@@ -1793,16 +1776,16 @@
                             <constraint firstItem="oKi-sf-doD" firstAttribute="leading" secondItem="oAz-t0-vVq" secondAttribute="trailing" constant="8" id="mHy-Ht-Yfj"/>
                             <constraint firstAttribute="trailing" secondItem="s7j-K9-z0k" secondAttribute="trailing" constant="76" id="oZK-c9-Sib"/>
                             <constraint firstAttribute="bottom" secondItem="q8I-cB-Gbz" secondAttribute="bottom" constant="25" id="v8C-EA-eeG"/>
-                            <constraint firstItem="wHO-cn-gNk" firstAttribute="firstBaseline" secondItem="oAz-t0-vVq" secondAttribute="firstBaseline" id="wp6-au-IRn"/>
-                            <constraint firstItem="s7j-K9-z0k" firstAttribute="firstBaseline" secondItem="wHO-cn-gNk" secondAttribute="firstBaseline" id="zzh-6C-unN"/>
+                            <constraint firstItem="sIg-nI-n01" firstAttribute="firstBaseline" secondItem="oAz-t0-vVq" secondAttribute="firstBaseline" id="wp6-au-IRn"/>
+                            <constraint firstItem="s7j-K9-z0k" firstAttribute="firstBaseline" secondItem="sIg-nI-n01" secondAttribute="firstBaseline" id="zzh-6C-unN"/>
                         </constraints>
                     </view>
                     <connections>
                         <outlet property="activityTable" destination="edZ-56-Dt3" id="cId-d7-Voo"/>
                         <outlet property="leftStatus" destination="hPd-Yz-Nfc" id="AsH-zX-IBd"/>
-                        <outlet property="password" destination="wHO-cn-gNk" id="J7s-VR-VlC"/>
+                        <outlet property="signInButton" destination="sIg-nI-n01" id="J7s-VR-VlC"/>
                         <outlet property="rightStatus" destination="ALR-lc-nub" id="Tb9-Ed-JQ6"/>
-                        <outlet property="userName" destination="oKi-sf-doD" id="cY4-xI-ryD"/>
+                        <outlet property="signInStatus" destination="oKi-sf-doD" id="cY4-xI-ryD"/>
                     </connections>
                 </viewController>
                 <customObject id="h4n-hR-gLe" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
