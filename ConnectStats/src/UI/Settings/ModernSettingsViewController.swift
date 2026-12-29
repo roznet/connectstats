@@ -126,6 +126,9 @@ final class ModernSettingsViewController: UIViewController {
                     self?.navigationController?.popViewController(animated: true)
                 }), title: "ui.healthswitch.title")
             }
+            actions.openDeleteAccount = { [weak self] in
+                self?.pushHosted(DeleteAccountScreen(store: DeleteAccountStore()), title: "ui.deleteaccount.title")
+            }
             pushHosted(ServicesScreen(store: ServicesStore(), actions: actions), title: "ui.settings.row.services")
         case .profiles:
             let screen = ProfilesScreen(openCache: { [weak self] in

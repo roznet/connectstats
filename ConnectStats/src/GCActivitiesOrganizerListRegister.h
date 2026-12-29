@@ -56,6 +56,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic,assign) BOOL detectDeletes;
 
 /**
+ * Activities of the service with an id up to this one are never deleted (default 0, none): they came from
+ * an earlier account on the ConnectStats server, which numbers all its activities in one sequence.
+ */
+@property (nonatomic,assign) NSInteger earlierActivityId;
+
+/**
  Create object to register list of activities
  isFirst should be true if first list provided, when multiple list to update the behavior to
  delete existing is different:

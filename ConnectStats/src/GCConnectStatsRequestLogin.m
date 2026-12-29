@@ -104,6 +104,7 @@
             if( [info isKindOfClass:[NSDictionary class]] && [info[@"cs_user_id"] respondsToSelector:@selector(integerValue)] && [info[@"cs_user_id"] integerValue] == self.userId){
                 RZLog(RZLogInfo, @"Validated user %@", info[@"cs_user_id"]);
                 [GCClaudeAccess recordAnswer:info tokenId:self.tokenId];
+                [GCAccountDeletion recordAnswer:info tokenId:self.tokenId userId:self.userId];
                 [GCGarminHealth recordAnswer:info tokenId:self.tokenId];
                 [GCConnectStatsRequestRegisterNotifications registerWithPrompt:NO];
             }else{

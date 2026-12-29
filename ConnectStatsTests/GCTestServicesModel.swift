@@ -71,6 +71,16 @@ class GCTestServicesModel: XCTestCase {
         XCTAssertTrue(ServicesModel.sections(flags)[0].rows.contains(.connectClaude))
     }
 
+    func testDeleteAccountRows() {
+        var flags = ServicesFlags()
+        flags.deleteAccount = true
+        XCTAssertFalse(ServicesModel.sections(flags)[0].rows.contains(.deleteAccount), "only with the ConnectStats account")
+        flags.accountDeleted = true
+        XCTAssertTrue(ServicesModel.sections(flags)[0].rows.contains(.accountDeleted), "also when signed out, Garmin off")
+        flags.connectStatsAccount = true
+        XCTAssertEqual(ServicesModel.sections(flags)[0].rows.last, .deleteAccount, "apart from the row that logs out")
+    }
+
     func testDebugRowsNeedDebugMode() {
         var flags = ServicesFlags()
         flags.hasDebugKeys = true
@@ -119,6 +129,8 @@ class GCTestServicesModel: XCTestCase {
         flags.garminHealth = true
         flags.connectClaude = true
         flags.claudeLogoutPending = true
+        flags.deleteAccount = true
+        flags.accountDeleted = true
         flags.healthKit = true
         flags.healthKitSupported = true
         let rows = ServicesModel.sections(flags).flatMap(\.rows)

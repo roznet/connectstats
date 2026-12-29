@@ -31,6 +31,7 @@ struct ServicesActions {
     var openHealthKitSource: () -> Void = {}
     var openConnectClaude: () -> Void = {}
     var openGarminHealth: () -> Void = {}
+    var openDeleteAccount: () -> Void = {}
 }
 
 /// The modern services settings (`designs/ui-modernization.md` §5.5): accounts, download
@@ -161,6 +162,10 @@ struct ServicesScreen: View {
                 linkRow(title(row), value: store.claudeConnections.map(String.init), action: actions.openConnectClaude)
                     .accessibilityIdentifier("services.claude")
             case .claudeLogoutPending: claudeLogoutRow
+            case .accountDeleted: accountDeletedRow
+            case .deleteAccount:
+                linkRow(title(row), value: nil, action: actions.openDeleteAccount)
+                    .accessibilityIdentifier("services.deleteAccount")
             case .photos: photosRow
             case .garminHelp: linkRow(title(row), value: nil, action: actions.openHelp)
             case .healthKitSource: linkRow(title(row), value: store.healthKitSource, action: actions.openHealthKitSource)
@@ -188,6 +193,20 @@ struct ServicesScreen: View {
                 .font(.footnote)
                 .foregroundStyle(Theme.Color.textSecondary)
             Button(L10n.string("ui.claude.logout.retry")) { store.retryClaudeLogout() }
+                .buttonStyle(.borderless)
+        }
+    }
+
+    private var accountDeletedRow: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            Label(title(.accountDeleted), systemImage: "checkmark.circle")
+                .font(.body.weight(.semibold))
+            if let garmin = store.accountDeleted {
+                Text(DeleteAccountScreen.doneText(garmin))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.Color.textSecondary)
+            }
+            Button(L10n.string("ui.stats.done")) { store.dismissAccountDeleted() }
                 .buttonStyle(.borderless)
         }
     }

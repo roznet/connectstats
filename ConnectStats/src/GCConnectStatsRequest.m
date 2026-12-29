@@ -180,6 +180,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
 -(BOOL)checkNoErrors{
     if( self.delegate.lastStatusCode == 401){
         self.status = GCWebStatusLoginFailed;
+        [GCAccountDeletion loginRefused:self.tokenId];
         // force login next time. Only on the phone: the server would refuse this login's logout too
         [GCConnectStatsRequest signout];
     }
@@ -230,6 +231,10 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
     RZLog(RZLogError, @"ConnectStats OAuth2 login failed %@", error);
     self.status = GCWebStatusLoginFailed;
     [[GCAppGlobal profile] serviceSuccess:gcServiceConnectStats set:NO];
+    if( [GCAccountDeletion isStillDeleting:error] ){
+        [self.navigationController presentSimpleAlertWithTitle:NSLocalizedString(@"ui.deleteaccount.wait.title", @"Garmin Login")
+                                                       message:NSLocalizedString(@"ui.deleteaccount.wait.message", @"Garmin Login")];
+    }
     [self processDone];
 }
 
@@ -260,6 +265,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
     GCAppProfiles * profile = [GCAppGlobal profile];
     [profile configSet:CONFIG_CONNECTSTATS_TOKEN_ID intVal:credentials.tokenId];
     [profile configSet:CONFIG_CONNECTSTATS_USER_ID intVal:credentials.userId];
+    [GCAccountDeletion signedInAsUser:credentials.userId];
     // No OAuth 1.0 credentials for this login, make sure none remain from an earlier one
     [profile configSet:CONFIG_CONNECTSTATS_TOKEN stringVal:@""];
     [profile setPassword:@"" forService:gcServiceConnectStats];
@@ -348,6 +354,7 @@ static GCAppPasswordManager * serverTokenKeychain(NSUInteger tokenId){
                   if( self.userId != 0 && self.tokenId !=0){
                       RZLog(RZLogInfo, @"Successfully logged in userid=%@ tokenId=%@", @(self.userId), @(self.tokenId));
                       [[GCAppGlobal profile] serviceSuccess:gcServiceConnectStats set:YES];
+                      [GCAccountDeletion signedInAsUser:self.userId];
                       if( [GCAppGlobal profile].pushNotificationEnabled){
                           [[GCAppGlobal web] addRequest:RZReturnAutorelease([[GCConnectStatsRequestRegisterNotifications alloc] init])];
                       }

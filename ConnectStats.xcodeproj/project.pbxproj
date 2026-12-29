@@ -89,7 +89,9 @@
 		AB3CED8984FB833909884EEF /* ServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2411C967935408227998CB65 /* ServicesStore.swift */; };
 		A1770000000000000003B001 /* ConnectClaudeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F003 /* ConnectClaudeStore.swift */; };
 		72403A0641D2C99AF0D9ECAF /* HealthSwitchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */; };
+		7AB55673378C0843F510C025 /* DeleteAccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA43190BF2A080404E5D7072 /* DeleteAccountStore.swift */; };
 		3B23BD01187CAFB7369BF321 /* HealthSwitchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */; };
+		29E00374CF043E882C00A936 /* DeleteAccountScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C202DC76AF7115C7C9AC710 /* DeleteAccountScreen.swift */; };
 		E93111B8677FF94E7E1E3F35 /* ServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */; };
 		817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
@@ -113,7 +115,9 @@
 		C2787C0AE755872B2D880BBE /* ServicesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2411C967935408227998CB65 /* ServicesStore.swift */; };
 		A1770000000000000003B002 /* ConnectClaudeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F003 /* ConnectClaudeStore.swift */; };
 		300A1E2BD25CE15CC9EF03D7 /* HealthSwitchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */; };
+		45B380984C54C77F710F6F16 /* DeleteAccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA43190BF2A080404E5D7072 /* DeleteAccountStore.swift */; };
 		9490B017B2A49531D34EB9B0 /* HealthSwitchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */; };
+		C4BDA46853E33B6EC0D2AED8 /* DeleteAccountScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C202DC76AF7115C7C9AC710 /* DeleteAccountScreen.swift */; };
 		011C7807C0CBD393680BE201 /* ServicesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */; };
 		5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070B2B7D9D455CFB71219822 /* CacheScreen.swift */; };
 		4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */; };
@@ -747,6 +751,7 @@
 		CE8C9BDFE0B848C7B82334E2 /* GarminHealthUsual.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB8DAD7008C44CF5B90EC833 /* GarminHealthUsual.swift */; };
 		9128E22B39804CD2E809178C /* GCWeatherCredit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099DD5517A437985E389F84 /* GCWeatherCredit.swift */; };
 		A1770000000000000002B001 /* GCClaudeLogout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F002 /* GCClaudeLogout.swift */; };
+		C3C52019759BA229D09BE0A3 /* GCAccountDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A228E1495BEE5591C938A7 /* GCAccountDeletion.swift */; };
 		A1770000000000000001B001 /* GCClaudeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F001 /* GCClaudeAccess.swift */; };
 		4281AF5D22F732AD00BFE408 /* GCConnectStatsRequestLogin.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B8588A229DB716009E309A /* GCConnectStatsRequestLogin.m */; };
 		4281AF5E22F732B000BFE408 /* GCConnectStatsRequestSearch.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B85891229DBD55009E309A /* GCConnectStatsRequestSearch.m */; };
@@ -1093,6 +1098,7 @@
 		58789BB8F73C48C195E34F89 /* GarminHealthUsual.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB8DAD7008C44CF5B90EC833 /* GarminHealthUsual.swift */; };
 		E25F1280C0B02A63063448C3 /* GCWeatherCredit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099DD5517A437985E389F84 /* GCWeatherCredit.swift */; };
 		A1770000000000000002B002 /* GCClaudeLogout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F002 /* GCClaudeLogout.swift */; };
+		C5092D018C413D83F0D17CEF /* GCAccountDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A228E1495BEE5591C938A7 /* GCAccountDeletion.swift */; };
 		A1770000000000000001B002 /* GCClaudeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F001 /* GCClaudeAccess.swift */; };
 		42B85888229DB6D9009E309A /* GCConnectStatsRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B85886229DB6D9009E309A /* GCConnectStatsRequest.m */; };
 		A1120000000000000000B003 /* GCGarminOAuth2Login.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1120000000000000000F001 /* GCGarminOAuth2Login.swift */; };
@@ -1103,6 +1109,7 @@
 		30A73A1014854743B8CA800B /* GarminHealthUsual.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB8DAD7008C44CF5B90EC833 /* GarminHealthUsual.swift */; };
 		2F4E9845F1794B69EA08CCBE /* GCWeatherCredit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D099DD5517A437985E389F84 /* GCWeatherCredit.swift */; };
 		A1770000000000000002B003 /* GCClaudeLogout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F002 /* GCClaudeLogout.swift */; };
+		4DC00C2AC3FC23C3AB3E49B8 /* GCAccountDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A228E1495BEE5591C938A7 /* GCAccountDeletion.swift */; };
 		A1770000000000000001B003 /* GCClaudeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1770000000000000000F001 /* GCClaudeAccess.swift */; };
 		42B8588B229DB716009E309A /* GCConnectStatsRequestLogin.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B8588A229DB716009E309A /* GCConnectStatsRequestLogin.m */; };
 		42B8588C229DB716009E309A /* GCConnectStatsRequestLogin.m in Sources */ = {isa = PBXBuildFile; fileRef = 42B8588A229DB716009E309A /* GCConnectStatsRequestLogin.m */; };
@@ -1488,6 +1495,7 @@
 		A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */; };
 		490A2EA08F863FF31F05A31F /* GCTestTrackUnavailable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */; };
 		686013967B21760B9136F038 /* GCTestGarminHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 773233DABE0F6915F42DF0B3 /* GCTestGarminHealth.swift */; };
+		269220CC910CFC94C1C258A4 /* GCTestAccountDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC50FDC97B26B94DFE1C2162 /* GCTestAccountDeletion.swift */; };
 		C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */; };
 		C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */; };
 		3915AE7441C7EAA792FECCEB /* UITestFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F3E2827060C0389C4CB8B8 /* UITestFixture.swift */; };
@@ -1647,7 +1655,9 @@
 		2411C967935408227998CB65 /* ServicesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesStore.swift; sourceTree = "<group>"; };
 		A1770000000000000000F003 /* ConnectClaudeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectClaudeStore.swift; sourceTree = "<group>"; };
 		56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSwitchStore.swift; sourceTree = "<group>"; };
+		EA43190BF2A080404E5D7072 /* DeleteAccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountStore.swift; sourceTree = "<group>"; };
 		75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSwitchScreen.swift; sourceTree = "<group>"; };
+		9C202DC76AF7115C7C9AC710 /* DeleteAccountScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteAccountScreen.swift; sourceTree = "<group>"; };
 		D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesModel.swift; sourceTree = "<group>"; };
 		070B2B7D9D455CFB71219822 /* CacheScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CacheScreen.swift; sourceTree = "<group>"; };
 		DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugActionsScreen.swift; sourceTree = "<group>"; };
@@ -2507,6 +2517,7 @@
 		EB8DAD7008C44CF5B90EC833 /* GarminHealthUsual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GarminHealthUsual.swift; path = src/GarminHealth/GarminHealthUsual.swift; sourceTree = "<group>"; };
 		D099DD5517A437985E389F84 /* GCWeatherCredit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCWeatherCredit.swift; path = src/GCWeatherCredit.swift; sourceTree = "<group>"; };
 		A1770000000000000000F002 /* GCClaudeLogout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCClaudeLogout.swift; path = src/GCClaudeLogout.swift; sourceTree = "<group>"; };
+		98A228E1495BEE5591C938A7 /* GCAccountDeletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCAccountDeletion.swift; path = src/GCAccountDeletion.swift; sourceTree = "<group>"; };
 		A1770000000000000000F001 /* GCClaudeAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GCClaudeAccess.swift; path = src/GCClaudeAccess.swift; sourceTree = "<group>"; };
 		42E4D330232E7158002F114C /* GCSettingsServicesViewConstants.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = GCSettingsServicesViewConstants.h; path = src/GCSettingsServicesViewConstants.h; sourceTree = "<group>"; };
 		42E53AE725C55879003AF0D1 /* GCAppConstants.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = GCAppConstants.m; path = src/GCAppConstants.m; sourceTree = "<group>"; };
@@ -2601,6 +2612,7 @@
 		F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestWeatherFallback.swift; sourceTree = "<group>"; };
 		28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackUnavailable.swift; sourceTree = "<group>"; };
 		773233DABE0F6915F42DF0B3 /* GCTestGarminHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestGarminHealth.swift; sourceTree = "<group>"; };
+		DC50FDC97B26B94DFE1C2162 /* GCTestAccountDeletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestAccountDeletion.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackChartSpecBuilder.swift; sourceTree = "<group>"; };
 		7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackGraph.swift; sourceTree = "<group>"; };
 		A2F3E2827060C0389C4CB8B8 /* UITestFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UITestFixture.swift; path = src/UITestFixture.swift; sourceTree = "<group>"; };
@@ -2823,7 +2835,9 @@
 				2411C967935408227998CB65 /* ServicesStore.swift */,
 				A1770000000000000000F003 /* ConnectClaudeStore.swift */,
 				56FDC253120ED6340BEBFC29 /* HealthSwitchStore.swift */,
+				EA43190BF2A080404E5D7072 /* DeleteAccountStore.swift */,
 				75AAA79B65A301E31F0C1616 /* HealthSwitchScreen.swift */,
+				9C202DC76AF7115C7C9AC710 /* DeleteAccountScreen.swift */,
 				D7BE9DB1CC3D637F62E9C958 /* ServicesModel.swift */,
 				070B2B7D9D455CFB71219822 /* CacheScreen.swift */,
 				DE12056518FFDC44D181F4BE /* DebugActionsScreen.swift */,
@@ -4069,6 +4083,7 @@
 				F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */,
 				28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */,
 				773233DABE0F6915F42DF0B3 /* GCTestGarminHealth.swift */,
+				DC50FDC97B26B94DFE1C2162 /* GCTestAccountDeletion.swift */,
 				C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */,
 				7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */,
 				A637A0BE9764370AD0A7B854 /* GCTestModernStats.swift */,
@@ -4809,6 +4824,7 @@
 				EB8DAD7008C44CF5B90EC833 /* GarminHealthUsual.swift */,
 				D099DD5517A437985E389F84 /* GCWeatherCredit.swift */,
 				A1770000000000000000F002 /* GCClaudeLogout.swift */,
+				98A228E1495BEE5591C938A7 /* GCAccountDeletion.swift */,
 				A1770000000000000000F001 /* GCClaudeAccess.swift */,
 			);
 			name = Requests;
@@ -5949,7 +5965,9 @@
 				AB3CED8984FB833909884EEF /* ServicesStore.swift in Sources */,
 				A1770000000000000003B001 /* ConnectClaudeStore.swift in Sources */,
 				72403A0641D2C99AF0D9ECAF /* HealthSwitchStore.swift in Sources */,
+				7AB55673378C0843F510C025 /* DeleteAccountStore.swift in Sources */,
 				3B23BD01187CAFB7369BF321 /* HealthSwitchScreen.swift in Sources */,
+				29E00374CF043E882C00A936 /* DeleteAccountScreen.swift in Sources */,
 				E93111B8677FF94E7E1E3F35 /* ServicesModel.swift in Sources */,
 				817D4619EC1DCB4701E0DFD7 /* CacheScreen.swift in Sources */,
 				A5AD5B2AFE57A42955BBFA1E /* DebugActionsScreen.swift in Sources */,
@@ -6131,6 +6149,7 @@
 				CE8C9BDFE0B848C7B82334E2 /* GarminHealthUsual.swift in Sources */,
 				9128E22B39804CD2E809178C /* GCWeatherCredit.swift in Sources */,
 				A1770000000000000002B001 /* GCClaudeLogout.swift in Sources */,
+				C3C52019759BA229D09BE0A3 /* GCAccountDeletion.swift in Sources */,
 				A1770000000000000001B001 /* GCClaudeAccess.swift in Sources */,
 				422FAF3E19A1DD6000D09773 /* GCGarminActivityDetailJsonParser.m in Sources */,
 				42F3FB361DD783550042A9B1 /* GCFieldsDefs.m in Sources */,
@@ -6388,7 +6407,9 @@
 				C2787C0AE755872B2D880BBE /* ServicesStore.swift in Sources */,
 				A1770000000000000003B002 /* ConnectClaudeStore.swift in Sources */,
 				300A1E2BD25CE15CC9EF03D7 /* HealthSwitchStore.swift in Sources */,
+				45B380984C54C77F710F6F16 /* DeleteAccountStore.swift in Sources */,
 				9490B017B2A49531D34EB9B0 /* HealthSwitchScreen.swift in Sources */,
+				C4BDA46853E33B6EC0D2AED8 /* DeleteAccountScreen.swift in Sources */,
 				011C7807C0CBD393680BE201 /* ServicesModel.swift in Sources */,
 				5AABDCD0EC1F8BEDD6418180 /* CacheScreen.swift in Sources */,
 				4A7C9D55CAAE3E45E3BC81E0 /* DebugActionsScreen.swift in Sources */,
@@ -6451,6 +6472,7 @@
 				58789BB8F73C48C195E34F89 /* GarminHealthUsual.swift in Sources */,
 				E25F1280C0B02A63063448C3 /* GCWeatherCredit.swift in Sources */,
 				A1770000000000000002B002 /* GCClaudeLogout.swift in Sources */,
+				C5092D018C413D83F0D17CEF /* GCAccountDeletion.swift in Sources */,
 				A1770000000000000001B002 /* GCClaudeAccess.swift in Sources */,
 				42D8AEFE1B22D1BD00ADDD31 /* GCHealthKitSamplesToPointsParser.m in Sources */,
 				42B0B96415FC9206008275FF /* GCActivity.m in Sources */,
@@ -6683,6 +6705,7 @@
 				A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */,
 				490A2EA08F863FF31F05A31F /* GCTestTrackUnavailable.swift in Sources */,
 				686013967B21760B9136F038 /* GCTestGarminHealth.swift in Sources */,
+				269220CC910CFC94C1C258A4 /* GCTestAccountDeletion.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */,
 				C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */,
 				C239B70CB8E34844546B0AD8 /* GCTestModernStats.swift in Sources */,
@@ -6936,6 +6959,7 @@
 				30A73A1014854743B8CA800B /* GarminHealthUsual.swift in Sources */,
 				2F4E9845F1794B69EA08CCBE /* GCWeatherCredit.swift in Sources */,
 				A1770000000000000002B003 /* GCClaudeLogout.swift in Sources */,
+				4DC00C2AC3FC23C3AB3E49B8 /* GCAccountDeletion.swift in Sources */,
 				A1770000000000000001B003 /* GCClaudeAccess.swift in Sources */,
 				42E1A758242784B3006C868A /* GCActivity+TrackTransform.m in Sources */,
 				42B5E2CC1BA5B216000FAE4E /* GCTrackStats.m in Sources */,
