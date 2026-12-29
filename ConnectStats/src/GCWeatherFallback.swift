@@ -85,8 +85,8 @@ final class WeatherFallback: NSObject {
     /// A detail screen shows this activity. Cheap to call again for the same one.
     @objc func activityOpened(_ activity: GCActivity) {
         openedId = activity.activityId
-        // Without its track yet, `loadTrackPoints` asks the server for both.
-        if isFromServer(activity) && !activity.hasTrackDb() { return }
+        // Without its track yet, `loadTrackPoints` asks the server for both, unless the server had no track (#176).
+        if isFromServer(activity) && !activity.hasTrackDb() && !activity.trackDownloadOnHold() { return }
         step(activity)
     }
 

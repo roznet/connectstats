@@ -1503,6 +1503,7 @@
 		FC0218BDA588C7FC2002C4D8 /* GCTestMuscleStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */; };
 		C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */; };
 		A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */; };
+		490A2EA08F863FF31F05A31F /* GCTestTrackUnavailable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */; };
 		686013967B21760B9136F038 /* GCTestGarminHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 773233DABE0F6915F42DF0B3 /* GCTestGarminHealth.swift */; };
 		C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */; };
 		C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */; };
@@ -2610,6 +2611,7 @@
 		BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestMuscleStats.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityDetailStore.swift; sourceTree = "<group>"; };
 		F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestWeatherFallback.swift; sourceTree = "<group>"; };
+		28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackUnavailable.swift; sourceTree = "<group>"; };
 		773233DABE0F6915F42DF0B3 /* GCTestGarminHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestGarminHealth.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackChartSpecBuilder.swift; sourceTree = "<group>"; };
 		7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackGraph.swift; sourceTree = "<group>"; };
@@ -4069,6 +4071,7 @@
 				BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */,
 				C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */,
 				F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */,
+				28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */,
 				773233DABE0F6915F42DF0B3 /* GCTestGarminHealth.swift */,
 				C5D11D4E2E5A4B0F9A7E0144 /* GCTestTrackChartSpecBuilder.swift */,
 				7870BDF932D9709B30E99002 /* GCTestTrackGraph.swift */,
@@ -6689,6 +6692,7 @@
 				FC0218BDA588C7FC2002C4D8 /* GCTestMuscleStats.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */,
 				A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */,
+				490A2EA08F863FF31F05A31F /* GCTestTrackUnavailable.swift in Sources */,
 				686013967B21760B9136F038 /* GCTestGarminHealth.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0145 /* GCTestTrackChartSpecBuilder.swift in Sources */,
 				C73C9165ED9E46D48179FBEC /* GCTestTrackGraph.swift in Sources */,

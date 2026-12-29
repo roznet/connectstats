@@ -317,7 +317,7 @@ typedef NS_ENUM(NSUInteger) {
             NSArray<GCActivity*>*contained = [current containedActivitiesIn:activities];
             BOOL some = false;
             for (GCActivity * act in contained) {
-                if( [act trackPointsRequireDownload] ){
+                if( [act trackPointsShouldDownload] ){
                     // force download
                     [act trackpoints];
                     some = true;

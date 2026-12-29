@@ -89,6 +89,9 @@ struct ActivityDetailContent: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Theme.Spacing.s)
                 }
+                if model.isTrackUnavailable {
+                    DetailCard { TrackUnavailableText() }
+                }
                 if model.hasMap, let map = map {
                     Button(action: actions.openMap) {
                         ActivityMaps.provider.view(for: map, options: ActivityMapOptions())
@@ -189,6 +192,24 @@ struct DetailCard<Content: View>: View {
             RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
                 .strokeBorder(Theme.Color.cardBorder, lineWidth: 1)
         )
+    }
+}
+
+/// The server had no track file (#176): why there is no map or chart, and what to do.
+struct TrackUnavailableText: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            Label(L10n.string("ui.track.unavailable"), systemImage: "map")
+                .font(Theme.Font.cardTitle)
+                .foregroundStyle(Theme.Color.textPrimary)
+            Text(L10n.string("ui.track.unavailable.detail"))
+                .font(Theme.Font.secondary)
+                .foregroundStyle(Theme.Color.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("trackUnavailable")
     }
 }
 

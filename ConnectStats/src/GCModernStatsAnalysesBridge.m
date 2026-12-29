@@ -164,7 +164,7 @@
     NSArray<GCActivity*>*contained = [serie containedActivitiesIn:self.activities];
     NSMutableArray<GCActivity*>* downloading = [NSMutableArray array];
     for (GCActivity * act in contained) {
-        if( [act trackPointsRequireDownload] ){
+        if( [act trackPointsShouldDownload] ){
             [downloading addObject:act];
         }
     }
@@ -222,13 +222,13 @@
     });
 }
 
-/// The tracks this rebuild asked for are all there, or the web queue is idle so none
+/// The tracks this rebuild asked for are all there or not on the server, or the web queue is idle so none
 /// still missing will arrive (a failed download): calculate with the tracks there are.
 /// Any other request ending while ours are queued leaves the rebuild downloading.
 -(BOOL)downloadsOver{
     NSUInteger missing = 0;
     for (GCActivity * act in self.downloading) {
-        if( [act trackPointsRequireDownload] ){
+        if( [act trackPointsShouldDownload] ){
             missing++;
         }
     }
