@@ -317,6 +317,7 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
 | Sign out, modern and legacy | logout | The user leaves |
 | `signIn:` (both screens), `allowHistoricalData` | logout | Leaves a login for a new one, maybe another user's. Nobody could end its connections later. Pairing again is accepted |
 | `checkNoErrors` on a 401 | `signout` | The server already refuses this login |
+| Account deleted | `signout` | The server has ended all logins and connections |
 | No `server_token` (OAuth 1.0) | `signout` | Can't have paired |
 
 - `GCClaudeLogout` copies the token to its own keychain item **before** `signout` clears it, so the
@@ -366,6 +367,40 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
   of the stats are `GarminHealthUsual`, app only (`ui-modern-foundation.md`, "Usual range").
 - `GCHealthSleepBlock` and `GCHealthSleepMeasure` are dead code from an earlier attempt, not used here.
 
+### Deleting the account
+
+*Delete account and data* in the services screen (#187). Contract: `designs/api-endpoints.md` in connectstats_server,
+"Delete Account"; how the server does it: `user-deletion.md` there.
+
+| Part | Where |
+|---|---|
+| Request, what the phone remembers, what it does once accepted | `GCAccountDeletion.swift` (`AccountDeletionClient`, `GCAccountDeletion`) |
+| Steps and screen | `DeleteAccountStore`, `DeleteAccountScreen` (`UI/Settings/`), last row of the Garmin section |
+
+- **Shown only when the server says so**: `"account_deletion": "available"` in `validateuser`, kept for one `token_id`. For
+  both kinds of login. Modern screen only: the legacy one is about to be deleted.
+- **Unlike a logout, the phone waits for the server.** An answer with an `error`, or a failure from before the connection
+  (`neverSent`), means nothing changed. Anything else may have been accepted.
+- **A lost answer**: `asked` is saved before the request is sent. The store asks `validateuser` at once. A 401 there, on a second
+  try or at the next sync (`loginRefused:` in `checkNoErrors`) means it was accepted. A 401 with nothing asked is a login that
+  ended, not a deletion. A sync that still works clears `asked`.
+- **Once accepted** (`finish`): waiting requests are dropped, `signout` (no `mcp_logout`: the server ends the connections), the
+  phone's Garmin health is deleted (it could never be shown again), and **the Garmin download is turned off**: with it on, the next
+  refresh would open Garmin's sign-in page, and signing in makes a new account. A row in the services screen says so until the
+  user puts it away or signs in again, with how to remove ConnectStats at Garmin when the server can't (`garmin: by_user`).
+- **The phone's activities stay unless the user turns the switch on.** Removing takes only the `__connectstats__` ones, those hidden
+  as duplicates included. Strava's copies that they hid come back: its list is read again in full. When the deletion is only found
+  out at a later sync, they stay whatever was chosen. Tracks not downloaded yet can't be had any more: the server doesn't know the old ids.
+- No passcode on the phone: the last confirmation alone, as deleting must be possible for everybody (*Connect Claude* refuses).
+- **Signing in again is a new account**, with another `cs_user_id`: `signedInAsUser:` compares it with the user the activities came
+  with. When it differs, the cursor and `completedFull` are cleared, and the highest server id on the phone is kept as
+  `earlierActivityId`: the delete check skips activities up to it, or those the new account doesn't have would go. The same
+  activities with new ids are duplicates by time. This also holds for the user's other devices, and for another person's login in
+  the same profile.
+- 409 at sign-in: the server is still deleting the earlier account, and the app says so.
+- **Other devices** get a 401 at their next sync and are signed out, as for any login that ended; the sync after offers Garmin's
+  sign-in page. The server's 401 doesn't say why. Their activities stay.
+
 ### Request Classes
 
 **GCConnectStatsRequestSearch** - Activity list with pagination:
@@ -409,7 +444,7 @@ stops at the first page of 20 known activities and never sees those.
   multisport children with lower ids, and rows without json still move it). Cleared with
   `serviceCompletedFull:set:NO` (reload all) and when a cursor answer has no
   `max_activity_id` (server rolled back). Signing out keeps it: a new login is the same
-  server user, and what arrives later has higher ids. When none is stored, the first cursor request
+  server user, and what arrives later has higher ids. Another server user clears it ([Deleting the account](#deleting-the-account)). When none is stored, the first cursor request
   starts after the highest ConnectStats server id in the organizer
   (`cursorSeedForOrganizer:`): a lower bound of what the app has, so at worst it re-reads
   some known activities.
