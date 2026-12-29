@@ -184,12 +184,16 @@
 
 -(void)process:(NSString*)theString encoding:(NSStringEncoding)encoding andDelegate:(id<GCWebRequestDelegate>)delegate{
     // Without a file the server answers an empty body as text/html, PHP's default, so it arrives here and not as data
-    if( theString != nil && theString.length == 0 && delegate.lastStatusCode == 200 && !self.tryAlternativeService ){
+    if( theString != nil && [self isNoFileReplyOfLength:theString.length from:delegate] ){
         self.delegate = delegate;
         [self processEmptyReply];
     }else{
         [super process:theString encoding:encoding andDelegate:delegate];
     }
+}
+
+-(BOOL)isNoFileReplyOfLength:(NSUInteger)length from:(id<GCWebRequestDelegate>)delegate{
+    return length == 0 && delegate.lastStatusCode == 200 && !self.tryAlternativeService;
 }
 
 /// Nothing is written: a file of an earlier download stays.
@@ -210,7 +214,7 @@
             [self signIn];
         });
         
-    }else if( theData.length == 0 && delegate.lastStatusCode == 200 && !self.tryAlternativeService ){
+    }else if( [self isNoFileReplyOfLength:theData.length from:delegate] ){
         [self processEmptyReply];
     }else{
         NSString * fname = [self fitFileName];

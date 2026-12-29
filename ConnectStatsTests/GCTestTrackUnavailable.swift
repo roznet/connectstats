@@ -109,7 +109,7 @@ class GCTestTrackUnavailable: XCTestCase {
         XCTAssertFalse(act.trackPointsShouldDownload())
         XCTAssertTrue(act.trackPointsRequireDownload(), "the track still isn't there: nothing is calculated from it")
         XCTAssertFalse(act.trackpointsReadyOrLoad())
-        XCTAssertFalse(act.pendingUpdate(), "opening it queues no request")
+        XCTAssertFalse(act.pendingUpdate, "opening it queues no request")
         XCTAssertTrue(try saved().trackDownloadOnHold(), "also after a new launch")
     }
 
@@ -174,6 +174,18 @@ class GCTestTrackUnavailable: XCTestCase {
         XCTAssertTrue(act.trackDownloadOnHold())
         act.markTrackEmpty(at: Date().addingTimeInterval(-6 * 60))
         XCTAssertFalse(act.trackDownloadOnHold())
+    }
+
+    /// Opening the activity is what asks again: there is no timer.
+    func testOpeningAfterTheWaitAsksAgain() {
+        let act = activity()
+        act.downloadMethod = .methodSportTracks // the same path, without a real request
+        act.markTrackEmpty(at: Date().addingTimeInterval(-3_600))
+        XCTAssertFalse(act.trackpointsReadyOrLoad())
+        XCTAssertFalse(act.pendingUpdate)
+        act.markTrackEmpty(at: Date().addingTimeInterval(-25 * 3_600))
+        XCTAssertFalse(act.trackpointsReadyOrLoad())
+        XCTAssertTrue(act.pendingUpdate)
     }
 
     func testClockSetBackAsksAgain() {
