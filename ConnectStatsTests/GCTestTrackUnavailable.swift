@@ -64,7 +64,7 @@ class GCTestTrackUnavailable: XCTestCase {
         try await super.tearDown()
     }
 
-    /// No `settings`, so no worker: the database is used on the calling thread.
+    /// No `settings`, so no worker: changes are saved on the calling thread.
     func activity(age: TimeInterval = 30 * 86_400) -> GCActivity {
         let act = GCActivity()
         act.activityId = activityId
@@ -73,6 +73,12 @@ class GCTestTrackUnavailable: XCTestCase {
         act.date = Date().addingTimeInterval(-age)
         act.changeActivityType(GCActivityType.running())
         act.downloadMethod = .methodConnectStats
+        // With no summary value saved, loading it back sends a read of the database to the app's worker (loadSummaryData)
+        // while this thread still uses it: SQLite then stops the app.
+        let distance = GCField(for: .sumDistance, andActivityType: act.activityType)!
+        act.updateSummaryData([
+            distance: GCActivitySummaryValue(for: distance, value: GCNumberWithUnit(unit: .meter(), andValue: 5_000)),
+        ])
         act.save(toDb: db)
         return act
     }
