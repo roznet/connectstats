@@ -97,13 +97,18 @@ final class DeleteAccountStore {
         // A 401 answers an earlier request whose answer was lost, never this one
         let askedBefore = GCAccountDeletion.mayHaveBeenAccepted(tokenId: client.tokenId)
         GCAccountDeletion.sending = true
+        defer {
+            GCAccountDeletion.sending = false
+            busy = false
+        }
         GCAccountDeletion.setAsked(tokenId: client.tokenId)
         do {
-            finish(try await client.deleteAccount())
+            let garmin = try await client.deleteAccount()
+            await finish(garmin)
         } catch {
             switch error as? AccountDeletionError ?? .unknown {
             case .signedOut where askedBefore:
-                finish(.unknown)
+                await finish(.unknown)
             case .signedOut:
                 GCAccountDeletion.setAsked(tokenId: nil)
                 message = .signedOut
@@ -118,24 +123,29 @@ final class DeleteAccountStore {
                 await findOut(client)
             }
         }
-        GCAccountDeletion.sending = false
-        busy = false
     }
 
     /// The answer was lost: a login that has ended says it was accepted. Asked stays saved otherwise, as the
     /// request may still be on its way: the next refresh tells
     private func findOut(_ client: AccountDeletionClient) async {
         switch await client.isLoginValid() {
-        case false?: finish(.unknown)
+        case false?: await finish(.unknown)
         case true?: message = .notAccepted
         case nil: message = .unknown
         }
     }
 
-    private func finish(_ garmin: AccountDeletionGarmin) {
+    private func finish(_ garmin: AccountDeletionGarmin) async {
         GCAccountDeletion.finish(garmin)
         if removeFromPhone {
-            GCAccountDeletion.removeActivities(from: organizer())
+            // The worker owns the database: also after a sync that was still importing
+            let organizer = organizer()
+            await withCheckedContinuation { continuation in
+                GCAppGlobal.worker().async {
+                    GCAccountDeletion.removeActivities(from: organizer)
+                    continuation.resume()
+                }
+            }
             removedFromPhone = true
         }
         done = garmin

@@ -214,6 +214,13 @@ struct AccountDeletionClient {
         }
     }
 
+    /// Before a sign out forgets who the activities came with: `validateuser` may not have told since the app was
+    /// updated. At once, on the caller's thread, as `signout` does
+    @objc static func rememberUser() {
+        let userId = int(CONFIG_CONNECTSTATS_USER_ID)
+        if userId != 0 { set(Key.user, userId) }
+    }
+
     /// A new login. Another user than before, such as after a deletion: a new account on the server,
     /// with new ids for the same activities
     @objc(signedInAsUser:) static func signedIn(userId: UInt) {
@@ -251,8 +258,6 @@ struct AccountDeletionClient {
     static func finish(_ garmin: AccountDeletionGarmin) {
         RZSLog.info("Account deletion accepted, Garmin: \(garmin.rawValue)")
         let profile = GCAppGlobal.profile()
-        let userId = profile.configGetInt(CONFIG_CONNECTSTATS_USER_ID, defaultValue: 0)
-        if userId != 0 { set(Key.user, userId) }
         let healthPath = RZFileOrganizer.writeableFilePath(profile.currentHealthDatabasePath())
         // What waits was for this login, and would ask for a new one
         GCAppGlobal.web().clearRequests()
@@ -266,7 +271,7 @@ struct AccountDeletionClient {
     }
 
     /// Removes the activities that came from the ConnectStats server from the phone, those hidden as duplicates
-    /// too. The ones of other services stay
+    /// too. The ones of other services stay. On the worker, which owns the database
     static func removeActivities(from organizer: GCActivitiesOrganizer) {
         func isFromServer(_ id: String) -> Bool {
             GCService(forActivityId: id)?.service == gcService.connectStats
