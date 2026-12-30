@@ -236,10 +236,12 @@ class GCTestModernListParity: XCTestCase {
         ActivityListStore.BuildEnvironment(system: .metric, locale: en, calendar: calendar, now: now)
     }
 
-    func build(query: String = "", quickFilter: Bool = false) -> ActivityListStore.Built {
+    func build(query: String = "", quickFilter: Bool = false, detailsLoaded: Bool = true,
+               adding more: [GCActivity] = []) -> ActivityListStore.Built {
         let filter = ListFilter(query: query, quickFilter: quickFilter)
-        return ActivityListStore.build(weekActivities(), environment: environment(),
-                                       request: .init(filter: filter, search: filter.parsedSearch()))
+        return ActivityListStore.build(weekActivities() + more, environment: environment(),
+                                       request: .init(filter: filter, search: filter.parsedSearch(),
+                                                      detailsLoaded: detailsLoaded))
     }
 
     func testBuildWithoutFilterShowsEverything() {
@@ -265,6 +267,50 @@ class GCTestModernListParity: XCTestCase {
         let cyclingTitle = chip.header.chips.first { $0.typeKey == GC_TYPE_CYCLING }?.title ?? "?"
         XCTAssertTrue(chip.header.summary?.kicker.contains(cyclingTitle) ?? false, chip.header.summary?.kicker ?? "")
         XCTAssertEqual(chip.header.summary?.countText, "1 activity")
+    }
+
+    /// Issue #226: the chip selects by type, as the card does, not by a word in the name.
+    func testChipMatchesTheTypeNotTheText() {
+        let errands = activity("hike-1", GCActivityType.hiking(), now.addingTimeInterval(-3_600), name: "Running errands")
+
+        let chip = build(query: "running", quickFilter: true, adding: [errands])
+        XCTAssertEqual(chip.header.selectedChip, GC_TYPE_RUNNING)
+        XCTAssertEqual(chip.ids, ["run-2", "run-1", "run-0"], "the hike is no run, whatever its name")
+        // run-0 is last week's.
+        XCTAssertEqual(chip.header.summary?.countText, "2 activities")
+
+        XCTAssertEqual(build(query: "Running", adding: [errands]).ids, ["run-2", "skip-1", "run-1", "run-0"],
+                       "typed by hand it lights the chip, so it is the chip; an ignored run stays in the list")
+        XCTAssertEqual(build(query: "running tempo", adding: [errands]).ids, ["run-2", "run-0"],
+                       "the rest of the search still applies")
+        XCTAssertEqual(build(query: "running errands", adding: [errands]).ids, [])
+
+        let quoted = build(query: "\"running\" errands", adding: [errands])
+        XCTAssertNil(quoted.header.selectedChip)
+        XCTAssertEqual(quoted.ids, ["hike-1"], "in quotes it is text")
+    }
+
+    func testTypeWithoutChipIsText() {
+        let pool = activity("hike-2", GCActivityType.hiking(), now.addingTimeInterval(-3_600), name: "Swimming pool and back")
+        let built = build(query: "swimming", adding: [pool])
+        XCTAssertNil(built.header.selectedChip)
+        XCTAssertEqual(built.ids, ["hike-2"])
+    }
+
+    /// Issue #226: before the details are loaded the totals would be partial.
+    func testNoTotalsUntilTheDetailsAreLoaded() throws {
+        let loading = build(query: "running", detailsLoaded: false)
+        XCTAssertEqual(loading.ids, ["run-2", "skip-1", "run-1", "run-0"], "the list itself doesn't wait")
+        let summary = try XCTUnwrap(loading.header.summary)
+        XCTAssertTrue(summary.isEmpty)
+        XCTAssertEqual(summary.headline, "Loading…")
+        XCTAssertNil(summary.countText)
+        XCTAssertNil(summary.elevationGain)
+        XCTAssertEqual(summary.metrics.count, 0)
+        XCTAssertTrue(summary.kicker.hasPrefix("This week · "), "still says which sport: \(summary.kicker)")
+
+        XCTAssertEqual(PeriodSummaryBuilder(system: .metric, locale: fr).loadingWeekSummary(sportName: nil).headline,
+                       "Chargement…")
     }
 
     func testQuickFilterHidesDaysAndIgnoredAndComposes() {
@@ -328,6 +374,34 @@ class GCTestModernListParity: XCTestCase {
         wait(for: [shown], timeout: 5)
         XCTAssertEqual(store.ids.first, "run-new")
         XCTAssertEqual(store.header.summary?.countText, "4 activities", "this week's card counts it")
+    }
+
+    /// The card leaves "Loading…" once the organizer has loaded the details.
+    @MainActor
+    func testCardShowsTotalsOnceTheOrganizerHasLoaded() throws {
+        let name = "test_modern_list_loading.db"
+        RZFileOrganizer.removeEditableFile(name)
+        let db = FMDatabase(path: RZFileOrganizer.writeableFilePath(name))
+        db.open()
+        defer { db.close() }
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        let organizer = try XCTUnwrap(GCActivitiesOrganizer(testModeWithDb: db, loadDetails: false))
+        organizer.activities = weekActivities()
+        let env = environment()
+        let store = ActivityListStore(organizer: organizer, environment: { env })
+
+        XCTAssertFalse(organizer.loadCompleted())
+        let first = expectList(store, toShow: "run-2")
+        store.reload()
+        wait(for: [first], timeout: 5)
+        XCTAssertNil(store.header.summary?.countText)
+
+        _ = organizer.ensureDetailsLoaded()
+        XCTAssertTrue(organizer.loadCompleted())
+        let second = expectList(store, toShow: "run-2")
+        store.handle(.activitiesChanged)
+        wait(for: [second], timeout: 5)
+        XCTAssertEqual(store.header.summary?.countText, "3 activities")
     }
 
     /// End to end: registering a downloaded activity reaches the observing store.

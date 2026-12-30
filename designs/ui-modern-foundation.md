@@ -295,9 +295,12 @@ Health stats and under the graph of the Performance screen, and easy to put else
 - **Chips compose with the search**: a chip is the type key as a search term (what the
   stats drill-down writes: `running weekof …`). The selected chip is derived from the
   terms, never stored (`ListQuery.selectedChip`), so chips and search cannot disagree
-  (the PR 116 bug). Tapping replaces any type term and keeps the rest. The term is a
-  substring match (`GCSearchElementStringMatch`), so `running` also matches a name or a
-  place containing "running"; good enough, a typed `type:` element would be exact.
+  (the PR 116 bug). Tapping replaces any type term and keeps the rest.
+- **The selected chip matches by type** (issue #226), with the rule of the card and the stats
+  (`GCActivityTypeSelection`, primary type), so the list and the card count the same sport. `ListSearch`
+  does it: `GCActivitySearch` alone reads `running` as text and also finds a walk named "Running errands".
+  Typed by hand the word lights the chip, so it is the chip. It stays text in quotes, and for a type the
+  history doesn't have. The legacy list (`filterForSearchString`) still matches text.
 - Quick filter = `CONFIG_QUICK_FILTER` (shared with the legacy list), applied with the
   search, same rule as the organizer (`ignoreForStats(activityFocus)`: no days, no
   multisport parents, **no ignored activities**). Button only when
@@ -342,6 +345,10 @@ Health stats and under the graph of the Performance screen, and easy to put else
   `GCHistoryAggregatedStats` (weekly buckets, `gcIgnoreModeActivityFocus`) sum them, so
   the numbers are the stats tab's. Week start = calculation calendar (setting). `now` is
   explicit; an empty week says so, no fallback to the last active week (PR 116 did).
+- **No totals before `organizer.loadCompleted`** (issue #226): the list is first built from
+  `gc_activities` alone, where elevation and the ignored flag are missing, so the card says
+  "Loading…". The organizer sets the flag before it notifies: the other way round the card
+  could read it too early and stay there.
 - Follows the selected chip's sport, not the rest of the search. Count = count of the
   duration field (every activity has one; not every one has a distance).
 - Tap → `GCAppGlobal.focusOnStatsSummary()`.

@@ -86,9 +86,12 @@ final class ActivityListStore {
     struct Request {
         var filter = ListFilter()
         /// `filter.parsedSearch()`, parsed on main.
-        var search: GCActivitySearch?
+        var search: ListSearch?
         /// Chips and "this week" card. Off only in tests that time the rows alone.
         var withHeader = true
+        /// `organizer.loadCompleted()`. Before that, elevation and the ignored flag are
+        /// missing for some activities, so the card shows no totals.
+        var detailsLoaded = true
         /// The nights that may have a row between the activities.
         var nights: [GarminHealthDay] = []
     }
@@ -402,7 +405,8 @@ final class ActivityListStore {
         let activities = organizer.activities
         let env = environment()
         let filter = currentFilter()
-        let request = Request(filter: filter, search: filter.parsedSearch(), nights: nights())
+        let request = Request(filter: filter, search: filter.parsedSearch(),
+                              detailsLoaded: organizer.loadCompleted(), nights: nights())
         Task.detached(priority: .userInitiated) { [weak self] in
             let built = ActivityListStore.build(activities, environment: env, request: request)
             await self?.publish(built, generation: generation, environment: env)
@@ -431,12 +435,16 @@ final class ActivityListStore {
         var built = Built()
         built.filter = request.filter
 
+        let keys = request.withHeader || request.search != nil
+            ? ListQuery.chipKeys(forTypeKeys: activities.map { $0.activityType }) : []
+        let selected = ListQuery.selectedChip(in: request.filter.query, chipKeys: keys)
+
         var shown = activities
         if !request.filter.isEmpty {
             let quick = request.filter.quickFilter
-            let search = request.search
+            let matches = request.search?.predicate(selectedChip: selected)
             shown = activities.filter { activity in
-                (!quick || ListFilter.passesQuickFilter(activity)) && (search?.match(activity) ?? true)
+                (!quick || ListFilter.passesQuickFilter(activity)) && (matches?(activity) ?? true)
             }
         }
 
@@ -469,15 +477,18 @@ final class ActivityListStore {
         built.allIds = Set(activities.map { $0.activityId })
 
         if request.withHeader {
-            let keys = ListQuery.chipKeys(forTypeKeys: activities.map { $0.activityType })
-            let selected = ListQuery.selectedChip(in: request.filter.query, chipKeys: keys)
             let bundle = L10n.bundle(for: environment.locale)
             let chips = ListQuery.chips(forKeys: keys, allTitle: L10n.string("ui.chip.all", bundle: bundle))
-            let totals = PeriodTotals.week(containing: environment.now, activities: activities,
-                                           typeKey: selected, calendar: environment.calendar)
             let sportName = selected.flatMap { key in chips.first { $0.typeKey == key }?.title }
-            let summary = PeriodSummaryBuilder(system: environment.system, locale: environment.locale)
-                .weekSummary(totals, sportName: sportName)
+            let summaryBuilder = PeriodSummaryBuilder(system: environment.system, locale: environment.locale)
+            let summary: PeriodSummary
+            if request.detailsLoaded {
+                let totals = PeriodTotals.week(containing: environment.now, activities: activities,
+                                               typeKey: selected, calendar: environment.calendar)
+                summary = summaryBuilder.weekSummary(totals, sportName: sportName)
+            } else {
+                summary = summaryBuilder.loadingWeekSummary(sportName: sportName)
+            }
             built.header = ListHeaderModel(chips: chips, selectedChip: selected, summary: summary)
             built.chipKeys = keys
         }
@@ -521,8 +532,10 @@ final class ActivityListStore {
         }
         let filter = currentFilter()
         if !filter.isEmpty {
+            let selected = ListQuery.selectedChip(in: filter.query, chipKeys: chipKeys)
+            let matches = filter.parsedSearch()?.predicate(selectedChip: selected)
             let passes = (!filter.quickFilter || ListFilter.passesQuickFilter(activity))
-                && (filter.parsedSearch()?.match(activity) ?? true)
+                && (matches?(activity) ?? true)
             if passes != (rows[id] != nil) {
                 reload()
                 return
