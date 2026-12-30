@@ -578,6 +578,7 @@
 "ui.chip.all" = "All";
 "ui.summary.thisweek" = "This week";
 "ui.summary.empty" = "No activities yet this week";
+"ui.summary.loading" = "Loading…";
 "ui.summary.count.one" = "%ld activity";
 "ui.summary.count.other" = "%ld activities";
 "ui.summary.open.hint" = "Opens the stats";

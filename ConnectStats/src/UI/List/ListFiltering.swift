@@ -126,6 +126,42 @@ enum ListQuery {
     }
 }
 
+/// A parsed list search. The selected chip matches **by activity type**, the way the
+/// "this week" card and the stats select a sport; everything else is a `GCActivitySearch`.
+///
+/// `GCActivitySearch` alone reads the chip's term as text, so `running` also found a walk
+/// named "Running errands", which the card doesn't count. Which term is the chip is only
+/// known once the chips are (they come from the activities), so the rest of the query is
+/// parsed ahead for each term that names a type.
+struct ListSearch {
+    private let full: GCActivitySearch
+    /// By lower case type key: the query without that term.
+    private var withoutType: [String: GCActivitySearch] = [:]
+
+    init(query: String) {
+        full = GCActivitySearch(string: query)
+        let terms = ListQuery.terms(query)
+        for key in Set(terms.map { $0.lowercased() }) where GCActivityType.isExistingActivityType(key) {
+            let rest = terms.filter { $0.lowercased() != key }.joined(separator: " ")
+            withoutType[key] = GCActivitySearch(string: rest)
+        }
+    }
+
+    /// - Parameter selectedChip: `ListQuery.selectedChip` for the same query. With `nil`
+    ///   the whole query is a text search: a type the history doesn't have is just a word.
+    func predicate(selectedChip: String?) -> (GCActivity) -> Bool {
+        let full = self.full
+        guard let chip = selectedChip, let rest = withoutType[chip.lowercased()] else {
+            return { full.match($0) }
+        }
+        let selection = GCActivityTypeSelection(activityType: chip)
+        guard let isType = selection.selectMatchBlock() else {
+            return { rest.match($0) }
+        }
+        return { isType($0) && rest.match($0) }
+    }
+}
+
 /// What the list shows: the search text and the quick filter (activities only, no day
 /// summaries or ignored activities). Both apply together.
 struct ListFilter: Equatable {
@@ -137,8 +173,8 @@ struct ListFilter: Equatable {
 
     /// The parsed search. Parse on the main thread: `GCActivitySearchElement` builds a
     /// shared cache on first use. Matching is read only and can then run off main.
-    func parsedSearch() -> GCActivitySearch? {
-        query.isEmpty ? nil : GCActivitySearch(string: query)
+    func parsedSearch() -> ListSearch? {
+        query.isEmpty ? nil : ListSearch(query: query)
     }
 
     /// Same rule as the organizer's quick filter (`activityIndexesForQuickFilter`).

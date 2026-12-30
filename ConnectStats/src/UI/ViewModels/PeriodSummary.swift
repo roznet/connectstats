@@ -96,6 +96,7 @@ struct PeriodSummary: Hashable, Sendable {
     let kicker: String
     /// "42.3 km · 3:25:00", or the empty text when the week has no activity yet.
     let headline: String
+    /// No totals to show: nothing this week, or the details are still loading.
     let isEmpty: Bool
     /// The parts, for tests and for callers that lay them out differently.
     let countText: String?
@@ -109,15 +110,30 @@ struct PeriodSummaryBuilder {
     let system: gcUnitSystem
     let locale: Locale
 
+    /// The card until the organizer has loaded the details: no number rather than a
+    /// partial one.
+    func loadingWeekSummary(sportName: String?) -> PeriodSummary {
+        let bundle = L10n.bundle(for: locale)
+        return withoutTotals(title: weekTitle(sportName: sportName, bundle: bundle),
+                             headline: L10n.string("ui.summary.loading", bundle: bundle))
+    }
+
+    private func weekTitle(sportName: String?, bundle: Bundle) -> [String] {
+        [L10n.string("ui.summary.thisweek", bundle: bundle), sportName].compactMap { $0 }
+    }
+
+    private func withoutTotals(title: [String], headline: String) -> PeriodSummary {
+        let kicker = title.joined(separator: " · ")
+        return PeriodSummary(kicker: kicker, headline: headline, isEmpty: true,
+                             countText: nil, metrics: [], elevationGain: nil,
+                             accessibilityLabel: "\(kicker), \(headline)")
+    }
+
     func weekSummary(_ totals: PeriodTotals, sportName: String?) -> PeriodSummary {
         let bundle = L10n.bundle(for: locale)
         func s(_ key: String) -> String { L10n.string(key, bundle: bundle) }
 
-        var title = [s("ui.summary.thisweek")]
-        if let sportName = sportName {
-            title.append(sportName)
-        }
-
+        let title = weekTitle(sportName: sportName, bundle: bundle)
         let formatter = MetricFormatter(system: system, locale: locale)
         // Same rule as the rows: zero or invalid is not shown.
         func metric(_ number: GCNumberWithUnit?) -> FormattedMetric? {
@@ -129,11 +145,7 @@ struct PeriodSummaryBuilder {
 
         let metrics = [metric(totals.distance), metric(totals.duration)].compactMap { $0 }
         guard totals.count > 0, !metrics.isEmpty else {
-            let kicker = title.joined(separator: " · ")
-            let empty = s("ui.summary.empty")
-            return PeriodSummary(kicker: kicker, headline: empty, isEmpty: true,
-                                 countText: nil, metrics: [], elevationGain: nil,
-                                 accessibilityLabel: "\(kicker), \(empty)")
+            return withoutTotals(title: title, headline: s("ui.summary.empty"))
         }
 
         let countFormat = s(totals.count == 1 ? "ui.summary.count.one" : "ui.summary.count.other")

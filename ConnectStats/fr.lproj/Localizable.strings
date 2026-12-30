@@ -578,6 +578,7 @@
 "ui.chip.all" = "Tout";
 "ui.summary.thisweek" = "Cette semaine";
 "ui.summary.empty" = "Aucune activité cette semaine";
+"ui.summary.loading" = "Chargement…";
 "ui.summary.count.one" = "%ld séance";
 "ui.summary.count.other" = "%ld séances";
 "ui.summary.open.hint" = "Ouvre les statistiques";

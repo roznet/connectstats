@@ -488,10 +488,6 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
               [RZMemory formatMemoryInUseChangeSince:mem_start]);
 
         [_reverseGeocoder start];
-        [self notifyOnMainThread:nil];
-        dispatch_async(dispatch_get_main_queue(), ^(){
-            [[NSNotificationCenter defaultCenter] postNotificationName:kNotifyOrganizerLoadComplete object:nil];
-        });
     }
     @synchronized (self){
         self.worker = nil;
@@ -499,6 +495,14 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
         self.loadCompleted = true;
 
         self.loadStartTime = nil;
+    }
+    // After the flags: who is told of the end of the load reads loadCompleted (the "this
+    // week" card, the watch) and would otherwise wait for a notification that never comes.
+    if (!self.testMode) {
+        [self notifyOnMainThread:nil];
+        dispatch_async(dispatch_get_main_queue(), ^(){
+            [[NSNotificationCenter defaultCenter] postNotificationName:kNotifyOrganizerLoadComplete object:nil];
+        });
     }
 }
 
