@@ -127,7 +127,8 @@ after the merge.
 
 **Mixed** → you're pushing for the blockers anyway, so batch in every cosmetic fix worth doing.
 
-**Clean review** → confirm CI is green (`gh pr checks <num>`), then say it's ready for
+**Clean review** → confirm CI is green (`gh pr checks <num>`; only `claude/` branches have a
+`build` check, for others the local build and tests count), then say it's ready for
 `/land-pr <num>`. Don't merge.
 
 ## Guardrails

@@ -1,7 +1,20 @@
 
 name: CI
 
-on: [push]
+# A compile check for cloud agents, which have no Xcode: they push to claude/ branches. Branches
+# written on a Mac are built and tested there, so they don't use up the scarce macOS runners; build
+# one by hand with workflow_dispatch if needed. The nightly run builds main with this Xcode.
+on:
+  push:
+    branches: ['claude/**']
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+# A new push replaces the build of the previous one, queued or running
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

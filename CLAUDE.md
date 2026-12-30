@@ -51,8 +51,9 @@ xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   table kept outside this repo: `EXERCISE_MUSCLES_EXPORT` in `.env` (`scripts/exercise_muscles.py`).
   Without it, as on CI, the build uses the short `exercise_muscles.sample.json` and warns.
 - CI (`.github/workflows/main.yml`) builds the ConnectStats scheme and compiles its tests
-  (`build-for-testing`), on every push to any branch; it runs no tests. Cloud agents (no
-  Xcode) use it as their compile check, tests included.
+  (`build-for-testing`), on pushes to `claude/` branches and every night on `main`; it runs no
+  tests. Cloud agents (no Xcode) use it as their compile check, tests included. A branch written
+  on the Mac has no CI build: it is built and tested there.
   The review bot (`claude-code-review.yml`) runs on Ubuntu and only reads code.
 
 ## Objective-C memory management

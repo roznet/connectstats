@@ -39,7 +39,8 @@ options (fix on the branch, land anyway and fix on main, send it back through
 1. **State:** open, not draft (if draft, say so and offer `gh pr ready`), not conflicting:
    `gh pr view <n> --json state,isDraft,mergeStateStatus,headRefOid,body,commits,files`
 2. **CI on the head commit:** `gh pr checks <n>`. Pending → wait (background poll, ~10 min
-   max). A failing build of the PR's own code → pause.
+   max). A failing build of the PR's own code → pause. No `build` check is normal for a branch
+   that isn't `claude/…`, and a `cancelled` one never got a runner: Step 2 is the build then.
 3. **Review bot:** read **every** comment by `claude` whose first line contains
    "Code Review", not just the last. No review on the head commit → note it and carry on.
 4. **Triage every open finding** into "fix on main", "propose an issue (needs design)" or
@@ -100,7 +101,7 @@ apply, and say so). Confirm linked issues closed, or deliberately didn't for `Ad
 **What it does:** <one line, user terms>
 **For the user:** <visible change, or "nothing visible">
 **Fixed on main after merge:** <sha — what; or "none">
-**Verified:** CI <green on sha> · local <schemes built, tests N passed | no app change>
+**Verified:** CI <green on sha | no build: Mac branch or no runner> · local <schemes built, tests N passed | no app change>
 **Your simulator check:** <specific screens/states, or "none needed">
 **Server:** <needs a connectstats_server change/deploy first — which — or "no server dependency">
 **Release:** <worth a /release-ios? one-line What's New wording if user-facing — or "nothing to ship">
