@@ -32,6 +32,9 @@ _cloud agent_
 ```
 
 - Post it once CI and the bot review have settled, and set the `mac` flag when it goes to the Mac.
+- A build that never got a macOS runner (the job is `cancelled` after about 15 minutes, with no steps) counts as
+  settled: once the rest has settled, hand over without waiting for another, write "not compiled" under **Not tested**, and make the build the
+  first step.
 - It passes the branch over: after it, don't push until a handoff comes back.
 - Before relying on it, compare its commit with the head of the PR.
 

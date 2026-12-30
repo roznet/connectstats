@@ -159,7 +159,7 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
   which one.
 - **No Xcode (cloud): get CI to compile it before opening the PR.** CI
   (`.github/workflows/main.yml`) builds the ConnectStats scheme on every push
-  to any branch, in about 7 minutes. The review bot only runs on PRs, so pushing the
+  to a `claude/` branch, in about 5 minutes once a runner is free (another branch name gets no build). The review bot only runs on PRs, so pushing the
   branch first costs no review round.
   1. Re-read every file you touched for type, optional and retain/release mistakes, and
      run `scripts/check_pbxproj.py`.
@@ -178,7 +178,9 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
      check isn't registered yet); only if it lasts to the end of the loop does it mean no
      check run exists (wrong sha, or the push didn't land). Anything else at the end is a
      timeout.
-     Both go to the Mac checklist as "not compiled", never as a pass.
+     `completed cancelled` means GitHub had no macOS runner for about 15 minutes, or a newer push
+     replaced the build: look at the newest commit, and don't wait for another runner.
+     All of these go to the Mac checklist as "not compiled", never as a pass.
   3. On failure, the check run id is the Actions job id:
      `gh api repos/roznet/connectstats/actions/jobs/<id>/logs | grep -E 'error:|BUILD FAILED'`.
      Fix, push, wait again. Stop after 3 failing rounds and hand the remaining errors to
