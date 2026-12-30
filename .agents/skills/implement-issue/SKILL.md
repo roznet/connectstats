@@ -158,9 +158,9 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
   summary for the activity, the FIT file's session message, or a hand calculation) and say
   which one.
 - **No Xcode (cloud): get CI to compile it before opening the PR.** CI
-  (`.github/workflows/main.yml`) builds the ConnectStats scheme on every push
-  to a `claude/` branch, in about 5 minutes once a runner is free (another branch name gets no build). The review bot only runs on PRs, so pushing the
-  branch first costs no review round.
+  (`.github/workflows/main.yml`) builds the ConnectStats scheme on every push to a `claude/`
+  branch, in about 5 minutes once a runner is free (another branch name gets no build). The
+  review bot only runs on PRs, so pushing the branch first costs no review round.
   1. Re-read every file you touched for type, optional and retain/release mistakes, and
      run `scripts/check_pbxproj.py`.
   2. Commit as in Step 5, push the branch, then wait for the `build` check with a
