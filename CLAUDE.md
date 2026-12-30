@@ -22,7 +22,8 @@ Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, 
 Resolved versions are committed in
 `ConnectStats.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Keep
 it committed: a fresh resolve can pick up a breaking package release (ZIPFoundation 0.9.21
-did, 2026-11).
+did, 2026-11). There is no separate `.xcworkspace`: everything, Xcode Cloud included, builds the
+project, so this is the only lock file.
 
 ## Build and test
 
