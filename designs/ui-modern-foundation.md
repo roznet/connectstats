@@ -629,6 +629,11 @@ tab index 2); on iPad, the detail column (see "iPad").
   keeps both and converts on main, so the legacy drill-downs get the same slicing.
   `normalized()` keeps the combination valid (no "all" period outside Fields, the lookbacks
   each period offers in legacy, no to-date in Fields).
+  Only the period is remembered between launches (#229; the rest of #101 is open), in
+  `UserDefaults` and not with `configSet` + `saveSettings`: that announces a settings change,
+  and `StatsStore` would rebuild all the statistics a second time. Stored as chosen, so "all"
+  (Fields only) opens the dashboard on year through `normalized()`. The one-field screen's own
+  period is not stored.
 - **Control bar.** Type menu, view and period segments stay on top (`safeAreaInset`); the
   options sheet has the rest. Every legacy dimension is at most one tap further than today.
 - **Numbers.** `StatsSource` reads everything through the legacy engine:
@@ -835,6 +840,12 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
   branches are unchanged. The detail's and stats' left button is the split view's
   `displayModeButtonItem`. The two columns' navigation controllers are kept in properties:
   a collapsed split lists only the primary in `viewControllers`.
+- **Hiding the list (#229, measured on the iPadOS 27.2 simulator, both UIs).** iPadOS adds its
+  own sidebar button to the list column, and to the detail column while the list is hidden: it
+  works. Our `displayModeButtonItem` in the detail and the stats is a second one, drawn as an
+  empty circle, and a tap on it does nothing. The split view's `delegate` is not set, so
+  `targetDisplayModeForActionInSplitViewController:` never runs; setting it changed neither
+  button, so it was left out. Not tried on an older iPadOS.
 - None of the modern calendar, stats or settings code uses `tabBarController`; the tab
   re-selection hook (`showCurrentActivity` on the calendar) is called by the calendar button.
 - The three-column shell (`ui-modernization.md` §4.5) is not built: two columns kept on the

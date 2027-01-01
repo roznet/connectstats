@@ -118,6 +118,25 @@ struct StatsControls: Equatable, Sendable {
     }
 }
 
+// MARK: - Remembered between launches
+
+extension StatsControls {
+
+    private static let periodKey = "net.ro-z.connectstats.modern.statsPeriod"
+
+    /// The period last chosen on the stats screen; nil when never chosen, or not one this
+    /// version knows. It can be one the view on screen does not offer: see `normalized()`.
+    /// In `UserDefaults`, not the app settings: saving those announces a settings change,
+    /// which would rebuild all the statistics a second time.
+    static func storedPeriod(in defaults: UserDefaults) -> Period? {
+        defaults.string(forKey: periodKey).flatMap(Period.init(rawValue:))
+    }
+
+    static func store(period: Period, in defaults: UserDefaults) {
+        defaults.set(period.rawValue, forKey: periodKey)
+    }
+}
+
 // MARK: - Legacy config
 
 extension StatsControls {

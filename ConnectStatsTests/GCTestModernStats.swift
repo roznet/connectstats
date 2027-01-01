@@ -268,6 +268,51 @@ final class GCTestModernStats: XCTestCase {
         XCTAssertTrue(store.typeChoices.allSatisfy { $0.key != "stale" })
     }
 
+    /// The period chosen comes back at the next launch (a new store), and only the period.
+    @MainActor
+    func testPeriodIsRemembered() throws {
+        let suite = "GCTestModernStats.period"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        RZFileOrganizer.removeEditableFile("test_modern_stats.db")
+        let db = FMDatabase(path: RZFileOrganizer.writeableFilePath("test_modern_stats.db"))
+        db.open()
+        defer { db.close() }
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        let organizer = GCActivitiesOrganizer(testModeWithDb: db)
+        func launch(_ config: GCStatsMultiFieldConfig? = nil) -> StatsStore {
+            StatsStore(organizer: organizer, config: config, defaults: defaults)
+        }
+
+        var store = launch()
+        XCTAssertEqual(store.controls.period, .week, "nothing remembered yet")
+        store.update { $0.comparison = .percent }
+        XCTAssertNil(StatsControls.storedPeriod(in: defaults), "another control is not a chosen period")
+
+        store.update { $0.period = .year }
+        store = launch()
+        XCTAssertEqual(store.controls.period, .year)
+        XCTAssertEqual(store.controls.lookback, .all, "years only look back over all")
+        XCTAssertEqual(store.config.calendarConfig.calendarUnit, .year, "the legacy config follows")
+        XCTAssertEqual(store.controls.comparison, .none, "only the period is remembered")
+
+        // "All" exists only in Fields, and the screen opens on the dashboard.
+        store.update { $0.view = .fields }
+        store.update { $0.period = .all }
+        XCTAssertEqual(StatsControls.storedPeriod(in: defaults), .all)
+        store = launch()
+        XCTAssertEqual(store.controls.view, .dashboard)
+        XCTAssertEqual(store.controls.period, .year)
+
+        var given = StatsControls()
+        given.period = .month
+        XCTAssertEqual(launch(given.config(from: nil)).controls.period, .month, "a given config wins")
+
+        defaults.set("decade", forKey: "net.ro-z.connectstats.modern.statsPeriod")
+        XCTAssertEqual(launch().controls.period, .week, "a value this version does not know")
+    }
+
     // MARK: - Golden aggregates
 
     /// What the dashboard reads per bucket, for running, cycling and all sports, recorded
