@@ -38,7 +38,9 @@ final class ActivitiesSplitController: UISplitViewController, UISplitViewControl
 
     /// The user opened an activity and didn't go back to the list: what a window made narrow
     /// should show.
-    private var isActivityOpen = false
+    private(set) var isActivityOpen = false
+    /// Between narrow and wide: the activity leaves the list's stack, which isn't the user going back.
+    private var isExpanding = false
     private var isListBeside: Bool?
 
     @objc(initWithList:detail:)
@@ -126,9 +128,20 @@ final class ActivitiesSplitController: UISplitViewController, UISplitViewControl
         Self.topColumn(isActivityOpen: isActivityOpen, pushedScreens: detailNavigation.viewControllers.count - 1)
     }
 
+    func splitViewController(_ svc: UISplitViewController,
+                             displayModeForExpandingToProposedDisplayMode proposedDisplayMode: UISplitViewController.DisplayMode)
+        -> UISplitViewController.DisplayMode {
+        isExpanding = true
+        return proposedDisplayMode
+    }
+
+    func splitViewControllerDidExpand(_ svc: UISplitViewController) {
+        isExpanding = false
+    }
+
     /// Back to the list in a narrow window.
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
-        if isCollapsed, navigationController === listNavigation, viewController === listNavigation.viewControllers.first {
+        if isCollapsed, !isExpanding, navigationController === listNavigation, viewController === listNavigation.viewControllers.first {
             isActivityOpen = false
         }
     }

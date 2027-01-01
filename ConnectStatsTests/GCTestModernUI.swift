@@ -122,6 +122,30 @@ class GCTestModernUI: XCTestCase {
         XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: false, pushedScreens: 1), .secondary)
     }
 
+    /// Widening the window isn't going back to the list: narrowed again, the activity is still in view.
+    @MainActor
+    func testActivityStaysOpenWhenTheWindowWidens() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the split is on iPad only")
+        let split = ActivitiesSplitController(list: UIViewController(), detail: UIViewController())
+        let window = try UIWindow.forTest(size: CGSize(width: 1000, height: 1000))
+        window.rootViewController = split
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func settle(collapsed: Bool) {
+            split.traitOverrides.horizontalSizeClass = collapsed ? .compact : .regular
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+            XCTAssertEqual(split.isCollapsed, collapsed)
+        }
+        settle(collapsed: true)
+        split.showActivity()
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
+        settle(collapsed: false)
+        XCTAssertTrue(split.isActivityOpen)
+        settle(collapsed: true)
+        XCTAssertTrue(split.isActivityOpen)
+    }
+
     func testReadableWidthMargins() {
         XCTAssertNil(ReadableWidth.margin(for: 402), "a phone keeps the system's margins")
         XCTAssertNil(ReadableWidth.margin(for: 800))
