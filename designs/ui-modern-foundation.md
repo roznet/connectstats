@@ -631,8 +631,9 @@ tab index 2); on iPad, the detail column (see "iPad").
   each period offers in legacy, no to-date in Fields).
   Only the period is remembered between launches (#229; the rest of #101 is open), in
   `UserDefaults` and not with `configSet` + `saveSettings`: that announces a settings change,
-  and `StatsStore` would rebuild all the statistics a second time. Stored as chosen, so "all"
-  (Fields only) opens the dashboard on year through `normalized()`. The one-field screen's own
+  and `StatsStore` would rebuild all the statistics a second time. Stored at every change,
+  one forced by `normalized()` included: leaving Fields on "all" stores year. A stored "all"
+  (Fields only) opens the dashboard on year. The one-field screen's own
   period is not stored.
 - **Control bar.** Type menu, view and period segments stay on top (`safeAreaInset`); the
   options sheet has the rest. Every legacy dimension is at most one tap further than today.
