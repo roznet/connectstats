@@ -16,8 +16,6 @@ class FITMapViewController: NSViewController,MKMapViewDelegate {
     
     var selectionContext : FITSelectionContext?
     
-    var gradientPath : GCMapGradientPathOverlay?
-    
     var fitFile : FitFile? {
         return self.selectionContext?.fitFile
     }
