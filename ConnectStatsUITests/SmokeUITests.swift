@@ -198,6 +198,11 @@ final class SmokeUITests: ConnectStatsUITestCase {
     @MainActor
     func testMuscleStats() throws {
         try XCTSkipIf(isPad, "muscles are on iPhone only for now")
+        // The card is of the calendar year, and the fixture's last strength session is 6 or 7 days ago
+        var sydney = Calendar(identifier: .gregorian)
+        sydney.timeZone = try XCTUnwrap(TimeZone(identifier: "Australia/Sydney"))
+        let today = sydney.dateComponents([.month, .day], from: Date())
+        try XCTSkipIf(today.month == 1 && (today.day ?? 0) <= 7, "no strength session yet this year in the fixture")
         let app = launchFixtureApp()
         waitForList(app)
         select(app, tab: "stats")
