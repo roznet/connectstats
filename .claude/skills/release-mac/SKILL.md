@@ -85,6 +85,9 @@ update over the installed version, sign in, quit and reopen (still signed in), d
 python3 scripts/asc.py --app fitfileexplorer stage --version X.Y --build N --notes-file release-notes/mac-X.Y.txt
 ```
 
+Apple adds age rating questions over time, and refuses a submission while one has no answer (nine for 3.6). The
+answers are the user's declaration: propose those of ConnectStats, the user fills them in on App Store Connect.
+
 `stage` never submits. `submit` only when the user asks for that version, as on iOS.
 
 ## 6. Tag and report
