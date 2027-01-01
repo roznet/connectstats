@@ -171,6 +171,7 @@
 
 }
 
+/// The tab's item is the navigation controller's (`tabWith:`), not the one of the settings screen.
 -(void)updateBadge:(NSUInteger)count{
     dispatch_async(dispatch_get_main_queue(), ^(){
         if([GCAppGlobal configGetBool:CONFIG_ENABLE_REMOTE_STATUS defaultValue:TRUE]){

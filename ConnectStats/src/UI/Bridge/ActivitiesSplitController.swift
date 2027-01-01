@@ -89,6 +89,7 @@ final class ActivitiesSplitController: UISplitViewController, UISplitViewControl
 
     /// From here the activity keeps the width of a large phone beside the list: every full screen
     /// iPad but the mini in portrait. Narrower, the list floats over it.
+    /// Equal to `ReadableWidth.maximum` by chance: change one without the other.
     static let minimumWidthBeside: CGFloat = 800
 
     static func showsListBeside(width: CGFloat) -> Bool {
@@ -136,6 +137,11 @@ final class ActivitiesSplitController: UISplitViewController, UISplitViewControl
     }
 
     func splitViewControllerDidExpand(_ svc: UISplitViewController) {
+        isExpanding = false
+    }
+
+    /// A widening interrupted half way never says it expanded.
+    func splitViewControllerDidCollapse(_ svc: UISplitViewController) {
         isExpanding = false
     }
 

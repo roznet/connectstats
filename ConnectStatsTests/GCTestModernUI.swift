@@ -146,6 +146,31 @@ class GCTestModernUI: XCTestCase {
         XCTAssertTrue(split.isActivityOpen)
     }
 
+    /// A mini in portrait: the list floats, goes away for an activity, and comes back when asked for
+    /// (refresh from the Home Screen icon).
+    @MainActor
+    func testListComesBackOverTheActivity() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the split is on iPad only")
+        let split = ActivitiesSplitController(list: UIViewController(), detail: UIViewController())
+        let window = try UIWindow.forTest(size: CGSize(width: 744, height: 1133))
+        window.rootViewController = split
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func settle() {
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+        }
+        split.traitOverrides.horizontalSizeClass = .regular
+        settle()
+        XCTAssertFalse(split.isCollapsed)
+        split.showActivity()
+        settle()
+        XCTAssertEqual(split.displayMode, .secondaryOnly)
+        split.showList()
+        settle()
+        XCTAssertEqual(split.displayMode, .oneOverSecondary)
+    }
+
     func testReadableWidthMargins() {
         XCTAssertNil(ReadableWidth.margin(for: 402), "a phone keeps the system's margins")
         XCTAssertNil(ReadableWidth.margin(for: 800))
