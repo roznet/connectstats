@@ -17,8 +17,8 @@ Helper scripts (all in `scripts/`):
 |---|---|
 | `check_credentials.py` | Blocks a build that would ship sample / placeholder API keys |
 | `exercise_muscles.py --check` | Blocks a build that would ship the sample table of exercise muscles, or an old one |
-| `bump_version.py` | Reads / sets the version of the **ConnectStats target only** |
-| `asc.py` | App Store Connect API: `status`, `latest-build`, `stage` (never submits); `submit` only when the user asks for it |
+| `bump_version.py` | Reads / sets the version of the ConnectStats target only (`--app fitfileexplorer`: the Mac app, see `/release-mac`) |
+| `asc.py` | App Store Connect API, for ConnectStats unless given `--app`: `status`, `latest-build`, `stage` (never submits); `submit` only when the user asks for it |
 
 ## Arguments
 

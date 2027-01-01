@@ -342,8 +342,8 @@ class Asc:
         apps = data.get("data", [])
         if not apps:
             _fail(
-                f"no app found for bundle id {self.config.bundle_id}. Set "
-                "ASC_BUNDLE_ID or ASC_APP_ID in .env."
+                f"no app found for bundle id {self.config.bundle_id} "
+                "in this App Store Connect account."
             )
         self._app_id = apps[0]["id"]
         return self._app_id
@@ -1163,7 +1163,7 @@ def report_notes(written: list[str]) -> None:
                  if not loc.endswith("(own file)") and not loc.startswith("en")]
     if defaulted:
         print(f"note: {', '.join(defaulted)} got the main (English) text — add "
-              "release-notes/ios-<version>.<locale>.txt to localise it.")
+              "a <notes file>.<locale>.txt next to the main file to localise it.")
 
 
 # --- Reporting ---------------------------------------------------------------
@@ -1255,7 +1255,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_common(p)
 
     p = sub.add_parser("set-notes", help="write the What's New text")
-    p.add_argument("--notes-file", default="-", help="release-notes/ios-X.Y.txt (or a legacy .json entry), or - for stdin")
+    p.add_argument("--notes-file", default="-", help="release-notes/ios-X.Y.txt, mac-X.Y.txt for the Mac app (or a legacy .json entry), or - for stdin")
     p.add_argument("--text", help="literal text (overrides --notes-file)")
     p.add_argument("--locale", action="append", help="restrict to locale(s), repeatable")
     add_common(p)

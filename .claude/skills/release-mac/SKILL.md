@@ -33,7 +33,7 @@ ConnectStats only: they are ignored with `--app fitfileexplorer`.
   does it), and the public policy, `connectstats.app/privacy`.
 - `status` shows no version waiting for review.
 - Tests: `jobq xcode -project ConnectStats.xcodeproj -scheme FitFileExplorer -destination 'platform=macOS' test`.
-  Read the count (28 on 2027-01-01), not only "passed".
+  Read the count (28 for 3.6, more since if tests were added), not only "passed".
 
 The sources shared with ConnectStats (`ConnectStats/src`) are part of this app: look at their changes too, not only
 at `FitFileExplorer/`.
@@ -79,7 +79,7 @@ update over the installed version, sign in, quit and reopen (still signed in), d
   The listing is in `en-US` only.
 - Read the rest of the listing against what changed: description, support and privacy links, and the App Review
   account. Propose the edits, the user approves them. Screenshots are changed in App Store Connect.
-- Stage without `--archive`, as the build is already there:
+- Stage without `--archive`, as the build is already there, and without `--screenshots` (iOS only, refused):
 
 ```bash
 python3 scripts/asc.py --app fitfileexplorer stage --version X.Y --build N --notes-file release-notes/mac-X.Y.txt
