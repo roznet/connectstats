@@ -113,15 +113,6 @@ class ActivitiesOrganizer {
             self.units = units
         }
         
-        @discardableResult
-        mutating func rebuildSample() -> Activity {
-            let rv = Activity()
-            for act in self.activityList {
-                rv.merge(with: act)
-            }
-            self.sample = rv
-            return rv
-        }
     }
     
     // MARK: -
@@ -208,15 +199,6 @@ class ActivitiesOrganizer {
         NotificationCenter.default.post(name: Notifications.listChange, object:self)
     }
     
-    func save(to db:FMDatabase) {
-        
-        self.repr.sample.ensureTables(db: db)
-            
-        for one in self.activityList {
-            one.insert(db: db, units: self.repr.units)
-        }
-    }
-
     // MARK: - Json
     
     func load(url: URL) -> ParseResult {
@@ -274,28 +256,6 @@ class ActivitiesOrganizer {
         return rv
         
     }
-    func remove(activities:[Activity]) -> Int {
-        let ids = activities.map {
-            $0.activityId
-        }
-        return self.remove(activityIds:ids)
-    }
-    
-    func add(activities:[Activity]) -> Int {
-        var rv : Int = 0
-        
-        for activity in activities {
-            if self.repr.add(activity: activity) {
-                rv += 1
-            }
-        }
-        
-        if( rv > 0){
-            NotificationCenter.default.post(name: Notifications.listChange, object:self)
-        }
-
-        return rv
-    }
     
     
     // MARK: - Access
@@ -314,22 +274,6 @@ class ActivitiesOrganizer {
     
     var count : Int {
         return repr.activityList.count
-    }
-    
-    func lastestDate() -> Date {
-        if let latest = self.activityList.first {
-            return latest.time
-        }else{
-            return Date()
-        }
-    }
-
-    func earliestDate() -> Date {
-        if let earliest = self.activityList.last {
-            return earliest.time
-        }else{
-            return Date()
-        }
     }
     
     func sample() -> Activity {

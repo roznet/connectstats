@@ -20,9 +20,6 @@ class FITGraphViewController: NSViewController {
     
     var selectionContext : FITSelectionContext?
     
-    var overlaySelectionContext : FITSelectionContext?
-    var overlayEnabled : Bool = false
-    
     override func viewDidLoad() {
         super.viewDidLoad()
         // Do view setup here.

@@ -23,9 +23,6 @@ class FITFitValueStatistics: NSObject {
     var max : GCNumberWithUnit? = nil
     var min : GCNumberWithUnit? = nil
     
-    var nonZeroSum :GCNumberWithUnit? = nil
-    var nonZeroCount : UInt = 0
-    
     func value(stats: StatsType, field: FitFieldKey?) -> GCNumberWithUnit?{
         
         switch stats {
@@ -90,14 +87,6 @@ class FITFitValueStatistics: NSObject {
                 self.min = nu
             }else{
                 self.min = self.min?.minNumber(nu)
-            }
-            if fabs(nu.value) > 1.0e-8  {
-                nonZeroCount += 1
-                if nonZeroSum == nil{
-                    nonZeroSum = nu
-                }else{
-                    nonZeroSum = nonZeroSum?.add(nu, weight: 1.0)
-                }
             }
         }
     }

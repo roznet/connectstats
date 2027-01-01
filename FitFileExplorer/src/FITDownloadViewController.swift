@@ -33,20 +33,6 @@ import RZUtilsSwift
 import FitFileParser
 import UniformTypeIdentifiers
 
-extension Date {
-    func formatAsRFC3339() -> String {
-        return (self as NSDate).formatAsRFC3339()
-    }
-}
-extension GCField {
-    func columnName() -> String {
-        return self.key + ":" + self.activityType
-    }
-    func fileName(activityId : String) -> String {
-        return activityId + "_" + self.key + "_" + self.activityType
-    }
-}
-
 class FITDownloadViewController: NSViewController {
     
     

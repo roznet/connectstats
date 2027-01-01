@@ -19,10 +19,6 @@ class FITOutlineDataSource: NSObject,NSOutlineViewDataSource,NSOutlineViewDelega
     }
     
     
-    var selectedMessageType : FitMessageType {
-        return self.selectionContext.messageType
-    }
-    
     init(selectionContext : FITSelectionContext) {
         self.selectionContext = selectionContext
         

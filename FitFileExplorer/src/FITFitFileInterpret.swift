@@ -14,7 +14,6 @@ class FITFitFileInterpret: NSObject {
     private let fitFile:FitFile
     
     private var sessionIndex = 0
-    var preferDeveloperField = false
     
     var alternates : [FitMessageType : [GCField:[FitFieldKey] ] ] = [:]
     
@@ -181,48 +180,6 @@ class FITFitFileInterpret: NSObject {
         }
         
         return rv
-    }
-    
-    typealias NumberPoint = (time:Date, value:GCNumberWithUnit)
-    typealias GPSPoint = (time:Date, location:CLLocationCoordinate2D)
-    typealias DataSerieColumns = (values:[String:[NumberPoint]], gps:[GPSPoint])
-    
-    func columnDataSeries(messageType: FitMessageType) -> DataSerieColumns {
-        var units : [String:GCUnit] = [:]
-        var values : [String:[NumberPoint]] = [:]
-        var times : [Date] = []
-        var gps : [GPSPoint] = []
-        
-        let messages = self.fitFile.messages(forMessageType: messageType)
-        for msg in messages {
-            if let time  = msg.time() {
-                
-                let interp = msg.interpretedFields()
-                times.append(time)
-                
-                if let coord = interp["position"]?.coordinate {
-                    gps.append( (time: time, location:coord) )
-                }
-                
-                for (field,value) in interp {
-                    if let nu = value.numberWithUnit {
-                        var unit = units[field]
-                        if unit == nil{
-                            unit = nu.unit
-                            units[field] = unit
-                        }
-                        var doubles = values[field]
-                        if doubles == nil {
-                            doubles = []
-                            values[field] = doubles
-                        }
-                        let converted = nu.convert(to: unit!)
-                        values[field]?.append( (time:time, value:converted))
-                    }
-                }
-            }
-        }
-        return (values:values,gps:gps)
     }
     
     /// Extract a data serie for a message and a field

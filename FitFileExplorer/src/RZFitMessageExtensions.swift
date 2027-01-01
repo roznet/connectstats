@@ -32,18 +32,6 @@ import FitFileParser
 extension FitMessage {
         
     
-    func preferredOrderFieldKeys() -> [FitFieldKey] {
-        var rv : [FitFieldKey] = []
-        
-        rv.append(contentsOf: self.fieldKeysWithTime())
-        rv.append(contentsOf: self.fieldKeysWithCoordinate())
-        rv.append(contentsOf: self.fieldKeysWithName())
-        rv.append(contentsOf: self.fieldKeysWithNumberWithUnit())
-        
-        return rv
-        
-    }
-    
     func fieldKeysWithCoordinate() -> [FitFieldKey] {
         var rv : [FitFieldKey] = []
         let interp = self.interpretedFields()
@@ -60,16 +48,6 @@ extension FitMessage {
         let interp = self.interpretedFields()
         for (key,val) in interp {
             if val.numberWithUnit != nil {
-                rv.append(key)
-            }
-        }
-        return rv
-    }
-    func fieldKeysWithValue() -> [FitFieldKey] {
-        var rv : [FitFieldKey] = []
-        let interp = self.interpretedFields()
-        for (key,val) in interp {
-            if val.value != nil {
                 rv.append(key)
             }
         }
