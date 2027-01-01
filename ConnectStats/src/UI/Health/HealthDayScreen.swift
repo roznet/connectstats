@@ -65,6 +65,7 @@ struct HealthDayScreen: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, Theme.Spacing.s)
+            .readableColumn()
         }
         .background(Theme.Color.background)
         .accessibilityIdentifier("healthDayScreen")

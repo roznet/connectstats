@@ -26,7 +26,7 @@
 import XCTest
 
 /// Smoke journeys through the modern UI on the showcase fixture, on iPhone (tab bar) and
-/// iPad (two-column split, the list's bar buttons). Every step is a hard assertion.
+/// iPad (tabs, the list beside the activity). Every step is a hard assertion.
 final class SmokeUITests: ConnectStatsUITestCase {
 
     @MainActor
@@ -81,6 +81,40 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertTrue(lap.waitForExistence(timeout: Self.uiTimeout), "the laps should be listed")
         lap.tap()
         waitFor(app, "trackGraph", "a lap should open the lap screen")
+    }
+
+    /// The iPad in portrait (#236): every tab, then a rotation that keeps the screen in view.
+    @MainActor
+    func testIPadPortraitAndRotation() throws {
+        try XCTSkipUnless(isPad, "iPhone runs every journey in portrait")
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchFixtureApp()
+        openNewestActivity(app)
+        XCTAssertGreaterThan(app.frame.height, app.frame.width, "the app should follow the iPad to portrait")
+        attachScreenshot(app, "portrait-activity")
+
+        element(app, "detailChartOpen").tap()
+        waitFor(app, "trackGraph", "the chart card should open the track graph")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        for _ in 0..<20 where app.frame.width < app.frame.height { usleep(500_000) }
+        XCTAssertGreaterThan(app.frame.width, app.frame.height, "the app should turn with the iPad")
+        waitFor(app, "trackGraph", "turning the iPad should keep the graph open")
+        XCUIDevice.shared.orientation = .portrait
+        waitFor(app, "trackGraph", "turning it back too")
+        goBack(app)
+        waitFor(app, "activityDetail", "back to the activity")
+
+        select(app, tab: "stats")
+        waitFor(app, "statsScreen", "the stats should show")
+        attachScreenshot(app, "portrait-stats")
+        select(app, tab: "calendar")
+        waitFor(app, "calendarScreen", "the calendar should show")
+        attachScreenshot(app, "portrait-calendar")
+        select(app, tab: "settings")
+        waitFor(app, "settingsScreen", "the settings should show")
+        attachScreenshot(app, "portrait-settings")
+        select(app, tab: "activities")
+        waitFor(app, "activityDetail", "the activity should still be open")
     }
 
     /// A strength activity, layer by layer (#180): exercises, the sets of one, one set.

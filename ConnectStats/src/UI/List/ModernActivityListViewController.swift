@@ -36,7 +36,7 @@ import RZUtilsSwift
 /// context menu (compare, ignore), preview, pull to refresh with the web status, and the
 /// per-service error alerts. Tapping a card opens the detail through
 /// `GCAppGlobal.focusOnActivityId` (the `GCAppActionDelegate` path): the detail tab on
-/// iPhone, the detail column on iPad (`GCSplitViewController`).
+/// iPhone, the activity beside it on iPad (`GCActivitiesSplitController`).
 @objc(GCModernActivityListViewController)
 final class ModernActivityListViewController: UIViewController, UICollectionViewDelegate,
                                               UISearchResultsUpdating, UISearchBarDelegate {

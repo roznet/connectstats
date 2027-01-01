@@ -7,27 +7,27 @@ There is one UI. The classic one, its skins and the "Modern UI" switch were dele
 
 ## The shell
 
-`GCAppSceneDelegate` (Swift) makes the window and picks the root by device, once:
+`GCAppSceneDelegate` (Swift) makes the window. Its root is `GCTabBarController` on iPhone and iPad:
 
-| | iPhone: `GCTabBarController` | iPad: `GCSplitViewController` |
+| Tab | iPhone | iPad |
 |---|---|---|
-| List | tab 0, `GCModernActivityListViewController` | list (primary) column root |
-| Detail | tab 1, `GCModernActivityDetailViewController` | detail (secondary) column root |
-| Stats | tab 2, `GCModernStatsViewController` | pushed in the detail column by a button |
-| Calendar | tab 3, `GCModernCalendarViewController` | pushed in the list column by a button |
-| Settings | tab 4, `GCModernSettingsViewController` | pushed in the list column by a button |
+| Activities | `GCModernActivityListViewController` | `GCActivitiesSplitController`: the list beside the detail |
+| Details | `GCModernActivityDetailViewController` | no such tab |
+| Stats | `GCModernStatsViewController` | same |
+| Calendar | `GCModernCalendarViewController` | same |
+| Config | `GCModernSettingsViewController` | same |
 
-- Both are Obj-C without ARC and only hold and route; each screen is a UIKit host of SwiftUI content
+- The shell is Obj-C without ARC and only holds and routes; each screen is a UIKit host of SwiftUI content
   under `ConnectStats/src/UI/` (the list is a collection view with SwiftUI cells).
-- On iPad the last three are created on first use and kept, so they keep their state. Which
-  column each goes in, and what happens when the split collapses, is `GCSplitPlacement`
-  (`ui-modern-foundation.md`, "iPad").
-- Each tab and column has its own `UINavigationController`.
+- `loadView` is the only place that looks at the device. In the iPad's split, what shows at which width is
+  in `ActivitiesSplitController.swift` (`ui-modern-foundation.md`, "iPad").
+- Each screen above has its own `UINavigationController`. Tabs are selected by screen, never by index:
+  the positions differ.
 - The bug report form is the one Obj-C screen left (`GCSettingsBugReportViewController`, a web page).
 
 ## Opening a screen from outside it
 
-`GCAppActionDelegate` is the protocol both shells implement, and the **only** way the rest of the app
+`GCAppActionDelegate` is the protocol the shell implements, and the **only** way the rest of the app
 moves between screens. `[GCAppGlobal focusOn…]` and `GCAppSceneDelegate.actionDelegate` lead to it. A new
 entry point calls it; it never reaches for a controller.
 
@@ -38,7 +38,7 @@ entry point calls it; it never reaches for a controller.
 | Spotlight, Handoff | `handleUserActivity:` → `focusOnActivityId:` | detail |
 | `/app-ios/c/…` links | `GCAppActions` → `focusOn…`, then `statsViewController showConfig:` | detail, list or stats on the link's choices |
 | Period in the stats or calendar | `focusOnListWithFilter:` | list, filtered |
-| First run, incomplete profile | `startWorkflow` in each shell | services screen in the settings |
+| First run, incomplete profile | `startWorkflow` | services screen in the settings |
 | Strava sign in | `currentNavigationController` | presented over the screen in view |
 
 - A quick action or user activity that **launched** the app is kept by the scene delegate and run in

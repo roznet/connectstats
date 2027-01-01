@@ -53,9 +53,8 @@ class ConnectStatsUITestCase: XCTestCase {
     @MainActor
     override func setUpWithError() throws {
         continueAfterFailure = false
-        // The simulator keeps its last orientation: pin it. The iPad app is landscape only
-        // (`UISupportedInterfaceOrientations~ipad`); asking for portrait there leaves the
-        // simulator and the app disagreeing, and the screenshots come out sideways.
+        // The simulator keeps its last orientation: pin it. Landscape on iPad, as the App Store
+        // screenshots; `testIPadPortraitAndRotation` covers portrait.
         XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
     }
 
@@ -114,14 +113,22 @@ class ConnectStatsUITestCase: XCTestCase {
         waitFor(app, "activityDetail", "tapping an activity should show its detail")
     }
 
-    /// A tab on iPhone, or the matching button of the list's navigation bar on iPad (both
-    /// carry the identifiers `tab.activities`, `tab.details`, `tab.calendar`, `tab.stats`,
-    /// `tab.settings`).
+    /// A tab: `activities`, `stats`, `calendar`, `settings`, and `details` on iPhone only. Found by
+    /// its identifier `tab.<name>`, or by its English title: the tab bar at the top of an iPad
+    /// window is drawn by the system, and may not carry the identifiers.
     @MainActor
     func select(_ app: XCUIApplication, tab: String) {
-        let button = app.buttons["tab.\(tab)"].firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: Self.uiTimeout), "tab.\(tab) should be available")
-        button.tap()
+        let titles = ["activities": "Activities", "details": "Details", "stats": "Stats",
+                      "calendar": "Calendar", "settings": "Config"]
+        let named = app.buttons["tab.\(tab)"].firstMatch
+        if isPad, !named.waitForExistence(timeout: 5), let title = titles[tab] {
+            let titled = app.tabBars.buttons[title].firstMatch
+            XCTAssertTrue(titled.waitForExistence(timeout: Self.uiTimeout), "the \(title) tab should be available")
+            titled.tap()
+            return
+        }
+        XCTAssertTrue(named.waitForExistence(timeout: Self.uiTimeout), "tab.\(tab) should be available")
+        named.tap()
     }
 
     /// Tap `element` until `identifier` appears. The map card needs this: a tap while
@@ -138,9 +145,8 @@ class ConnectStatsUITestCase: XCTestCase {
         XCTFail(what, file: file, line: line)
     }
 
-    /// Back from a pushed screen. On iPad each split column has its own navigation bar and
-    /// the journeys push in the detail column, the last one: take its back button, not the
-    /// first button of the first bar (that is the list's calendar button).
+    /// Back from a pushed screen. On iPad the list and the activity each have a navigation bar, and
+    /// the journeys push over the activity, the last one: take its back button.
     @MainActor
     func goBack(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let backs = app.navigationBars.buttons.matching(identifier: "BackButton")
@@ -166,7 +172,7 @@ class ConnectStatsUITestCase: XCTestCase {
 
     @MainActor
     func attachScreenshot(_ app: XCUIApplication, _ name: String) {
-        // The screen, not `app.screenshot()`: on the iPad simulator (landscape-only app) the
+        // The screen, not `app.screenshot()`: on the iPad simulator in landscape the
         // app's shot came out sideways and cropped. The screen's is whole, in the panel's
         // portrait buffer; scripts/ios_screenshots.py turns it to landscape.
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

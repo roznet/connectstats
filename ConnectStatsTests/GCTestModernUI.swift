@@ -28,7 +28,7 @@ import UIKit
 @testable import ConnectStats
 import RZUtils
 
-/// Theme, iPad placement and ModelObserver (issue #120).
+/// Theme, iPad window widths and ModelObserver (issue #120).
 class GCTestModernUI: XCTestCase {
 
     // MARK: - Theme
@@ -96,47 +96,29 @@ class GCTestModernUI: XCTestCase {
         XCTAssertEqual(Theme.symbolName(typeKey: "trail_running", primaryTypeKey: GC_TYPE_RUNNING), "figure.run")
     }
 
-    // MARK: - iPad split placement
+    // MARK: - iPad window widths
 
-    func testSplitPlacementColumns() {
-        // Phone-width screens beside the detail; stats in the wide detail column.
-        XCTAssertEqual(SplitPlacement.column(for: .calendar, collapsed: false), .primary)
-        XCTAssertEqual(SplitPlacement.column(for: .settings, collapsed: false), .primary)
-        XCTAssertEqual(SplitPlacement.column(for: .stats, collapsed: false), .secondary)
-        // Collapsed: only the list column is on screen.
-        for screen in [SplitScreen.calendar, .stats, .settings] {
-            XCTAssertEqual(SplitPlacement.column(for: screen, collapsed: true), .primary)
-        }
+    @MainActor
+    func testListBesideTheActivityByWidth() {
+        // iPad 11-inch and 13-inch in portrait, then the mini in portrait and a third of a screen
+        XCTAssertTrue(ActivitiesSplitController.showsListBeside(width: 834))
+        XCTAssertTrue(ActivitiesSplitController.showsListBeside(width: 1032))
+        XCTAssertFalse(ActivitiesSplitController.showsListBeside(width: 744))
+        XCTAssertFalse(ActivitiesSplitController.showsListBeside(width: 375))
     }
 
-    func testSplitPlacementShowPushesPopsAndMoves() {
-        let primary = UINavigationController(rootViewController: UIViewController())
-        let secondary = UINavigationController(rootViewController: UIViewController())
-        let stats = UIViewController()
-        let drillDown = UIViewController()
+    @MainActor
+    func testNarrowWindowKeepsTheActivityInView() {
+        XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: false, pushedScreens: 0), .primary)
+        XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: true, pushedScreens: 0), .secondary)
+        // A graph opened from the activity shown at launch
+        XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: false, pushedScreens: 1), .secondary)
+    }
 
-        SplitPlacement.show(stats, in: secondary, animated: false)
-        secondary.pushViewController(drillDown, animated: false)
-        XCTAssertEqual(secondary.viewControllers.count, 3)
-
-        // Already there: back to it, not pushed twice.
-        SplitPlacement.show(stats, in: secondary, animated: false)
-        XCTAssertEqual(secondary.viewControllers.count, 2)
-        XCTAssertTrue(secondary.topViewController === stats)
-
-        // To the other column: removed from the first stack, pushed on the second.
-        secondary.pushViewController(drillDown, animated: false)
-        SplitPlacement.show(stats, in: primary, animated: false)
-        XCTAssertEqual(secondary.viewControllers.count, 1)
-        XCTAssertEqual(primary.viewControllers.count, 2)
-        XCTAssertTrue(primary.topViewController === stats)
-        XCTAssertTrue(stats.navigationController === primary)
-
-        // A root is never moved.
-        let root = secondary.viewControllers[0]
-        SplitPlacement.show(root, in: primary, animated: false)
-        XCTAssertEqual(primary.viewControllers.count, 2)
-        XCTAssertTrue(secondary.viewControllers.first === root)
+    func testReadableWidthMargins() {
+        XCTAssertNil(ReadableWidth.margin(for: 402), "a phone keeps the system's margins")
+        XCTAssertNil(ReadableWidth.margin(for: 800))
+        XCTAssertEqual(ReadableWidth.margin(for: 1376), 288)
     }
 
     // MARK: - ModelObserver
@@ -204,9 +186,7 @@ class GCTestModernUI: XCTestCase {
     func testQuickActionShowsStats() throws {
         let scene = try XCTUnwrap(UIWindow.forTest(size: CGSize(width: 1, height: 1)).windowScene)
         let delegate = try XCTUnwrap(scene.delegate as? GCAppSceneDelegate)
-        guard let tabs = delegate.actionDelegate as? UITabBarController else {
-            throw XCTSkip("The iPad app has no tabs")
-        }
+        let tabs = try XCTUnwrap(delegate.actionDelegate as? UITabBarController)
         let before = tabs.selectedIndex
         defer { tabs.selectedIndex = before }
         tabs.selectedIndex = 0

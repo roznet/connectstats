@@ -32,7 +32,7 @@ import XCTest
 /// a hard assertion: a store set missing a screen must fail, not ship short.
 ///
 /// iPhone: 01 list, 02 detail, 03 track graph, 04 full map, 05 stats, 06 calendar.
-/// iPad (landscape, the iPad app is landscape only): 01 list and detail side by side, then
+/// iPad (in landscape): 01 list and detail side by side, then
 /// 03 to 06 as on iPhone. Keep `EXPECTED` and `IPAD_SKIPS` in the script in step.
 final class ScreenshotUITests: ConnectStatsUITestCase {
 
@@ -80,18 +80,7 @@ final class ScreenshotUITests: ConnectStatsUITestCase {
 
         select(app, tab: "calendar")
         waitFor(app, "calendarScreen", "the calendar should show")
-        if isPad {
-            // The calendar opens in the list column: show today's activity beside it, not
-            // the stats left over from 05.
-            let card = element(app, "calendarScreen").descendants(matching: .any)
-                .matching(NSPredicate(format: "identifier BEGINSWITH %@", "activityCard-")).firstMatch
-            XCTAssertTrue(card.waitForExistence(timeout: Self.uiTimeout), "the calendar should list today's activity")
-            card.tap()
-            waitFor(app, "detailMap", "the activity's detail should show beside the calendar")
-            capture(app, "06-calendar", settle: Self.mapSettle)
-        } else {
-            capture(app, "06-calendar")
-        }
+        capture(app, "06-calendar")
     }
 
     @MainActor

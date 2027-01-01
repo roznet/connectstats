@@ -50,7 +50,7 @@ struct CalendarScreen: View {
                               markersGeneration: store.markersGeneration,
                               onSelect: { store.select(day: $0) },
                               onMonthChange: { store.showMonth(containing: $0) })
-                // Wider than a phone (iPad, collapsed split), UICalendarView shows the
+                // Wider than a phone (iPad), UICalendarView shows the
                 // neighbouring months beside this one: keep it phone width, centred.
                 .frame(maxWidth: Self.maxMonthWidth)
                 .frame(maxWidth: .infinity)
@@ -70,6 +70,7 @@ struct CalendarScreen: View {
         }
         .accessibilityIdentifier("calendarScreen")
         .listStyle(.plain)
+        .readableMargins()
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)
     }

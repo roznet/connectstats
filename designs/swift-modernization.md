@@ -96,7 +96,7 @@ focusing on ConnectStats and Strava**, not about rewriting the networking layer.
 ### Lower Priority (UI)
 
 Done: the Obj-C screens were replaced and deleted (#197), see `ui-modern-foundation.md`. Left in
-Obj-C: the shell (`GCTabBarController`, `GCSplitViewController`) and the bug report web page.
+Obj-C: the shell (`GCTabBarController`) and the bug report web page.
 
 ---
 

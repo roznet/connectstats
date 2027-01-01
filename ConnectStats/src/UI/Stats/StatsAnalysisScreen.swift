@@ -35,6 +35,7 @@ struct StatsAnalysisScreen: View {
             }
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
+            .readableColumn()
         }
         .accessibilityIdentifier("statsAnalysisScreen")
         .background(Theme.Color.background.ignoresSafeArea())

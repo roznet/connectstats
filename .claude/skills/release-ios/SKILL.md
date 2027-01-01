@@ -252,7 +252,7 @@ failure, 2026-12-19). That error is the build order, not the code: run the comma
 
 The `ConnectStatsUITests` scheme runs the modern UI journeys on the invented showcase
 fixture (`designs/ui-testing.md`): list, detail, map, track graph, laps, stats, calendar
-and settings. Run it on one iPhone and the iPad (the iPad layout is the split view).
+and settings. Run it on one iPhone and the iPad (the iPad has the list beside the activity, and a portrait journey of its own).
 Start it once 2g has finished: one build, then both simulators at the same time (about
 2.5 min, `run_in_background: true`):
 

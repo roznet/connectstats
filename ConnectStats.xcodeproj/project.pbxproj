@@ -71,8 +71,8 @@
 		7EDE6A6F3604F473367ED540 /* MetricFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D24E3CA179D8463F33D3FD6E /* MetricFormatter.swift */; };
 		9B1CE42570244B3BE195198F /* ModelObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */; };
 		A4BB89761A1EEE9C7C6F521B /* ModelObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */; };
-		BC06AE5860D1CCA2CB06935B /* SplitPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */; };
-		0644B38A25D2BEAEDD1814E8 /* SplitPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */; };
+		BC06AE5860D1CCA2CB06935B /* ActivitiesSplitController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6854C770FB4A5B52D17741 /* ActivitiesSplitController.swift */; };
+		0644B38A25D2BEAEDD1814E8 /* ActivitiesSplitController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6854C770FB4A5B52D17741 /* ActivitiesSplitController.swift */; };
 		9726A3AA2F46364734DE042A /* ActivityRowModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */; };
 		8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06DC51CC3DC449E5320DA77E /* PeriodSummary.swift */; };
 		29178B14774681641C337EF3 /* CalendarStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91C253B8E59290ADA3278B86 /* CalendarStats.swift */; };
@@ -146,10 +146,12 @@
 		2A8C164B39C890B07875EDC8 /* NightRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC264747E707857D356613C /* NightRowView.swift */; };
 		5C10DBA10738CB50BA5B88DE /* BodyFigure.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06C04E89DB716BE3B5917BC /* BodyFigure.swift */; };
 		9597280A007AD399DE1FD2A4 /* ListHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B567527C965879436EEB35DD /* ListHeaderView.swift */; };
+		49E388614149FC9DA01F2B3B /* ReadableWidth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8021D6CE1DD3C2761C51A3B8 /* ReadableWidth.swift */; };
 		298A2030908ED71DEDBDDFBB /* ActivityCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66713B2251563C1F7193FAB /* ActivityCardView.swift */; };
 		83237D8A7E71A5B2EF1283FF /* NightRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC264747E707857D356613C /* NightRowView.swift */; };
 		C0F4ADD082B84120FA2378AD /* BodyFigure.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06C04E89DB716BE3B5917BC /* BodyFigure.swift */; };
 		FD82C9A5AADF726772781F4C /* ListHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B567527C965879436EEB35DD /* ListHeaderView.swift */; };
+		35C0CE5F6EE7B960837CF766 /* ReadableWidth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8021D6CE1DD3C2761C51A3B8 /* ReadableWidth.swift */; };
 		A18C5D9BB000BA25391B7E77 /* GCTestActivityRowBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27CB387A22367755425E6407 /* GCTestActivityRowBuilder.swift */; };
 		899BC59AE195755B3FE3AF12 /* GCTestModernUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */; };
 		5A0B5A9D1E2F4C3D8E7F6A02 /* Snapshots in Resources */ = {isa = PBXBuildFile; fileRef = 5A0B5A9D1E2F4C3D8E7F6A01 /* Snapshots */; };
@@ -216,7 +218,6 @@
 		4221EDE826F091D3006049DE /* GenericJSON in Frameworks */ = {isa = PBXBuildFile; productRef = 4221EDE726F091D3006049DE /* GenericJSON */; };
 		4221EDEA26F09219006049DE /* GenericJSON in Frameworks */ = {isa = PBXBuildFile; productRef = 4221EDE926F09219006049DE /* GenericJSON */; };
 		42247ACD21E29B09005148F9 /* FitFileExplorerActivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42247ACC21E29B09005148F9 /* FitFileExplorerActivities.swift */; };
-		4225018916641D2B002CD429 /* GCSplitViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4225018816641D2B002CD429 /* GCSplitViewController.m */; };
 		422549571EE7361F004F4AE5 /* FITFitStatisticsWeight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF98371EE3175600F5E094 /* FITFitStatisticsWeight.swift */; };
 		4225495F1EE73620004F4AE5 /* FITFitStatisticsWeight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF98371EE3175600F5E094 /* FITFitStatisticsWeight.swift */; };
 		422549601EE73622004F4AE5 /* FITFitStatisticsWeight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42BF98371EE3175600F5E094 /* FITFitStatisticsWeight.swift */; };
@@ -337,7 +338,6 @@
 		422FAF1D19A1DD6000D09773 /* GCFieldsCategory.m in Sources */ = {isa = PBXBuildFile; fileRef = 42018E9518F1877E0089AB7A /* GCFieldsCategory.m */; };
 		422FAF2619A1DD6000D09773 /* GCActivity+Database.m in Sources */ = {isa = PBXBuildFile; fileRef = 42959CD718D5F5F100C0B841 /* GCActivity+Database.m */; };
 		422FAF2719A1DD6000D09773 /* GCWebReverseGeocode.m in Sources */ = {isa = PBXBuildFile; fileRef = 42E226BB16599AB2008FFD68 /* GCWebReverseGeocode.m */; };
-		422FAF2C19A1DD6000D09773 /* GCSplitViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4225018816641D2B002CD429 /* GCSplitViewController.m */; };
 		422FAF3919A1DD6000D09773 /* GCActivity+Import.m in Sources */ = {isa = PBXBuildFile; fileRef = 42EB51A718AC33DB00B85FAB /* GCActivity+Import.m */; };
 		422FAF3A19A1DD6000D09773 /* GCStatsMultiFieldConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = 4237869D1972D582006CBD4D /* GCStatsMultiFieldConfig.m */; };
 		422FAF3E19A1DD6000D09773 /* GCGarminActivityDetailJsonParser.m in Sources */ = {isa = PBXBuildFile; fileRef = 42734B6816941D45003E2177 /* GCGarminActivityDetailJsonParser.m */; };
@@ -1390,7 +1390,7 @@
 		B28B6D79659BDF0F9CF5783A /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		D24E3CA179D8463F33D3FD6E /* MetricFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricFormatter.swift; sourceTree = "<group>"; };
 		424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelObserver.swift; sourceTree = "<group>"; };
-		8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplitPlacement.swift; sourceTree = "<group>"; };
+		8D6854C770FB4A5B52D17741 /* ActivitiesSplitController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivitiesSplitController.swift; sourceTree = "<group>"; };
 		C1CF929A9CDAA8B0B91F7D0F /* ActivityRowModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityRowModel.swift; sourceTree = "<group>"; };
 		91C253B8E59290ADA3278B86 /* CalendarStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStats.swift; sourceTree = "<group>"; };
 		FBF2C7135E2FEBCB58ACCC14 /* CalendarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStore.swift; sourceTree = "<group>"; };
@@ -1432,6 +1432,7 @@
 		EDC264747E707857D356613C /* NightRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightRowView.swift; sourceTree = "<group>"; };
 		F06C04E89DB716BE3B5917BC /* BodyFigure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BodyFigure.swift; sourceTree = "<group>"; };
 		B567527C965879436EEB35DD /* ListHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListHeaderView.swift; sourceTree = "<group>"; };
+		8021D6CE1DD3C2761C51A3B8 /* ReadableWidth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableWidth.swift; sourceTree = "<group>"; };
 		27CB387A22367755425E6407 /* GCTestActivityRowBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityRowBuilder.swift; sourceTree = "<group>"; };
 		378C7301DEB112CABC0A1A08 /* GCTestModernUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestModernUI.swift; sourceTree = "<group>"; };
 		5A0B5A9D1E2F4C3D8E7F6A01 /* Snapshots */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Snapshots; sourceTree = "<group>"; };
@@ -1494,8 +1495,6 @@
 		42200ED917F831B30078B45A /* GCGarminActivityLapsParser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCGarminActivityLapsParser.h; path = src/GCGarminActivityLapsParser.h; sourceTree = "<group>"; };
 		42200EDA17F831B30078B45A /* GCGarminActivityLapsParser.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCGarminActivityLapsParser.m; path = src/GCGarminActivityLapsParser.m; sourceTree = "<group>"; };
 		42247ACC21E29B09005148F9 /* FitFileExplorerActivities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitFileExplorerActivities.swift; sourceTree = "<group>"; };
-		4225018716641D2B002CD429 /* GCSplitViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCSplitViewController.h; path = src/GCSplitViewController.h; sourceTree = "<group>"; };
-		4225018816641D2B002CD429 /* GCSplitViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCSplitViewController.m; path = src/GCSplitViewController.m; sourceTree = "<group>"; };
 		422501A21666C3B3002CD429 /* fr */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		422501A31666C3B4002CD429 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		422501A41666C3B5002CD429 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -2392,7 +2391,7 @@
 			isa = PBXGroup;
 			children = (
 				424B6CBF2CEA25D741B5B392 /* ModelObserver.swift */,
-				8D6854C770FB4A5B52D17741 /* SplitPlacement.swift */,
+				8D6854C770FB4A5B52D17741 /* ActivitiesSplitController.swift */,
 			);
 			path = Bridge;
 			sourceTree = "<group>";
@@ -2544,6 +2543,7 @@
 				EDC264747E707857D356613C /* NightRowView.swift */,
 				F06C04E89DB716BE3B5917BC /* BodyFigure.swift */,
 				B567527C965879436EEB35DD /* ListHeaderView.swift */,
+				8021D6CE1DD3C2761C51A3B8 /* ReadableWidth.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -2705,8 +2705,6 @@
 		4225018A16641D32002CD429 /* iPad */ = {
 			isa = PBXGroup;
 			children = (
-				4225018716641D2B002CD429 /* GCSplitViewController.h */,
-				4225018816641D2B002CD429 /* GCSplitViewController.m */,
 			);
 			name = iPad;
 			sourceTree = "<group>";
@@ -5115,7 +5113,7 @@
 				184596A607F5AB591E157A24 /* Theme.swift in Sources */,
 				7EDE6A6F3604F473367ED540 /* MetricFormatter.swift in Sources */,
 				A4BB89761A1EEE9C7C6F521B /* ModelObserver.swift in Sources */,
-				BC06AE5860D1CCA2CB06935B /* SplitPlacement.swift in Sources */,
+				BC06AE5860D1CCA2CB06935B /* ActivitiesSplitController.swift in Sources */,
 				4714948B0920FE73460415CC /* ActivityRowModel.swift in Sources */,
 				970BAE4847A9796CE52D63FF /* PeriodSummary.swift in Sources */,
 				C44EDC62DF8A9CD9A4225737 /* DayMarkersBuilder.swift in Sources */,
@@ -5152,6 +5150,7 @@
 				83237D8A7E71A5B2EF1283FF /* NightRowView.swift in Sources */,
 				C0F4ADD082B84120FA2378AD /* BodyFigure.swift in Sources */,
 				FD82C9A5AADF726772781F4C /* ListHeaderView.swift in Sources */,
+				35C0CE5F6EE7B960837CF766 /* ReadableWidth.swift in Sources */,
 				426DFE6A19D5FE130031EFF1 /* GCHealthKitActivityParser.m in Sources */,
 				422DCC8F258A656C000DEE4B /* FITFitEnumMap.m in Sources */,
 				4211C52D19AAF2D3000DEF87 /* GCHealthKitRequest.m in Sources */,
@@ -5239,7 +5238,6 @@
 				42BFC24F1DCF508800EAD40E /* GCAppProfiles.m in Sources */,
 				42ABD30E241CE31F00D805DF /* GCConnectStatsStatus.m in Sources */,
 				42E1A759242784B3006C868A /* GCActivity+TrackTransform.m in Sources */,
-				422FAF2C19A1DD6000D09773 /* GCSplitViewController.m in Sources */,
 				42BFC25B1DCF514B00EAD40E /* GCGarminHeartRateZoneParser.m in Sources */,
 				42684EF11B2CDE35001A90D2 /* GCHealthKitSourcesRequest.m in Sources */,
 				422FAF3919A1DD6000D09773 /* GCActivity+Import.m in Sources */,
@@ -5472,7 +5470,7 @@
 				E59D98B4BF3F69ABD5F39C85 /* Theme.swift in Sources */,
 				8F958B7806C6525FE54A28F0 /* MetricFormatter.swift in Sources */,
 				9B1CE42570244B3BE195198F /* ModelObserver.swift in Sources */,
-				0644B38A25D2BEAEDD1814E8 /* SplitPlacement.swift in Sources */,
+				0644B38A25D2BEAEDD1814E8 /* ActivitiesSplitController.swift in Sources */,
 				9726A3AA2F46364734DE042A /* ActivityRowModel.swift in Sources */,
 				8507F9C0F5ABBB99CECB1BA1 /* PeriodSummary.swift in Sources */,
 				5235868D2AD6DC8D529FAB97 /* DayMarkersBuilder.swift in Sources */,
@@ -5509,6 +5507,7 @@
 				2A8C164B39C890B07875EDC8 /* NightRowView.swift in Sources */,
 				5C10DBA10738CB50BA5B88DE /* BodyFigure.swift in Sources */,
 				9597280A007AD399DE1FD2A4 /* ListHeaderView.swift in Sources */,
+				49E388614149FC9DA01F2B3B /* ReadableWidth.swift in Sources */,
 				42ACFE9818C099AB00BF27A5 /* GCGarminLoginSSORequest.m in Sources */,
 				42E1A74D24277FF9006C868A /* GCActivity+BestRolling.m in Sources */,
 				428EBF5B186A2A2C0057021D /* GCDerivedOrganizer.m in Sources */,
@@ -5606,7 +5605,6 @@
 				42E226BC16599AB3008FFD68 /* GCWebReverseGeocode.m in Sources */,
 				42FC177D1E195DE800F55302 /* FITFitValueStatistics.swift in Sources */,
 				427DDCC81DB3D54B007745A7 /* GCGarminHeartRateZoneParser.m in Sources */,
-				4225018916641D2B002CD429 /* GCSplitViewController.m in Sources */,
 				42DC51611B278BE800B5C12F /* GCHealthKitDayDetailParser.m in Sources */,
 				42DCA7CC1AF420E20050AAA9 /* GCGarminRequestActivityList.m in Sources */,
 				421516BC19A47C450080CD4C /* GCHealthKitRequest.m in Sources */,

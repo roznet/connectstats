@@ -28,8 +28,7 @@ import UIKit
 import SafariServices
 import RZUtils
 
-/// Root of the settings tab (`GCTabBarController`); on iPad, pushed
-/// in the list column (`GCSplitViewController`).
+/// Root of the settings tab (`GCTabBarController`).
 /// Hosts `SettingsScreen` and pushes the sub-screens.
 @objc(GCModernSettingsViewController)
 final class ModernSettingsViewController: UIViewController {
@@ -57,7 +56,7 @@ final class ModernSettingsViewController: UIViewController {
         var actions = SettingsActions()
         actions.open = { [weak self] row in self?.open(row) }
 
-        let host = UIHostingController(rootView: SettingsScreen(store: store, actions: actions))
+        let host = UIHostingController(rootView: SettingsScreen(store: store, actions: actions).readableMargins())
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -96,7 +95,7 @@ final class ModernSettingsViewController: UIViewController {
     static let helpURL = URL(string: "https://ro-z.net/blog/connectstats/documentation/")!
 
     private func pushHosted<Content: View>(_ view: Content, title key: String) {
-        let controller = UIHostingController(rootView: view)
+        let controller = UIHostingController(rootView: view.readableMargins())
         controller.title = L10n.string(key)
         push(controller)
     }

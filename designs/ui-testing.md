@@ -86,7 +86,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
 - Gated while active: `handleAppRating`, the App Store review prompt
   (`startSuccessfulSwift`), `requireLogin`, background sync, push registration, remote
   status, the startup refresh, and the services screen that `profileRequireSetup` opens
-  when no service is set up (tab bar and split view). `firstTimeEver` is forced true, so no
+  when no service is set up (`startWorkflow`). `firstTimeEver` is forced true, so no
   upgrade migration runs on the fixture: the UI tests never exercise those migrations.
 - Not gated: pull to refresh still calls the services (none enabled, nothing happens);
   map tiles come from Apple's servers.
@@ -97,15 +97,15 @@ migration matters to a screen; the app migrates the fixture on open like any use
   `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`, `mapMenu`, `mapShowPhotos`, `mapPhoto-<id>`,
   `photo-<id>`, `photoImage`, `photoMap`, `photoShare`, `photoClose`,
   `statsScreen`, `calendarScreen`, `settingsScreen`, and `tab.activities|details|calendar|stats|settings`
-  on the iPhone tab items and on the iPad list's bar buttons (same ids, one helper).
-- Launch: orientation pinned (iPhone portrait; iPad landscape, the iPad app is landscape
-  only), `TZ=Australia/Sydney` (the fixture's zone, so times of day are
+  on the tab items. On iPad the system draws the tabs at the top and may drop the ids, so the helper falls
+  back to the English title there; no `details` tab on iPad.
+- Launch: orientation pinned (iPhone portrait; iPad landscape), `TZ=Australia/Sydney` (the fixture's zone, so times of day are
   as generated), `en-GB` language and locale (with the fixture's metric units).
   The stats period is pinned to week by a launch argument: it is remembered in `UserDefaults`,
   which installing the fixture does not reset.
 - `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, full map, stats, calendar,
-  settings, photos (page, zoom, share sheet, full map). On iPhone through the tab bar, on iPad through the list's bar buttons in the
-  two-column split.
+  settings, photos (page, zoom, share sheet, full map). Through the tabs on both. `testIPadPortraitAndRotation` goes
+  through the iPad's tabs in portrait and turns it with a graph open.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.
   iPhone `01-list 02-detail 03-graph 04-map 05-stats 06-calendar`; iPad the same without
   `02-detail` (`01-list` shows the list and the detail side by side). Keep
@@ -118,7 +118,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   iPad) survives `sips`, and App Store Connect honours it, turning the shot a second time,
   so `export` strips the `eXIf` chunk from every PNG: the pixels are the truth.
 - `goBack` takes the `BackButton` of the last navigation bar: on iPad the list column has
-  its own bar, whose first button is the calendar.
+  its own bar.
 - The map card needed a tap fix in the app (see `ui-modern-foundation.md`); `tap(_:until:)`
   retries a tap until the expected screen shows.
 
