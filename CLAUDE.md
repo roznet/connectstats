@@ -84,7 +84,9 @@ FitFileExplorer and all Swift are ARC.
 - **Duplicate handling across services must stay order-independent**
   (`designs/service-integrations.md`).
 - **Privacy manifest**: new required-reason APIs or new data sent off the device must be
-  added to `ConnectStats/PrivacyInfo.xcprivacy` and to the App Store privacy label.
+  added to `ConnectStats/PrivacyInfo.xcprivacy` and to the App Store privacy label. New data sent, stored or given to
+  someone else, here or in FitFileExplorer, also changes the public policy (`connectstats.app/privacy`): a PR on
+  `privacy/PRIVACY.md` in `connectstats_server`, live before the release.
 - **Statistics are what users train by.** A plausible wrong number is worse than a crash:
   pace isn't averaged like speed, missing isn't zero, and a calculation change leaves
   existing users' cached values stale unless something recomputes them.
