@@ -167,6 +167,8 @@ Then check it is still true (warn, and propose an edit):
   Each category must be in the manifest with a reason code.
 - **New data leaving the device** (new server endpoint payloads, new SDK):
   add it to the manifest's `NSPrivacyCollectedDataTypes`.
+- **The public policy** (https://connectstats.app/privacy, `privacy/PRIVACY.md` in `connectstats_server`) still
+  describes what this version sends, and to whom. A change must be live there before submitting.
 - **New SPM package**: does it ship its own `PrivacyInfo.xcprivacy`? If not,
   its API use is the app's to declare.
 
