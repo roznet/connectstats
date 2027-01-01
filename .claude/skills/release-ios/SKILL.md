@@ -171,8 +171,10 @@ Then check it is still true (warn, and propose an edit):
   its API use is the app's to declare.
 
 **The App Store Connect App Privacy label must cover the manifest plus every
-SDK's manifest** (Google Maps adds Usage Data, Device ID, Crash/Performance
-Data, Other Data). Expected label (2026-12-25): Usage Data, Location (precise),
+SDK's manifest**. Google Maps, which added Usage Data, Device ID,
+Crash/Performance Data and Other Data, is gone since #197: once a version without it is
+live, ask the user whether to take off what only it needed (generate Xcode's privacy
+report first). Label as of 2026-12-25: Usage Data, Location (precise),
 Health & Fitness (Fitness, and Health: Garmin health data on our server when the
 user turns it on. HealthKit data never leaves the device),
 Diagnostics, Identifiers (User ID, Device ID), Contact Info (Email — optional

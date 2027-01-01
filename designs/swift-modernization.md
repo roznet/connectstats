@@ -10,7 +10,7 @@
 
 **Already in Swift:**
 - App lifecycle: `GCAppDelegate.swift`, `GCAppSceneDelegate.swift`
-- Modern UI cells: `GCCellActivity.swift`, `GCCellFieldValue*.swift`
+- The whole UI: `ConnectStats/src/UI/`
 - New service requests: `GCStravaRequest*.swift`, `GCConnectStatsRequest*.swift`, `GCGarminOAuth2Login.swift`
 - Some utilities: `GCAppPasswordManager.swift`, `GCWebRequestCache.swift`
 
@@ -95,13 +95,8 @@ focusing on ConnectStats and Strava**, not about rewriting the networking layer.
 
 ### Lower Priority (UI)
 
-The UI rebuild has its own plan: see `ui-modernization.md`.
-
-| Component | Reason | Complexity |
-|-----------|--------|------------|
-| `GCActivityListViewController.m` | Already has Swift cells | Medium |
-| `GCActivityDetailViewController.m` | Partial Swift extension exists | Medium |
-| `GCCellGrid+Templates.m` | Being replaced by Swift cells | Low |
+Done: the Obj-C screens were replaced and deleted (#197), see `ui-modern-foundation.md`. Left in
+Obj-C: the shell (`GCTabBarController`, `GCSplitViewController`) and the bug report web page.
 
 ---
 
@@ -155,8 +150,7 @@ Removing Garmin *network* code is not the same as removing Garmin from the app:
   - `GCConnectStatsRequestFitFile.m:112-135`: the fallback to Garmin when the server can't serve a
     FIT file.
   - `GCAppProfiles.m`, `GCViewConfig.m` (login state and service label logic),
-    `GCSettingsServicesViewController.m` (Garmin rows), `GCActivityListViewController.m`
-    (Garmin error alert), `GCAppDelegate.m`.
+    `GCModernServicesBridge.m` (Garmin rows), `GCAppDelegate.m`.
 - Config keys: `CONFIG_GARMIN_ENABLE`, `CONFIG_GARMIN_KILL_SWITCH`. Leave the stored values in
   existing profiles alone; they are just no longer read.
 - Stored Garmin passwords: on first launch of the version that removes the code, delete any

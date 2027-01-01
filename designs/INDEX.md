@@ -29,8 +29,8 @@ Key exports: `GCWeather`, `WeatherFallback`, `WeatherCredit`, `AppleWeather`
 → Full doc: weather.md
 
 ### ui-architecture
-ViewControllers, navigation, and adaptive layout. Patterns for table-based UI and cell data sources.
-Key exports: `GCCellGrid`, `GCSimpleGraphCachedDataSource`, `GCStatsMultiFieldViewController`
+The app shell: tab bar (iPhone), split view (iPad), how quick actions, links, notifications and first run reach a screen, and how a screen gets its data.
+Key exports: `GCTabBarController`, `GCSplitViewController`, `GCAppActionDelegate`, `GCSplitPlacement`, `GCAppSceneDelegate`, `GCViewConfig`
 → Full doc: ui-architecture.md
 
 ### activity-types
@@ -43,13 +43,13 @@ Strategy for Obj-C to Swift migration. Guidelines for incremental modernization 
 → Full doc: swift-modernization.md
 
 ### ui-modernization
-Plan to rebuild the UI layer in Swift (SwiftUI, Swift Charts) with a single modern design, screen by screen, on top of the existing model. Target architecture, per-screen feature inventory, phases and open decisions.
+Done (legacy UI deleted in #197), kept for its decisions: plan that rebuilt the UI layer in Swift (SwiftUI, Swift Charts) with a single modern design, screen by screen, on top of the existing model. Target architecture, per-screen feature inventory, phases and open decisions.
 Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
 → Full doc: ui-modernization.md
 
 ### ui-modern-foundation
-What exists of the new Swift UI layer: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the modern UI switch, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, night rows, snapshot tests), the Day screen and the stats of Garmin health, the modern activity detail with the map provider, full map and photos, the track graph, lap and swim lap screen on `ChartSpec`, the iPad two-column split (modern list, detail, calendar, stats and settings), the iPhone stats screen (dashboard, control bar, Fields, Calendar), and the iPhone calendar and settings (all sub-screens). Decisions and gotchas.
-Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `GCModernUI`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `ActivityPhotoSource`, `PhotoViewer`, `PhotoGrouping`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`, `StrengthSession`, `StrengthBuilder`, `MuscleTable`, `MuscleTally`, `MuscleModel`, `BodyFigure`, `StrengthPeriod`, `MuscleStatsStore`, `StatsControls`, `StatsSource`, `StatsDashboardBuilder`, `StatsStore`, `PerformanceLoad`, `PerformanceSource`, `DayMarkersBuilder`, `CalendarStore`, `SettingsModel`, `ServicesModel`
+The Swift UI layer, the only one since #197: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, night rows, snapshot tests), the Day screen and the stats of Garmin health, the modern activity detail with the map provider, full map and photos, the track graph, lap and swim lap screen on `ChartSpec`, the iPad two-column split (modern list, detail, calendar, stats and settings), the iPhone stats screen (dashboard, control bar, Fields, Calendar), and the iPhone calendar and settings (all sub-screens). Decisions and gotchas.
+Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `ActivityPhotoSource`, `PhotoViewer`, `PhotoGrouping`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`, `StrengthSession`, `StrengthBuilder`, `MuscleTable`, `MuscleTally`, `MuscleModel`, `BodyFigure`, `StrengthPeriod`, `MuscleStatsStore`, `StatsControls`, `StatsSource`, `StatsDashboardBuilder`, `StatsStore`, `PerformanceLoad`, `PerformanceSource`, `DayMarkersBuilder`, `CalendarStore`, `SettingsModel`, `ServicesModel`
 → Full doc: ui-modern-foundation.md
 
 ### ui-testing
@@ -93,4 +93,4 @@ How cloud agents and Mac agents pass work to each other on issues and PRs: who d
 1. **Understand the architecture**: Start with architecture.md
 2. **Data model**: Review data-model.md for GCActivity and related classes
 3. **Service sync issues**: See service-integrations.md for auth flows and error handling
-4. **UI changes**: Refer to ui-architecture.md for view controller patterns
+4. **UI changes**: Refer to ui-architecture.md for the app shell, ui-modern-foundation.md for the screens

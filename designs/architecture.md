@@ -146,14 +146,13 @@ Network requests can chain via `nextReq` for pagination and multi-stage operatio
 |------------|---------|
 | [RZUtils](https://github.com/roznet/rzutils) | Units, statistics, graphs |
 | [FitFileParser](https://github.com/roznet/FitFileParser) | Garmin FIT parsing |
-| GoogleMaps | Map visualization |
 | OAuthSwift | Strava OAuth 2.0 |
 | FMDB | SQLite wrapper |
 
 ## Language Mix
 
-- **Objective-C (91%)**: Core models, data layer, older ViewControllers
-- **Swift (9%)**: Modern UI components, new service requests, extensions
+- **Objective-C**: core models, statistics, data layer, the app shell
+- **Swift**: the whole UI (`src/UI/`), new service requests, extensions
 
 New code is written in Swift when possible, with `@objc` interop for Objective-C integration.
 
@@ -167,10 +166,10 @@ ConnectStats/src/
 ├── GCAppDelegate.{h,m,swift}   # App lifecycle
 ├── GCWebConnect.{h,m}          # Network coordinator
 ├── GC{Service}Request*.{h,m,swift} # Service-specific requests
-├── GC*ViewController.{h,m,swift}   # View controllers
-├── GCCell*.{h,m,swift}         # Table view cells
+├── UI/                         # All screens (SwiftUI): ui-modern-foundation.md
+├── GCTabBarController, GCSplitViewController # App shell: ui-architecture.md
 ├── GCField*.{h,m}              # Field metadata
 ├── GCTrackPoint.{h,m}          # GPS data points
 ├── GCLap.{h,m}                 # Lap data
-└── GCViewConfig.{h,m}          # UI configuration
+└── GCViewConfig.{h,m}          # Choices shared by settings, stats, services
 ```

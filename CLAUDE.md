@@ -18,7 +18,7 @@ Start with `designs/INDEX.md`. It maps the modules to their design docs.
 | `designs/` | Design docs (architecture, data model, services, DB schema, types) |
 | `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots), `exercise_muscles.py` (the table of exercise muscles, run by the build), `check_pbxproj.py` (checks a hand-edited project file without Xcode) and `bugreport_fetch.py` (the reviewed text of a bug report, for `/bugreport`) |
 
-Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, GoogleMaps, …).
+Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, …).
 Resolved versions are committed in
 `ConnectStats.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Keep
 it committed: a fresh resolve can pick up a breaking package release (ZIPFoundation 0.9.21
@@ -65,7 +65,7 @@ the word `xcodebuild`, then `jobq wait <job>`. Elsewhere run them as written.
 
 The ConnectStats, HealthStats and ConnectStatsTestApp targets compile Obj-C **without ARC**
 (manual retain/release); a few files override per target with `-fobjc-arc` /
-`-fno-objc-arc` (e.g. `GCMapGoogleViewController.m` is ARC in ConnectStats, MRC elsewhere).
+`-fno-objc-arc` (e.g. `CHCSVParser.m` is compiled with ARC).
 FitFileExplorer and all Swift are ARC.
 
 - In Obj-C use the RZUtils macros (`RZReturnAutorelease`, `RZAutorelease`, `RZRetain`,
