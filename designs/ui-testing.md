@@ -103,6 +103,8 @@ migration matters to a screen; the app migrates the fixture on open like any use
 - Launch: orientation pinned (iPhone portrait; iPad landscape, the iPad app is landscape
   only), `TZ=Australia/Sydney` (the fixture's zone, so times of day are
   as generated), `en-GB` language and locale (with the fixture's metric units).
+  The stats period is pinned to week by a launch argument: it is remembered in `UserDefaults`,
+  which installing the fixture does not reset.
 - `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, full map, stats, calendar,
   settings, photos (page, zoom, share sheet, full map). On iPhone through the tab bar, on iPad through the list's bar buttons in the
   two-column split.

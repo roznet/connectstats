@@ -67,7 +67,10 @@ class ConnectStatsUITestCase: XCTestCase {
         app.launchEnvironment["CS_UITEST"] = "1"
         app.launchEnvironment["CS_FIXTURE"] = Self.fixture.path
         app.launchEnvironment["TZ"] = "Australia/Sydney"
-        app.launchArguments += ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"] + arguments
+        // The stats remember the period in the user defaults, which the fixture doesn't replace:
+        // every launch starts on weeks, whatever an earlier test chose.
+        app.launchArguments += ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB",
+                                "-net.ro-z.connectstats.modern.statsPeriod", "week"] + arguments
         for (key, value) in environment {
             app.launchEnvironment[key] = value
         }
