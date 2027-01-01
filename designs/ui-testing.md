@@ -94,7 +94,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
 ## Journeys
 
 - Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `nightRow-<id>`, `sportChip-<type>`, `healthDayScreen`, `dayPrevious|dayNext`, `statsType`, `statsType-<type>`, `statsHealth`, `weekSummaryCard`,
-  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`, `mapMenu`, `mapShowPhotos`, `mapPhoto-<id>`,
+  `activityDetail`, `trackLoading`, `trackUnavailable`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`, `mapMenu`, `mapShowPhotos`, `mapPhoto-<id>`,
   `photo-<id>`, `photoImage`, `photoMap`, `photoShare`, `photoClose`,
   `statsScreen`, `calendarScreen`, `settingsScreen`, and `tab.activities|details|calendar|stats|settings`
   on the iPhone tab items and on the iPad list's bar buttons (same ids, one helper).
@@ -103,7 +103,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   as generated), `en-GB` language and locale (with the fixture's metric units).
   The stats period is pinned to week by a launch argument: it is remembered in `UserDefaults`,
   which installing the fixture does not reset.
-- `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, full map, stats, calendar,
+- `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, an activity without a track, full map, stats, calendar,
   settings, photos (page, zoom, share sheet, full map). On iPhone through the tab bar, on iPad through the list's bar buttons in the
   two-column split.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.

@@ -1469,7 +1469,36 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
 }
 
 -(BOOL)trackPointsShouldDownload{
-    return [self trackPointsRequireDownload] && ![self trackDownloadOnHold];
+    return [self trackPointsRequireDownload] && ![self trackDownloadOnHold] && [self trackCanBeDownloaded];
+}
+
+/// Keep in step with the requests of loadTrackPoints, which asks nothing when this is false.
+-(BOOL)trackCanBeDownloaded{
+    switch (_downloadMethod) {
+        case gcDownloadMethodDefault:
+        case gcDownloadMethodDetails:
+        case gcDownloadMethodSwim:
+        case gcDownloadMethodModern:
+        case gcDownloadMethod13:
+            return [GCWebConnect canDownloadTracksFromService:gcServiceGarmin];
+        case gcDownloadMethodStrava:
+            return [GCWebConnect canDownloadTracksFromService:gcServiceStrava];
+        case gcDownloadMethodConnectStats:
+            return [GCWebConnect canDownloadTracksFromService:gcServiceConnectStats];
+        case gcDownloadMethodHealthKit:
+#if TARGET_OS_SIMULATOR
+            return false;
+#else
+            // Only the days: a workout is saved with its track
+            return [self.activityType isEqualToString:GC_TYPE_DAY];
+#endif
+        case gcDownloadMethodSportTracks:
+        case gcDownloadMethodTennis:
+        case gcDownloadMethodFitFile:
+        case gcDownloadMethodWithings:
+            return false;
+    }
+    return false;
 }
 
 -(BOOL)trackDownloadOnHold{
@@ -1528,8 +1557,9 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
     }
 
     if (!rv) {
-        // don't do it repeatedly, nor soon after the server said it has no file
-        if (!_downloadRequested && ![self trackDownloadOnHold]) {
+        // don't do it repeatedly, nor soon after the server said it has no file, nor when the source can't send one:
+        // not marked as requested then, so that it is asked once its service is switched on
+        if (!_downloadRequested && ![self trackDownloadOnHold] && [self trackCanBeDownloaded]) {
             _downloadRequested = true;
             [[GCAppGlobal web] attach:self];
             switch (_downloadMethod) {

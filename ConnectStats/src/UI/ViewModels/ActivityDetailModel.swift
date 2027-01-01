@@ -113,7 +113,7 @@ struct ActivityDetailModel {
 
     let activityId: String
     let header: Header
-    /// Trackpoints are not loaded yet (on device or downloading).
+    /// Trackpoints are not loaded yet (on device or downloading). False when none will come.
     let isLoadingTrack: Bool
     /// The activity has a valid start coordinate, so a map card is worth showing.
     let hasMap: Bool
@@ -129,4 +129,6 @@ struct ActivityDetailModel {
     var muscles: MuscleModel?
     /// The server had no track file when last asked: say so instead of loading.
     var isTrackUnavailable = false
+    /// There is no track and none will come (#234): the screen just has no map, chart or laps.
+    var hasNoTrack = false
 }

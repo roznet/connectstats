@@ -78,6 +78,12 @@ struct ActivityFullMapView: View {
                 DetailCard { TrackUnavailableText() }
                     .padding(Theme.Spacing.l)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if trackState == .missing {
+                // Only if the track went away while the map is open: without one the detail has no map to open
+                Text(L10n.string("ui.track.unavailable"))
+                    .font(Theme.Font.secondary)
+                    .foregroundStyle(Theme.Color.textSecondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -203,13 +209,14 @@ struct ActivityFullMapView: View {
 
     // MARK: - Track
 
-    private enum TrackState { case ready, loading, unavailable }
+    private enum TrackState { case ready, loading, unavailable, missing }
 
     /// From the summary of the detail screen, which follows a track that arrives, or that the server doesn't
     /// have, while the map is open.
     private var trackState: TrackState {
         guard let shown = store.model, shown.activityId == activity.activityId else { return .ready }
         if shown.isTrackUnavailable { return .unavailable }
+        if shown.hasNoTrack { return .missing }
         return shown.isLoadingTrack ? .loading : .ready
     }
 

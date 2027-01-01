@@ -24,6 +24,7 @@
 //  
 
 #import "GCWebConnect.h"
+#import "GCAppConstants.h"
 
 @class GCActivity;
 
@@ -44,6 +45,13 @@
 -(void)servicesLogin; // add necessary login requests
 
 -(BOOL)downloadMissingActivityDetails:(NSUInteger)n;
+
+/**
+ @return True if a track can be asked from this service now: it is switched on or, except for Strava, was signed in to.
+         False for a service the app doesn't download tracks from. The track downloads below use it too, so that no
+         screen waits for a request that is never sent (#234).
+ */
++(BOOL)canDownloadTracksFromService:(gcService)service;
 
 // Garmin
 -(void)garminDownloadActivityTrackPoints13:(GCActivity*)act;

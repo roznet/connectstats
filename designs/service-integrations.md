@@ -508,6 +508,16 @@ The server has no FIT file for some activities (never got it from Garmin, or not
   calculate from activities where it is false, and would mark an empty one as done. To choose what to download, use
   `trackPointsShouldDownload`: else the stats rebuild waits for a download that is never queued.
 
+### No track will come (#234)
+
+- `trackCanBeDownloaded` says if the activity's source can send a track **now**. `loadTrackPoints` asks nothing when it is
+  false, so a new download method goes in both switches, which are next to each other in `GCActivity.m`.
+- False for `FitFile`, `Tennis`, `Withings`, `SportTracks`, HealthKit workouts (saved with their track), and for an activity
+  of a service that is off. The rule per service is `+[GCWebConnect canDownloadTracksFromService:]`, which the requests use
+  too: ConnectStats and Garmin need on **or** signed in, Strava needs on, Garmin also its kill switch off.
+- `loadTrackPoints` doesn't mark such an activity as requested, so switching its service on is enough to have it asked.
+- Signed out of ConnectStats but still on counts as "can": the request opens the login.
+
 ---
 
 ## HealthKit Integration

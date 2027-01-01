@@ -91,6 +91,8 @@ struct ActivityDetailInput {
     var strength: StrengthSession? = nil
     /// Not ready, and not asked again for now as the server had no file (`trackDownloadOnHold`).
     var isTrackUnavailable = false
+    /// Not ready, and nothing will bring it (`trackCanBeDownloaded`).
+    var hasNoTrack = false
 }
 
 extension ActivityDetailModel.HealthItem {
@@ -141,6 +143,8 @@ extension ActivityDetailInput {
         }
         let trackReady = activity.trackpointsReadyNoLoad()
         let trackUnavailable = !trackReady && activity.trackDownloadOnHold()
+        // On the phone but not read yet, or its source can send it
+        let trackComing = !trackReady && !trackUnavailable && (activity.hasTrackDb() || activity.trackCanBeDownloaded())
 
         // Metric groups, as the legacy detail (`displayOrganizedFields`).
         var groups: [Group] = []
@@ -227,7 +231,7 @@ extension ActivityDetailInput {
             isPacePreferred: type.isPacePreferred(),
             isSki: activity.isSki(),
             isSwim: activity.garminSwimAlgorithm,
-            isLoadingTrack: !trackReady && !trackUnavailable,
+            isLoadingTrack: trackComing,
             hasMap: activity.validCoordinate(),
             distance: value(.sumDistance),
             duration: value(.sumDuration),
@@ -246,7 +250,8 @@ extension ActivityDetailInput {
             lapChoices: lapChoices,
             lapChoiceSelected: lapSelected,
             strength: trackReady ? StrengthSession(activity: activity) : nil,
-            isTrackUnavailable: trackUnavailable
+            isTrackUnavailable: trackUnavailable,
+            hasNoTrack: !trackReady && !trackUnavailable && !trackComing
         )
     }
 }
@@ -374,7 +379,8 @@ struct ActivityDetailBuilder {
             laps: laps,
             strength: strength,
             muscles: input.strength.flatMap { strengthBuilder.muscles(for: [$0]) },
-            isTrackUnavailable: input.isTrackUnavailable
+            isTrackUnavailable: input.isTrackUnavailable,
+            hasNoTrack: input.hasNoTrack
         )
     }
 
