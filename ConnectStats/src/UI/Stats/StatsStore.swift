@@ -50,6 +50,7 @@ final class StatsStore {
     @ObservationIgnored private(set) var config: GCStatsMultiFieldConfig
     @ObservationIgnored private(set) var allFields: [GCField] = []
     @ObservationIgnored private let organizer: GCActivitiesOrganizer
+    @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private(set) var generation = 0
@@ -59,14 +60,21 @@ final class StatsStore {
     @ObservationIgnored private var analysesScope: String?
 
     init(organizer: GCActivitiesOrganizer, config: GCStatsMultiFieldConfig? = nil, health: HealthStatsStore? = nil,
-         muscles: MuscleStatsStore? = nil) {
+         muscles: MuscleStatsStore? = nil, defaults: UserDefaults = .standard) {
         self.organizer = organizer
+        self.defaults = defaults
         self.health = health
         self.muscles = muscles
-        // Same start as the legacy tab: the current activity's sport.
+        // Same start as the legacy tab: the current activity's sport. The period is the last
+        // one chosen.
         var start = config.map { StatsControls(config: $0) } ?? StatsControls()
-        if config == nil, let current = organizer.currentActivity() {
-            start.typeKey = current.activityTypeDetail.key
+        if config == nil {
+            if let current = organizer.currentActivity() {
+                start.typeKey = current.activityTypeDetail.key
+            }
+            if let period = StatsControls.storedPeriod(in: defaults) {
+                start.period = period
+            }
         }
         start = start.normalized()
         self.controls = start
@@ -121,6 +129,9 @@ final class StatsStore {
             || next.view != controls.view || next.period != controls.period || next.lookback != controls.lookback
             || next.periodType != controls.periodType || next.useFilter != controls.useFilter
             || next.comparison != controls.comparison
+        if next.period != controls.period {
+            StatsControls.store(period: next.period, in: defaults)
+        }
         controls = next
         config = next.config(from: config)
         if needsBuild {
