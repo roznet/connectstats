@@ -9,7 +9,7 @@ This project contains several related applications to analyse fitness data:
 ConnectStats relies on a server with the implementation [here](https://github.com/roznet/connectstats_server)
 
 
-### ![Icon](https://github.com/roznet/connectstats/raw/main/FitFileExplorer/Assets.xcassets/FitExplorerIcon76.imageset/FITFileExplorerIcons76.png)  FitFileExplorer
+### <img alt="Icon" width="76" src="https://raw.githubusercontent.com/roznet/connectstats/main/FitFileExplorer/Assets.xcassets/FitExplorerAppIcon.appiconset/FITFileExplorerIcons256.png">  FitFileExplorer
 
 In addition to ConnectStats this project contains the companion app [FitFileExplorer](https://itunes.apple.com/us/app/fit-file-explorer/id1244431640?ls=1&mt=12).
 
