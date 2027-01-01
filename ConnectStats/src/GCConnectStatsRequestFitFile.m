@@ -285,7 +285,12 @@
                 RZLog(RZLogInfo,@"%@: Marked completed connectstats/track", self.activity)
             }
 
+            if( [fitAct.activityType isEqualToString:GC_TYPE_MULTISPORT] && ![self.activity.activityType isEqualToString:GC_TYPE_MULTISPORT] ){
+                // Migration 16 finds the activities to recompute by type, so it missed this one
+                RZLog(RZLogInfo, @"%@: file with several sessions for an activity of type %@", self.activity, self.activity.activityType);
+            }
             [self.activity updateSummaryDataFromActivity:fitAct];
+            [self.activity markMultisportTotalsRecomputed];
             [self.activity updateTrackpointsFromActivity:fitAct];
             [self.activity updateStrengthSetsFromActivity:fitAct];
             [self.activity saveTrackpoints:fitAct.trackpoints andLaps:fitAct.laps];
@@ -300,12 +305,16 @@
         [self.activity saveTrackpointsAndLapsToDb:self.activity.trackdb];
         [self.activity markCompleted:gcServicePhaseTrack for:gcServiceConnectStats];
         [self.activity markTrackEmptyAt:nil];
+        if( [self replyWithoutError] ){ // not the page of an error
+            [self.activity markMultisportTotalsRecomputed];
+        }
         self.shouldCheckForAlternativeWhenEmpty = false;
     }else if( data.length == 0 && self.activity != nil && [self replyWithoutError] &&
              !( self.shouldCheckForAlternativeWhenEmpty && [self validAlternativeService] ) ){
         // The server has no file. Not final, it can come later: remember when it was asked (#176)
         RZLog(RZLogInfo, @"%@: no track file on the server", self.activity);
         [self.activity markTrackEmptyAt:[NSDate date]];
+        [self.activity markMultisportTotalsRecomputed];
         [[GCAppGlobal organizer] notifyOnMainThread:self.activity.activityId];
     }
 }

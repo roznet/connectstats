@@ -394,6 +394,15 @@
             RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(15)");
         }
     }
+    if( max_version < 16){
+        // #244: totals of multisport activities read from their FIT file were wrong. Queue the
+        // existing ones, to read them again once. A fresh db starts with an empty table.
+        [db beginTransaction];
+        RZEXECUTEUPDATE(db, @"CREATE TABLE IF NOT EXISTS gc_activities_recompute_multisport (activityId TEXT PRIMARY KEY)");
+        RZEXECUTEUPDATE(db, @"INSERT OR IGNORE INTO gc_activities_recompute_multisport (activityId) SELECT activityId FROM gc_activities WHERE activityType = ? AND downloadMethod = ?", GC_TYPE_MULTISPORT, @(gcDownloadMethodConnectStats));
+        RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(16)");
+        [db commit];
+    }
 }
 
 #pragma mark - Min fields recompute (#159)
@@ -436,6 +445,29 @@
     }
     [self markMinFieldsRecomputed];
     return rv;
+}
+
+#pragma mark - Multisport totals recompute (#244)
+
++(NSArray<NSString*>*)activityIdsWithMultisportTotalsPendingIn:(FMDatabase*)db{
+    NSMutableArray * rv = [NSMutableArray array];
+    if( [db tableExists:@"gc_activities_recompute_multisport"] ){
+        FMResultSet * res = [db executeQuery:@"SELECT activityId FROM gc_activities_recompute_multisport"];
+        while( [res next] ){
+            [rv addObject:[res stringForColumn:@"activityId"]];
+        }
+    }
+    return rv;
+}
+
++(void)removeMultisportTotalsPendingForId:(NSString*)activityId in:(FMDatabase*)db{
+    if( activityId && [db tableExists:@"gc_activities_recompute_multisport"] ){
+        RZEXECUTEUPDATE(db, @"DELETE FROM gc_activities_recompute_multisport WHERE activityId = ?", activityId);
+    }
+}
+
+-(void)markMultisportTotalsRecomputed{
+    [GCActivity removeMultisportTotalsPendingForId:self.activityId in:self.db];
 }
 
 +(void)upgradeDatababaseForActivityTypeDetails:(FMDatabase*)db{

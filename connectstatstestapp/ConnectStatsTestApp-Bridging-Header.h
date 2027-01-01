@@ -10,6 +10,7 @@
 #import "GCViewConfig.h"
 #import "GCAppGlobal.h"
 #import "GCActivity+Import.h"
+#import "GCActivity+Database.h"
 #import "GCActivity+CalculatedTracks.h"
 #import "FITFitEnumMap.h"
 
