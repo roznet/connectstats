@@ -146,6 +146,37 @@ class GCTestModernUI: XCTestCase {
         XCTAssertTrue(split.isActivityOpen)
     }
 
+    /// A day opened from a night row sits between the list and the activity. Going back to it closes the activity.
+    @MainActor
+    func testBackFromAnActivityToTheDayOverTheList() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the split is on iPad only")
+        let list = UIViewController()
+        let day = UIViewController()
+        let split = ActivitiesSplitController(list: list, detail: UIViewController())
+        let window = try UIWindow.forTest(size: CGSize(width: 1000, height: 1000))
+        window.rootViewController = split
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func settle() {
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+        }
+        split.traitOverrides.horizontalSizeClass = .compact
+        settle()
+        XCTAssertTrue(split.isCollapsed)
+        let navigation = try XCTUnwrap(list.navigationController)
+        navigation.pushViewController(day, animated: false)
+        settle()
+        split.showActivity()
+        settle()
+        XCTAssertTrue(split.isActivityOpen)
+        XCTAssertFalse(navigation.topViewController === day, "the activity is over the day")
+        navigation.popViewController(animated: false)
+        settle()
+        XCTAssertTrue(navigation.topViewController === day, "back to the day")
+        XCTAssertFalse(split.isActivityOpen, "the next change of width keeps the day in view")
+    }
+
     /// A mini in portrait: the list floats, goes away for an activity, and comes back when asked for
     /// (refresh from the Home Screen icon).
     @MainActor

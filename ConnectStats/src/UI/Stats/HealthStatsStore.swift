@@ -26,7 +26,6 @@
 import Foundation
 import Observation
 import RZUtils
-import UIKit
 
 /// Health as a choice beside the sports of the Stats tab. Apart from `StatsControls`, whose sport is
 /// handed to the legacy engine: health is no sport.
@@ -63,9 +62,9 @@ final class HealthStatsStore {
         self.now = now
     }
 
-    /// The Garmin days of the current login, iPhone only for now. Empty when health is off.
+    /// The Garmin days of the current login. Empty when health is off.
     static func currentDays() -> [GarminHealthDay] {
-        UIDevice.current.userInterfaceIdiom == .phone ? GarminHealth.shared.days : []
+        GarminHealth.shared.days
     }
 
     /// The Garmin days of the current login and Apple Health's weight.

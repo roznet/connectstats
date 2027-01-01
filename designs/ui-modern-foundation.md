@@ -199,7 +199,7 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
 
 ## Night rows (issue #188)
 
-Garmin's nights as slim rows between the activities, iPhone only (`ViewModels/NightRow.swift`,
+Garmin's nights as slim rows between the activities (`ViewModels/NightRow.swift`,
 `Components/NightRowView.swift`). Data: `GarminHealth.shared.days`, see `service-integrations.md`.
 
 - A tap opens the [Day screen](#day-screen-issue-188).
@@ -260,7 +260,7 @@ Health stats and under the graph of the Performance screen, and easy to put else
 - 21 values at least, provisional until 60 days after the first value. A flat series still has half a unit each side.
 - Below, within or above is decided on the rounded numbers, so that the words never contradict what is shown.
 - **Performance screen:** same dates as the graph above, health or not, so a new user's month is a small part of six. It
-  doesn't follow the zoom of the graph. Nothing at all without days (off, not offered, iPad) or without the graph, and no
+  doesn't follow the zoom of the graph. Nothing at all without days (off, not offered) or without the graph, and no
   hint that health exists: the owner said no (2026-12-28). `needs_permission` keeps what is there.
 - No good or bad colour, no single number, no "ready".
 
@@ -520,7 +520,7 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
   Licences, with those of the table), not the package: we need one colour, two figures and a tap. Converted once to M/L/C/Z. The upper glute shape is
   the abductors, the shoulder blade the shoulders. A tap takes the closest muscle within 9 pt.
 - Tests must hold for the real table and for the sample: rules are tested on a table of their own.
-- **Stats** (`Stats/MuscleStatsStore.swift`, `MuscleStatsCard`; iPhone only): the same card under the header of the
+- **Stats** (`Stats/MuscleStatsStore.swift`, `MuscleStatsCard`): the same card under the header of the
   dashboard, for strength (or fitness with its sub-types), over the week, month or year the header counts.
   `ViewModels/StrengthPeriod.swift` picks the activities and reads `gc_activities_strength_sets` (`database-schema.md`).
   - **The raw sets are saved, not the totals**: rules and table apply when the card is built, so nothing goes stale
@@ -531,7 +531,7 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
     in what's on screen (another type or period) are dropped between two batches.
   - Never shown as complete when it isn't: "3 of 12 sessions not read yet", "Not targeted in the sessions read".
     Sessions from other services have no FIT file: "Without a record of their sets".
-- Not yet: weight, iPad layout.
+- Not yet: weight.
 
 ## Track graph, lap and swim lap screens (issue #122, second PR)
 
@@ -774,7 +774,7 @@ the Fields view. Those were deleted in #197.
 
 ## iPad (issue #236)
 
-Step 1 of #235. The layout of each screen follows in later steps; here the screens are the iPhone's.
+Steps 1 and 2 (#237) of #235. The layout of each screen follows in later steps; here the screens are the iPhone's.
 
 - **Tabs, one shell for both.** `GCTabBarController` is the root on iPhone and iPad. On iPad there is no
   Details tab: the Activities tab is `ActivitiesSplitController` (`GCActivitiesSplitController`), the list
@@ -798,6 +798,13 @@ Step 1 of #235. The layout of each screen follows in later steps; here the scree
   a second, empty one that did nothing (#229).
 - **An activity tapped in the calendar or the stats** goes to the Activities tab. The calendar and the
   stats stay as they were in theirs.
+- **Garmin health and muscles are the same as on iPhone** (#237): the checks on the device were only staging. The
+  switch is the account's, so health turned on on a phone shows on the iPad too. Texts say "this device".
+- **A night opens its day in the list's column**, not over the activity: an activity of that day then opens beside
+  it, and back is the list. In a narrow window the day is between the list and the activity, so "back from the
+  activity" is when the detail has left the list's stack, not when the list shows.
+- **Apple Health stays off on iPad** (`GCHealthKitRequest.isSupported`): what reaches an iPad, and how its activities
+  match those already there, hasn't been checked. A wrong match gives duplicates.
 - **All orientations, any window size:** no `UIRequiresFullScreen`. One window only
   (`UIApplicationSupportsMultipleScenes` is false): the organizer has one current activity.
 - **Phone-width screens in a wide window** keep to `ReadableWidth.maximum` (800 pt): `readableColumn()`
