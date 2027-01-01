@@ -29,8 +29,8 @@ Key exports: `GCWeather`, `WeatherFallback`, `WeatherCredit`, `AppleWeather`
 → Full doc: weather.md
 
 ### ui-architecture
-The app shell: tab bar (iPhone), split view (iPad), how quick actions, links, notifications and first run reach a screen, and how a screen gets its data.
-Key exports: `GCTabBarController`, `GCSplitViewController`, `GCAppActionDelegate`, `GCSplitPlacement`, `GCAppSceneDelegate`, `GCViewConfig`
+The app shell: the tabs on iPhone and iPad, how quick actions, links, notifications and first run reach a screen, and how a screen gets its data.
+Key exports: `GCTabBarController`, `GCActivitiesSplitController`, `GCAppActionDelegate`, `GCAppSceneDelegate`, `GCViewConfig`
 → Full doc: ui-architecture.md
 
 ### activity-types

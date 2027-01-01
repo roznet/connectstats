@@ -51,6 +51,7 @@ struct StatsScreen: View {
             }
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
+            .readableColumn()
         }
         .accessibilityIdentifier("statsScreen")
         .background(Theme.Color.background)

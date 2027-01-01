@@ -73,6 +73,7 @@ struct OneFieldScreen: View {
             }
             .padding(.horizontal, Theme.Spacing.l)
             .padding(.vertical, Theme.Spacing.m)
+            .readableColumn()
         }
         .background(Theme.Color.background)
         .safeAreaInset(edge: .top, spacing: 0) {

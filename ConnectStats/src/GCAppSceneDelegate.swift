@@ -34,7 +34,6 @@ import UserNotifications
 @objc class GCAppSceneDelegate : UIResponder, UIWindowSceneDelegate{
     
     private var tabBarController : GCTabBarController? = nil
-    private var splitViewController : GCSplitViewController? = nil
     
     private var appDelegate : GCAppDelegate { return UIApplication.shared.delegate as! GCAppDelegate }
     
@@ -44,7 +43,7 @@ import UserNotifications
     /// once the scene is active and the activities are loaded, so "Last Activity" finds one.
     private var pendingShortcutItem : UIApplicationShortcutItem? = nil
     private var pendingUserActivities : [NSUserActivity] = []
-    @objc var actionDelegate : GCAppActionDelegate? { return tabBarController ?? splitViewController }
+    @objc var actionDelegate : GCAppActionDelegate? { return tabBarController }
     
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         RZSLog.info("scene connect")
@@ -53,13 +52,8 @@ import UserNotifications
             window = UIWindow(windowScene: scene)
             if( appDelegate.startInit() ){
                 
-                if( UIDevice.current.userInterfaceIdiom == .pad){
-                    splitViewController = GCSplitViewController()
-                    window?.rootViewController = splitViewController
-                }else{
-                    tabBarController = GCTabBarController()
-                    window?.rootViewController = tabBarController
-                }
+                tabBarController = GCTabBarController()
+                window?.rootViewController = tabBarController
             }else{
                 self.multipleFailureStart()
             }

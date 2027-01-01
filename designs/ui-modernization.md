@@ -183,7 +183,10 @@ Rules:
   calendar, settings; supplementary: activity list; secondary: detail). Today iPad has no stats or
   calendar tab and `focusOnStatsSummary` is a no-op there. Fixing that is in scope.
   **Superseded (2026-12-10):** the owner kept the two-column split; the modern calendar,
-  settings and stats open from the list's bar buttons (`ui-modern-foundation.md`, "iPad").
+  settings and stats open from the list's bar buttons.
+  **Superseded again (2027-01-01, #235):** tabs on iPad as on iPhone, with the list beside the
+  activity inside the Activities tab (`ui-modern-foundation.md`, "iPad"). `GCSplitViewController`
+  is gone.
 
 ### 4.6 Maps
 

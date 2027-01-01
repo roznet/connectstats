@@ -13,8 +13,8 @@ ConnectStats is a mature iOS fitness tracking app (since 2012) that imports and 
 │                              iOS App Layer                                   │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────────────────┐  │
-│  │ GCTabBarController│  │GCSplitViewController│  │    View Controllers      │  │
-│  │   (iPhone)       │  │     (iPad)         │  │ List, Detail, Stats, Map │  │
+│  │ GCTabBar-       │  │ GCActivities-   │  │    View Controllers         │  │
+│  │ Controller      │  │ Split (iPad)    │  │ List, Detail, Stats, Map    │  │
 │  └────────┬─────────┘  └─────────┬──────────┘  └────────────┬────────────┘  │
 │           │                      │                          │               │
 │           └──────────────────────┴──────────────────────────┘               │
@@ -167,7 +167,7 @@ ConnectStats/src/
 ├── GCWebConnect.{h,m}          # Network coordinator
 ├── GC{Service}Request*.{h,m,swift} # Service-specific requests
 ├── UI/                         # All screens (SwiftUI): ui-modern-foundation.md
-├── GCTabBarController, GCSplitViewController # App shell: ui-architecture.md
+├── GCTabBarController          # App shell: ui-architecture.md
 ├── GCField*.{h,m}              # Field metadata
 ├── GCTrackPoint.{h,m}          # GPS data points
 ├── GCLap.{h,m}                 # Lap data

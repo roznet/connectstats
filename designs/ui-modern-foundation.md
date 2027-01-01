@@ -24,7 +24,8 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Theme/Theme.swift` | `Theme` tokens: colours, radii, spacing, fonts, sport colour + SF Symbol per type, contrast table |
 | `Theme/MetricFormatter.swift` | The only `GCNumberWithUnit` → text path (`FormattedMetric`) |
 | `Bridge/ModelObserver.swift` | `RZChildObject` + notifications → coalesced `AsyncStream<ModelChange>` |
-| `Bridge/SplitPlacement.swift` | iPad: which split column each modern calendar, stats, settings screen goes in, and moving a controller between columns (`@objc GCSplitPlacement`) |
+| `Bridge/ActivitiesSplitController.swift` | iPad: the Activities tab, the list beside the activity or under it in a narrow window |
+| `Components/ReadableWidth.swift` | Keeps phone-width screens to 800 pt in a wide window |
 | `ViewModels/ActivityRowModel.swift` | Row view model |
 | `ViewModels/ActivityRowBuilder.swift` | `ActivityRowInput` (read from `GCActivity`), `ActivityRowBuilder`, `L10n` |
 | `ViewModels/PeriodSummary.swift` | `PeriodTotals.week` (wraps `GCHistoryAggregatedStats`), `PeriodSummaryBuilder` |
@@ -192,9 +193,9 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   main); a content-only change reconfigures visible items.
 - Header = the section's supplementary header (not pinned), a SwiftUI view that reads
   `store.header` through observation, so chips and card update without a list reload.
-- Tap → `GCAppGlobal.focusOnActivityId`, i.e. the detail tab (iPhone) or column (iPad).
-- The roots are built in `GCTabBarController.loadView` (iPhone) and `GCSplitViewController` (iPad,
-  see "iPad" below); `ui-architecture.md` has the shell.
+- Tap → `GCAppGlobal.focusOnActivityId`, i.e. the detail tab (iPhone) or the activity beside the list (iPad).
+- The roots are built in `GCTabBarController.loadView` (iPad: see "iPad" below); `ui-architecture.md` has
+  the shell.
 
 ## Night rows (issue #188)
 
@@ -359,7 +360,7 @@ an -Onone test run asserts 10x and prints the time.
 
 ## Activity detail (issue #122, first PR)
 
-- The detail is a tab (index 1) on iPhone, the secondary column on iPad. `focusOn*` go through
+- The detail is a tab on iPhone, beside the list on iPad. `focusOn*` go through
   `showDetailForCurrentActivity`.
 - Store: the summary (`ActivityDetailInput` → `ActivityDetailBuilder`) is read and built on
   main, as the legacy detail; the map and chart need trackpoints (db read or download), so
@@ -593,7 +594,7 @@ lengths with their stroke, and the strokes colour the chart.
 ## Stats screen (issue #123, first PR)
 
 Behind the same switch: iPhone stats tab (`GCTabBarController.statsRootViewController`,
-tab index 2); on iPad, the detail column (see "iPad").
+tab index 2); on iPad, a tab too (see "iPad").
 
 - **State.** `StatsControls` is a value copy of `GCStatsMultiFieldConfig` (type, exact or
   primary type, view, period, lookback, period type, comparison, graph, list search). The store
@@ -771,50 +772,37 @@ the Fields view. Those were deleted in #197.
 - **To date.** The cut periods in colour, the full ones behind in grey (bars and lines).
   `cutOff` is read on main (`calendarConfig.cutOff` reads the app's organizer).
 
-## iPad (issue #122, third PR)
+## iPad (issue #236)
 
-- **Two columns, decided with Brice (2026-12-03).** `GCSplitViewController`: list in the primary
-  column, detail in the secondary.
-- **Modern calendar, stats and settings (issue #124, iPad PR).** SF Symbol buttons on the
-  modern list's left bar open `GCModernCalendarViewController`, `GCModernStatsViewController`
-  and `GCModernSettingsViewController`, created on first use and kept (state survives between
-  visits). `focusOnStatsSummary` (stats button, "this week" card, app links) opens the stats.
-- **Where each goes (`GCSplitPlacement`, decided unattended, owner asked for no three-column
-  shell):** calendar and settings in the **list column**, stats in the **detail column**,
-  the same places as the legacy iPad buttons. Calendar and settings are phone-width screens
-  (month grid, form) and fit the list column; the calendar then sits beside the detail, so
-  a tapped activity opens next to it. The stats dashboard and its drill-downs need
-  the width. Not full screen: a modal stats would hide the detail a record tap opens.
-- **Collapsed** (slide over, narrow split screen; checked with a compact trait override):
-  only the list column is on screen and the detail column's navigation controller sits in
-  its stack, so every screen goes in the list column, `showDetailForCurrentActivity` brings the detail
-  back on top (or shows it with `showDetailViewController:` if it was popped), and
-  `currentNavigationController` is the list column (requests present Strava's OAuth page
-  from it). `GCSplitPlacement.show` moves a controller
-  out of the other column's stack first (stats opened collapsed, then expanded); a stats
-  pushed in the list column while collapsed stays there until the button is pressed again.
-- **Orientation:** the app is landscape only on iPad (`UISupportedInterfaceOrientations~ipad`),
-  so there is no portrait layout to check; narrow widths come from multitasking.
-- The calendar's month view is capped at 420 pt wide (`CalendarScreen.maxMonthWidth`):
-  wider, `UICalendarView` shows the edges of the neighbouring months (500 pt already does).
-- A record or calendar activity tap goes through `focusOnActivityId`: it pops the detail
-  column to the detail, so stats close; the stats button brings them back as they were.
-  "Show the activities" (calendar card) and stats periods go through `focusOnListWithFilter`:
-  the list column pops back to the filtered list.
-- `focusOn*`, `beginRefreshing`, `login`, `logout` and the first-run services screen
-  (`showSettingsServices`) all land on these screens. The detail's and stats' left button is the split view's
-  `displayModeButtonItem`. The two columns' navigation controllers are kept in properties:
-  a collapsed split lists only the primary in `viewControllers`.
-- **Hiding the list (#229, measured on the iPadOS 27.2 simulator, both UIs).** iPadOS adds its
-  own sidebar button to the list column, and to the detail column while the list is hidden: it
-  works. Our `displayModeButtonItem` in the detail and the stats is a second one, drawn as an
-  empty circle, and a tap on it does nothing. The split view's `delegate` is not set, so
-  `targetDisplayModeForActionInSplitViewController:` never runs; setting it changed neither
-  button, so it was left out. Not tried on an older iPadOS.
-- None of the modern calendar, stats or settings code uses `tabBarController`; the tab
-  re-selection hook (`showCurrentActivity` on the calendar) is called by the calendar button.
-- The three-column shell (`ui-modernization.md` §4.5) is not built: two columns kept on the
-  owner's decision (2026-12-10).
+Step 1 of #235. The layout of each screen follows in later steps; here the screens are the iPhone's.
+
+- **Tabs, one shell for both.** `GCTabBarController` is the root on iPhone and iPad. On iPad there is no
+  Details tab: the Activities tab is `ActivitiesSplitController` (`GCActivitiesSplitController`), the list
+  beside the activity. Stats, calendar and settings are full-width tabs. This replaces the two-column root
+  whose bar buttons opened them in a column, and the three-column plan.
+- **The device decides only that.** Everything else follows the window's width, which on iPad can be as
+  narrow as a phone. Don't add a check on the device for a layout.
+- **Settings is the last tab**, not a button: a button would be needed in every tab, and first run, the
+  badge and `showServices` work as on iPhone.
+- **Plain tab bar** (`UITabBarControllerModeTabBar`): with the tab sidebar there would be two sidebar
+  buttons side by side, one for the tabs, one for the list.
+- **The list beside the activity** from 800 pt (`minimumWidthBeside`), so every iPad in portrait but the
+  mini. Below, the system's choice: the list floats over the activity. The preference is only set when
+  the width crosses the limit, so a list the user has hidden isn't brought back by a layout.
+- **Narrow window (collapsed split):** the list, and the activity pushed over it. `topColumn` keeps an
+  activity the user opened, or a screen pushed over it, in view when the window shrinks; otherwise the
+  list. The detail's navigation controller then sits in the list's stack, so
+  `currentNavigationController` is the list's (Strava's sign in is presented from it).
+- **Hiding the list:** the system's own sidebar button. No `displayModeButtonItem` of ours: it came out as
+  a second, empty one that did nothing (#229).
+- **An activity tapped in the calendar or the stats** goes to the Activities tab. The calendar and the
+  stats stay as they were in theirs.
+- **All orientations, any window size:** no `UIRequiresFullScreen`. One window only
+  (`UIApplicationSupportsMultipleScenes` is false): the organizer has one current activity.
+- **Phone-width screens in a wide window** keep to `ReadableWidth.maximum` (800 pt): `readableColumn()`
+  inside a `ScrollView`, `readableMargins()` on a `Form` or `List` (`ModernSettingsViewController` does it
+  for every settings screen). The calendar's month is capped at 420 pt (`CalendarScreen.maxMonthWidth`):
+  wider, `UICalendarView` shows the edges of the neighbouring months.
 
 ## The classic UI is gone (#197)
 
@@ -830,9 +818,9 @@ the Fields view. Those were deleted in #197.
 
 ## Calendar and settings (issue #124)
 
-- iPhone tab bar and iPad split view (list column, see "iPad").
-- First run and an incomplete profile open the services screen: `showServices` on the settings
-  controller (iPhone), `showSettingsServices` (iPad).
+- A tab each, on iPhone and iPad.
+- First run and an incomplete profile open the services screen: `showSettingsServices` in
+  `GCTabBarController`.
 - The calendar reads `organizer.activities` directly (not the list filter), keeps its own
   sport choice, and opens an activity with `focusOnActivityId`.
 - Settings stores have no write path of their own: every value goes through the two Obj-C
