@@ -1268,3 +1268,17 @@
 "ui.services.photos.detail" = "Shows photos taken during an activity, or up to 10 minutes before or after. Photos taken far from the route are left out. Photos stay on your phone unless you share them.";
 "ui.services.photos.denied.title" = "No access to your photos";
 "ui.services.photos.denied.message" = "Allow photos for ConnectStats in iOS Settings, then turn this on again.";
+
+/* Number card */
+"ui.number.hint" = "Shows this number in other ways";
+"ui.number.close" = "Close";
+"ui.number.activity" = "Whole activity";
+"ui.number.history" = "%1$@: %2$ld activities up to this one";
+"ui.number.history.measures" = "Last %ld measures";
+"ui.number.history.none" = "No earlier activity has this value.";
+"ui.number.history.none.measures" = "No earlier measure.";
+"ui.number.missing" = "no value";
+"ui.number.this" = "this one";
+"ui.number.way.graph" = "Through this activity";
+"ui.number.way.laps" = "Lap by lap";
+"ui.number.way.overTime" = "Over time";

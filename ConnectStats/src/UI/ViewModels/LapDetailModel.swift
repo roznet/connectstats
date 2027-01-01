@@ -60,8 +60,9 @@ struct LapDetailInput {
     let rows: [LapRowInput]
     let isSki: Bool
     let isSwim: Bool
-    /// Category title and (label, value) in the legacy order (`categorizeAndOrderFields`).
-    let groups: [(title: String, values: [(label: String, value: GCNumberWithUnit)])]
+    /// Category title and values in the legacy order (`categorizeAndOrderFields`). The field key only
+    /// for a number that opens its card.
+    let groups: [(title: String, values: [(label: String, value: GCNumberWithUnit, fieldKey: String?)])]
     let lengths: [Length]?
 }
 
@@ -75,14 +76,17 @@ extension LapDetailInput {
             return nil
         }
         let type = activity.activityType
-        var groups: [(title: String, values: [(label: String, value: GCNumberWithUnit)])] = []
+        var groups: [(title: String, values: [(label: String, value: GCNumberWithUnit, fieldKey: String?)])] = []
         let fields = lap.availableFields(in: activity)
         for category in GCFields.categorizeAndOrder(fields) {
-            var values: [(label: String, value: GCNumberWithUnit)] = []
+            var values: [(label: String, value: GCNumberWithUnit, fieldKey: String?)] = []
             for listed in category.fields {
                 guard let field = GCField(forKey: GCFields.field(forLapField: listed.key, andActivityType: type), andActivityType: type),
                       let number = lap.numberWithUnit(for: field, in: activity) else { continue }
-                values.append((field.displayName() ?? field.key, number.convert(to: activity.displayUnit(for: field))))
+                let unit = activity.displayUnit(for: field)
+                let hasCard = NumberCardSource.lapsHave(field, in: activity)
+                    && NumberCardSource.present(number, field: field, unit: unit) != nil
+                values.append((field.displayName() ?? field.key, number.convert(to: unit), hasCard ? field.key : nil))
             }
             if !values.isEmpty {
                 groups.append((category.category ?? "", values))
@@ -124,7 +128,7 @@ struct LapDetailBuilder {
         // Lap values keep a stored 0 (0 m of ascent is a value), as the legacy screen.
         let groups = input.groups.compactMap { group -> LapDetailModel.Group? in
             let values = group.values.compactMap { item in
-                formatter.format(item.value).map { ActivityDetailModel.MetricRow(label: item.label, value: $0) }
+                formatter.format(item.value).map { ActivityDetailModel.MetricRow(label: item.label, value: $0, fieldKey: item.fieldKey) }
             }
             return values.isEmpty ? nil : LapDetailModel.Group(title: group.title, rows: values)
         }

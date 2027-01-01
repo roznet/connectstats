@@ -55,14 +55,21 @@ struct ActivityDetailModel {
         let value: FormattedMetric
         let rows: [MetricRow]
         /// The track field the group graphs, when the activity has that track: tapping
-        /// the group opens the track graph for it.
+        /// the graph button opens the track graph for it, the rest of the group the number's card.
         let graphFieldKey: String?
+    }
+
+    /// A number of this activity, as its card needs it.
+    func number(_ fieldKey: String) -> NumberRef {
+        NumberRef(fieldKey: fieldKey, typeKey: fieldTypeKey, place: .activity(id: activityId))
     }
 
     struct MetricRow: Hashable, Identifiable {
         var id: String { label }
         let label: String
         let value: FormattedMetric
+        /// The field, for a number that opens its card. `nil` for a plain one.
+        var fieldKey: String? = nil
     }
 
     struct Weather {
@@ -97,6 +104,8 @@ struct ActivityDetailModel {
         let value: FormattedMetric
         /// E.g. the date the value was measured, when it is not the activity's.
         let detail: String?
+        /// Opens its card, when it has one.
+        var number: NumberRef? = nil
     }
 
     struct Laps {
@@ -129,4 +138,6 @@ struct ActivityDetailModel {
     var muscles: MuscleModel?
     /// The server had no track file when last asked: say so instead of loading.
     var isTrackUnavailable = false
+    /// The activity type of its fields, a primary type.
+    var fieldTypeKey = ""
 }

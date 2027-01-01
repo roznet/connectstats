@@ -75,6 +75,7 @@ struct OneFieldScreen: View {
             .padding(.vertical, Theme.Spacing.m)
             .readableColumn()
         }
+        .accessibilityIdentifier("oneFieldScreen")
         .background(Theme.Color.background)
         .safeAreaInset(edge: .top, spacing: 0) {
             controlBar

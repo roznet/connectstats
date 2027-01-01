@@ -48,7 +48,17 @@
 		CC42A2447836FD476ACB39FB /* StatsAnalysisStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 084E28EE88977A8B54489932 /* StatsAnalysisStore.swift */; };
 		84E0A7957F2FBC42D4F75AAC /* OneFieldSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2C54FC97EA3E5E9A96B3E6 /* OneFieldSource.swift */; };
 		9E8B649BDF0905C968552383 /* OneFieldStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC4C054FE483C9C6B56AF1A /* OneFieldStore.swift */; };
+		1E49E262F31EE54C2C45C3C0 /* NumberNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576377E800EBAD7F156ABE25 /* NumberNavigator.swift */; };
+		B96113D0D509E4271E7724E2 /* NumberCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B883B6B0BFB0FC55E84739F5 /* NumberCardView.swift */; };
+		4684E4DC3C2796CB5043E7ED /* NumberCardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A41CF7F6008B0990701CE6F /* NumberCardStore.swift */; };
+		7BAEE040D7C733F7713D6857 /* NumberCardSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F56CC2FC16AB8737C57047D /* NumberCardSource.swift */; };
+		55947906EFFF41DE083F2842 /* NumberCardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC9A0310ADFEB97C9EB9B51 /* NumberCardModel.swift */; };
 		C96E01217637849208582AC7 /* OneFieldStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC4C054FE483C9C6B56AF1A /* OneFieldStore.swift */; };
+		C42B928863727590C9FB19A9 /* NumberNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576377E800EBAD7F156ABE25 /* NumberNavigator.swift */; };
+		43517E47D3074E7F93D1A1DB /* NumberCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B883B6B0BFB0FC55E84739F5 /* NumberCardView.swift */; };
+		3CE888A40EC0502E59B23D43 /* NumberCardStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A41CF7F6008B0990701CE6F /* NumberCardStore.swift */; };
+		74C2CEA6BC6ADC09480B2D05 /* NumberCardSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F56CC2FC16AB8737C57047D /* NumberCardSource.swift */; };
+		AEEDDB34229E115851CA6D06 /* NumberCardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC9A0310ADFEB97C9EB9B51 /* NumberCardModel.swift */; };
 		12C8318398A274712E8004DD /* StatsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */; };
 		8ACB63D47D70F71E13B6F916 /* OneFieldScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531B2CDD5AA4833E485676E0 /* OneFieldScreen.swift */; };
 		220FCEA5992FA39D64956DE9 /* StatsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */; };
@@ -1244,6 +1254,7 @@
 		4B1566E4C4D868A83C6AFFBA /* GCTestMuscles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 948150AFBE52EA2D1163549B /* GCTestMuscles.swift */; };
 		C97A1B3A2763CD06EC198456 /* GCTestActivityPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35036427B55DE15250475E85 /* GCTestActivityPhotos.swift */; };
 		FC0218BDA588C7FC2002C4D8 /* GCTestMuscleStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */; };
+		8398949DA5E56F53838D556E /* GCTestNumberCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67686B6FC1ED224DD8B3809A /* GCTestNumberCard.swift */; };
 		C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */; };
 		A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */; };
 		490A2EA08F863FF31F05A31F /* GCTestTrackUnavailable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */; };
@@ -1377,6 +1388,11 @@
 		084E28EE88977A8B54489932 /* StatsAnalysisStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsAnalysisStore.swift; sourceTree = "<group>"; };
 		0F2C54FC97EA3E5E9A96B3E6 /* OneFieldSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneFieldSource.swift; sourceTree = "<group>"; };
 		BCC4C054FE483C9C6B56AF1A /* OneFieldStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneFieldStore.swift; sourceTree = "<group>"; };
+		576377E800EBAD7F156ABE25 /* NumberNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberNavigator.swift; sourceTree = "<group>"; };
+		B883B6B0BFB0FC55E84739F5 /* NumberCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberCardView.swift; sourceTree = "<group>"; };
+		8A41CF7F6008B0990701CE6F /* NumberCardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberCardStore.swift; sourceTree = "<group>"; };
+		0F56CC2FC16AB8737C57047D /* NumberCardSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberCardSource.swift; sourceTree = "<group>"; };
+		DFC9A0310ADFEB97C9EB9B51 /* NumberCardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberCardModel.swift; sourceTree = "<group>"; };
 		D3CD235C01B01D5D99F8D40E /* StatsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsScreen.swift; sourceTree = "<group>"; };
 		531B2CDD5AA4833E485676E0 /* OneFieldScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneFieldScreen.swift; sourceTree = "<group>"; };
 		A01D294478CAD8CC9F03A523 /* ModernStatsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModernStatsViewController.swift; sourceTree = "<group>"; };
@@ -2187,6 +2203,7 @@
 		948150AFBE52EA2D1163549B /* GCTestMuscles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestMuscles.swift; sourceTree = "<group>"; };
 		35036427B55DE15250475E85 /* GCTestActivityPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityPhotos.swift; sourceTree = "<group>"; };
 		BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestMuscleStats.swift; sourceTree = "<group>"; };
+		67686B6FC1ED224DD8B3809A /* GCTestNumberCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestNumberCard.swift; sourceTree = "<group>"; };
 		C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestActivityDetailStore.swift; sourceTree = "<group>"; };
 		F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestWeatherFallback.swift; sourceTree = "<group>"; };
 		28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GCTestTrackUnavailable.swift; sourceTree = "<group>"; };
@@ -2513,6 +2530,18 @@
 			path = Detail;
 			sourceTree = "<group>";
 		};
+		0AA3F3CD188B9487462063B3 /* Number */ = {
+			isa = PBXGroup;
+			children = (
+				DFC9A0310ADFEB97C9EB9B51 /* NumberCardModel.swift */,
+				0F56CC2FC16AB8737C57047D /* NumberCardSource.swift */,
+				8A41CF7F6008B0990701CE6F /* NumberCardStore.swift */,
+				B883B6B0BFB0FC55E84739F5 /* NumberCardView.swift */,
+				576377E800EBAD7F156ABE25 /* NumberNavigator.swift */,
+			);
+			path = Number;
+			sourceTree = "<group>";
+		};
 		569FB8185ED72F3706B646EE /* Stats */ = {
 			isa = PBXGroup;
 			children = (
@@ -2562,6 +2591,7 @@
 				DC6687327160B7886A836098 /* ViewModels */,
 				D63AD9C2F5DDCE78EFCCD190 /* List */,
 				AAED3BB6C354CCBBED223665 /* Detail */,
+				0AA3F3CD188B9487462063B3 /* Number */,
 				569FB8185ED72F3706B646EE /* Stats */,
 				CB9B43129A51A6B2D6C23926 /* Components */,
 				7AC6396155FD29507639ECFE /* Health */,
@@ -3436,6 +3466,7 @@
 				948150AFBE52EA2D1163549B /* GCTestMuscles.swift */,
 				35036427B55DE15250475E85 /* GCTestActivityPhotos.swift */,
 				BE6EB14EA3064F483368C32F /* GCTestMuscleStats.swift */,
+				67686B6FC1ED224DD8B3809A /* GCTestNumberCard.swift */,
 				C5D11D4E2E5A4B0F9A7E0121 /* GCTestActivityDetailStore.swift */,
 				F1D169EB0F0197E56DD194CC /* GCTestWeatherFallback.swift */,
 				28D27DE87D292D50670D778D /* GCTestTrackUnavailable.swift */,
@@ -5103,6 +5134,11 @@
 				ACCD6766899ED88E059DB812 /* StatsAnalysisScreen.swift in Sources */,
 				FE23BAA262F81A2AE1E5DB71 /* StatsAnalysisStore.swift in Sources */,
 				9E8B649BDF0905C968552383 /* OneFieldStore.swift in Sources */,
+				1E49E262F31EE54C2C45C3C0 /* NumberNavigator.swift in Sources */,
+				B96113D0D509E4271E7724E2 /* NumberCardView.swift in Sources */,
+				4684E4DC3C2796CB5043E7ED /* NumberCardStore.swift in Sources */,
+				7BAEE040D7C733F7713D6857 /* NumberCardSource.swift in Sources */,
+				55947906EFFF41DE083F2842 /* NumberCardModel.swift in Sources */,
 				12C8318398A274712E8004DD /* StatsScreen.swift in Sources */,
 				8ACB63D47D70F71E13B6F916 /* OneFieldScreen.swift in Sources */,
 				9AF2FE1B9D477AC31082A0C4 /* ModernStatsViewController.swift in Sources */,
@@ -5461,6 +5497,11 @@
 				7A1989CB3121A3D487EDDB80 /* StatsAnalysisScreen.swift in Sources */,
 				CC42A2447836FD476ACB39FB /* StatsAnalysisStore.swift in Sources */,
 				C96E01217637849208582AC7 /* OneFieldStore.swift in Sources */,
+				C42B928863727590C9FB19A9 /* NumberNavigator.swift in Sources */,
+				43517E47D3074E7F93D1A1DB /* NumberCardView.swift in Sources */,
+				3CE888A40EC0502E59B23D43 /* NumberCardStore.swift in Sources */,
+				74C2CEA6BC6ADC09480B2D05 /* NumberCardSource.swift in Sources */,
+				AEEDDB34229E115851CA6D06 /* NumberCardModel.swift in Sources */,
 				220FCEA5992FA39D64956DE9 /* StatsScreen.swift in Sources */,
 				0213565D7012E95FA09DE3FE /* OneFieldScreen.swift in Sources */,
 				5FB2CE2BD90495F3453F2FA2 /* ModernStatsViewController.swift in Sources */,
@@ -5700,6 +5741,7 @@
 				4B1566E4C4D868A83C6AFFBA /* GCTestMuscles.swift in Sources */,
 				C97A1B3A2763CD06EC198456 /* GCTestActivityPhotos.swift in Sources */,
 				FC0218BDA588C7FC2002C4D8 /* GCTestMuscleStats.swift in Sources */,
+				8398949DA5E56F53838D556E /* GCTestNumberCard.swift in Sources */,
 				C5D11D4E2E5A4B0F9A7E0122 /* GCTestActivityDetailStore.swift in Sources */,
 				A4F560FBE645A0B4AF4FEB5F /* GCTestWeatherFallback.swift in Sources */,
 				490A2EA08F863FF31F05A31F /* GCTestTrackUnavailable.swift in Sources */,

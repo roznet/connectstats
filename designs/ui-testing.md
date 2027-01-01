@@ -94,7 +94,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
 ## Journeys
 
 - Elements by `accessibilityIdentifier` only: `activityCard-<id>`, `nightRow-<id>`, `sportChip-<type>`, `healthDayScreen`, `dayPrevious|dayNext`, `statsType`, `statsType-<type>`, `statsHealth`, `weekSummaryCard`,
-  `activityDetail`, `detailMap`, `detailChartOpen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`, `mapMenu`, `mapShowPhotos`, `mapPhoto-<id>`,
+  `activityDetail`, `detailMap`, `detailChartOpen`, `kpi-<field>`, `metricGroup-<field>`, `metricGraph-<field>`, `lapValue-<field>`, `healthItem-<id>`, `numberCard`, `numberValue`, `numberClose`, `numberRelated-<field>`, `numberHistory-<0...11>`, `numberWay-graph|laps|overTime`, `numberLaps`, `numberLap-<n>`, `oneFieldScreen`, `lapRow-<n>`, `exerciseRow-<n>`, `setRow-<n>`, `muscleCard`, `muscleDrawing`, `muscleMetric`, `muscleRow-<muscle>`, `muscleNote`, `muscleUnread`, `muscleDownload`, `trackGraph`, `fullMap`, `mapMenu`, `mapShowPhotos`, `mapPhoto-<id>`,
   `photo-<id>`, `photoImage`, `photoMap`, `photoShare`, `photoClose`,
   `statsScreen`, `calendarScreen`, `settingsScreen`, and `tab.activities|details|calendar|stats|settings`
   on the tab items. On iPad the system draws the tabs at the top and may drop the ids, so the helper falls
@@ -104,7 +104,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   The stats period is pinned to week by a launch argument: it is remembered in `UserDefaults`,
   which installing the fixture does not reset.
 - `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, full map, stats, calendar,
-  settings, photos (page, zoom, share sheet, full map). Through the tabs on both. `testIPadPortraitAndRotation` goes
+  settings, photos (page, zoom, share sheet, full map), the number card and every way back from it (`testNumberCard`). Through the tabs on both. `testIPadPortraitAndRotation` goes
   through the iPad's tabs in portrait and turns it with a graph open, `testIPadPortraitHealth` through Garmin health there.
   `testMuscleStats` skips itself from 1 to 7 January: the fixture has no strength session yet that year.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.
