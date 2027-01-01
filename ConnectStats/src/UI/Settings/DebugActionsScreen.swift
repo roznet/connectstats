@@ -25,7 +25,7 @@
 
 import SwiftUI
 
-/// Developer actions (debug mode), listed from `GCDebugActionsTableViewController`.
+/// Developer actions (debug mode), listed from `GCDebugActions`.
 struct DebugActionsScreen: View {
     @State private var names: [String] = []
     @State private var lastRun: String?

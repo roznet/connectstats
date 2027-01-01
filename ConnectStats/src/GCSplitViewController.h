@@ -24,15 +24,9 @@
 //  
 
 #import <UIKit/UIKit.h>
-#import "GCActivityDetailViewController.h"
-#import "GCActivityListViewController.h"
-@import RZExternal;
-#import "GCStatsMultiFieldViewController.h"
-#import "GCCalendarDataSource.h"
-#import "GCSettingsViewController.h"
 #import "GCAppActionDelegate.h"
 
+/// The app on iPad: the list beside the activity. Where the calendar, stats and settings go: `GCSplitPlacement`.
 @interface GCSplitViewController : UISplitViewController<UISplitViewControllerDelegate,GCAppActionDelegate>
-
 
 @end

@@ -27,6 +27,7 @@
 #import "GCAppGlobal.h"
 #import "GCAppDelegate.h"
 #import "GCFields.h"
+#import "GCStatsMultiFieldConfig.h"
 #import "ConnectStats-Swift.h"
 
 NSString * kArgumentActivityType = @"activityType";
@@ -80,7 +81,7 @@ NSString * kArgumentHistoryStats = @"historyStats";
         config.calendarConfig.calendarUnit = NSCalendarUnitMonth;
     }else if ([vallower isEqualToString:@"yearly"]){
         config.viewChoice = gcViewChoiceCalendar;
-        config.calendarConfig.calendarUnit = NSCalendarUnitMonth;
+        config.calendarConfig.calendarUnit = NSCalendarUnitYear;
     }else if ([vallower isEqualToString:@"summary"]){
         config.viewChoice = gcViewChoiceSummary;
     }else{
@@ -132,12 +133,11 @@ NSString * kArgumentHistoryStats = @"historyStats";
 
 -(void)actionFocusOnStatsSummary:(RZAction*)action{
     [[self appActionDelegate] focusOnStatsSummary];
-    GCStatsMultiFieldViewController * vc = [[self appActionDelegate] fieldListViewController];
-    [vc.navigationController popToRootViewControllerAnimated:YES];
+    GCModernStatsViewController * vc = [[self appActionDelegate] statsViewController];
 
     NSDictionary * vals = [action argumentAsDictionary];
 
-    GCStatsMultiFieldConfig * nconfig = [GCStatsMultiFieldConfig fieldListConfigFrom:vc.multiFieldConfig];
+    GCStatsMultiFieldConfig * nconfig = [GCStatsMultiFieldConfig fieldListConfigFrom:vc.config];
 
     if (vals[kArgumentViewChoice]) {
         [self setupMultiFieldConfig:nconfig fromChoice:vals[kArgumentViewChoice]];
@@ -153,7 +153,7 @@ NSString * kArgumentHistoryStats = @"historyStats";
         nconfig.calendarConfig.calendarUnitKey = vals[kArgumentHistoryStats];
     }
 
-    [vc setupForFieldListConfig:nconfig];
+    [vc showConfig:nconfig];
 }
 
 -(void)actionFocusOnListAndRefresh:(RZAction*)action{

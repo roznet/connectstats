@@ -23,8 +23,7 @@
 //  SOFTWARE.
 //  
 
-#import <Foundation/Foundation.h>
-#import "GCFields.h"
+#import <UIKit/UIKit.h>
 
 typedef NS_ENUM(NSUInteger, gcIconTab){
     gcIconTabCalendar,
@@ -32,56 +31,11 @@ typedef NS_ENUM(NSUInteger, gcIconTab){
     gcIconTabStats,
     gcIconTabSettings,
     gcIconTabList,
-    gcIconTabStatsIPad,
-    gcIconTabDay,
     gcIconTabEnd
-};
-
-typedef NS_ENUM(NSUInteger, gcIconNav) {
-    gcIconNavMarker,
-    gcIconNavTags,
-    gcIconNavEye,
-    gcIconNavAction,
-    gcIconNavRedo,
-    gcIconNavSliders, // config sliders
-    gcIconNavBack,
-    gcIconNavForward,
-    gcIconNavGear,
-    gcIconNavCalendar,
-    gcIconNavFullScreen,
-    gcIconNavSplitScreen,
-    gcIconNavGlobe,
-    gcIconNavDetails,
-    gcIconNavAggregated,
-    gcIconNavWeekly,
-    gcIconNavMonthly,
-    gcIconNavQuarterly,
-    gcIconNavSemiAnnually,
-    gcIconNavYearly,
-    gcIconNavFilter,
-    gcIconNavFilterSelected,
-
-    gcIconNavEnd
-};
-
-typedef NS_ENUM(NSUInteger, gcIconCell) {
-    gcIconCellLineChart,
-    gcIconCellCheckmark,
-    gcIconCellRoundedPlus,
-    gcIconCellCheckbox,
-    gcIconCellCloudDownload,
-    gcIconCellEnd
 };
 
 @interface GCViewIcons : NSObject
 
-+(nullable UIImage*)navigationIconFor:(gcIconNav)name;
 +(nullable UIImage*)tabBarIconFor:(gcIconTab)name;
-+(nonnull NSString*)imageNameForActivityType:(nonnull NSString*)activityType;
-+(nullable UIImage*)activityTypeColoredIconFor:(nonnull NSString*)activityType;
-+(nullable UIImage*)cellIconFor:(gcIconCell)name;
-+(nullable UIImage*)activityTypeBWIconFor:(nonnull NSString*)activityType;
-+(nullable UIImage*)activityTypeDynamicIconFor:(nonnull NSString*)activityType;
-+(nullable UIImage*)activityTypeDisabledIconFor:(nonnull NSString*)activityType;
-+(nullable UIImage*)categoryIconFor:(nonnull NSString*)category;
+
 @end

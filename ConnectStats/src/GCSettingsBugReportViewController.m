@@ -29,7 +29,6 @@
 #import "GCActivitiesOrganizer.h"
 #import "GCAppGlobal.h"
 #import "GCService.h"
-#import "GCViewConfig.h"
 #import "GCSettingsBugReport.h"
 
 #define BUG_FILENAME @"bugreport.zip"
@@ -45,7 +44,6 @@
 -(void)dealloc{
     [_report release];
     [_webView release];
-    [_parent release];
     [_hud release];
     [_task release];
     [_urlRequest release];
@@ -62,7 +60,7 @@
 }
 -(void)viewWillAppear:(BOOL)animated{
     [super viewWillAppear:animated];
-    [GCViewConfig setupViewController:self];
+    self.view.backgroundColor = [UIColor systemBackgroundColor];
     self.webView.frame = self.view.frame;
 }
 
@@ -140,9 +138,6 @@
         }
 
         [self.hud hideAnimated:YES];
-        if (self.parent) {
-            [(self.parent).tableView reloadData];
-        }
     }];
 }
 

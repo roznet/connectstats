@@ -183,7 +183,7 @@ extension StatsControls {
     }
 
     /// A new legacy config with these controls, starting from `base` for what the controls
-    /// do not cover (the cumulative field, the reference date).
+    /// do not cover (the reference date).
     func config(from base: GCStatsMultiFieldConfig?) -> GCStatsMultiFieldConfig {
         let rv: GCStatsMultiFieldConfig = GCStatsMultiFieldConfig.fieldListConfig(from: base)
         rv.activityTypeSelection = GCActivityTypeSelection(activityTypeDetail: GCActivityType(forKey: typeKey),

@@ -333,7 +333,6 @@
         }
     }
     rv.groupedOtherFields = groupedOther;
-    [rv updateGeometryFor:self];
     return rv;
 }
 

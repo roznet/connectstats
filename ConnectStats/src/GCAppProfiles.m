@@ -592,7 +592,7 @@ NSInteger kServiceNoAnchor = 0;
             rv = [self configGetBool:CONFIG_STRAVA_ENABLE defaultValue:NO];
             break;
         case gcServiceHealthKit:
-            rv = [self configGetBool:CONFIG_HEALTHKIT_ENABLE defaultValue:[GCAppGlobal healthStatsVersion]];
+            rv = [self configGetBool:CONFIG_HEALTHKIT_ENABLE defaultValue:NO];
             break;
         case gcServiceConnectStats:
             rv = [self configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:NO];

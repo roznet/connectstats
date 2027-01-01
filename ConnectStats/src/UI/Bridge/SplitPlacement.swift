@@ -44,7 +44,7 @@ final class SplitPlacement: NSObject {
 
     /// Calendar and settings are phone-width screens (a month grid and a form): they go in
     /// the list column, so an activity tapped in the calendar opens beside it in the detail.
-    /// The stats dashboard and its legacy drill-downs need the width: the detail column.
+    /// The stats dashboard and its drill-downs need the width: the detail column.
     /// Collapsed (slide over, narrow split screen) only the list column is on screen, so
     /// everything goes there.
     @objc static func column(for screen: SplitScreen, collapsed: Bool) -> SplitColumn {

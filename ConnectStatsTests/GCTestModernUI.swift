@@ -28,7 +28,7 @@ import UIKit
 @testable import ConnectStats
 import RZUtils
 
-/// Theme, ModernUI switch and ModelObserver (issue #120).
+/// Theme, iPad placement and ModelObserver (issue #120).
 class GCTestModernUI: XCTestCase {
 
     // MARK: - Theme
@@ -94,18 +94,6 @@ class GCTestModernUI: XCTestCase {
         XCTAssertEqual(Theme.Sport(typeKey: "some_new_garmin_type"), .other)
         XCTAssertEqual(Theme.symbolName(typeKey: "some_new_garmin_type"), "figure.mixed.cardio")
         XCTAssertEqual(Theme.symbolName(typeKey: "trail_running", primaryTypeKey: GC_TYPE_RUNNING), "figure.run")
-    }
-
-    // MARK: - ModernUI switch
-
-    func testModernUIIsTheDefault() {
-        // Absent (0) is modern for everyone, App Store builds included.
-        XCTAssertTrue(ModernUI.isEnabled(legacyStored: 0))
-        // 1: the user switched back to the legacy UI.
-        XCTAssertFalse(ModernUI.isEnabled(legacyStored: 1))
-        // The old beta key is not read: a tester who turned the beta off gets the
-        // modern UI, as everyone else.
-        XCTAssertNotEqual(CONFIG_LEGACY_UI, CONFIG_MODERN_UI)
     }
 
     // MARK: - iPad split placement

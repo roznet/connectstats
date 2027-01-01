@@ -40,8 +40,6 @@ class GCActivityOrganizedFields : NSObject, NSSecureCoding {
     @objc var groupedPrimaryFields : [ [GCField] ] = []
     @objc var groupedOtherFields : [ [GCField] ] = []
     
-    @objc var geometry : RZNumberWithUnitGeometry = RZNumberWithUnitGeometry()
-    
     @objc override required init() {
         super.init()
     }
@@ -61,22 +59,4 @@ class GCActivityOrganizedFields : NSObject, NSSecureCoding {
         coder.encode(self.groupedPrimaryFields, forKey: kPrimaryFields)
         coder.encode(self.groupedOtherFields, forKey: kOtherFields)
     }
-    
-    @objc func updateGeometry(for activity : GCActivity){
-        
-        self.geometry = RZNumberWithUnitGeometry()
-        self.geometry.numberAlignment = .right
-        self.geometry.unitAlignment = .left
-        self.geometry.timeAlignment = .center
-        for fields in self.groupedPrimaryFields {
-            for field in fields {
-                guard let nu = activity.numberWithUnit(for: field) else { continue }
-                self.geometry.adjust(for: nu,
-                                     numberAttribute: GCViewConfig.attribute(rzAttribute.value),
-                                     unitAttribute: GCViewConfig.attribute(rzAttribute.unit))
-            }
-        }
-        
-    }
-    
 }

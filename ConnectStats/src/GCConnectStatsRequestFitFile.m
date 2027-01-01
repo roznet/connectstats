@@ -33,8 +33,6 @@
 #import "GCGarminActivityTrack13Request.h"
 #import "GCConnectStatsActivityTCXParser.h"
 #import "GCGarminLoginSSORequest.h"
-#import "GCMapViewController.h"
-#import "GCWebImagesRequests.h"
 
 @interface GCConnectStatsRequestFitFile ()
 @property (nonatomic,retain) GCActivity * activity;

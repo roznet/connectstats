@@ -25,9 +25,7 @@
 
 
 // Add new to [GCSettingsBugReportViewController configCheck]?
-extern NSString * const  CONFIG_REFRESH_STARTUP;
 extern NSString * const  CONFIG_FILTER_BAD_VALUES;
-extern NSString * const  CONFIG_FILTER_ADJUST_FOR_LAP;
 extern NSString * const  CONFIG_FILTER_SPEED_BELOW;
 extern NSString * const  CONFIG_FILTER_SPEED_BELOW_SWIM;
 extern NSString * const  CONFIG_FILTER_BAD_ACCEL;
@@ -38,25 +36,13 @@ extern NSString * const  CONFIG_PROFILES;
 extern NSString * const  CONFIG_UNIT_SYSTEM;
 extern NSString * const  CONFIG_STRIDE_STYLE;
 extern NSString * const  CONFIG_FIRST_DAY_WEEK;
-extern NSString * const  CONFIG_CONTINUE_ON_ERROR;
 extern NSString * const  CONFIG_BUG_COMMON_ID;
 extern NSString * const  CONFIG_USE_MOVING_ELAPSED;
-extern NSString * const  CONFIG_USE_MAP;
-extern NSString * const  CONFIG_BUG_INCLUDE_DATA;
-extern NSString * const  CONFIG_USE_NEW_TRACK_API;
-extern NSString * const  CONFIG_FASTER_MAPS;
 extern NSString * const  CONFIG_PERIOD_TYPE;
 extern NSString * const  CONFIG_TODATE_LAST_ACTIVITY;
-extern NSString * const  CONFIG_STATS_INLINE_GRAPHS;
-extern NSString * const  CONFIG_MAPS_INLINE_GRADIENT;
-extern NSString * const  CONFIG_GRAPH_LAP_OVERLAY;
-extern NSString * const  CONFIG_ENABLE_DERIVED;
-extern NSString * const  CONFIG_FONT_STYLE;
-extern NSString * const  CONFIG_SHOW_DOWNLOAD_ICON;
 extern NSString * const  CONFIG_QUICK_FILTER;
 extern NSString * const  CONFIG_POWER_CURVE_LOG_SCALE;
 extern NSString * const  CONFIG_LANGUAGE_SETTING;
-extern NSString * const  CONFIG_ZONE_GRAPH_HORIZONTAL;
 /// Old key: its default, garmin, was saved on first read, so garmin there is not a choice.
 extern NSString * const  CONFIG_ZONE_PREFERRED_SOURCE;
 /// Source the user chose for the zones; only set by a choice.
@@ -64,15 +50,10 @@ extern NSString * const  CONFIG_ZONE_CHOSEN_SOURCE;
 /// Source chosen before saving an edit moved the choice to manual.
 extern NSString * const  CONFIG_ZONE_PREVIOUS_SOURCE;
 extern NSString * const  CONFIG_WIFI_DOWNLOAD_DETAILS;
-extern NSString * const  CONFIG_SKIN_NAME;
-extern NSString * const  CONFIG_SHOW_PHOTOS;
 extern NSString * const  CONFIG_VERSIONS_SEEN;
 extern NSString * const  CONFIG_FEATURES_SEEN;
-extern NSString * const  CONFIG_CELL_EXTENDED_DISPLAY;
 /// Modern UI for the whole app, 0 = off (GCModernUI). Tester builds only.
-extern NSString * const  CONFIG_MODERN_UI;
 extern NSString * const  CONFIG_LIST_NIGHT_ROWS;
-extern NSString * const  CONFIG_LEGACY_UI;
 extern NSString * const  CONFIG_CALENDAR_SEGMENT;
 extern NSString * const  CONFIG_CALENDAR_COMPARISON;
 extern NSString * const  CONFIG_LAST_REMOTE_STATUS_ID;
@@ -91,8 +72,6 @@ extern NSString * const  CONFIG_GARMIN_LOGIN_METHOD;
 extern NSString * const  CONFIG_GARMIN_LAST_SOURCE;
 extern NSString * const  CONFIG_GARMIN_USE_MODERN;
 extern NSString * const  CONFIG_STRAVA_ENABLE;
-extern NSString * const  CONFIG_STRAVA_SEGMENTS;
-extern NSString * const  CONFIG_SHARING_STRAVA_PRIVATE;
 extern NSString * const  CONFIG_HEALTHKIT_ENABLE;
 extern NSString * const  CONFIG_HEALTHKIT_WORKOUT;
 extern NSString * const  CONFIG_HEALTHKIT_DAILY;

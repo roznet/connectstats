@@ -26,77 +26,21 @@
 #import "GCAppGlobal.h"
 #import "GCWebConnect+Requests.h"
 #import "GCHealthKitDailySummaryParser.h"
-#import "GCDebugActionsTableViewController.h"
+#import "GCDebugActions.h"
 #import "GCHealthKitWorkoutParser.h"
 #import "GCHealthKitDayDetailParser.h"
 #import "GCService.h"
-#import "GCActivity+Database.h"
-#import "GCActivityThumbnails.h"
 #import "GCAppActions.h"
 #import "GCActivity+Database.h"
 #import "GCDerivedOrganizer.h"
 #import "GCHealthOrganizer.h"
-#import "GCViewConfig.h"
 #import "GCConnectStatsRequestFitFile.h"
 #import "GCFieldInfo.h"
 #import "ConnectStats-Swift.h"
 
 @import ObjectiveC;
 
-@interface GCDebugActionsTableViewController ()
-
-@property (nonatomic,retain) NSArray * availableActions;
-
-@end
-
-@implementation GCDebugActionsTableViewController
--(void)dealloc{
-    [_availableActions release];
-    [super dealloc];
-}
-- (void)viewDidLoad {
-    [super viewDidLoad];
-
-    self.availableActions = [self listActions];
-}
--(void)viewWillAppear:(BOOL)animated{
-    [super viewWillAppear:animated];
-    [GCViewConfig setupViewController:self];
-}
-
-- (void)didReceiveMemoryWarning {
-    [super didReceiveMemoryWarning];
-    // Dispose of any resources that can be recreated.
-}
-
-#pragma mark - Table view data source
-
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
-
-    // Return the number of sections.
-    return 1;
-}
-
-- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    // Return the number of rows in the section.
-    return self.availableActions.count;
-}
-
-
-- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    GCCellGrid * cell = [GCCellGrid cellGrid:tableView];
-    [cell setupForRows:1 andCols:1];
-    NSString * methodName =self.availableActions[indexPath.row];
-
-    [cell labelForRow:0 andCol:0].text = [methodName fromCamelCaseToSeparatedByString:@" "];
-
-    return cell;
-}
-
--(void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath{
-    [self runAction:self.availableActions[indexPath.row]];
-    [tableView reloadData];
-}
+@implementation GCDebugActions
 
 -(void)runAction:(NSString*)name{
     SEL selector = NSSelectorFromString([NSString stringWithFormat:@"action%@", name]);
@@ -219,18 +163,6 @@
     for (GCHealthMeasure * one in measures) {
         [one saveToDb:db];
     }
-}
-
--(void)actionSaveThumbnails{
-    GCActivityThumbnails * thumbs = [[GCActivityThumbnails alloc] init];
-
-    GCField * distfield = [GCField fieldForFlag:gcFieldFlagSumDistance andActivityType:GC_TYPE_RUNNING];
-    UIImage * img = [thumbs historyPlotFor:distfield andSize:CGSizeMake(150., 150.)];
-    NSData * data = UIImagePNGRepresentation(img);
-    NSString * imgname = [NSString stringWithFormat:@"thumb-graph.png"];
-    [data writeToFile:[RZFileOrganizer writeableFilePath:imgname] atomically:YES];
-    RZLog(RZLogInfo,@"%@", [RZFileOrganizer writeableFilePath:imgname]);
-    [thumbs release];
 }
 
 -(void)actionTestUrl{

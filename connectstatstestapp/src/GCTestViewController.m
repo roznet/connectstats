@@ -28,13 +28,11 @@
 #import "GCTestViewController.h"
 #import "GCTestCommunications.h"
 #import "GCTestDerived.h"
-#import "GCTestUIUnitTest.h"
 
 @implementation GCTestViewController
 
 -(NSArray*)allTestClassNames{
     return @[
-             NSStringFromClass([GCTestUIUnitTest class]),
              NSStringFromClass([GCTestDerived class]),
 
              NSStringFromClass([GCTestCommunications class])

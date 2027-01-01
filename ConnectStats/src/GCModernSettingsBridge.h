@@ -42,7 +42,6 @@ typedef NS_ENUM(NSInteger, gcModernSettingsChoice) {
 
 /// One on/off setting of the main settings screen.
 typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
-    gcModernSettingsToggleModernUI,
     gcModernSettingsToggleDebugMode,
     gcModernSettingsToggleNightRows,
 };
@@ -70,12 +69,10 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
 +(NSString*)versionText;
 +(NSString*)buildText;
 
-/// Full settings (ConnectStats) or the reduced set.
-+(BOOL)isFullVersion;
 +(BOOL)hasDiagnostics;
 +(BOOL)hasErrorFiles;
 
-// Profiles (same calls as GCSettingsProfilesViewController).
+// Profiles.
 +(NSArray<NSString*>*)profileNames;
 +(NSArray<NSNumber*>*)profileActivityCounts;
 +(NSInteger)currentProfileIndex;
@@ -91,7 +88,7 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
 +(void)computeBestForOlderActivities;
 +(void)downloadMissingDetails;
 
-// Health zones (same calls as GCHealthViewController).
+// Health zones.
 +(NSArray<NSString*>*)zoneSourceKeys;
 +(NSString*)zoneSourceDescription:(NSString*)sourceKey NS_SWIFT_NAME(zoneSourceDescription(_:));
 +(NSString*)preferredZoneSourceKey;
@@ -113,12 +110,12 @@ typedef NS_ENUM(NSInteger, gcModernSettingsToggle) {
 +(void)saveManualZoneCalculator:(GCHealthZoneCalculator*)calculator NS_SWIFT_NAME(saveManualZoneCalculator(_:));
 +(void)refreshZones;
 
-// Debug actions (GCDebugActionsTableViewController's action methods).
+// Debug actions (GCDebugActions' action methods).
 +(NSArray<NSString*>*)debugActionNames;
 +(NSString*)debugActionTitle:(NSString*)name NS_SWIFT_NAME(debugActionTitle(_:));
 +(void)runDebugAction:(NSString*)name NS_SWIFT_NAME(runDebugAction(_:));
 
-// The bug report form is a web page: the legacy controller that hosts it is kept.
+// The bug report form is a web page, hosted by an Objective-C controller.
 /// Whether to send the activities is asked for each report. With them, the error files always go too.
 +(UIViewController*)bugReportControllerIncludingActivities:(BOOL)includeActivities errorFiles:(BOOL)includeErrors NS_SWIFT_NAME(bugReportController(includingActivities:errorFiles:));
 

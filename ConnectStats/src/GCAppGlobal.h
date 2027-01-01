@@ -91,9 +91,6 @@ extern NSString *  const kNotifyLocationRequestComplete;
 +(void)ensureCalculationCalendarTimeZone:(NSTimeZone*)tz;// Mostly used for testing
 +(NSInteger)currentYear;
 
-+(BOOL)connectStatsVersion;
-+(BOOL)healthStatsVersion;
-
 +(nullable HKHealthStore*)healthKitStore;
 
 +(NSDictionary*)debugState;

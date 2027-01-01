@@ -28,7 +28,8 @@ import Observation
 import RZUtils
 
 /// State of the modern detail screen: the organizer's current activity, its summary
-/// model, and the track-based map and chart models.
+/// model, and the track-based map and chart models. With an `activityId`, always that
+/// activity (the preview of the list).
 ///
 /// - The summary (`model`) is read and built on main: it is small and the legacy detail
 ///   does the same. The map and chart need the trackpoints, which can mean a database
@@ -51,6 +52,8 @@ final class ActivityDetailStore {
     private(set) var chartFieldKey: String?
 
     @ObservationIgnored private let organizer: GCActivitiesOrganizer
+    /// The one activity to show, `nil` to follow the organizer's current activity.
+    @ObservationIgnored private let activityId: String?
     @ObservationIgnored private let web: GCWebConnect?
     /// Asked for the weather of an opened activity that has none.
     @ObservationIgnored private let weatherFallback: WeatherFallback?
@@ -71,7 +74,8 @@ final class ActivityDetailStore {
     @ObservationIgnored private var refreshWaiters: [CheckedContinuation<Void, Never>] = []
 
     init(organizer: GCActivitiesOrganizer, web: GCWebConnect? = nil, weatherFallback: WeatherFallback? = nil,
-         photoSource: ActivityPhotoSource? = nil) {
+         photoSource: ActivityPhotoSource? = nil, activityId: String? = nil) {
+        self.activityId = activityId
         self.photoSource = photoSource
         self.weatherFallback = weatherFallback
         self.organizer = organizer
@@ -109,7 +113,7 @@ final class ActivityDetailStore {
         case .activityUpdated(let id):
             if id == activity?.activityId || id == compareActivity()?.activityId {
                 rebuild()
-            } else if organizer.currentActivity()?.activityId != activity?.activityId {
+            } else if shownActivity()?.activityId != activity?.activityId {
                 showCurrentActivity()
             }
         case .settingsChanged:
@@ -134,7 +138,7 @@ final class ActivityDetailStore {
     /// changed, or the screen appears. Coming back to the same activity (from the map, a
     /// graph, a lap) keeps the map and chart already shown, unless `forceTrack`.
     func showCurrentActivity(forceTrack: Bool = false) {
-        let current = organizer.currentActivity()
+        let current = shownActivity()
         if current?.activityId != activity?.activityId {
             activity = current
             if isRefreshing {
@@ -156,6 +160,13 @@ final class ActivityDetailStore {
         if let activity {
             weatherFallback?.activityOpened(activity)
         }
+    }
+
+    private func shownActivity() -> GCActivity? {
+        if let activityId {
+            return organizer.activity(forId: activityId)
+        }
+        return organizer.currentActivity()
     }
 
     func compareActivity() -> GCActivity? {

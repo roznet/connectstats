@@ -31,7 +31,6 @@
 }
 @property (nonatomic,retain) WKWebView * webView;
 @property (nonatomic,retain) MBProgressHUD * hud;
-@property (nonatomic,retain) UITableViewController * parent;
 @property (nonatomic,assign) BOOL includeErrorFiles;
 @property (nonatomic,assign) BOOL includeActivityFiles;
 @end

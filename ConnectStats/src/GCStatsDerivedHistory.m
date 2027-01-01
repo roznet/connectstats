@@ -27,7 +27,6 @@
 
 #import "GCStatsDerivedHistory.h"
 #import "GCAppGlobal.h"
-#import "GCSimpleGraphCachedDataSource+Templates.h"
 #import "GCStatsDerivedHistoryConfig.h"
 
 @implementation GCStatsDerivedHistoryLine
@@ -230,29 +229,6 @@
     }else{
         return [NSString stringWithFormat:@"%@ %@ Trend ", field.correspondingBestRollingField.displayName, self.longTermPeriod.displayName];
     }
-}
-
--(GCCellSimpleGraph*)tableView:(UITableView *)tableView derivedHistCellForRowAtIndexPath:(NSIndexPath *)indexPath with:(nonnull GCDerivedOrganizer *)derived{
-    GCCellSimpleGraph * graphCell = [GCCellSimpleGraph graphCell:tableView];
-
-    GCStatsSerieOfSerieWithUnits * serieOfSerie = nil;
-    GCField * field = self.field;
-    
-    if( field ){
-        serieOfSerie = [self serieOfSeries:derived];
-    }
-    GCSimpleGraphCachedDataSource * cache = nil;
-    if (serieOfSerie) {
-        cache = [GCSimpleGraphCachedDataSource derivedHist:self field:field series:serieOfSerie width:tableView.frame.size.width];
-        cache.emptyGraphLabel = @"";
-        graphCell.legend = true;
-        [graphCell setDataSource:cache andConfig:cache];
-    }else{
-        cache = [GCSimpleGraphCachedDataSource dataSourceWithStandardColors];
-        cache.emptyGraphLabel = @"";
-        [graphCell setDataSource:cache andConfig:cache];
-    }
-    return graphCell;
 }
 
 @end

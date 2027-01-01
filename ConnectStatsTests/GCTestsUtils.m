@@ -8,7 +8,6 @@
 
 #import <XCTest/XCTest.h>
 #import "GCHistoryFieldDataSerie.h"
-#import "GCFormattedField.h"
 #import "GCAppGlobal.h"
 #import "GCViewConfig.h"
 
@@ -144,41 +143,6 @@
     
 }
 #endif
--(void)testFormattedField{
-    gcUnitSystem remember = [GCUnit getGlobalSystem];
-    
-    NSString * TEST_FIELD = @"testField";
-    NSString * TEST_TEXT  = @"testText";
-    
-    [GCFields registerMissingField:[GCField fieldForKey:TEST_FIELD andActivityType:GC_TYPE_RUNNING] displayName:@"Test" andUnitName:@"dimensionless"];
-    
-    NSArray * tests = @[
-                        @[@"", @"", @1800., @"yard", @"1.02 mi", @"1.65 km"],
-                        @[TEST_FIELD, GC_TYPE_RUNNING, @185., @"second", @"Test 03:05", @"Test 03:05"],
-                        @[TEST_TEXT, @"", @185., @"meter",  @"Test Text 202.3 yd", @"Test Text 185 m"]
-                        ];
-    
-    for (NSArray * one in tests) {
-        NSString * afield = [one[0] isEqualToString:@""] ? nil : one[0];
-        NSString * atype = [one[1] isEqualToString:@""] ? nil : one[1];
-        
-        GCNumberWithUnit * num = [GCNumberWithUnit numberWithUnitName:one[3] andValue:[one[2] doubleValue]];
-        
-        NSString * expectedImperial = one[4];
-        NSString * expectedMetric   = one[5];
-        
-        GCFormattedField * field = [GCFormattedField formattedField:[GCField fieldForKey:afield andActivityType:atype] forNumber:num forSize:12.];
-
-        [GCUnit setGlobalSystem:gcUnitSystemImperial];
-        XCTAssertEqualObjects(field.attributedString.string, expectedImperial, @"Imperial %@", expectedImperial);
-        [GCUnit setGlobalSystem:gcUnitSystemMetric];
-        XCTAssertEqualObjects(field.attributedString.string, expectedMetric, @"Metric %@", expectedImperial);
-        
-    }
-    
-    
-    [GCUnit setGlobalSystem:remember];
-}
 
 -(void)testUnitParser{
     NSArray*cases = @[

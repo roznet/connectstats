@@ -88,8 +88,6 @@ typedef NS_ENUM(NSUInteger,gcDerivedHistSmoothing){
 
 +(GCStatsDerivedHistory*)analysisWith:(GCStatsDerivedHistoryConfig*)derivedConfig;
 
--(GCCellSimpleGraph*)tableView:(UITableView *)tableView derivedHistCellForRowAtIndexPath:(NSIndexPath *)indexPath with:(GCDerivedOrganizer*)derived;
-
 -(GCStatsSerieOfSerieWithUnits*)serieOfSeries:(GCDerivedOrganizer*)derived;
 
 /// The lines the graph plots, for the first `maxPoints` of `pointsForGraphs`. The first

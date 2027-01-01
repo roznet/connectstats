@@ -138,12 +138,6 @@ NS_INLINE GCAppDelegate * _sharedApplicationDelegate(void){
     return [appDelegate currentNavigationController];
 }
 
-+(BOOL)healthStatsVersion{
-    return false;
-}
-+(BOOL)connectStatsVersion{
-    return true;
-}
 +(NSString*)simulatorUrl{
     return [_sharedApplicationDelegate() simulatorUrl];
 }

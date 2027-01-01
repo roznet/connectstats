@@ -38,16 +38,14 @@
 #import "GCAppProfiles.h"
 #import "GCActivitiesOrganizer.h"
 #import "GCWebConnect+Requests.h"
-#import "GCDebugActionsTableViewController.h"
+#import "GCDebugActions.h"
 #import "ConnectStats-Swift.h"
 @import RZUtils;
-@import RZExternal;
 
 @implementation GCModernSettingsBridge
 
 #pragma mark - Choices
 
-/// Same lists as GCSettingsFilterViewController.
 +(NSArray<NSNumber*>*)minimumSpeedChoices:(GCActivityType*)activityType{
     if ( [activityType hasSamePrimaryType:GCActivityType.swimming] ){
         return @[@0., @0.1, @0.15, @0.2, @0.3, @0.4, @0.5];
@@ -60,7 +58,7 @@
     return @[ @500., @750., @1000., @1500., @2000., @2500., @(CONFIG_FILTER_DISABLED_POWER)];
 }
 
-/// First choice at or above `value`, else the last (as the legacy filter screen).
+/// First choice at or above `value`, else the last.
 +(NSInteger)indexOf:(double)value in:(NSArray<NSNumber*>*)choices{
     NSUInteger idx = 0;
     for (idx=0; idx<choices.count; idx++) {
@@ -154,7 +152,6 @@
             break;
         case gcModernSettingsChoiceFirstDay:
             [GCAppGlobal configSet:CONFIG_FIRST_DAY_WEEK intVal:[GCViewConfig weekDayValue:index]];
-            [NSDate cc_setCalculationCalendar:[GCAppGlobal calculationCalendar]];
             break;
         case gcModernSettingsChoiceStride:
             [GCAppGlobal configSet:CONFIG_STRIDE_STYLE intVal:index];
@@ -181,8 +178,6 @@
 
 +(BOOL)isOn:(gcModernSettingsToggle)toggle{
     switch (toggle) {
-        case gcModernSettingsToggleModernUI:
-            return GCModernUI.isEnabled;
         case gcModernSettingsToggleDebugMode:
             return [[GCAppGlobal configGetString:CONFIG_ENABLE_DEBUG defaultValue:CONFIG_ENABLE_DEBUG_OFF] isEqualToString:CONFIG_ENABLE_DEBUG_ON];
         case gcModernSettingsToggleNightRows:
@@ -193,15 +188,6 @@
 
 +(void)set:(gcModernSettingsToggle)toggle on:(BOOL)on{
     switch (toggle) {
-        case gcModernSettingsToggleModernUI:
-            // saveSettings posts kNotifySettingsChange; the tab bar swaps the screens.
-            GCModernUI.isEnabled = on;
-            if (!on) {
-                // The modern list owned the organizer filter; the legacy list starts with
-                // an empty search, so stats "use filter" must not keep the old one.
-                [[GCAppGlobal organizer] clearFilter];
-            }
-            break;
         case gcModernSettingsToggleDebugMode:
             RZLog(RZLogInfo, @"Turning %@ debug", on ? @"ON" : @"OFF");
             [GCAppGlobal configSet:CONFIG_ENABLE_DEBUG stringVal:on ? CONFIG_ENABLE_DEBUG_ON : CONFIG_ENABLE_DEBUG_OFF];
@@ -272,10 +258,6 @@
 
 +(NSString*)buildText{
     return @(__DATE__);
-}
-
-+(BOOL)isFullVersion{
-    return [GCAppGlobal connectStatsVersion];
 }
 
 +(BOOL)hasDiagnostics{
@@ -434,7 +416,7 @@
 #pragma mark - Debug actions
 
 +(NSArray<NSString*>*)debugActionNames{
-    GCDebugActionsTableViewController * actions = RZReturnAutorelease([[GCDebugActionsTableViewController alloc] initWithStyle:UITableViewStylePlain]);
+    GCDebugActions * actions = RZReturnAutorelease([[GCDebugActions alloc] init]);
     return [[actions listActions] sortedArrayUsingSelector:@selector(compare:)];
 }
 
@@ -443,8 +425,8 @@
 }
 
 +(void)runDebugAction:(NSString*)name{
-    // performSelector:afterDelay: retains the controller until the action has run.
-    GCDebugActionsTableViewController * actions = RZReturnAutorelease([[GCDebugActionsTableViewController alloc] initWithStyle:UITableViewStylePlain]);
+    // performSelector:afterDelay: retains the object until the action has run.
+    GCDebugActions * actions = RZReturnAutorelease([[GCDebugActions alloc] init]);
     // Only the listed actions: the name becomes a selector.
     if (![[actions listActions] containsObject:name]) {
         RZLog(RZLogWarning, @"Unknown debug action %@", name);

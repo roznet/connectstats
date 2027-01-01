@@ -191,8 +191,7 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // What the legacy list does when it appears; with the modern list on, the legacy
-        // one never appears, so this is the only place it happens.
+        // The only place the details are loaded and the startup refresh runs.
         GCAppGlobal.worker().async {
             _ = GCAppGlobal.organizer().ensureDetailsLoaded()
         }
@@ -352,7 +351,7 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         refreshControl.beginRefreshing()
         let top = -collectionView.adjustedContentInset.top
         if collectionView.contentOffset.y <= top + 1 {
-            // Scroll so the spinner shows, as the legacy list does.
+            // Scroll so the spinner shows.
             collectionView.setContentOffset(CGPoint(x: 0, y: top - refreshControl.frame.height), animated: true)
         }
     }
@@ -433,8 +432,7 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         GCAppGlobal.focus(onActivityId: id)
     }
 
-    /// Long press: the legacy preview (map or graph) with Open, Compare and Ignore. The
-    /// preview becomes SwiftUI with the map provider of the detail screen (issue #122).
+    /// Long press: the top of the detail screen (map, graph) with Open, Compare and Ignore.
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
@@ -445,11 +443,12 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
         let actionable = actionableId(at: indexPaths[0]) != nil
         let previewHeight = view.frame.height * 0.75
         let preview: UIContextMenuContentPreviewProvider = {
-            guard let activity = GCAppGlobal.organizer().activity(forId: id) else {
+            guard GCAppGlobal.organizer().activity(forId: id) != nil else {
                 return nil
             }
-            let controller = GCActivityPreviewingViewController(nibName: nil, bundle: nil)
-            controller.activity = activity
+            let store = ActivityDetailStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web(), activityId: id)
+            store.start()
+            let controller = UIHostingController(rootView: ActivityDetailScreen(store: store, actions: ActivityDetailActions()))
             controller.preferredContentSize = CGSize(width: 0, height: previewHeight)
             return controller
         }

@@ -39,6 +39,8 @@ typedef NS_ENUM(NSUInteger, gcTrackStatsStyle){
 
 @class GCHealthZoneCalculator;
 
+/// The track series of the classic graphs. The app no longer uses it; it is kept here, with
+/// GCTrackFieldChoices, because the recorded reference objects are checked through it.
 @interface GCTrackStats : NSObject<GCSimpleGraphDataSource>
 
 @property (nonatomic,retain) GCActivity * activity;

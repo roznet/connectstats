@@ -28,7 +28,7 @@ import UIKit
 import SafariServices
 import RZUtils
 
-/// Root of the settings tab when the modern UI is on (`GCTabBarController`); on iPad, pushed
+/// Root of the settings tab (`GCTabBarController`); on iPad, pushed
 /// in the list column (`GCSplitViewController`).
 /// Hosts `SettingsScreen` and pushes the sub-screens.
 @objc(GCModernSettingsViewController)

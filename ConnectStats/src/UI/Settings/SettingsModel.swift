@@ -25,8 +25,7 @@
 
 import Foundation
 
-/// The rows of the modern settings screen (`designs/ui-modernization.md` §5.5). Declarative:
-/// the full (ConnectStats) and reduced sets are two lists, not an index remap.
+/// The rows of the modern settings screen (`designs/ui-modernization.md` §5.5). Declarative.
 enum SettingsRow: String, Hashable, Sendable {
     // Debug (debug mode on)
     case log, debugActions, language
@@ -36,13 +35,11 @@ enum SettingsRow: String, Hashable, Sendable {
     case units, firstDayOfWeek, filter, stride, nightRows
     // Help
     case help, blog, bugReport, licences
-    // Advanced
-    case modernUI
 }
 
 struct SettingsSection: Hashable, Identifiable, Sendable {
     enum Kind: String, Sendable {
-        case debug, accounts, preferences, other, advanced
+        case debug, accounts, preferences, other
     }
     var id: Kind { kind }
     let kind: Kind
@@ -55,36 +52,26 @@ enum SettingsModel {
     static let debugTaps = 5
 
     /// - Parameters:
-    ///   - fullVersion: `GCAppGlobal.connectStatsVersion()`; the reduced set otherwise.
     ///   - debugMode: shows the debug section.
     ///   - healthData: there are nights to show in the list, or to hide.
-    static func sections(fullVersion: Bool, debugMode: Bool, healthData: Bool = false) -> [SettingsSection] {
+    static func sections(debugMode: Bool, healthData: Bool = false) -> [SettingsSection] {
         var rv: [SettingsSection] = []
         if debugMode {
             rv.append(SettingsSection(kind: .debug, rows: [.log, .debugActions, .language]))
         }
-        rv.append(SettingsSection(kind: .accounts, rows: fullVersion
-                                  ? [.services, .profiles, .health]
-                                  : [.services, .profiles]))
-        var preferences: [SettingsRow] = fullVersion
-            ? [.units, .firstDayOfWeek, .filter, .stride]
-            : [.units, .firstDayOfWeek, .stride]
+        rv.append(SettingsSection(kind: .accounts, rows: [.services, .profiles, .health]))
+        var preferences: [SettingsRow] = [.units, .firstDayOfWeek, .filter, .stride]
         if healthData {
             preferences.append(.nightRows)
         }
         rv.append(SettingsSection(kind: .preferences, rows: preferences))
         rv.append(SettingsSection(kind: .other, rows: [.help, .blog, .bugReport, .licences]))
-        if fullVersion {
-            // The way back to the legacy UI, for everyone, until it is deleted (#197).
-            rv.append(SettingsSection(kind: .advanced, rows: [.modernUI]))
-        }
         return rv
     }
 
     /// The bridge setting behind a toggle row, nil for other rows.
     static func toggle(_ row: SettingsRow) -> gcModernSettingsToggle? {
         switch row {
-        case .modernUI: return .modernUI
         case .nightRows: return .nightRows
         default: return nil
         }

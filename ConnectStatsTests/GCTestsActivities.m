@@ -15,7 +15,6 @@
 #import "GCHealthKitActivityParser.h"
 #import "GCActivity+Database.h"
 #import "GCTrackStats.h"
-#import "GCActivityThumbnails.h"
 #import "GCFieldsForCategory.h"
 #import "GCTrackFieldChoiceHolder.h"
 #import "GCGarminUserJsonParser.h"
@@ -465,28 +464,6 @@
 
     [t1 close];
 
-}
-
--(void)testActivityThumbnails{
-    FMDatabase * t1 = [GCTestsSamples sampleActivityDatabase:@"test_activity_running_837769405.db"];
-    
-    GCActivity * act = [GCActivity fullLoadFromDb:t1];
-    XCTAssertGreaterThan(act.trackpoints.count, 1);
-
-    GCActivityThumbnails * thumbs = [[GCActivityThumbnails alloc] init];
-    
-    UIImage * img = [thumbs trackGraphFor:act andSize:CGSizeMake(150., 150.)];
-    
-    // Only works if current image has running activities
-    //img = [thumbs historyPlotFor:@"SumDistance" activityType:@"running" andSize:CGSizeMake(150., 150.)];
-    NSData * data = UIImagePNGRepresentation(img);
-    NSString * imgname = [NSString stringWithFormat:@"thumb-graph.png"];
-    [data writeToFile:[RZFileOrganizer writeableFilePath:imgname] atomically:YES];
-    XCTAssertEqual(img.size.width, 150.);
-    XCTAssertEqual(img.size.height, 150.);
-    
-    [thumbs release];
-    [t1 close];
 }
 
 -(void)testActivityStatsDayHeartRate{

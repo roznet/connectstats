@@ -11,7 +11,7 @@ import RZUtils
 import RZChartSpec
 
 /// The modern one-field screen (#123 part 2): the legacy screen's numbers recorded as a
-/// golden file (`GCTestOneFieldLegacy`, through the legacy calls), the modern source checked
+/// golden file before it was deleted (#197), the modern source checked
 /// against it, and the builder on invented inputs (series, units incl. pace and imperial,
 /// empty states, comparison).
 final class GCTestModernOneField: XCTestCase {
@@ -128,40 +128,25 @@ final class GCTestModernOneField: XCTestCase {
         return rv
     }
 
-    /// The legacy screen's numbers, written by the legacy calls.
-    func legacyLines(_ organizer: GCActivitiesOrganizer) -> [String] {
-        var lines: [String] = []
-        for c in GCTestModernOneField.historyCases {
-            guard let request = request(c, organizer: organizer) else { continue }
-            for one in GCTestOneFieldLegacy.history(for: request.field, config: request.legacy, organizer: organizer) {
-                lines.append("history \(c.name): \(one)")
-            }
-            if c.graph == .bars && !c.rolling {
-                if let x = request.xField {
-                    for one in GCTestOneFieldLegacy.scatter(for: request.field, xField: x, config: request.legacy,
-                                                            organizer: organizer) {
-                        lines.append("scatter \(c.name) \(x.key ?? "-"): \(one)")
-                    }
-                }
-                if c.lookback == .all {
-                    lines.append("periods-count \(c.name)")
-                    for one in GCTestOneFieldLegacy.periods(for: request.field, xField: request.xField,
-                                                            config: request.legacy, organizer: organizer) {
-                        lines.append("period \(c.name): \(one)")
-                    }
-                }
-            }
-            if c.period == .week && c.lookback == .all && c.graph == .bars && !c.rolling {
-                lines.append("histogram \(c.name): \(GCTestOneFieldLegacy.histogram(for: request.field, config: request.legacy, organizer: organizer))")
-                for one in GCTestOneFieldLegacy.performance(for: request.field, organizer: organizer) {
-                    lines.append("performance \(c.name): \(one)")
-                }
+    /// The format of a golden line: count, first and last point, sum of the values.
+    static func summary(_ serie: GCStatsDataSerie, dated: Bool) -> String {
+        let iso = ISO8601DateFormatter()
+        func text(_ x: Double) -> String {
+            dated ? iso.string(from: Date(timeIntervalSinceReferenceDate: x)) : String(format: "%.4f", x)
+        }
+        var points: [(x: Double, y: Double)] = []
+        for index in 0..<serie.count() {
+            if let point = serie[index], point.hasValue, point.y_data.isFinite {
+                points.append((point.x_data, point.y_data))
             }
         }
-        return lines
+        guard let first = points.first, let last = points.last else { return "n=0" }
+        return "n=\(points.count) first=\(text(first.x)),\(String(format: "%.4f", first.y))"
+            + " last=\(text(last.x)),\(String(format: "%.4f", last.y))"
+            + " sum=\(String(format: "%.4f", points.reduce(0) { $0 + $1.y }))"
     }
 
-    /// The same lines from the modern source, which the screen draws.
+    /// The golden lines from the modern source, which the screen draws.
     func modernLines(_ organizer: GCActivitiesOrganizer) -> [String] {
         let offset = StatsAnalysesSource.referenceOffset
         let iso = ISO8601DateFormatter()
@@ -183,7 +168,7 @@ final class GCTestModernOneField: XCTestCase {
                 }
                 for line in lineSet {
                     let x = c.graph == .bars ? line.x.map { $0 - offset } : line.x
-                    summaries.insert(GCTestOneFieldLegacy.summary(serie(x, line.y), dated: c.graph == .bars))
+                    summaries.insert(Self.summary(serie(x, line.y), dated: c.graph == .bars))
                 }
             }
             for one in summaries.sorted() {
@@ -191,9 +176,9 @@ final class GCTestModernOneField: XCTestCase {
             }
             if c.graph == .bars && !c.rolling {
                 if let x = request.xField, let scatter = OneFieldSource.scatter(request, history: history) {
-                    lines.append("scatter \(c.name) \(x.key ?? "-"): \(GCTestOneFieldLegacy.summary(serie(scatter.x, scatter.y), dated: false))")
+                    lines.append("scatter \(c.name) \(x.key ?? "-"): \(Self.summary(serie(scatter.x, scatter.y), dated: false))")
                     if let regression = scatter.regression {
-                        lines.append("scatter \(c.name) \(x.key ?? "-"): \(GCTestOneFieldLegacy.summary(serie(regression.x, regression.y), dated: false))")
+                        lines.append("scatter \(c.name) \(x.key ?? "-"): \(Self.summary(serie(regression.x, regression.y), dated: false))")
                     }
                     lines.append("scatter \(c.name) \(x.key ?? "-"): sumX=\(String(format: "%.4f", scatter.x.reduce(0, +))) \(scatter.xUnit.key) \(scatter.unit.key)")
                 }
@@ -210,7 +195,7 @@ final class GCTestModernOneField: XCTestCase {
             }
             if c.period == .week && c.lookback == .all && c.graph == .bars && !c.rolling {
                 if let histogram = OneFieldSource.histogram(history, buckets: request.histogramBuckets) {
-                    lines.append("histogram \(c.name): \(GCTestOneFieldLegacy.summary(serie(histogram.x, histogram.y), dated: false))")
+                    lines.append("histogram \(c.name): \(Self.summary(serie(histogram.x, histogram.y), dated: false))")
                 }
             }
         }
@@ -223,32 +208,12 @@ final class GCTestModernOneField: XCTestCase {
             .appendingPathComponent("stats_one_field.txt")
     }
 
-    /// Records the legacy screen's numbers on `test_activities_stats.db` when the file is
-    /// missing or with `GOLDEN_RECORD=1`; otherwise checks the legacy code still gives them.
-    func testGoldenOneFieldLegacy() throws {
-        guard let db = GCTestsSamples.sampleActivityDatabase("test_activities_stats.db") else {
-            throw XCTSkip("test_activities_stats.db not available")
-        }
-        let lines = legacyLines(GCActivitiesOrganizer(testModeWithDb: db))
-        XCTAssertGreaterThan(lines.count, 100)
-        let text = lines.joined(separator: "\n") + "\n"
-        let record = ProcessInfo.processInfo.environment["GOLDEN_RECORD"] == "1"
-        if record || !FileManager.default.fileExists(atPath: goldenURL.path) {
-            try FileManager.default.createDirectory(at: goldenURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try text.write(to: goldenURL, atomically: true, encoding: .utf8)
-            throw XCTSkip("Recorded \(lines.count) lines to \(goldenURL.path)")
-        }
-        compare(lines)
-    }
-
     /// The modern source gives the legacy screen's numbers, except performance: exponential
     /// averages there (issue #209, `GCTestPerformanceLoad`), simple ones in the classic UI.
+    /// The file was recorded from the classic screen, deleted since (#197): it can't be recorded again.
     func testGoldenOneFieldModern() throws {
         guard let db = GCTestsSamples.sampleActivityDatabase("test_activities_stats.db") else {
             throw XCTSkip("test_activities_stats.db not available")
-        }
-        guard FileManager.default.fileExists(atPath: goldenURL.path) else {
-            throw XCTSkip("No golden file yet: testGoldenOneFieldLegacy records it")
         }
         compare(modernLines(GCActivitiesOrganizer(testModeWithDb: db)), without: "performance ")
     }

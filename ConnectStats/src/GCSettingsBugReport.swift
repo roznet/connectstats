@@ -144,7 +144,7 @@ extension GCSettingsBugReport {
     
     @objc func createBugReportDictionary(extra : [String:String] ) -> [String:String] {
         
-        let applicationName = GCAppGlobal.connectStatsVersion() ? "ConnectStats" : "HealthStats"
+        let applicationName = "ConnectStats"
         let buildString = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
         let versionString = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         let device = UIDevice()

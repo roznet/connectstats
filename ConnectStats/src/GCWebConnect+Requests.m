@@ -151,7 +151,7 @@
     }
 
     if ([GCHealthKitRequest isSupported]) {
-        if ([[GCAppGlobal profile] configGetBool:CONFIG_HEALTHKIT_ENABLE defaultValue:[GCAppGlobal healthStatsVersion]]) {
+        if ([[GCAppGlobal profile] configGetBool:CONFIG_HEALTHKIT_ENABLE defaultValue:NO]) {
             if (![[GCAppGlobal profile] sourceIsSet]) {
                 [self healthStoreCheckSource];
             }
@@ -351,19 +351,13 @@
 
 -(void)healthStoreUpdate{
     NSDate * startDate = [NSDate date];
-    if( [[GCAppGlobal profile] configGetBool:CONFIG_HEALTHKIT_DAILY defaultValue:[GCAppGlobal healthStatsVersion]]){
+    if( [[GCAppGlobal profile] configGetBool:CONFIG_HEALTHKIT_DAILY defaultValue:NO]){
         [self addRequest:[GCHealthKitDailySummaryRequest requestFor:startDate]];
         [self addRequest:[GCHealthKitDayDetailRequest requestForDate:startDate to:[[NSDate date] dateByAddingTimeInterval:-3600*24*7]]];
     }
     
-    if ([[GCAppGlobal profile] configGetBool:CONFIG_HEALTHKIT_WORKOUT defaultValue:[GCAppGlobal healthStatsVersion]]) {
-        if( [GCAppGlobal healthStatsVersion] ){
-            GCHealthKitWorkoutsRequest * req = [GCHealthKitWorkoutsRequest request];
-            //[req resetAnchor];
-            [self addRequest:req];
-        }else{
-            RZLog(RZLogWarning, @"Disabled Workout from healthkit");
-        }
+    if ([[GCAppGlobal profile] configGetBool:CONFIG_HEALTHKIT_WORKOUT defaultValue:NO]) {
+        RZLog(RZLogWarning, @"Disabled Workout from healthkit");
     }
     [self addRequest:[GCHealthKitBodyRequest request]];
 }
