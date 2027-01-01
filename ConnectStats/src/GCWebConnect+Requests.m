@@ -321,7 +321,9 @@
         dispatch_async(dispatch_get_main_queue(), ^(){
             if( [GCAppGlobal currentNavigationController] ){
                 [self addRequest:[GCConnectStatsRequestFitFile requestWithActivity:act andNavigationController:[GCAppGlobal currentNavigationController]]];
-            };
+            }else{
+                RZLog(RZLogInfo, @"%@: track not asked, no navigation controller yet", act);
+            }
         });
     }
 }

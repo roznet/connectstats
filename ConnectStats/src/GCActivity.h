@@ -82,7 +82,7 @@ typedef NS_ENUM(NSUInteger, gcDownloadMethod) {
 
 @property (nonatomic,retain) NSString * activityId;
 
-@property (nonatomic,readonly) NSDictionary<GCField*,GCActivitySummaryValue*> * summaryData;
+@property (atomic,readonly) NSDictionary<GCField*,GCActivitySummaryValue*> * summaryData;
 
 /**
  @brief public interface is read only, should be set with updateMetaData as some flag need to be sync'd
