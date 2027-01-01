@@ -86,11 +86,18 @@ final class ActivitiesSplitController: UISplitViewController, UISplitViewControl
     // MARK: - Width
 
     /// From here the activity keeps the width of a large phone beside the list: every full screen
-    /// iPad but the mini in portrait. Narrower, the system decides, and floats the list over it.
+    /// iPad but the mini in portrait. Narrower, the list floats over it.
     static let minimumWidthBeside: CGFloat = 800
 
     static func showsListBeside(width: CGFloat) -> Bool {
         width >= minimumWidthBeside
+    }
+
+    /// Below the limit the list floats, out of the way of an activity already open. Not left to the
+    /// system (`.automatic`): on a mini in portrait it puts both side by side, too narrow for the cards.
+    static func displayMode(beside: Bool, isActivityOpen: Bool) -> UISplitViewController.DisplayMode {
+        if beside { return .oneBesideSecondary }
+        return isActivityOpen ? .secondaryOnly : .oneOverSecondary
     }
 
     override func viewWillLayoutSubviews() {
@@ -101,8 +108,8 @@ final class ActivitiesSplitController: UISplitViewController, UISplitViewControl
         // Only when it changes: a list the user has hidden stays hidden
         if beside != isListBeside {
             isListBeside = beside
-            preferredSplitBehavior = beside ? .tile : .automatic
-            preferredDisplayMode = beside ? .oneBesideSecondary : .automatic
+            preferredSplitBehavior = beside ? .tile : .overlay
+            preferredDisplayMode = Self.displayMode(beside: beside, isActivityOpen: isActivityOpen)
         }
     }
 
