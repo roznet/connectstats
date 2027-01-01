@@ -16,8 +16,6 @@ class FITMapViewController: NSViewController,MKMapViewDelegate {
     
     var selectionContext : FITSelectionContext?
     
-    var gradientPath : GCMapGradientPathOverlay?
-    
     var fitFile : FitFile? {
         return self.selectionContext?.fitFile
     }
@@ -45,6 +43,10 @@ class FITMapViewController: NSViewController,MKMapViewDelegate {
                                                    selector: #selector(selectionContextChanged(notification:)),
                                                    name: FITSelectionContext.kFITNotificationMessageTypeChanged,
                                                    object: selectionContext)
+            NotificationCenter.default.addObserver(self,
+                                                   selector: #selector(messageSelectionChanged(notification:)),
+                                                   name: FITSelectionContext.kFITNotificationMessageSelectionChanged,
+                                                   object: selectionContext)
         }
     }
     
@@ -55,6 +57,10 @@ class FITMapViewController: NSViewController,MKMapViewDelegate {
     
     @objc func selectionContextChanged(notification : Notification){
         self.update()
+    }
+
+    @objc func messageSelectionChanged(notification : Notification){
+        self.updateMarker()
     }
     
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
@@ -104,15 +110,21 @@ class FITMapViewController: NSViewController,MKMapViewDelegate {
                     self.mapView?.addOverlay(overlay)
                     
                     self.mapView?.setVisibleMapRect(overlay.boundingMapRect, animated: true)
-                    
-                    if let message = selectionContext.message,
-                        let co = message.coordinate(field: locationField){
-                        self.mapView!.removeAnnotations(self.mapView!.annotations)
-                        self.mapView!.addAnnotation(GCMapAnnotation(coord: co, title: "Current", andType: gcMapAnnotation.lap))
-                        
-                    }
                 }
             }
+        }
+        self.updateMarker()
+    }
+
+    /// Only the marker: another message of the same track mustn't zoom the map out
+    func updateMarker(){
+        guard let mapView = self.mapView, let selectionContext = self.selectionContext else {
+            return
+        }
+        mapView.removeAnnotations(mapView.annotations)
+        if let locationField = selectionContext.selectedLocationField,
+           let co = selectionContext.message?.coordinate(field: locationField) {
+            mapView.addAnnotation(GCMapAnnotation(coord: co, title: "Current", andType: gcMapAnnotation.lap))
         }
     }
 }

@@ -27,8 +27,7 @@ import SwiftUI
 import UIKit
 import RZUtils
 
-/// Root of the calendar tab (`GCTabBarController`); on iPad, pushed
-/// in the list column (`GCSplitViewController`).
+/// Root of the calendar tab (`GCTabBarController`).
 /// Hosts `CalendarScreen`; a tap on an activity goes through `GCAppGlobal` like the list.
 @objc(GCModernCalendarViewController)
 final class ModernCalendarViewController: UIViewController {
@@ -36,10 +35,7 @@ final class ModernCalendarViewController: UIViewController {
     private let store: CalendarStore
 
     @objc convenience init() {
-        self.init(store: CalendarStore(organizer: GCAppGlobal.organizer(), health: {
-            // iPhone only for now
-            UIDevice.current.userInterfaceIdiom == .phone ? GarminHealth.shared.days : []
-        }))
+        self.init(store: CalendarStore(organizer: GCAppGlobal.organizer(), health: { GarminHealth.shared.days }))
     }
 
     init(store: CalendarStore) {

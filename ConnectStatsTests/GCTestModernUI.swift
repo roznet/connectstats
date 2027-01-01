@@ -28,7 +28,7 @@ import UIKit
 @testable import ConnectStats
 import RZUtils
 
-/// Theme, iPad placement and ModelObserver (issue #120).
+/// Theme, iPad window widths and ModelObserver (issue #120).
 class GCTestModernUI: XCTestCase {
 
     // MARK: - Theme
@@ -96,47 +96,116 @@ class GCTestModernUI: XCTestCase {
         XCTAssertEqual(Theme.symbolName(typeKey: "trail_running", primaryTypeKey: GC_TYPE_RUNNING), "figure.run")
     }
 
-    // MARK: - iPad split placement
+    // MARK: - iPad window widths
 
-    func testSplitPlacementColumns() {
-        // Phone-width screens beside the detail; stats in the wide detail column.
-        XCTAssertEqual(SplitPlacement.column(for: .calendar, collapsed: false), .primary)
-        XCTAssertEqual(SplitPlacement.column(for: .settings, collapsed: false), .primary)
-        XCTAssertEqual(SplitPlacement.column(for: .stats, collapsed: false), .secondary)
-        // Collapsed: only the list column is on screen.
-        for screen in [SplitScreen.calendar, .stats, .settings] {
-            XCTAssertEqual(SplitPlacement.column(for: screen, collapsed: true), .primary)
-        }
+    @MainActor
+    func testListBesideTheActivityByWidth() {
+        // iPad 11-inch and 13-inch in portrait, then the mini in portrait and a third of a screen
+        XCTAssertTrue(ActivitiesSplitController.showsListBeside(width: 834))
+        XCTAssertTrue(ActivitiesSplitController.showsListBeside(width: 1032))
+        XCTAssertFalse(ActivitiesSplitController.showsListBeside(width: 744))
+        XCTAssertFalse(ActivitiesSplitController.showsListBeside(width: 375))
     }
 
-    func testSplitPlacementShowPushesPopsAndMoves() {
-        let primary = UINavigationController(rootViewController: UIViewController())
-        let secondary = UINavigationController(rootViewController: UIViewController())
-        let stats = UIViewController()
-        let drillDown = UIViewController()
+    @MainActor
+    func testListFloatsInAMiniInPortrait() {
+        XCTAssertEqual(ActivitiesSplitController.displayMode(beside: true, isActivityOpen: true), .oneBesideSecondary)
+        XCTAssertEqual(ActivitiesSplitController.displayMode(beside: false, isActivityOpen: false), .oneOverSecondary)
+        XCTAssertEqual(ActivitiesSplitController.displayMode(beside: false, isActivityOpen: true), .secondaryOnly)
+    }
 
-        SplitPlacement.show(stats, in: secondary, animated: false)
-        secondary.pushViewController(drillDown, animated: false)
-        XCTAssertEqual(secondary.viewControllers.count, 3)
+    @MainActor
+    func testNarrowWindowKeepsTheActivityInView() {
+        XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: false, pushedScreens: 0), .primary)
+        XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: true, pushedScreens: 0), .secondary)
+        // A graph opened from the activity shown at launch
+        XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: false, pushedScreens: 1), .secondary)
+    }
 
-        // Already there: back to it, not pushed twice.
-        SplitPlacement.show(stats, in: secondary, animated: false)
-        XCTAssertEqual(secondary.viewControllers.count, 2)
-        XCTAssertTrue(secondary.topViewController === stats)
+    /// Widening the window isn't going back to the list: narrowed again, the activity is still in view.
+    @MainActor
+    func testActivityStaysOpenWhenTheWindowWidens() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the split is on iPad only")
+        let split = ActivitiesSplitController(list: UIViewController(), detail: UIViewController())
+        let window = try UIWindow.forTest(size: CGSize(width: 1000, height: 1000))
+        window.rootViewController = split
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func settle(collapsed: Bool) {
+            split.traitOverrides.horizontalSizeClass = collapsed ? .compact : .regular
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+            XCTAssertEqual(split.isCollapsed, collapsed)
+        }
+        settle(collapsed: true)
+        split.showActivity()
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
+        settle(collapsed: false)
+        XCTAssertTrue(split.isActivityOpen)
+        settle(collapsed: true)
+        XCTAssertTrue(split.isActivityOpen)
+    }
 
-        // To the other column: removed from the first stack, pushed on the second.
-        secondary.pushViewController(drillDown, animated: false)
-        SplitPlacement.show(stats, in: primary, animated: false)
-        XCTAssertEqual(secondary.viewControllers.count, 1)
-        XCTAssertEqual(primary.viewControllers.count, 2)
-        XCTAssertTrue(primary.topViewController === stats)
-        XCTAssertTrue(stats.navigationController === primary)
+    /// A day opened from a night row sits between the list and the activity. Going back to it closes the activity.
+    @MainActor
+    func testBackFromAnActivityToTheDayOverTheList() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the split is on iPad only")
+        let list = UIViewController()
+        let day = UIViewController()
+        let split = ActivitiesSplitController(list: list, detail: UIViewController())
+        let window = try UIWindow.forTest(size: CGSize(width: 1000, height: 1000))
+        window.rootViewController = split
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func settle() {
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+        }
+        split.traitOverrides.horizontalSizeClass = .compact
+        settle()
+        XCTAssertTrue(split.isCollapsed)
+        let navigation = try XCTUnwrap(list.navigationController)
+        navigation.pushViewController(day, animated: false)
+        settle()
+        split.showActivity()
+        settle()
+        XCTAssertTrue(split.isActivityOpen)
+        XCTAssertFalse(navigation.topViewController === day, "the activity is over the day")
+        navigation.popViewController(animated: false)
+        settle()
+        XCTAssertTrue(navigation.topViewController === day, "back to the day")
+        XCTAssertFalse(split.isActivityOpen, "the next change of width keeps the day in view")
+    }
 
-        // A root is never moved.
-        let root = secondary.viewControllers[0]
-        SplitPlacement.show(root, in: primary, animated: false)
-        XCTAssertEqual(primary.viewControllers.count, 2)
-        XCTAssertTrue(secondary.viewControllers.first === root)
+    /// A mini in portrait: the list floats, goes away for an activity, and comes back when asked for
+    /// (refresh from the Home Screen icon).
+    @MainActor
+    func testListComesBackOverTheActivity() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the split is on iPad only")
+        let split = ActivitiesSplitController(list: UIViewController(), detail: UIViewController())
+        let window = try UIWindow.forTest(size: CGSize(width: 744, height: 1133))
+        window.rootViewController = split
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        func settle() {
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+        }
+        split.traitOverrides.horizontalSizeClass = .regular
+        settle()
+        XCTAssertFalse(split.isCollapsed)
+        split.showActivity()
+        settle()
+        XCTAssertEqual(split.displayMode, .secondaryOnly)
+        split.showList()
+        settle()
+        XCTAssertEqual(split.displayMode, .oneOverSecondary)
+    }
+
+    func testReadableWidthMargins() {
+        XCTAssertNil(ReadableWidth.margin(for: 402), "a phone keeps the system's margins")
+        XCTAssertNil(ReadableWidth.margin(for: 800))
+        XCTAssertEqual(ReadableWidth.margin(for: 1376), 288)
     }
 
     // MARK: - ModelObserver
@@ -204,9 +273,7 @@ class GCTestModernUI: XCTestCase {
     func testQuickActionShowsStats() throws {
         let scene = try XCTUnwrap(UIWindow.forTest(size: CGSize(width: 1, height: 1)).windowScene)
         let delegate = try XCTUnwrap(scene.delegate as? GCAppSceneDelegate)
-        guard let tabs = delegate.actionDelegate as? UITabBarController else {
-            throw XCTSkip("The iPad app has no tabs")
-        }
+        let tabs = try XCTUnwrap(delegate.actionDelegate as? UITabBarController)
         let before = tabs.selectedIndex
         defer { tabs.selectedIndex = before }
         tabs.selectedIndex = 0

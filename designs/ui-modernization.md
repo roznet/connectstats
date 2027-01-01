@@ -60,7 +60,7 @@ Facts from the code as of 2026-11:
 
 - **Navigation shell** is built in code. `GCTabBarController` (iPhone, 5 tabs: List, Detail, Stats,
   Calendar, Config) and `GCSplitViewController` (iPad, list + detail only) are both picked in
-  `GCAppSceneDelegate.swift`. Cross-screen navigation goes through the `GCAppActionDelegate`
+  `GCAppSceneDelegate.swift` (one shell since 2027-01-01, see §4.5). Cross-screen navigation goes through the `GCAppActionDelegate`
   protocol (`focusOnActivityId`, `focusOnListWithFilter`, `focusOnStatsSummary`, ...), forwarded by
   `GCAppGlobal`.
 - **Three rendering paths per screen**: legacy `GCCellGrid` (132 references in 28 files), the
@@ -176,14 +176,17 @@ Rules:
 
 ### 4.5 Navigation shell
 
-- Keep `GCTabBarController`, `GCSplitViewController` and the `GCAppActionDelegate` protocol, so
+- Keep `GCTabBarController` and the `GCAppActionDelegate` protocol, so
   `GCAppGlobal` callers (Spotlight, quick actions, URL handling) keep working unchanged.
 - Each tab gets a factory: `ModernUI.isEnabled ? ModernListHost() : legacyList`.
 - iPad: the modern UI uses a three-column `UISplitViewController` (sidebar: list, stats,
   calendar, settings; supplementary: activity list; secondary: detail). Today iPad has no stats or
   calendar tab and `focusOnStatsSummary` is a no-op there. Fixing that is in scope.
   **Superseded (2026-12-10):** the owner kept the two-column split; the modern calendar,
-  settings and stats open from the list's bar buttons (`ui-modern-foundation.md`, "iPad").
+  settings and stats open from the list's bar buttons.
+  **Superseded again (2027-01-01, #235):** tabs on iPad as on iPhone, with the list beside the
+  activity inside the Activities tab (`ui-modern-foundation.md`, "iPad"). `GCSplitViewController`
+  is gone.
 
 ### 4.6 Maps
 

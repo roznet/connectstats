@@ -126,13 +126,9 @@ class FITDataViewController: NSViewController {
 
     func updateStatistics() {
         if let ds = self.dataListDataSource {
-            DispatchQueue.global(qos: .userInitiated).async {
-                // update stats in background then relad on main
-                ds.updateStatistics()
-                DispatchQueue.main.async {
-                    self.tableView.reloadData()
-                }
-            }
+            // On the main thread: FitFile and its messages cache what they interpret, without a lock
+            ds.updateStatistics()
+            self.tableView.reloadData()
         }
     }
     @IBAction func updateStatsFor(_ sender: NSPopUpButton) {

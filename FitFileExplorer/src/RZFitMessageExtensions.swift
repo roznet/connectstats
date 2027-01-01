@@ -32,18 +32,6 @@ import FitFileParser
 extension FitMessage {
         
     
-    func preferredOrderFieldKeys() -> [FitFieldKey] {
-        var rv : [FitFieldKey] = []
-        
-        rv.append(contentsOf: self.fieldKeysWithTime())
-        rv.append(contentsOf: self.fieldKeysWithCoordinate())
-        rv.append(contentsOf: self.fieldKeysWithName())
-        rv.append(contentsOf: self.fieldKeysWithNumberWithUnit())
-        
-        return rv
-        
-    }
-    
     func fieldKeysWithCoordinate() -> [FitFieldKey] {
         var rv : [FitFieldKey] = []
         let interp = self.interpretedFields()
@@ -52,7 +40,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
+        return rv.sorted()
     }
     
     func fieldKeysWithNumberWithUnit() -> [FitFieldKey] {
@@ -63,17 +51,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
-    }
-    func fieldKeysWithValue() -> [FitFieldKey] {
-        var rv : [FitFieldKey] = []
-        let interp = self.interpretedFields()
-        for (key,val) in interp {
-            if val.value != nil {
-                rv.append(key)
-            }
-        }
-        return rv
+        return rv.sorted()
     }
 
     func fieldKeysWithTime() -> [FitFieldKey] {
@@ -84,7 +62,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
+        return rv.sorted()
     }
 
     func fieldKeysWithName() -> [FitFieldKey] {
@@ -95,7 +73,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
+        return rv.sorted()
     }
 
     func numberWithUnit(field: FitFieldKey) -> GCNumberWithUnit? {

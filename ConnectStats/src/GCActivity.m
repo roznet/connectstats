@@ -82,8 +82,9 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
 @property (nonatomic,retain) NSMutableDictionary<NSString*,NSArray*> * calculatedLaps;
 
 @property (nonatomic,retain) NSDictionary<NSString*,GCActivityMetaValue*> * metaData;
-@property (nonatomic,retain) NSDictionary<GCField*,GCActivitySummaryValue*> * summaryData;
-@property (nonatomic,retain) NSDictionary<GCField*,GCActivityCalculatedValue*> * calculatedFields;
+// Atomic, and the next one too: the worker replaces them while the main thread reads them
+@property (atomic,retain) NSDictionary<GCField*,GCActivitySummaryValue*> * summaryData;
+@property (atomic,retain) NSDictionary<GCField*,GCActivityCalculatedValue*> * calculatedFields;
 @property (nonatomic,retain) NSDictionary<GCField*,GCTrackPointExtraIndex*> * cachedExtraTracksIndexes;
 
 @property (nonatomic,assign) double sumDistance;
@@ -575,7 +576,7 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
     [self loadSummaryData];
 
     NSMutableArray<GCField*> * rv = [NSMutableArray array];
-    for (GCField * field in _summaryData.allKeys) {
+    for (GCField * field in self.summaryData.allKeys) {
         [rv addObject:field];
     }
     if (self.calculatedFields) {
@@ -691,7 +692,7 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
         default:
         {
             [self loadSummaryData];
-            rv = _summaryData[field] != nil || self.calculatedFields[field] != nil;
+            rv = self.summaryData[field] != nil || self.calculatedFields[field] != nil;
         }
     }
     return rv;

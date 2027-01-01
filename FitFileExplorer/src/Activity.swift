@@ -35,7 +35,8 @@ import FitFileParser
 
 typealias ActivityId = String
 
-class Activity {
+/// Never changes: the list is read on the main thread while the worker builds the next one
+final class Activity {
     let activityId : ActivityId
     let activityType : GCActivityType
     let time : Date
@@ -43,10 +44,10 @@ class Activity {
         
         return self.activityType.primary().key
     }
-    private(set) var numbers : [String:GCNumberWithUnit]
-    private(set) var labels  : [String:String]
-    private(set) var dates   : [String:Date]
-    private(set) var coordinates : [String:CLLocationCoordinate2D]
+    let numbers : [String:GCNumberWithUnit]
+    let labels  : [String:String]
+    let dates   : [String:Date]
+    let coordinates : [String:CLLocationCoordinate2D]
 
     var fitFilePath : URL? {
         if let fp = RZFileOrganizer.writeableFilePathIfExists("\(self.activityId).fit"){
@@ -63,19 +64,21 @@ class Activity {
         return self.labels[ConnectStatsSummaryInterpreter.Label.serverActivityId]
     }
 
-    private var originalJson : [String:JSON]
+    private let originalJson : [String:JSON]
     
-    init() {
+    /// A sample: holds the fields of a list, not an activity
+    init(sampleNumbers : [String:GCNumberWithUnit] = [:], labels : [String:String] = [:], dates : [String:Date] = [:],
+         coordinates : [String:CLLocationCoordinate2D] = [:]) {
         self.activityId = "__sample__"
         self.activityType = GCActivityType.all()
-        self.numbers = [:]
-        self.labels = [:]
-        self.dates = [:]
-        self.coordinates = [:]
+        self.numbers = sampleNumbers
+        self.labels = labels
+        self.dates = dates
+        self.coordinates = coordinates
         self.time = Date()
         self.originalJson = [:]
     }
-    
+
     /// An activity of the server's `search` answer. nil without an id or a start time
     init?(json:[String:JSON]) {
         let interp = ConnectStatsSummaryInterpreter(json: json)
@@ -151,42 +154,25 @@ class Activity {
         }
     }
 
-    func update(with:Activity) -> Bool {
-        var rv = false
-        
-        // can't update if different activityId
-        if self.activityId == with.activityId {
-            if( self.numbers != with.numbers){
-                rv = true
-                self.numbers = with.numbers
-            }
-            if self.labels != with.labels {
-                rv = true
-                self.labels = with.labels
-            }
-            if self.dates != with.dates {
-                rv = true
-                self.dates = with.dates
-            }
-            // CLCoordinate not Equatable, copy but don't report
-            self.coordinates = with.coordinates
-        }
-        return rv
+    /// Whether the other one, of the same id, has other values
+    func differs(from other:Activity) -> Bool {
+        return self.numbers != other.numbers || self.labels != other.labels || self.dates != other.dates
+            || self.coordinates.mapValues { [ $0.latitude, $0.longitude ] } != other.coordinates.mapValues { [ $0.latitude, $0.longitude ] }
     }
-    
+
     func json() throws -> JSON {
         // JSON(_: Any) throws on values that are already JSON, so build the case directly
         return .object(self.originalJson)
     }
     
-    func merge(with:Activity) {
-        self.numbers.merge(with.numbers) { (_,new) in new }
-        self.labels.merge(with.labels) { (_,new) in new }
-        self.dates.merge(with.dates) { (_,new) in new }
-        self.coordinates.merge(with.coordinates) { (_,new) in new }
-        self.originalJson = [:]
+    /// A sample with the fields of both
+    func merged(with:Activity) -> Activity {
+        return Activity(sampleNumbers: self.numbers.merging(with.numbers) { (_,new) in new },
+                        labels: self.labels.merging(with.labels) { (_,new) in new },
+                        dates: self.dates.merging(with.dates) { (_,new) in new },
+                        coordinates: self.coordinates.merging(with.coordinates) { (_,new) in new })
     }
-    
+
     func allValues() -> [FitFieldKey:FitFieldValue] {
         var rv : [FitFieldKey:FitFieldValue] = [:]
         
@@ -205,10 +191,10 @@ class Activity {
     func allKeysOrdered() -> [FitFieldKey] {
         var rv : [FitFieldKey] = ["activityId", "activityType", "time"]
         
-        _ = self.dates.map { rv.append( $0.key ) }
-        _ = self.labels.map { rv.append( $0.key ) }
-        _ = self.coordinates.map { rv.append( $0.key ) }
-        _ = self.numbers.map { rv.append( $0.key ) }
+        rv.append(contentsOf: self.dates.keys.sorted())
+        rv.append(contentsOf: self.labels.keys.sorted())
+        rv.append(contentsOf: self.coordinates.keys.sorted())
+        rv.append(contentsOf: self.numbers.keys.sorted())
 
         return rv
     }

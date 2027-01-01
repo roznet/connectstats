@@ -80,6 +80,138 @@ class GCTestActivityFitFile: XCTestCase {
         print("finished")
     }
     
+    /// The whole of a multisport file is the sum of its sessions. Its first session was missing from the
+    /// duration, and the distance was the one of the last session less the one of the first
+    func testMultiSportTotals() throws {
+        for name in ["ExampleSummaryFirst.fit", "track_cs_1451.fit"] {
+            let fitFile = try XCTUnwrap(FitFile(file: URL(fileURLWithPath: RZFileOrganizer.bundleFilePath(name, for: type(of: self)))))
+            let sessions = fitFile.messages(forMessageType: FitMessageType.session)
+            XCTAssertGreaterThan(sessions.count, 1, name)
+            let activity = try XCTUnwrap(GCActivity(withId: "multi", fitFile: fitFile, startTime: nil))
+
+            func total(_ field: String) -> Double {
+                return sessions.compactMap { $0.interpretedField(key: field)?.numberWithUnit?.value }.reduce(0.0, +)
+            }
+            func summary(_ key: String, _ unit: GCUnit) throws -> Double {
+                let field = try XCTUnwrap(GCField(forKey: key, andActivityType: activity.activityType))
+                return try XCTUnwrap(activity.numberWithUnit(for: field), "\(name) \(key)").convert(to: unit).value
+            }
+            XCTAssertEqual(try summary("SumDistance", GCUnit.meter()), total("total_distance"), accuracy: 1.0, name)
+            XCTAssertEqual(try summary("SumDuration", GCUnit.second()), total("total_elapsed_time"), accuracy: 1.0, name)
+        }
+    }
+
+    // MARK: - Totals saved before #244
+
+    private static let triathlon = "__connectstats__1451"
+    private static let leg = "__connectstats__1452"
+
+    /// A db of before migration 16 with the triathlon of `track_cs_1451.fit`, saved with wrong totals, and a leg.
+    /// Upgraded when it is returned
+    private func dbWithWrongTotals() throws -> FMDatabase {
+        let db = FMDatabase(path: nil)
+        db.open()
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        for id in [Self.triathlon, Self.leg] {
+            let activity = GCActivity(id: id)
+            activity.changeActivityType(GCActivityType.multisport())
+            activity.activityName = id
+            activity.location = ""
+            activity.date = Date(timeIntervalSince1970: id == Self.leg ? 1_500_000_100 : 1_500_000_000)
+            activity.downloadMethod = .methodConnectStats
+            let wrong = [("SumDistance", GCNumberWithUnit(GCUnit.meter(), andValue: 5500)), ("SumDuration", GCNumberWithUnit(GCUnit.second(), andValue: 100))]
+            activity.mergeSummaryData(Dictionary(uniqueKeysWithValues: try wrong.map {
+                let field = try XCTUnwrap(GCField(forKey: $0.0, andActivityType: activity.activityType))
+                return (field, GCActivitySummaryValue(for: field, value: $0.1))
+            }))
+            if id == Self.leg {
+                activity.parentId = Self.triathlon
+            }
+            activity.save(toDb: db)
+        }
+        XCTAssertEqual(pending(db), [], "a fresh db has nothing to recompute")
+        db.executeStatements("DROP TABLE gc_activities_recompute_multisport; DELETE FROM gc_version WHERE version >= 16")
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        XCTAssertEqual(Set(pending(db)), [Self.triathlon, Self.leg])
+        return db
+    }
+
+    private func pending(_ db: FMDatabase) -> [String] {
+        return GCActivity.activityIds(withMultisportTotalsPendingIn: db) ?? []
+    }
+
+    private func bundledTriathlon() -> String {
+        return RZFileOrganizer.bundleFilePath("track_cs_1451.fit", for: type(of: self))
+    }
+
+    /// Distance in km and duration in seconds, read from the db
+    private func savedTotals(_ id: String, _ db: FMDatabase) throws -> [Double] {
+        let activity = try XCTUnwrap(GCActivitiesOrganizer(testModeWithDb: db).activity(forId: id))
+        return try [("SumDistance", GCUnit.meter(), 1000.0), ("SumDuration", GCUnit.second(), 1.0)].map {
+            let field = try XCTUnwrap(GCField(forKey: $0.0, andActivityType: activity.activityType))
+            let attribute = try XCTUnwrap(activity.numberWithUnit(for: field)).convert(to: $0.1).value
+            let summary = try XCTUnwrap(activity.summaryData[field]?.numberWithUnit).convert(to: $0.1).value
+            XCTAssertEqual(attribute, summary, accuracy: 1.0, "\($0.0): the list and the details agree")
+            return summary / $0.2
+        }
+    }
+
+    private func expectedTotals() throws -> [Double] {
+        let sessions = FitFile(data: try Data(contentsOf: URL(fileURLWithPath: bundledTriathlon()))).messages(forMessageType: FitMessageType.session)
+        return [("total_distance", 1000.0), ("total_elapsed_time", 1.0)].map { field in
+            sessions.compactMap { $0.interpretedField(key: field.0)?.numberWithUnit?.value }.reduce(0.0, +) / field.1
+        }
+    }
+
+    private func assertTotals(_ totals: [Double], _ expected: [Double], line: UInt = #line) {
+        XCTAssertEqual(totals[0], expected[0], accuracy: 0.01, "distance", line: line)
+        XCTAssertEqual(totals[1], expected[1], accuracy: 1.0, "duration", line: line)
+    }
+
+    func testRecomputeMultisportTotalsFromFileOnPhone() throws {
+        let db = try dbWithWrongTotals()
+        defer { db.close() }
+        let file = RZFileOrganizer.writeableFilePath("track_cs_1451.fit")
+        RZFileOrganizer.removeEditableFile("track_cs_1451.fit")
+        try FileManager.default.copyItem(atPath: bundledTriathlon(), toPath: file)
+        defer { RZFileOrganizer.removeEditableFile("track_cs_1451.fit") }
+
+        let organizer = GCActivitiesOrganizer(testModeWithDb: db)
+        let activity = try XCTUnwrap(organizer.activity(forId: Self.triathlon))
+        activity.garminSwimAlgorithm = true
+        let worker = DispatchQueue(label: "multisport")
+        organizer.recomputeMultisportTotals(worker: worker) { XCTFail("no download needed for \($0)") }
+        // One step for each of the two activities, and the last one
+        for _ in 0..<3 { worker.sync { } }
+
+        XCTAssertTrue(activity.garminSwimAlgorithm)
+        assertTotals(try savedTotals(Self.triathlon, db), try expectedTotals())
+        assertTotals(try savedTotals(Self.leg, db), [5.5, 100])
+        XCTAssertEqual(pending(db), [], "done once")
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        XCTAssertEqual(pending(db), [], "the next launch queues nothing")
+    }
+
+    func testRecomputeMultisportTotalsWithoutFile() throws {
+        let db = try dbWithWrongTotals()
+        defer { db.close() }
+        RZFileOrganizer.removeEditableFile("track_cs_1451.fit")
+
+        let organizer = GCActivitiesOrganizer(testModeWithDb: db)
+        var asked: [GCActivity] = []
+        organizer.recomputeMultisportTotals(worker: nil) { asked.append($0) }
+        XCTAssertEqual(asked.map(\.activityId), [Self.triathlon])
+        assertTotals(try savedTotals(Self.triathlon, db), [5.5, 100])
+        XCTAssertEqual(pending(db), [Self.triathlon], "offline: again at the next launch")
+
+        // The file arrives
+        let activity = try XCTUnwrap(asked.first)
+        GCConnectStatsRequestFitFile.test(for: activity, withFilesIn: bundledTriathlon())
+        defer { activity.clearTrackdb() }
+        assertTotals(try savedTotals(Self.triathlon, db), try expectedTotals())
+        XCTAssertEqual(pending(db), [])
+    }
+
     func testParseFitSwimAndMultiSport() {
         
         RZFileOrganizer.removeEditableFile("multisport.db")

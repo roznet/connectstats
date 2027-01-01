@@ -282,7 +282,7 @@ final class GCTestTrackGraph: XCTestCase {
                     LapRowInput(label: "Cool down", distance: n(0.5, "kilometer"), duration: n(200, "second"),
                                 speed: n(6.66, "minperkm"), secondary: nil, tertiary: nil)]
         let input = LapDetailInput(lapIndex: 1, lapCount: 2, rows: laps, isSki: false, isSwim: true,
-                                   groups: [("Heart Rate", [("Max", n(160, "bpm"))]), ("Empty", [])],
+                                   groups: [("Heart Rate", [("Max", n(160, "bpm"), "MaxHeartRate")]), ("Empty", [])],
                                    lengths: [.init(isActive: true, stroke: "Free", lengthCount: nil, distance: n(25, "meter"),
                                                    duration: n(30, "second"), speed: n(2, "min100m"), cadence: n(15, "strokesPerMinute")),
                                              .init(isActive: false, stroke: "Free", lengthCount: nil, distance: nil,

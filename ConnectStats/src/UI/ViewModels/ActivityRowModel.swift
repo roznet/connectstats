@@ -33,6 +33,8 @@ struct ActivityRowModel: Hashable, Identifiable, Sendable {
         let caption: String
         /// `nil` when the activity has no such value. Shown as a dash, never as 0.
         let value: FormattedMetric?
+        /// The field, for a number that opens its card. `nil` for a plain one.
+        var fieldKey: String? = nil
     }
 
     /// The activity id. Also the item identifier in the list's diffable data source.

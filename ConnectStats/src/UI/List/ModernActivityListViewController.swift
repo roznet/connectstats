@@ -36,7 +36,7 @@ import RZUtilsSwift
 /// context menu (compare, ignore), preview, pull to refresh with the web status, and the
 /// per-service error alerts. Tapping a card opens the detail through
 /// `GCAppGlobal.focusOnActivityId` (the `GCAppActionDelegate` path): the detail tab on
-/// iPhone, the detail column on iPad (`GCSplitViewController`).
+/// iPhone, the activity beside it on iPad (`GCActivitiesSplitController`).
 @objc(GCModernActivityListViewController)
 final class ModernActivityListViewController: UIViewController, UICollectionViewDelegate,
                                               UISearchResultsUpdating, UISearchBarDelegate {
@@ -54,12 +54,9 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
                                           nights: ModernActivityListViewController.nights))
     }
 
-    /// iPhone only for now, and unless the user hides them in the settings.
+    /// Unless the user hides them in the settings.
     private static func nights() -> [GarminHealthDay] {
-        guard UIDevice.current.userInterfaceIdiom == .phone, GCModernSettingsBridge.isOn(.nightRows) else {
-            return []
-        }
-        return GarminHealth.shared.days
+        GCModernSettingsBridge.isOn(.nightRows) ? GarminHealth.shared.days : []
     }
 
     init(store: ActivityListStore) {

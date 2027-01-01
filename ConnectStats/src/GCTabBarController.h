@@ -26,7 +26,8 @@
 #import <UIKit/UIKit.h>
 #import "GCAppActionDelegate.h"
 
-/// The app on iPhone: a tab each for the list, the activity, the stats, the calendar and the settings.
+/// The app shell on iPhone and iPad: the tabs, and where every link into the app lands
+/// (`designs/ui-architecture.md`).
 @interface GCTabBarController : UITabBarController<UITabBarControllerDelegate,GCAppActionDelegate>
 
 @end

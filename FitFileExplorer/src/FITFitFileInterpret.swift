@@ -14,7 +14,6 @@ class FITFitFileInterpret: NSObject {
     private let fitFile:FitFile
     
     private var sessionIndex = 0
-    var preferDeveloperField = false
     
     var alternates : [FitMessageType : [GCField:[FitFieldKey] ] ] = [:]
     
@@ -181,48 +180,6 @@ class FITFitFileInterpret: NSObject {
         }
         
         return rv
-    }
-    
-    typealias NumberPoint = (time:Date, value:GCNumberWithUnit)
-    typealias GPSPoint = (time:Date, location:CLLocationCoordinate2D)
-    typealias DataSerieColumns = (values:[String:[NumberPoint]], gps:[GPSPoint])
-    
-    func columnDataSeries(messageType: FitMessageType) -> DataSerieColumns {
-        var units : [String:GCUnit] = [:]
-        var values : [String:[NumberPoint]] = [:]
-        var times : [Date] = []
-        var gps : [GPSPoint] = []
-        
-        let messages = self.fitFile.messages(forMessageType: messageType)
-        for msg in messages {
-            if let time  = msg.time() {
-                
-                let interp = msg.interpretedFields()
-                times.append(time)
-                
-                if let coord = interp["position"]?.coordinate {
-                    gps.append( (time: time, location:coord) )
-                }
-                
-                for (field,value) in interp {
-                    if let nu = value.numberWithUnit {
-                        var unit = units[field]
-                        if unit == nil{
-                            unit = nu.unit
-                            units[field] = unit
-                        }
-                        var doubles = values[field]
-                        if doubles == nil {
-                            doubles = []
-                            values[field] = doubles
-                        }
-                        let converted = nu.convert(to: unit!)
-                        values[field]?.append( (time:time, value:converted))
-                    }
-                }
-            }
-        }
-        return (values:values,gps:gps)
     }
     
     /// Extract a data serie for a message and a field
@@ -419,34 +376,32 @@ class FITFitFileInterpret: NSObject {
     }
     
     func statsForMessage(messageType:FitMessageType, interval : (from:Date,to:Date)?) -> [String:FITFitValueStatistics]{
-        let stats = FITFitFieldsStatistics(interval:interval)
-        var weights = FITFitStatisticsWeight(count: 0, distance: 0, time: 0)
+        let stats = FITFitFieldsStatistics()
         var lastItem : FitMessage? = nil
         
         let messages = self.fitFile.messages(forMessageType: messageType)
-        
-        var distanceField = "position"
-        
-        if let first = messages.first {
-            if first.interpretedField(key: distanceField) == nil {
-                distanceField = "total_distance"
-            }
-        }
-        
-        for msg in messages {
-            var cond = true
-            if let interval = interval {
-                cond = msg.has(dateField: "timestamp", after: interval.from, before: interval.to)
-            }
-            
-            if cond {
-                let increment = FITFitStatisticsWeight(from: lastItem, to: msg, withTimeField: "timestamp", withDistanceField: distanceField)
-                stats.add(message: msg, weight: increment)
-                weights = weights.add(increment: increment)
-                lastItem = msg
-            }
+
+        // The distance of the device ties with its totals. The positions only when there is none
+        let distanceField = messages.contains { $0.interpretedField(key: "distance") != nil } ? "distance" : "position"
+
+        for msg in messages where interval.map({ self.belongs(message: msg, to: $0) }) ?? true {
+            let increment = FITFitStatisticsWeight(from: lastItem, to: msg, withTimeField: "timestamp", withDistanceField: distanceField)
+            stats.add(message: msg, weight: increment)
+            lastItem = msg
         }
         return stats.stats
+    }
+
+    /// A lap, length or session belongs to the interval it starts in: its timestamp is its end, the same
+    /// as the start of the next one. A record belongs to it from the first to the last, both included
+    private func belongs(message : FitMessage, to interval : (from:Date,to:Date)) -> Bool {
+        if let start = message.time(field: "start_time") {
+            return start >= interval.from && start < interval.to
+        }
+        if let time = message.time(field: "timestamp") {
+            return time >= interval.from && time <= interval.to
+        }
+        return false
     }
 
 }

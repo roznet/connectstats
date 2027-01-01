@@ -35,6 +35,8 @@ struct ActivityDetailActions {
     var showText: (_ title: String, _ text: String) -> Void = { _, _ in }
     var selectMorePhotos: () -> Void = {}
     var openSystemSettings: () -> Void = {}
+    /// The card of a number.
+    var openNumber: (NumberRef) -> Void = { _ in }
 }
 
 /// The modern activity detail (`designs/ui-modernization.md` §5.2, PR 116 "Option B"):
@@ -43,6 +45,9 @@ struct ActivityDetailActions {
 struct ActivityDetailScreen: View {
     let store: ActivityDetailStore
     let actions: ActivityDetailActions
+    /// The number card of this screen. `nil` in a preview, where nothing can be tapped.
+    var numbers: NumberCardStore?
+    var numberActions = NumberCardActions()
 
     var body: some View {
         Group {
@@ -58,7 +63,17 @@ struct ActivityDetailScreen: View {
                                        description: Text(L10n.string("ui.detail.empty.detail")))
             }
         }
+        .numberCard(numbers, actions: numberActions)
         .background(Theme.Color.background.ignoresSafeArea())
+        .onChange(of: store.model?.activityId) { _, id in
+            if let id {
+                numbers?.move(to: .activity(id: id))
+            } else {
+                numbers?.close()
+            }
+        }
+        // The track brings a graph and laps
+        .onChange(of: store.model?.isLoadingTrack) { numbers?.rebuild() }
     }
 }
 
@@ -78,7 +93,7 @@ struct ActivityDetailContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
-                HeroHeader(header: model.header)
+                HeroHeader(header: model.header, onOpen: openNumber)
                 if model.isLoadingTrack {
                     HStack(spacing: Theme.Spacing.s) {
                         ProgressView()
@@ -125,7 +140,7 @@ struct ActivityDetailContent: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: Theme.Spacing.m)],
                               alignment: .leading, spacing: Theme.Spacing.m) {
                         ForEach(model.groups) { group in
-                            MetricGroupCard(group: group, onOpen: actions.openTrackGraph)
+                            MetricGroupCard(group: group, onOpen: { openNumber(group.id) }, onOpenGraph: actions.openTrackGraph)
                         }
                     }
                 }
@@ -138,7 +153,7 @@ struct ActivityDetailContent: View {
                 // Health section: the extension point for health data
                 // (`ActivityDetailModel.HealthItem`, `HealthItemSource`).
                 if !model.health.isEmpty {
-                    HealthCard(items: model.health)
+                    HealthCard(items: model.health, onOpen: actions.openNumber)
                 }
                 if let muscles = model.muscles {
                     MuscleCard(model: muscles, color: sportColor)
@@ -166,6 +181,10 @@ struct ActivityDetailContent: View {
                            startPoint: .top, endPoint: .center)
                 .ignoresSafeArea()
         )
+    }
+
+    private func openNumber(_ fieldKey: String) {
+        actions.openNumber(model.number(fieldKey))
     }
 
     private var cardBorder: some View {
@@ -234,6 +253,7 @@ struct CardTitle: View {
 
 private struct HeroHeader: View {
     let header: ActivityDetailModel.Header
+    let onOpen: (String) -> Void
 
     private var sportColor: Color { Theme.Color.sport(header.sport) }
 
@@ -272,18 +292,25 @@ private struct HeroHeader: View {
                     .padding(.vertical, 3)
                     .background(Capsule().fill(sportColor.opacity(Theme.Opacity.pillTint)))
             }
+            .accessibilityElement(children: .combine)
             if !header.kpis.isEmpty {
                 Rectangle().fill(Theme.Color.cardBorder).frame(height: 1)
                 LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading),
                                     GridItem(.flexible(), alignment: .leading)],
                           alignment: .leading, spacing: Theme.Spacing.m) {
                     ForEach(Array(header.kpis.enumerated()), id: \.offset) { _, kpi in
-                        KpiTile(metric: kpi)
+                        if let key = kpi.fieldKey {
+                            Button { onOpen(key) } label: { KpiTile(metric: kpi) }
+                                .buttonStyle(.plain)
+                                .accessibilityHint(L10n.string("ui.number.hint"))
+                                .accessibilityIdentifier("kpi-\(key)")
+                        } else {
+                            KpiTile(metric: kpi)
+                        }
                     }
                 }
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -292,12 +319,20 @@ private struct KpiTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(metric.caption)
-                .font(Theme.Font.metricCaption)
-                .textCase(.uppercase)
-                .foregroundStyle(Theme.Color.textSecondary)
+            HStack(spacing: 4) {
+                Text(metric.caption)
+                    .font(Theme.Font.metricCaption)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Theme.Color.textSecondary)
+                if metric.fieldKey != nil {
+                    NumberTapMark()
+                }
+            }
             ValueText(value: metric.value, font: Theme.Font.summaryHeadline)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -390,20 +425,42 @@ private struct ChartCard: View {
     }
 }
 
+/// A tap opens the card of the number, the graph button its graph, in one tap as before.
 private struct MetricGroupCard: View {
     let group: ActivityDetailModel.MetricGroup
-    let onOpen: (String) -> Void
+    let onOpen: () -> Void
+    let onOpenGraph: (String) -> Void
+
+    /// Enough for a finger, in the corner of the card.
+    private static let graphButton: CGFloat = 44
 
     var body: some View {
-        let card = DetailCard {
-            HStack {
-                CardTitle(text: group.title)
-                Spacer(minLength: 0)
-                if group.graphFieldKey != nil {
-                    Image(systemName: "chart.xyaxis.line")
-                        .font(.caption)
-                        .foregroundStyle(Theme.Color.accentInk)
+        Button(action: onOpen) { card }
+            .buttonStyle(.plain)
+            .accessibilityHint(L10n.string("ui.number.hint"))
+            .accessibilityIdentifier("metricGroup-\(group.id)")
+            .overlay(alignment: .topTrailing) {
+                if let key = group.graphFieldKey {
+                    Button { onOpenGraph(key) } label: {
+                        Image(systemName: "chart.xyaxis.line")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.Color.accentInk)
+                            .frame(width: Self.graphButton, height: Self.graphButton)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(L10n.string("ui.detail.graph.open")), \(group.title)")
+                    .accessibilityIdentifier("metricGraph-\(group.id)")
                 }
+            }
+    }
+
+    private var card: some View {
+        DetailCard {
+            HStack(spacing: 4) {
+                CardTitle(text: group.title)
+                NumberTapMark()
+                Spacer(minLength: group.graphFieldKey == nil ? 0 : Self.graphButton - Theme.Spacing.m)
             }
             ValueText(value: group.value)
             ForEach(group.rows) { row in
@@ -421,13 +478,8 @@ private struct MetricGroupCard: View {
                 }
             }
         }
-        if let key = group.graphFieldKey {
-            Button { onOpen(key) } label: { card }
-                .buttonStyle(.plain)
-                .accessibilityHint(L10n.string("ui.detail.graph.open"))
-        } else {
-            card
-        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -520,27 +572,45 @@ struct WeatherCreditLink: View {
 
 private struct HealthCard: View {
     let items: [ActivityDetailModel.HealthItem]
+    let onOpen: (NumberRef) -> Void
 
     var body: some View {
         DetailCard {
             CardTitle(text: L10n.string("ui.detail.health"), symbol: "heart.text.square")
             ForEach(items) { item in
-                HStack(alignment: .firstTextBaseline) {
-                    Text(item.label)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.Color.textPrimary)
-                    Spacer(minLength: 4)
-                    VStack(alignment: .trailing, spacing: 0) {
-                        ValueText(value: item.value)
-                        if let detail = item.detail {
-                            Text(detail)
-                                .font(Theme.Font.cardSubtitle)
-                                .foregroundStyle(Theme.Color.textSecondary)
-                        }
-                    }
+                if let number = item.number {
+                    Button { onOpen(number) } label: { row(item) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(L10n.string("ui.number.hint"))
+                        .accessibilityIdentifier("healthItem-\(item.id)")
+                } else {
+                    row(item)
                 }
             }
         }
+    }
+
+    private func row(_ item: ActivityDetailModel.HealthItem) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(item.label)
+                .font(.subheadline)
+                .foregroundStyle(Theme.Color.textPrimary)
+            Spacer(minLength: 4)
+            VStack(alignment: .trailing, spacing: 0) {
+                ValueText(value: item.value)
+                if let detail = item.detail {
+                    Text(detail)
+                        .font(Theme.Font.cardSubtitle)
+                        .foregroundStyle(Theme.Color.textSecondary)
+                }
+            }
+            if item.number != nil {
+                NumberTapMark()
+            }
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

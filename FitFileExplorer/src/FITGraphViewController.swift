@@ -20,9 +20,6 @@ class FITGraphViewController: NSViewController {
     
     var selectionContext : FITSelectionContext?
     
-    var overlaySelectionContext : FITSelectionContext?
-    var overlayEnabled : Bool = false
-    
     override func viewDidLoad() {
         super.viewDidLoad()
         // Do view setup here.
@@ -46,6 +43,10 @@ class FITGraphViewController: NSViewController {
             NotificationCenter.default.addObserver(self,
                                                    selector: #selector(selectionContextChanged(notification:)),
                                                    name: FITSelectionContext.kFITNotificationDisplayConfigChanged,
+                                                   object: selectionContext)
+            NotificationCenter.default.addObserver(self,
+                                                   selector: #selector(selectionContextChanged(notification:)),
+                                                   name: FITSelectionContext.kFITNotificationMessageSelectionChanged,
                                                    object: selectionContext)
         }
     }

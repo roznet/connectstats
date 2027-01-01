@@ -9,7 +9,7 @@ captures as PNGs named by screen:
 
     build/appstore-screenshots/<device>/<light|dark>/NN-screen.png
 
-That is the layout `scripts/asc.py screenshots` and `asc.py stage --screenshots`
+That is the layout `asc.py screenshots` and `asc.py stage --screenshots`
 read. The default devices are the sizes App Store Connect requires: iPhone 17
 (6.3", 1206x2622), iPhone 18 Pro Max (6.9", 1320x2868) and iPad Pro 13"
 (2064x2752). The store scales the other sizes down from those.
@@ -49,7 +49,7 @@ BUNDLE_ID = "net.ro-z.connectstats"
 # What ScreenshotUITests captures: a run missing any of them fails. Keep in step with
 # the journey's comment.
 EXPECTED = ["01-list", "02-detail", "03-graph", "04-map", "05-stats", "06-calendar"]
-# iPad: the list and the detail share 01 in the two-column split.
+# iPad: the list and the detail share 01, side by side.
 IPAD_SKIPS = {"02-detail"}
 # What can change a screenshot: the modern UI, its colours and strings, the fixture
 # and how it is installed, the journey and this script. Force a capture by running
@@ -199,7 +199,7 @@ def png_size(path: Path) -> tuple[int, int]:
 
 
 def to_landscape(path: Path) -> None:
-    """The iPad app is landscape only, but the simulator's screen capture is the panel's
+    """The iPad set is taken in landscape, but the simulator's screen capture is the panel's
     portrait buffer with the app drawn sideways: turn it a quarter left (macOS `sips`)."""
     width, height = png_size(path)
     if height > width:

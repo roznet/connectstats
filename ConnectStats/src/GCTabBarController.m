@@ -30,18 +30,14 @@
 #import "GCService.h"
 #import "ConnectStats-Swift.h"
 
-// Position of each tab in the viewControllers set in loadView.
-static const NSUInteger kTabIndexList = 0;
-static const NSUInteger kTabIndexDetail = 1;
-static const NSUInteger kTabIndexStats = 2;
-static const NSUInteger kTabIndexSettings = 4;
-
 @interface GCTabBarController ()
 @property (nonatomic,retain) GCModernActivityListViewController * listViewController;
 @property (nonatomic,retain) GCModernActivityDetailViewController * detailViewController;
 @property (nonatomic,retain) GCModernStatsViewController * statsViewController;
 @property (nonatomic,retain) GCModernCalendarViewController * calendarViewController;
 @property (nonatomic,retain) GCModernSettingsViewController * settingsViewController;
+/// iPad only: the Activities tab, the list beside the activity. nil on iPhone, where each has its tab.
+@property (nonatomic,retain) GCActivitiesSplitController * activitiesSplitController;
 
 @property (nonatomic,assign) BOOL started;
 @end
@@ -54,6 +50,7 @@ static const NSUInteger kTabIndexSettings = 4;
     [_statsViewController release];
     [_calendarViewController release];
     [_settingsViewController release];
+    [_activitiesSplitController release];
 
     [super dealloc];
 }
@@ -68,8 +65,7 @@ static const NSUInteger kTabIndexSettings = 4;
 
         [GCAppGlobal configSet:CONFIG_LAST_USED_VERSION intVal:1];
         [GCAppGlobal saveSettings];
-        self.selectedIndex = kTabIndexSettings;
-        [self.settingsViewController showServices];
+        [self showSettingsServices];
 
     }else{
         // A UI test fixture has no service on purpose (no sign in, no download).
@@ -83,20 +79,33 @@ static const NSUInteger kTabIndexSettings = 4;
             }
             RZLog(RZLogInfo,@"Garmin: %@", [[GCAppGlobal profile] serviceIncomplete:gcServiceGarmin] ? @"Incomplete" : @"Complete");
 
-            self.selectedIndex = kTabIndexSettings;
-            [self.settingsViewController showServices];
+            [self showSettingsServices];
         }
     }
 }
 
-/// A tab: `root` in its navigation controller. The identifier is for the UI tests (issue #152):
-/// the titles are localized.
--(UINavigationController*)tabWithRoot:(UIViewController*)root title:(NSString*)title icon:(gcIconTab)icon identifier:(NSString*)identifier{
-    UINavigationController * nav = RZReturnAutorelease([[UINavigationController alloc] initWithRootViewController:root]);
+/// First run or incomplete profile: the services screen.
+-(void)showSettingsServices{
+    [self selectTabOf:self.settingsViewController];
+    [self.settingsViewController showServices];
+}
+
+/// `controller` as a tab. The identifier is for the UI tests (issue #152): the titles are localized.
+-(UIViewController*)tabWith:(UIViewController*)controller title:(NSString*)title icon:(gcIconTab)icon identifier:(NSString*)identifier{
     UITabBarItem * item = RZReturnAutorelease([[UITabBarItem alloc] initWithTitle:title image:[GCViewIcons tabBarIconFor:icon] tag:0]);
     item.accessibilityIdentifier = identifier;
-    nav.tabBarItem = item;
-    return nav;
+    controller.tabBarItem = item;
+    return controller;
+}
+
+-(UINavigationController*)navigationWithRoot:(UIViewController*)root{
+    return RZReturnAutorelease([[UINavigationController alloc] initWithRootViewController:root]);
+}
+
+/// The tab of a screen that is the root of its navigation controller (not the list or the
+/// detail: see `showList` and `showDetailForCurrentActivity`).
+-(void)selectTabOf:(UIViewController*)screen{
+    self.selectedViewController = screen.navigationController;
 }
 
 -(void)loadView{
@@ -113,18 +122,37 @@ static const NSUInteger kTabIndexSettings = 4;
     self.view.autoresizesSubviews = YES;
     self.view.autoresizingMask = (UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight);
 
-    self.viewControllers = @[
-        [self tabWithRoot:self.listViewController title:NSLocalizedString(@"Activities", @"TabBar Title")
+    UIViewController * stats = [self tabWith:[self navigationWithRoot:self.statsViewController]
+                                       title:NSLocalizedString(@"Stats", @"TabBar Title")
+                                        icon:gcIconTabStats identifier:@"tab.stats"];
+    UIViewController * calendar = [self tabWith:[self navigationWithRoot:self.calendarViewController]
+                                          title:NSLocalizedString(@"Calendar", @"TabBar Title")
+                                           icon:gcIconTabCalendar identifier:@"tab.calendar"];
+    UIViewController * settings = [self tabWith:[self navigationWithRoot:self.settingsViewController]
+                                          title:NSLocalizedString(@"Config", @"TabBar Title")
+                                           icon:gcIconTabSettings identifier:@"tab.settings"];
+    NSString * activitiesTitle = NSLocalizedString(@"Activities", @"TabBar Title");
+
+    // The one choice made by device: everything else follows the width of the window.
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        // A plain tab bar: with the tab sidebar there would be two sidebar buttons, one for the
+        // tabs and one for the list.
+        self.mode = UITabBarControllerModeTabBar;
+        self.activitiesSplitController = RZReturnAutorelease([[GCActivitiesSplitController alloc] initWithList:self.listViewController
+                                                                                                        detail:self.detailViewController]);
+        self.viewControllers = @[
+            [self tabWith:self.activitiesSplitController title:activitiesTitle icon:gcIconTabList identifier:@"tab.activities"],
+            stats, calendar, settings,
+        ];
+    }else{
+        self.viewControllers = @[
+            [self tabWith:[self navigationWithRoot:self.listViewController] title:activitiesTitle
                      icon:gcIconTabList identifier:@"tab.activities"],
-        [self tabWithRoot:self.detailViewController title:NSLocalizedString(@"Details", @"TabBar Title")
+            [self tabWith:[self navigationWithRoot:self.detailViewController] title:NSLocalizedString(@"Details", @"TabBar Title")
                      icon:gcIconTabMap identifier:@"tab.details"],
-        [self tabWithRoot:self.statsViewController title:NSLocalizedString(@"Stats", @"TabBar Title")
-                     icon:gcIconTabStats identifier:@"tab.stats"],
-        [self tabWithRoot:self.calendarViewController title:NSLocalizedString(@"Calendar", @"TabBar Title")
-                     icon:gcIconTabCalendar identifier:@"tab.calendar"],
-        [self tabWithRoot:self.settingsViewController title:NSLocalizedString(@"Config", @"TabBar Title")
-                     icon:gcIconTabSettings identifier:@"tab.settings"],
-    ];
+            stats, calendar, settings,
+        ];
+    }
 }
 
 -(void)viewWillAppear:(BOOL)animated{
@@ -143,6 +171,7 @@ static const NSUInteger kTabIndexSettings = 4;
 
 }
 
+/// The tab's item is the navigation controller's (`tabWith:`), not the one of the settings screen.
 -(void)updateBadge:(NSUInteger)count{
     dispatch_async(dispatch_get_main_queue(), ^(){
         if([GCAppGlobal configGetBool:CONFIG_ENABLE_REMOTE_STATUS defaultValue:TRUE]){
@@ -156,22 +185,36 @@ static const NSUInteger kTabIndexSettings = 4;
 
 #pragma mark - GCAppActionDelegate
 
-/// The detail tab on the current activity, back to its root.
+-(void)showList{
+    if (self.activitiesSplitController) {
+        self.selectedViewController = self.activitiesSplitController;
+        [self.activitiesSplitController showList];
+    }else{
+        [self selectTabOf:self.listViewController];
+    }
+}
+
+/// The detail on the current activity, back to its root.
 -(void)showDetailForCurrentActivity{
     UINavigationController * nav = self.detailViewController.navigationController;
-    [nav popToRootViewControllerAnimated:YES];
-    self.selectedIndex = kTabIndexDetail;
+    if (self.activitiesSplitController) {
+        self.selectedViewController = self.activitiesSplitController;
+        [self.activitiesSplitController showActivity];
+    }else{
+        [nav popToRootViewControllerAnimated:YES];
+        self.selectedViewController = nav;
+    }
     [nav setNavigationBarHidden:NO animated:YES];
     [self.detailViewController showCurrentActivity];
 }
 
 -(void)beginRefreshing{
-    self.selectedIndex = kTabIndexList;
+    [self showList];
     [self.listViewController beginRefreshing];
 }
 
 -(void)login{
-    self.selectedIndex = kTabIndexList;
+    [self showList];
     [[GCAppGlobal web] garminLogin];
     [self.listViewController beginRefreshing];
     dispatch_async([GCAppGlobal worker], ^(){
@@ -180,7 +223,7 @@ static const NSUInteger kTabIndexSettings = 4;
 }
 
 -(void)logout{
-    self.selectedIndex = kTabIndexList;
+    [self showList];
     [[GCAppGlobal web] garminLogout];
     [self.listViewController beginRefreshing];
 }
@@ -199,19 +242,22 @@ static const NSUInteger kTabIndexSettings = 4;
 
 -(void)focusOnListWithFilter:(NSString*)aFilter{
     [self.listViewController focusOnFilter:aFilter];
-    self.selectedIndex = kTabIndexList;
+    [self showList];
 }
 
 -(void)focusOnActivityList{
-    self.selectedIndex = kTabIndexList;
+    [self showList];
 }
 
 -(void)focusOnStatsSummary{
-    self.selectedIndex = kTabIndexStats;
+    [self selectTabOf:self.statsViewController];
 }
 
 -(UINavigationController*)currentNavigationController{
     UIViewController * vc = self.selectedViewController;
+    if (vc == self.activitiesSplitController && vc != nil) {
+        return self.activitiesSplitController.currentNavigationController;
+    }
     if ([vc isKindOfClass:[UINavigationController class]]) {
         return (UINavigationController*)vc;
     }

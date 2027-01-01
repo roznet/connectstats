@@ -46,9 +46,11 @@ class ActivitiesOrganizer {
             var rv = false
             
             if let existing = activityMap[activity.activityId] {
-                rv = existing.update(with: activity)
+                rv = existing.differs(from: activity)
                 // only delete if existing is different, as it will then be reinserted later
                 if( rv ){
+                    // reorder() puts it in the list
+                    self.activityMap[activity.activityId] = activity
                     if let db = db {
                         activity.remove(from: db)
                     }
@@ -60,7 +62,7 @@ class ActivitiesOrganizer {
             }
             
             if rv {
-                sample.merge(with: activity)
+                sample = sample.merged(with: activity)
                 // update unit that don't exist
                 for (key,val) in sample.numbers {
                     if self.units[key] == nil {
@@ -93,9 +95,10 @@ class ActivitiesOrganizer {
 
         }
         
+        /// Newest first, with the activities that replaced another
         mutating func reorder() {
-            activityList.sort {
-                $1.time < $0.time
+            activityList = activityMap.values.sorted {
+                ($1.time, $1.activityId) < ($0.time, $0.activityId)
             }
         }
 
@@ -112,24 +115,20 @@ class ActivitiesOrganizer {
             }
             self.units = units
         }
-        
-        @discardableResult
-        mutating func rebuildSample() -> Activity {
-            let rv = Activity()
-            for act in self.activityList {
-                rv.merge(with: act)
-            }
-            self.sample = rv
-            return rv
-        }
     }
     
     // MARK: -
     
     typealias ParseResult = (total:Int, updated:Int)
     
-    private var repr : Repr
-    
+    /// Replaced as a whole by the worker, read by the main thread
+    private var repr : Repr {
+        get { return self.lock.withLock { self.lockedRepr } }
+        set { self.lock.withLock { self.lockedRepr = newValue } }
+    }
+    private let lock = NSLock()
+    private var lockedRepr = Repr()
+
     var activityList : [Activity] {
         return repr.activityList
     }
@@ -139,12 +138,9 @@ class ActivitiesOrganizer {
     var worker : DispatchQueue? = nil
     
     init() {
-        self.repr = Repr()
     }
     
     init?(json:JSON){
-        self.repr = Repr()
-
         let result = self.load(json: json)
         if( result.total == 0 ){
             return nil
@@ -194,6 +190,7 @@ class ActivitiesOrganizer {
                     }
                     
                     if (total > 100) && (counter == 100) {
+                        newRep.reorder()
                         self.repr = newRep
                         NotificationCenter.default.post(name: Notifications.listChange, object:self)
                     }
@@ -208,15 +205,6 @@ class ActivitiesOrganizer {
         NotificationCenter.default.post(name: Notifications.listChange, object:self)
     }
     
-    func save(to db:FMDatabase) {
-        
-        self.repr.sample.ensureTables(db: db)
-            
-        for one in self.activityList {
-            one.insert(db: db, units: self.repr.units)
-        }
-    }
-
     // MARK: - Json
     
     func load(url: URL) -> ParseResult {
@@ -243,8 +231,8 @@ class ActivitiesOrganizer {
             }
             self.db?.commit()
             if( rv.updated > 0 ){
+                newRepr.reorder()
                 self.repr = newRepr
-                self.repr.reorder()
                 NotificationCenter.default.post(name: Notifications.listChange, object:self)
             }
         }
@@ -274,28 +262,6 @@ class ActivitiesOrganizer {
         return rv
         
     }
-    func remove(activities:[Activity]) -> Int {
-        let ids = activities.map {
-            $0.activityId
-        }
-        return self.remove(activityIds:ids)
-    }
-    
-    func add(activities:[Activity]) -> Int {
-        var rv : Int = 0
-        
-        for activity in activities {
-            if self.repr.add(activity: activity) {
-                rv += 1
-            }
-        }
-        
-        if( rv > 0){
-            NotificationCenter.default.post(name: Notifications.listChange, object:self)
-        }
-
-        return rv
-    }
     
     
     // MARK: - Access
@@ -314,22 +280,6 @@ class ActivitiesOrganizer {
     
     var count : Int {
         return repr.activityList.count
-    }
-    
-    func lastestDate() -> Date {
-        if let latest = self.activityList.first {
-            return latest.time
-        }else{
-            return Date()
-        }
-    }
-
-    func earliestDate() -> Date {
-        if let earliest = self.activityList.last {
-            return earliest.time
-        }else{
-            return Date()
-        }
     }
     
     func sample() -> Activity {

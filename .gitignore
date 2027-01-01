@@ -9,7 +9,7 @@ python
 t.json
 
 
-# release tooling (scripts/asc.py)
+# release tooling (asc.py, from quickutils)
 .env
 venv/
 *.p8

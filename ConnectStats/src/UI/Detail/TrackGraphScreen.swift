@@ -34,6 +34,9 @@ enum TrackGraphStyle {
 /// zoom, y fitted to what is visible, ruler on touch and hold, double tap to reset).
 struct TrackGraphScreen: View {
     @Bindable var store: TrackGraphStore
+    /// The card of the lap's numbers.
+    let numbers: NumberCardStore
+    let numberActions: NumberCardActions
 
     var body: some View {
         ScrollView {
@@ -51,7 +54,10 @@ struct TrackGraphScreen: View {
                 }
                 chartCard
                 if let lap = store.lap {
-                    LapValues(lap: lap)
+                    LapValues(lap: lap) { key in
+                        numbers.open(NumberRef(fieldKey: key, typeKey: store.activity.activityType,
+                                               place: .lap(activityId: store.activity.activityId, index: lap.lapIndex)))
+                    }
                 }
                 if let set = store.set {
                     StrengthSetValues(set: set)
@@ -61,6 +67,12 @@ struct TrackGraphScreen: View {
             .padding(.vertical, Theme.Spacing.m)
         }
         .accessibilityIdentifier("trackGraph")
+        .numberCard(numbers, actions: numberActions)
+        .onChange(of: store.lap?.lapIndex) { _, index in
+            if let index {
+                numbers.move(to: .lap(activityId: store.activity.activityId, index: index))
+            }
+        }
         .background(Theme.Color.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -311,6 +323,7 @@ private struct LegendView: View {
 
 private struct LapValues: View {
     let lap: LapDetailModel
+    let onOpen: (String) -> Void
     @State private var showLengths = true
 
     var body: some View {
@@ -336,19 +349,35 @@ private struct LapValues: View {
                 DetailCard {
                     CardTitle(text: GCFieldsCategory.displayName(forCategory: group.title))
                     ForEach(group.rows) { row in
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(row.label)
-                                .foregroundStyle(Theme.Color.textSecondary)
-                            Spacer()
-                            Text(row.value.text)
-                                .foregroundStyle(Theme.Color.textPrimary)
+                        if let key = row.fieldKey {
+                            Button { onOpen(key) } label: { value(row) }
+                                .buttonStyle(.plain)
+                                .accessibilityHint(L10n.string("ui.number.hint"))
+                                .accessibilityIdentifier("lapValue-\(key)")
+                        } else {
+                            value(row)
                         }
-                        .font(Theme.Font.secondary)
-                        .accessibilityElement(children: .combine)
                     }
                 }
             }
         }
+    }
+
+    private func value(_ row: ActivityDetailModel.MetricRow) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(row.label)
+                .foregroundStyle(Theme.Color.textSecondary)
+            Spacer()
+            Text(row.value.text)
+                .foregroundStyle(Theme.Color.textPrimary)
+            if row.fieldKey != nil {
+                NumberTapMark()
+            }
+        }
+        .font(Theme.Font.secondary)
+        .frame(minHeight: row.fieldKey == nil ? nil : 32)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

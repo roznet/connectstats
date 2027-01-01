@@ -17,14 +17,15 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
 `GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
 `GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`,
-`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift`.
+`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift`, `GCTestNumberCard.swift`.
 
 | File | Role |
 |---|---|
 | `Theme/Theme.swift` | `Theme` tokens: colours, radii, spacing, fonts, sport colour + SF Symbol per type, contrast table |
 | `Theme/MetricFormatter.swift` | The only `GCNumberWithUnit` → text path (`FormattedMetric`) |
 | `Bridge/ModelObserver.swift` | `RZChildObject` + notifications → coalesced `AsyncStream<ModelChange>` |
-| `Bridge/SplitPlacement.swift` | iPad: which split column each modern calendar, stats, settings screen goes in, and moving a controller between columns (`@objc GCSplitPlacement`) |
+| `Bridge/ActivitiesSplitController.swift` | iPad: the Activities tab, the list beside the activity or under it in a narrow window |
+| `Components/ReadableWidth.swift` | Keeps phone-width screens to 800 pt in a wide window |
 | `ViewModels/ActivityRowModel.swift` | Row view model |
 | `ViewModels/ActivityRowBuilder.swift` | `ActivityRowInput` (read from `GCActivity`), `ActivityRowBuilder`, `L10n` |
 | `ViewModels/PeriodSummary.swift` | `PeriodTotals.week` (wraps `GCHistoryAggregatedStats`), `PeriodSummaryBuilder` |
@@ -57,6 +58,10 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Detail/TrackGraphScreen.swift` | SwiftUI track graph, lap and swim lap screen (one screen), `TrackGraphStyle` |
 | `Detail/ModernActivityDetailViewController.swift` | Detail tab host, pushes the full map and the track graph / lap screen |
 | `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift (the detail's value groups) |
+| `Number/NumberCardModel.swift` | `NumberRef` (a number that can be tapped), `NumberWay` (the ways it has), card and lap list models, `NumberCardBuilder` |
+| `Number/NumberCardSource.swift` | Reads a number, its laps and the activities before it |
+| `Number/NumberCardStore.swift`, `Number/NumberCardView.swift` | The open card of a screen; the card, `numberCard(_:actions:)` (beside or sheet), the lap by lap screen |
+| `Number/NumberNavigator.swift` | Pushes what a number leads to, over the screen it was tapped on |
 | `ViewModels/StatsControls.swift` | `StatsControls`: every slicing control of the stats screen as one value, to and from `GCStatsMultiFieldConfig` |
 | `ViewModels/StatsSource.swift` | Reads the stats inputs through the legacy engine: buckets, current and previous period, trend, records, Fields |
 | `ViewModels/StatsDashboard.swift` | Dashboard inputs, `StatsDashboardModel`, `StatsDashboardBuilder` (tiles, bars, trend, records) |
@@ -192,13 +197,13 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   main); a content-only change reconfigures visible items.
 - Header = the section's supplementary header (not pinned), a SwiftUI view that reads
   `store.header` through observation, so chips and card update without a list reload.
-- Tap → `GCAppGlobal.focusOnActivityId`, i.e. the detail tab (iPhone) or column (iPad).
-- The roots are built in `GCTabBarController.loadView` (iPhone) and `GCSplitViewController` (iPad,
-  see "iPad" below); `ui-architecture.md` has the shell.
+- Tap → `GCAppGlobal.focusOnActivityId`, i.e. the detail tab (iPhone) or the activity beside the list (iPad).
+- The roots are built in `GCTabBarController.loadView` (iPad: see "iPad" below); `ui-architecture.md` has
+  the shell.
 
 ## Night rows (issue #188)
 
-Garmin's nights as slim rows between the activities, iPhone only (`ViewModels/NightRow.swift`,
+Garmin's nights as slim rows between the activities (`ViewModels/NightRow.swift`,
 `Components/NightRowView.swift`). Data: `GarminHealth.shared.days`, see `service-integrations.md`.
 
 - A tap opens the [Day screen](#day-screen-issue-188).
@@ -259,7 +264,7 @@ Health stats and under the graph of the Performance screen, and easy to put else
 - 21 values at least, provisional until 60 days after the first value. A flat series still has half a unit each side.
 - Below, within or above is decided on the rounded numbers, so that the words never contradict what is shown.
 - **Performance screen:** same dates as the graph above, health or not, so a new user's month is a small part of six. It
-  doesn't follow the zoom of the graph. Nothing at all without days (off, not offered, iPad) or without the graph, and no
+  doesn't follow the zoom of the graph. Nothing at all without days (off, not offered) or without the graph, and no
   hint that health exists: the owner said no (2026-12-28). `needs_permission` keeps what is there.
 - No good or bad colour, no single number, no "ready".
 
@@ -359,7 +364,7 @@ an -Onone test run asserts 10x and prints the time.
 
 ## Activity detail (issue #122, first PR)
 
-- The detail is a tab (index 1) on iPhone, the secondary column on iPad. `focusOn*` go through
+- The detail is a tab on iPhone, beside the list on iPad. `focusOn*` go through
   `showDetailForCurrentActivity`.
 - Store: the summary (`ActivityDetailInput` → `ActivityDetailBuilder`) is read and built on
   main, as the legacy detail; the map and chart need trackpoints (db read or download), so
@@ -412,7 +417,7 @@ an -Onone test run asserts 10x and prints the time.
   still took the touch, so the full map never opened. A clear `contentShape` overlay on top
   takes it (found by the UI tests, #152). Keep it if the card is reshaped.
 - **Chart card is provisional:** one track field over elapsed minutes, field menu, compare
-  behind, y reversed when lower is better, tap opens the track graph screen. The series is
+  behind, y reversed when lower is better, tap opens the track graph screen (a group's graph button too). The series is
   thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.
   Thinning can drop short peaks, so the card is not for reading extremes (max HR, power).
 - Pushed screens (PR 1): legacy lap / swim lap and track graph through `GCModernDetailBridge` (a
@@ -436,6 +441,34 @@ an -Onone test run asserts 10x and prints the time.
 - Not carried over yet: map lap panel, scrubbing along the track (needs a selection binding
   on rzutils `ChartView`), single-lap map on the lap screen, inline graph style cycling and swipe; the list's long-press preview is still the
   legacy one; detail snapshot tests.
+
+## Number card (issue #238)
+
+Tap a number, see it another way. **A number opens its card. A graph, a lap or a row of a list opens its screen directly**, so
+the card never adds a tap. Today: the tiles at the top of an activity, its groups, the weight, the values of a lap. The taps in
+Stats come next, with the same pieces.
+
+- **To make a number tappable:** describe it with a `NumberRef` (field, primary type, place), open it on the screen's
+  `NumberCardStore`, put `numberCard(_:actions:)` on the screen and take the actions from a `NumberNavigator`. Add
+  `NumberTapMark`: what leads somewhere says so, and only that.
+- **`NumberWay.available` alone decides the ways:** a graph when the activity has the track, laps and over time when at least two have the
+  value.
+- **Same sport = what the field's stats use:** the primary type, trail running with running, without ignored activities nor the values
+  `standardFilterForField:` leaves out. So the card and the screen it opens agree
+  (`testCardsAgreeWithTheActivityAndTheStats`). This activity's own value always shows.
+- **The 12 end with this activity**, they aren't the 12 latest: an old activity is in its own card.
+- **A gap is not a zero.** A stored 0 counts only where 0 is a value (elevation gain, temperature). Totals are bars from 0;
+  the rest are dots between the lowest and the highest, a faster pace higher.
+- **Same unit as where it was tapped**, the whole history included: the fastest speed of a run is a pace, as in its group. The stats screen
+  of a maximum keeps the unit of the field.
+- **Totals of calculated laps are not offered** (`lapsHave`): `accumulateFieldsFrom:` adds up the value of every point, which for
+  the elevation gain is the altitude. The lap screen still shows that wrong number, without a card.
+- **Beside or sheet by the width of the screen** (`NumberCardLayout`, 675 pt), not by the device, nor `.inspector`: that follows the size class,
+  which is regular in the 500 pt beside the list on an 11-inch iPad. Beside, the card stays when a screen is pushed and follows the activity or the
+  lap; a sheet closes first.
+- **Everything is pushed over the screen**, the stats and another activity too (`ModernActivityDetailViewController(activityId:)`,
+  which doesn't change the organizer's current activity). Switching tab or activity would lose the way back.
+- The weather's temperature is plain: it isn't a field, so it has no stats.
 
 ## Photos
 
@@ -522,7 +555,7 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
   Licences, with those of the table), not the package: we need one colour, two figures and a tap. Converted once to M/L/C/Z. The upper glute shape is
   the abductors, the shoulder blade the shoulders. A tap takes the closest muscle within 9 pt.
 - Tests must hold for the real table and for the sample: rules are tested on a table of their own.
-- **Stats** (`Stats/MuscleStatsStore.swift`, `MuscleStatsCard`; iPhone only): the same card under the header of the
+- **Stats** (`Stats/MuscleStatsStore.swift`, `MuscleStatsCard`): the same card under the header of the
   dashboard, for strength (or fitness with its sub-types), over the week, month or year the header counts.
   `ViewModels/StrengthPeriod.swift` picks the activities and reads `gc_activities_strength_sets` (`database-schema.md`).
   - **The raw sets are saved, not the totals**: rules and table apply when the card is built, so nothing goes stale
@@ -533,7 +566,7 @@ text and shades) -> `Detail/MuscleViews.swift` (`MuscleCard`), `Components/BodyF
     in what's on screen (another type or period) are dropped between two batches.
   - Never shown as complete when it isn't: "3 of 12 sessions not read yet", "Not targeted in the sessions read".
     Sessions from other services have no FIT file: "Without a record of their sets".
-- Not yet: weight, iPad layout.
+- Not yet: weight.
 
 ## Track graph, lap and swim lap screens (issue #122, second PR)
 
@@ -596,7 +629,7 @@ lengths with their stroke, and the strokes colour the chart.
 ## Stats screen (issue #123, first PR)
 
 Behind the same switch: iPhone stats tab (`GCTabBarController.statsRootViewController`,
-tab index 2); on iPad, the detail column (see "iPad").
+tab index 2); on iPad, a tab too (see "iPad").
 
 - **State.** `StatsControls` is a value copy of `GCStatsMultiFieldConfig` (type, exact or
   primary type, view, period, lookback, period type, comparison, graph, list search). The store
@@ -755,6 +788,8 @@ the Fields view. Those were deleted in #197.
   scatter card header; second chart segments and bars/cumulative menu in its card; period
   type and comparison in the options sheet. Charts are interactive (zoom, ruler) in place,
   so the legacy full screen scatter has no equivalent screen.
+- **From anywhere:** `OneFieldStore(field:organizer:)` opens it for a field and its sport, on the period last chosen in the
+  stats. It reads the fields for the x picker itself, on the worker.
 - **Parity, kept on purpose** (recorded in `golden/stats_one_field.txt` from the legacy code before it was
   deleted, and matched by `testGoldenOneFieldModern`; it can't be recorded again, so a mismatch is a
   bug or a deliberate change to explain, never a file to refresh):
@@ -774,50 +809,45 @@ the Fields view. Those were deleted in #197.
 - **To date.** The cut periods in colour, the full ones behind in grey (bars and lines).
   `cutOff` is read on main (`calendarConfig.cutOff` reads the app's organizer).
 
-## iPad (issue #122, third PR)
+## iPad (issue #236)
 
-- **Two columns, decided with Brice (2026-12-03).** `GCSplitViewController`: list in the primary
-  column, detail in the secondary.
-- **Modern calendar, stats and settings (issue #124, iPad PR).** SF Symbol buttons on the
-  modern list's left bar open `GCModernCalendarViewController`, `GCModernStatsViewController`
-  and `GCModernSettingsViewController`, created on first use and kept (state survives between
-  visits). `focusOnStatsSummary` (stats button, "this week" card, app links) opens the stats.
-- **Where each goes (`GCSplitPlacement`, decided unattended, owner asked for no three-column
-  shell):** calendar and settings in the **list column**, stats in the **detail column**,
-  the same places as the legacy iPad buttons. Calendar and settings are phone-width screens
-  (month grid, form) and fit the list column; the calendar then sits beside the detail, so
-  a tapped activity opens next to it. The stats dashboard and its drill-downs need
-  the width. Not full screen: a modal stats would hide the detail a record tap opens.
-- **Collapsed** (slide over, narrow split screen; checked with a compact trait override):
-  only the list column is on screen and the detail column's navigation controller sits in
-  its stack, so every screen goes in the list column, `showDetailForCurrentActivity` brings the detail
-  back on top (or shows it with `showDetailViewController:` if it was popped), and
-  `currentNavigationController` is the list column (requests present Strava's OAuth page
-  from it). `GCSplitPlacement.show` moves a controller
-  out of the other column's stack first (stats opened collapsed, then expanded); a stats
-  pushed in the list column while collapsed stays there until the button is pressed again.
-- **Orientation:** the app is landscape only on iPad (`UISupportedInterfaceOrientations~ipad`),
-  so there is no portrait layout to check; narrow widths come from multitasking.
-- The calendar's month view is capped at 420 pt wide (`CalendarScreen.maxMonthWidth`):
-  wider, `UICalendarView` shows the edges of the neighbouring months (500 pt already does).
-- A record or calendar activity tap goes through `focusOnActivityId`: it pops the detail
-  column to the detail, so stats close; the stats button brings them back as they were.
-  "Show the activities" (calendar card) and stats periods go through `focusOnListWithFilter`:
-  the list column pops back to the filtered list.
-- `focusOn*`, `beginRefreshing`, `login`, `logout` and the first-run services screen
-  (`showSettingsServices`) all land on these screens. The detail's and stats' left button is the split view's
-  `displayModeButtonItem`. The two columns' navigation controllers are kept in properties:
-  a collapsed split lists only the primary in `viewControllers`.
-- **Hiding the list (#229, measured on the iPadOS 27.2 simulator, both UIs).** iPadOS adds its
-  own sidebar button to the list column, and to the detail column while the list is hidden: it
-  works. Our `displayModeButtonItem` in the detail and the stats is a second one, drawn as an
-  empty circle, and a tap on it does nothing. The split view's `delegate` is not set, so
-  `targetDisplayModeForActionInSplitViewController:` never runs; setting it changed neither
-  button, so it was left out. Not tried on an older iPadOS.
-- None of the modern calendar, stats or settings code uses `tabBarController`; the tab
-  re-selection hook (`showCurrentActivity` on the calendar) is called by the calendar button.
-- The three-column shell (`ui-modernization.md` §4.5) is not built: two columns kept on the
-  owner's decision (2026-12-10).
+Steps 1 and 2 (#237) of #235. The layout of each screen follows in later steps; here the screens are the iPhone's.
+
+- **Tabs, one shell for both.** `GCTabBarController` is the root on iPhone and iPad. On iPad there is no
+  Details tab: the Activities tab is `ActivitiesSplitController` (`GCActivitiesSplitController`), the list
+  beside the activity. Stats, calendar and settings are full-width tabs. This replaces the two-column root
+  whose bar buttons opened them in a column, and the three-column plan.
+- **The device decides only that.** Everything else follows the window's width, which on iPad can be as
+  narrow as a phone. Don't add a check on the device for a layout.
+- **Settings is the last tab**, not a button: a button would be needed in every tab, and first run, the
+  badge and `showServices` work as on iPhone.
+- **Plain tab bar** (`UITabBarControllerModeTabBar`): with the tab sidebar there would be two sidebar
+  buttons side by side, one for the tabs, one for the list.
+- **The list beside the activity** from 800 pt (`minimumWidthBeside`), so every iPad in portrait but the
+  mini. Below, the list floats over the activity, and is hidden if one is already open (`displayMode`). Set
+  explicitly: left to the system, a mini in portrait squeezes both side by side. The preference is only set when
+  the width crosses the limit, so a list the user has hidden isn't brought back by a layout.
+- **Narrow window (collapsed split):** the list, and the activity pushed over it. `topColumn` keeps an
+  activity the user opened, or a screen pushed over it, in view when the window shrinks; otherwise the
+  list. The detail's navigation controller then sits in the list's stack, so
+  `currentNavigationController` is the list's (Strava's sign in is presented from it).
+- **Hiding the list:** the system's own sidebar button. No `displayModeButtonItem` of ours: it came out as
+  a second, empty one that did nothing (#229).
+- **An activity tapped in the calendar or the stats** goes to the Activities tab. The calendar and the
+  stats stay as they were in theirs.
+- **Garmin health and muscles are the same as on iPhone** (#237): the checks on the device were only staging. The
+  switch is the account's, so health turned on on a phone shows on the iPad too. Texts say "this device".
+- **A night opens its day in the list's column**, not over the activity: an activity of that day then opens beside
+  it, and back is the list. In a narrow window the day is between the list and the activity, so "back from the
+  activity" is when the detail has left the list's stack, not when the list shows.
+- **Apple Health stays off on iPad** (`GCHealthKitRequest.isSupported`): what reaches an iPad, and how its activities
+  match those already there, hasn't been checked. A wrong match gives duplicates.
+- **All orientations, any window size:** no `UIRequiresFullScreen`. One window only
+  (`UIApplicationSupportsMultipleScenes` is false): the organizer has one current activity.
+- **Phone-width screens in a wide window** keep to `ReadableWidth.maximum` (800 pt): `readableColumn()`
+  inside a `ScrollView`, `readableMargins()` on a `Form` or `List` (`ModernSettingsViewController` does it
+  for every settings screen). The calendar's month is capped at 420 pt (`CalendarScreen.maxMonthWidth`):
+  wider, `UICalendarView` shows the edges of the neighbouring months.
 
 ## The classic UI is gone (#197)
 
@@ -833,9 +863,9 @@ the Fields view. Those were deleted in #197.
 
 ## Calendar and settings (issue #124)
 
-- iPhone tab bar and iPad split view (list column, see "iPad").
-- First run and an incomplete profile open the services screen: `showServices` on the settings
-  controller (iPhone), `showSettingsServices` (iPad).
+- A tab each, on iPhone and iPad.
+- First run and an incomplete profile open the services screen: `showSettingsServices` in
+  `GCTabBarController`.
 - The calendar reads `organizer.activities` directly (not the list filter), keeps its own
   sport choice, and opens an activity with `focusOnActivityId`.
 - Settings stores have no write path of their own: every value goes through the two Obj-C

@@ -71,8 +71,7 @@ final class SettingsStore {
 
     func reload() {
         sections = SettingsModel.sections(debugMode: GCModernSettingsBridge.isOn(.debugMode),
-                                          healthData: UIDevice.current.userInterfaceIdiom == .phone
-                                              && !GarminHealth.shared.days.isEmpty)
+                                          healthData: !GarminHealth.shared.days.isEmpty)
         var toggles: [SettingsRow: Bool] = [:]
         var labels: [SettingsRow: [String]] = [:]
         var index: [SettingsRow: Int] = [:]

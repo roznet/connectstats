@@ -102,6 +102,8 @@ extension ActivityDetailModel.HealthItem {
         let label: String
         let value: GCNumberWithUnit
         let date: Date?
+        /// A health field, when the number has a card.
+        var field: GCField? = nil
     }
 }
 
@@ -123,7 +125,8 @@ struct LocalWeightHealthSource: HealthItemSource {
               let value = measure.value else {
             return []
         }
-        return [.init(id: "weight", label: L10n.string("ui.detail.health.weight"), value: value, date: measure.date)]
+        return [.init(id: "weight", label: L10n.string("ui.detail.health.weight"), value: value, date: measure.date,
+                      field: measure.field)]
     }
 }
 
@@ -154,27 +157,14 @@ extension ActivityDetailInput {
             }
             var related: [(label: String, value: GCNumberWithUnit)] = []
             for other in fields.dropFirst() {
-                guard var number = activity.numberWithUnit(for: other) else { continue }
-                if let mean = other.correspondingWeightedMean(), mean.isEqual(to: primary),
-                   number.unit.canConvert(to: main.unit) {
-                    number = number.convert(to: main.unit)
-                }
+                guard let number = NumberCardSource.value(of: other, primary: primary, in: activity) else { continue }
                 related.append((other.displayName(withPrimary: primary) ?? other.displayName() ?? other.key, number))
-            }
-            // Distance graphs the elevation profile (legacy `showTrackGraph`).
-            var graphField: GCField? = primary
-            if primary.fieldFlag == .sumDistance {
-                graphField = field(.altitudeMeters)
-            }
-            var graphKey: String?
-            if trackReady, let graph = graphField, graph.validForGraph, activity.hasTrack(for: graph) {
-                graphKey = graph.key
             }
             groups.append(Group(key: primary.key,
                                 title: primary.displayName() ?? primary.key,
                                 value: main,
                                 related: related,
-                                graphFieldKey: graphKey))
+                                graphFieldKey: NumberCardSource.graphField(for: primary, in: activity)?.key))
         }
 
         // Metadata line, same keys and order as the legacy extra cell.
@@ -278,14 +268,15 @@ struct ActivityDetailBuilder {
         }
 
         // KPI tiles: the first four values the activity has.
-        let candidates: [(String, GCNumberWithUnit?)] = [
-            (s("ui.metric.distance"), input.distance),
-            (s("ui.metric.duration"), input.duration),
-            (s(input.isPacePreferred ? "ui.metric.pace" : "ui.metric.speed"), input.speed),
-            (s("ui.metric.heartrate"), input.heartRate),
-            (s("ui.metric.elevation"), input.elevationGain),
-            (s("ui.metric.power"), input.power),
-            (s("ui.metric.calories"), input.calories),
+        func key(_ flag: gcFieldFlag) -> String? { GCField(for: flag, andActivityType: input.primaryTypeKey)?.key }
+        let candidates: [(String, GCNumberWithUnit?, String?)] = [
+            (s("ui.metric.distance"), input.distance, key(.sumDistance)),
+            (s("ui.metric.duration"), input.duration, key(.sumDuration)),
+            (s(input.isPacePreferred ? "ui.metric.pace" : "ui.metric.speed"), input.speed, key(.weightedMeanSpeed)),
+            (s("ui.metric.heartrate"), input.heartRate, key(.weightedMeanHeartRate)),
+            (s("ui.metric.elevation"), input.elevationGain, key(.altitudeMeters)),
+            (s("ui.metric.power"), input.power, key(.power)),
+            (s("ui.metric.calories"), input.calories, "SumEnergy"),
         ]
         let strengthBuilder = StrengthBuilder(system: system, locale: locale)
         let strength = input.strength.map {
@@ -294,10 +285,10 @@ struct ActivityDetailBuilder {
         // Sets, reps and work time first; the work time tile also shows the duration.
         var kpis: [ActivityRowModel.Metric] = strength?.kpis ?? []
         let hasWorkTime = input.strength?.workTime != nil
-        for (caption, number) in candidates where kpis.count < ActivityDetailBuilder.maxKpis {
+        for (caption, number, fieldKey) in candidates where kpis.count < ActivityDetailBuilder.maxKpis {
             if hasWorkTime, number === input.duration { continue }
             if let value = present(number) {
-                kpis.append(ActivityRowModel.Metric(caption: caption, value: value))
+                kpis.append(ActivityRowModel.Metric(caption: caption, value: value, fieldKey: fieldKey))
             }
         }
 
@@ -350,7 +341,11 @@ struct ActivityDetailBuilder {
             if let date = item.date, !calendar.isDate(date, inSameDayAs: input.date) {
                 detail = dayFormatter.string(from: date)
             }
-            return ActivityDetailModel.HealthItem(id: item.id, label: item.label, value: value, detail: detail)
+            var number: NumberRef?
+            if let field = item.field, let date = item.date {
+                number = NumberRef(fieldKey: field.key, typeKey: field.activityType, place: .measure(date: date))
+            }
+            return ActivityDetailModel.HealthItem(id: item.id, label: item.label, value: value, detail: detail, number: number)
         }
 
         var laps: ActivityDetailModel.Laps?
@@ -380,6 +375,7 @@ struct ActivityDetailBuilder {
             strength: strength,
             muscles: input.strength.flatMap { strengthBuilder.muscles(for: [$0]) },
             isTrackUnavailable: input.isTrackUnavailable,
+            fieldTypeKey: input.primaryTypeKey,
             hasNoTrack: input.hasNoTrack
         )
     }

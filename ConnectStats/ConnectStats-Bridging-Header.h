@@ -29,7 +29,6 @@
 #import "GCTrackPoint+Swim.h"
 
 #import "GCTabBarController.h"
-#import "GCSplitViewController.h"
 
 #import "GCHistoryAggregatedDataHolder.h"
 #import "GCStatsMultiFieldConfig.h"

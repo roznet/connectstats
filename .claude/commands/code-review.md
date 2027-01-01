@@ -234,7 +234,8 @@ in import or parsing:
   so and updates the privacy declarations.
 - Any new data leaving the device (to our server, Strava, a third party, analytics, a bug
   report) must be added to `ConnectStats/PrivacyInfo.xcprivacy` and noted for the App Store
-  privacy label. Missing → **Important**.
+  privacy label. The PR also says whether the public policy (`privacy/PRIVACY.md` in
+  `connectstats_server`) changes, with its PR there. Missing → **Important**.
 - New required-reason APIs need a `PrivacyInfo.xcprivacy` entry.
 - **Test fixtures and samples** must not contain real users' data: bug-report databases and
   FIT files carry GPS tracks (home locations), names and health data. Fixtures made from a

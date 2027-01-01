@@ -29,8 +29,8 @@ Key exports: `GCWeather`, `WeatherFallback`, `WeatherCredit`, `AppleWeather`
 → Full doc: weather.md
 
 ### ui-architecture
-The app shell: tab bar (iPhone), split view (iPad), how quick actions, links, notifications and first run reach a screen, and how a screen gets its data.
-Key exports: `GCTabBarController`, `GCSplitViewController`, `GCAppActionDelegate`, `GCSplitPlacement`, `GCAppSceneDelegate`, `GCViewConfig`
+The app shell: the tabs on iPhone and iPad, how quick actions, links, notifications and first run reach a screen, and how a screen gets its data.
+Key exports: `GCTabBarController`, `GCActivitiesSplitController`, `GCAppActionDelegate`, `GCAppSceneDelegate`, `GCViewConfig`
 → Full doc: ui-architecture.md
 
 ### activity-types
@@ -48,8 +48,8 @@ Key exports: `Theme`, `ModelObserver`, `PeriodSummary`, `ActivityRowModel`
 → Full doc: ui-modernization.md
 
 ### ui-modern-foundation
-The Swift UI layer, the only one since #197: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, night rows, snapshot tests), the Day screen and the stats of Garmin health, the modern activity detail with the map provider, full map and photos, the track graph, lap and swim lap screen on `ChartSpec`, the iPad two-column split (modern list, detail, calendar, stats and settings), the iPhone stats screen (dashboard, control bar, Fields, Calendar), and the iPhone calendar and settings (all sub-screens). Decisions and gotchas.
-Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `ActivityPhotoSource`, `PhotoViewer`, `PhotoGrouping`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`, `StrengthSession`, `StrengthBuilder`, `MuscleTable`, `MuscleTally`, `MuscleModel`, `BodyFigure`, `StrengthPeriod`, `MuscleStatsStore`, `StatsControls`, `StatsSource`, `StatsDashboardBuilder`, `StatsStore`, `PerformanceLoad`, `PerformanceSource`, `DayMarkersBuilder`, `CalendarStore`, `SettingsModel`, `ServicesModel`
+The Swift UI layer, the only one since #197: theme tokens and light/dark palette, MetricFormatter, ModelObserver, the activity row builder, the modern activity list (search, sport chips, quick filter, actions, refresh, "this week" card, night rows, snapshot tests), the Day screen and the stats of Garmin health, the modern activity detail with the map provider, full map and photos, the track graph, lap and swim lap screen on `ChartSpec`, the card a number opens when tapped, the iPad two-column split (modern list, detail, calendar, stats and settings), the iPhone stats screen (dashboard, control bar, Fields, Calendar), and the iPhone calendar and settings (all sub-screens). Decisions and gotchas.
+Key exports: `Theme`, `MetricFormatter`, `ModelObserver`, `ActivityRowBuilder`, `ActivityListStore`, `ListQuery`, `PeriodSummary`, `ActivityDetailBuilder`, `ActivityDetailStore`, `ActivityMapProvider`, `ActivityMapBuilder`, `ActivityPhotoSource`, `PhotoViewer`, `PhotoGrouping`, `HealthItemSource`, `TrackChartSpecBuilder`, `TrackGraphBuilder`, `TrackGraphStore`, `LapDetailBuilder`, `NumberRef`, `NumberWay`, `NumberCardStore`, `NumberNavigator`, `StrengthSession`, `StrengthBuilder`, `MuscleTable`, `MuscleTally`, `MuscleModel`, `BodyFigure`, `StrengthPeriod`, `MuscleStatsStore`, `StatsControls`, `StatsSource`, `StatsDashboardBuilder`, `StatsStore`, `PerformanceLoad`, `PerformanceSource`, `DayMarkersBuilder`, `CalendarStore`, `SettingsModel`, `ServicesModel`
 → Full doc: ui-modern-foundation.md
 
 ### ui-testing

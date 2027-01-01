@@ -216,6 +216,24 @@ deleted (`recomputeMinFieldsFromTrackpointsIfPending`, `GCActivity+Database.m`).
 - Activities without a local track are never repaired until their track is loaded; rows
   for them stay in the table (harmless).
 
+### gc_activities_recompute_multisport
+
+Multisport activities whose totals must be read from their FIT file again, once (#244: the app saved a wrong distance,
+duration and averages over Garmin's). Migration 16 inserts those of the ConnectStats service (`downloadMethod`) that
+exist at upgrade time; a fresh db starts empty.
+
+```sql
+CREATE TABLE gc_activities_recompute_multisport (activityId TEXT PRIMARY KEY);
+```
+
+- All of them after the load at launch, not when they are opened: lists and statistics show the totals too
+  (`recomputeMultisportTotals`, `GCActivity+MultisportTotals.swift`). One activity per block of the worker, and only the
+  sessions of the file are read.
+- File no longer on the phone: downloaded again, at most 15 per launch, and the row stays until the answer was read
+  (`GCConnectStatsRequestFitFile`). "No file on the server" is an answer, an error isn't.
+- Legs leave the queue unchanged: their totals come from their own session.
+- Found by type. A file with several sessions for an activity of another type is missed, and logged when it is read.
+
 ---
 
 ## Track Database Tables

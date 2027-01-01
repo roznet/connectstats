@@ -111,7 +111,8 @@ Detect, don't assume, and remember the answers for the brief:
   the plan needs a server change, it is a separate PR in that repo. The app side must work
   against today's server, and the brief says which ships first.
 - **Data leaving the device:** update `ConnectStats/PrivacyInfo.xcprivacy` and note the App
-  Store privacy label in the brief's deploy notes.
+  Store privacy label in the brief's deploy notes. If the public policy no longer covers it, open a PR on
+  `privacy/PRIVACY.md` in `connectstats_server` too (`designs/privacy.md` there).
 - **Tests** next to the change (`ConnectStatsTests/`, `FitFileExplorerTests/`). Test data is
   invented or anonymised. Never commit a real user's database, FIT file or bug-report
   content: they hold GPS tracks, names and health data.

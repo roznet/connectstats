@@ -33,21 +33,33 @@ import RZUtils
 /// `ActivityDetailScreen` for the organizer's current activity.
 ///
 /// Pushed screens: the full map (`ActivityFullMapView`), and the track graph, lap and swim
-/// lap screens, which are one screen (`TrackGraphScreen`).
+/// lap screens, which are one screen (`TrackGraphScreen`). A number opens its card
+/// (`NumberCardStore`), and what the card leads to is pushed by `NumberNavigator`.
 @objc(GCModernActivityDetailViewController)
 final class ModernActivityDetailViewController: UIViewController {
 
     private let store: ActivityDetailStore
+    private let numbers: NumberCardStore
+    private let navigator: NumberNavigator
     private var userActivityId: String?
 
     @objc convenience init() {
+        self.init(activityId: nil)
+    }
+
+    /// - Parameter activityId: always this activity, for a detail pushed over another one. `nil` to
+    ///   follow the organizer's current activity.
+    convenience init(activityId: String?) {
         self.init(store: ActivityDetailStore(organizer: GCAppGlobal.organizer(), web: GCAppGlobal.web(),
                                              weatherFallback: UITestFixture.isActive ? nil : WeatherFallback.shared,
-                                             photoSource: UITestFixture.isActive ? UITestPhotos.source : ActivityPhotoLibrary.shared))
+                                             photoSource: UITestFixture.isActive ? UITestPhotos.source : ActivityPhotoLibrary.shared,
+                                             activityId: activityId))
     }
 
     init(store: ActivityDetailStore) {
         self.store = store
+        numbers = NumberCardStore(organizer: GCAppGlobal.organizer(), health: GCAppGlobal.health())
+        navigator = NumberNavigator(organizer: GCAppGlobal.organizer())
         super.init(nibName: nil, bundle: nil)
         self.title = L10n.string("Details")
     }
@@ -65,6 +77,7 @@ final class ModernActivityDetailViewController: UIViewController {
         actions.openTrackGraph = { [weak self] key in self?.openTrackGraph(fieldKey: key) }
         actions.openLap = { [weak self] index in self?.openLap(index) }
         actions.openSet = { [weak self] index in self?.openSet(index) }
+        actions.openNumber = { [weak self] number in self?.numbers.open(number) }
         actions.showText = { [weak self] title, text in self?.showText(title: title, text: text) }
         actions.selectMorePhotos = { [weak self] in
             guard let self else { return }
@@ -78,7 +91,9 @@ final class ModernActivityDetailViewController: UIViewController {
             }
         }
 
-        let host = UIHostingController(rootView: ActivityDetailScreen(store: store, actions: actions))
+        navigator.host = self
+        let host = UIHostingController(rootView: ActivityDetailScreen(store: store, actions: actions, numbers: numbers,
+                                                                      numberActions: navigator.actions(numbers)))
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -137,7 +152,7 @@ final class ModernActivityDetailViewController: UIViewController {
         guard let activity = store.activity else { return }
         var config = TrackGraphConfig()
         config.fieldKey = fieldKey
-        push(TrackGraphStore(activity: activity, compare: store.compareActivity(), config: config))
+        navigator.pushGraph(activity: activity, config: config)
     }
 
     /// The lap screen, also for swims (`garminSwimAlgorithm`): the track graph with the
@@ -147,7 +162,7 @@ final class ModernActivityDetailViewController: UIViewController {
         var config = TrackGraphConfig()
         config.fieldKey = store.chart?.fieldKey
         config.lapIndex = index
-        push(TrackGraphStore(activity: activity, compare: store.compareActivity(), config: config))
+        navigator.pushGraph(activity: activity, config: config)
     }
 
     /// The set screen of a strength activity: heart rate with the set highlighted.
@@ -156,12 +171,7 @@ final class ModernActivityDetailViewController: UIViewController {
         var config = TrackGraphConfig()
         config.fieldKey = GCField(for: .weightedMeanHeartRate, andActivityType: activity.activityType)?.key
         config.setIndex = index
-        push(TrackGraphStore(activity: activity, compare: store.compareActivity(), config: config))
-    }
-
-    private func push(_ graph: TrackGraphStore) {
-        let host = UIHostingController(rootView: TrackGraphScreen(store: graph))
-        navigationController?.pushViewController(host, animated: true)
+        navigator.pushGraph(activity: activity, config: config)
     }
 
     private func showText(title: String, text: String) {

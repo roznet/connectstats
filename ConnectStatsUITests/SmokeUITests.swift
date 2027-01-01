@@ -26,7 +26,7 @@
 import XCTest
 
 /// Smoke journeys through the modern UI on the showcase fixture, on iPhone (tab bar) and
-/// iPad (two-column split, the list's bar buttons). Every step is a hard assertion.
+/// iPad (tabs, the list beside the activity). Every step is a hard assertion.
 final class SmokeUITests: ConnectStatsUITestCase {
 
     @MainActor
@@ -37,10 +37,9 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertGreaterThan(elements(app, prefix: "activityCard-").count, 3, "several activities should be listed")
     }
 
-    /// Garmin nights between the activities, on iPhone. Hidden while a chip narrows the list.
+    /// Garmin nights between the activities. Hidden while a chip narrows the list.
     @MainActor
-    func testNightRows() throws {
-        try XCTSkipIf(isPad, "the night rows are on iPhone only for now")
+    func testNightRows() {
         let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
         waitForList(app)
         let night = elements(app, prefix: "nightRow-").firstMatch
@@ -81,6 +80,163 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertTrue(lap.waitForExistence(timeout: Self.uiTimeout), "the laps should be listed")
         lap.tap()
         waitFor(app, "trackGraph", "a lap should open the lap screen")
+    }
+
+    /// The number card (#238): heart rate in an activity, its stats, another activity, its laps.
+    /// Every screen it leads to comes back to where the number was tapped.
+    @MainActor
+    func testNumberCard() {
+        let app = launchFixtureApp()
+        openNewestActivity(app)
+        let detail = element(app, "activityDetail")
+        let number = element(app, "kpi-WeightedMeanHeartRate")
+        XCTAssertTrue(number.waitForExistence(timeout: Self.uiTimeout), "the heart rate at the top")
+        let value = number.label
+
+        func openCard() {
+            if !element(app, "numberValue").exists { number.tap() }
+            waitFor(app, "numberValue", "a number should open its card")
+            waitFor(app, "numberHistory-11", "with the last 12 activities")
+        }
+        /// In a wide window the card is still there, beside the activity.
+        func back(_ from: String) {
+            goBack(app)
+            XCTAssertTrue(number.waitForExistence(timeout: Self.uiTimeout), "back from \(from) to the activity")
+            XCTAssertEqual(number.label, value, "the same activity")
+        }
+
+        openCard()
+        attachScreenshot(app, "number-card")
+        func openWay(_ way: String) {
+            openCard()
+            let button = element(app, "numberWay-\(way)")
+            scroll(element(app, "numberCard"), to: button)
+            button.tap()
+        }
+        openWay("overTime")
+        waitFor(app, "oneFieldScreen", "over time should open the stats of the field")
+        attachScreenshot(app, "number-over-time")
+        back("the stats")
+
+        openWay("laps")
+        waitFor(app, "numberLap-1", "lap by lap should list the laps")
+        attachScreenshot(app, "number-laps")
+        element(app, "numberLap-1").tap()
+        waitFor(app, "trackGraph", "a lap should open")
+        let lapValue = element(app, "lapValue-WeightedMeanHeartRate")
+        scroll(element(app, "trackGraph"), to: lapValue)
+        lapValue.tap()
+        waitFor(app, "numberValue", "a value of a lap should open its card")
+        attachScreenshot(app, "number-lap-card")
+        element(app, "numberClose").tap()
+        XCTAssertTrue(element(app, "numberValue").waitForNonExistence(timeout: Self.uiTimeout), "the card should close")
+        goBack(app)
+        waitFor(app, "numberLaps", "back to the laps")
+        back("the laps")
+
+        openWay("graph")
+        waitFor(app, "trackGraph", "through this activity should open the graph")
+        back("the graph")
+
+        openCard()
+        let other = element(app, "numberHistory-9")
+        scroll(element(app, "numberCard"), to: other)
+        other.tap()
+        let otherNumber = element(app, "kpi-WeightedMeanHeartRate")
+        expectation(for: NSPredicate(format: "label != %@", value), evaluatedWith: otherNumber)
+        waitForExpectations(timeout: Self.uiTimeout)
+        attachScreenshot(app, "number-other-activity")
+        back("the other activity")
+        if element(app, "numberClose").exists { element(app, "numberClose").tap() }
+
+        // The graph of a group is still one tap away
+        let graph = element(app, "metricGraph-WeightedMeanHeartRate")
+        scroll(detail, to: graph)
+        attachScreenshot(app, "number-groups")
+        graph.tap()
+        waitFor(app, "trackGraph", "the graph button should open the graph")
+    }
+
+    /// The iPad in portrait (#236): every tab, then a rotation that keeps the screen in view.
+    @MainActor
+    func testIPadPortraitAndRotation() throws {
+        try XCTSkipUnless(isPad, "iPhone runs every journey in portrait")
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchFixtureApp()
+        openNewestActivity(app)
+        XCTAssertGreaterThan(app.frame.height, app.frame.width, "the app should follow the iPad to portrait")
+        attachScreenshot(app, "portrait-activity")
+
+        // The number card (#238): a sheet in portrait, beside the activity once turned, and back
+        element(app, "kpi-WeightedMeanHeartRate").tap()
+        waitFor(app, "numberHistory-11", "a number should open its card")
+        attachScreenshot(app, "portrait-number-card")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        for _ in 0..<20 where app.frame.width < app.frame.height { usleep(500_000) }
+        waitFor(app, "numberValue", "turning the iPad should keep the card open")
+        attachScreenshot(app, "turned-number-card")
+        XCUIDevice.shared.orientation = .portrait
+        for _ in 0..<20 where app.frame.width > app.frame.height { usleep(500_000) }
+        waitFor(app, "numberValue", "turning it back too")
+        element(app, "numberClose").tap()
+        XCTAssertTrue(element(app, "numberValue").waitForNonExistence(timeout: Self.uiTimeout), "the card should close")
+
+        element(app, "detailChartOpen").tap()
+        waitFor(app, "trackGraph", "the chart card should open the track graph")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        for _ in 0..<20 where app.frame.width < app.frame.height { usleep(500_000) }
+        XCTAssertGreaterThan(app.frame.width, app.frame.height, "the app should turn with the iPad")
+        waitFor(app, "trackGraph", "turning the iPad should keep the graph open")
+        XCUIDevice.shared.orientation = .portrait
+        waitFor(app, "trackGraph", "turning it back too")
+        goBack(app)
+        waitFor(app, "activityDetail", "back to the activity")
+
+        select(app, tab: "stats")
+        waitFor(app, "statsScreen", "the stats should show")
+        attachScreenshot(app, "portrait-stats")
+        select(app, tab: "calendar")
+        waitFor(app, "calendarScreen", "the calendar should show")
+        attachScreenshot(app, "portrait-calendar")
+        select(app, tab: "settings")
+        waitFor(app, "settingsScreen", "the settings should show")
+        attachScreenshot(app, "portrait-settings")
+        select(app, tab: "activities")
+        waitFor(app, "activityDetail", "the activity should still be open")
+    }
+
+    /// The iPad in portrait with Garmin health (#237): a day opens over the list, one of its
+    /// activities beside or over it, and the night of a day opens from the calendar.
+    @MainActor
+    func testIPadPortraitHealth() throws {
+        try XCTSkipUnless(isPad, "iPhone runs every journey in portrait")
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
+        waitForList(app)
+        elements(app, prefix: "nightRow-").firstMatch.tap()
+        waitFor(app, "healthDayScreen", "a night should open its day")
+        attachScreenshot(app, "portrait-day")
+        let activity = elements(app, prefix: "activityCard-").firstMatch
+        scroll(element(app, "healthDayScreen"), to: activity)
+        activity.tap()
+        waitFor(app, "activityDetail", "an activity of the day should open")
+        attachScreenshot(app, "portrait-day-activity")
+
+        select(app, tab: "calendar")
+        waitFor(app, "calendarScreen", "the calendar should show")
+        let night = elements(app, prefix: "nightRow-").firstMatch
+        scroll(element(app, "calendarScreen"), to: night)
+        attachScreenshot(app, "portrait-calendar-night")
+        night.tap()
+        waitFor(app, "healthDayScreen", "the night of a day should open it")
+        attachScreenshot(app, "portrait-calendar-day")
+
+        select(app, tab: "stats")
+        waitFor(app, "statsType", "the sport menu")
+        element(app, "statsType").tap()
+        element(app, "statsHealth").tap()
+        waitFor(app, "healthStatsSleep", "the sleep of the last weeks")
+        attachScreenshot(app, "portrait-health-stats")
     }
 
     /// A pool swim without a track, from a source that has none to send (#234): nothing to wait for.
@@ -212,7 +368,6 @@ final class SmokeUITests: ConnectStatsUITestCase {
     /// read: the card has to say so.
     @MainActor
     func testMuscleStats() throws {
-        try XCTSkipIf(isPad, "muscles are on iPhone only for now")
         // The card is of the calendar year, and the fixture's last strength session is 6 or 7 days ago
         var sydney = Calendar(identifier: .gregorian)
         sydney.timeZone = try XCTUnwrap(TimeZone(identifier: "Australia/Sydney"))
@@ -240,8 +395,7 @@ final class SmokeUITests: ConnectStatsUITestCase {
 
     /// Garmin health beside the sports of the stats.
     @MainActor
-    func testHealthStats() throws {
-        try XCTSkipIf(isPad, "health is on iPhone only for now")
+    func testHealthStats() {
         let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
         waitForList(app)
         select(app, tab: "stats")
@@ -255,8 +409,7 @@ final class SmokeUITests: ConnectStatsUITestCase {
 
     /// HRV and resting HR under the Performance graph (#209), and nothing there without health.
     @MainActor
-    func testPerformanceWithHealth() throws {
-        try XCTSkipIf(isPad, "health is on iPhone only for now")
+    func testPerformanceWithHealth() {
         for health in [true, false] {
             let app = launchFixtureApp(environment: health ? ["CS_HEALTH": Self.healthFixture.path] : [:])
             waitForList(app)
@@ -317,9 +470,8 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertNotEqual(old, "117")
         boundary.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         boundary.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + "117")
-        element(app, "zoneSave").tap()
-
-        waitFor(app, "zoneRow-manual-\(running)", "saving should add the manual zones")
+        // A tap while the iPad's keyboard is still changing can be lost
+        tap(app, element(app, "zoneSave"), until: "zoneRow-manual-\(running)", "saving should add the manual zones")
         for source in ["manual", "auto"] {
             let row = element(app, "zoneRow-\(source)-\(running)")
             scroll(app.collectionViews.firstMatch, to: row)

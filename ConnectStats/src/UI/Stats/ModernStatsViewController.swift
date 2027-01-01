@@ -10,7 +10,7 @@ import SwiftUI
 import RZUtils
 
 /// The modern stats tab (`designs/ui-modernization.md` §5.3): hosts `StatsScreen`.
-/// iPhone stats tab; on iPad, pushed in the detail column (`GCSplitViewController`).
+/// Root of the stats tab (`GCTabBarController`).
 ///
 /// The analysis cards push their modern full screen (`StatsAnalysisScreen`); the Fields
 /// view pushes the modern one-field screen (`OneFieldScreen`).
@@ -21,9 +21,7 @@ final class ModernStatsViewController: UIViewController {
 
     @objc convenience init() {
         self.init(store: StatsStore(organizer: GCAppGlobal.organizer(), health: HealthStatsStore.current(),
-                                    // iPhone only for now, as health
-                                    muscles: UIDevice.current.userInterfaceIdiom == .phone
-                                        ? MuscleStatsStore.current(organizer: GCAppGlobal.organizer()) : nil))
+                                    muscles: MuscleStatsStore.current(organizer: GCAppGlobal.organizer())))
     }
 
     init(store: StatsStore) {
