@@ -1,0 +1,7 @@
+- Download your activities again: sign in with Garmin on Garmin's own page. They now come from the ConnectStats server, and your Garmin password is no longer stored on your Mac
+- Statistics using laps are now right: totals add up and averages are weighted by time
+- Columns, menus and CSV exports keep the same order every time
+- The map marker and graph follow the row you select
+- Units stay as you chose when you open another file
+- CSV export: names with quotes no longer break a line
+- Easier to read table colours

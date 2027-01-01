@@ -17,7 +17,8 @@ python3 scripts/bump_version.py --app fitfileexplorer
 python3 scripts/asc.py --app fitfileexplorer status      # needs venv/ and .env, as for iOS
 ```
 
-Without `--app` they act on ConnectStats, the iPhone app.
+Without `--app` they act on ConnectStats, the iPhone app. `ASC_APP_ID` and `ASC_BUNDLE_ID` in `.env` are for
+ConnectStats only: they are ignored with `--app fitfileexplorer`.
 
 ## 1. Pre-flight (all blocking unless said)
 
