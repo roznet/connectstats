@@ -21,9 +21,7 @@ final class ModernStatsViewController: UIViewController {
 
     @objc convenience init() {
         self.init(store: StatsStore(organizer: GCAppGlobal.organizer(), health: HealthStatsStore.current(),
-                                    // iPhone only for now, as health
-                                    muscles: UIDevice.current.userInterfaceIdiom == .phone
-                                        ? MuscleStatsStore.current(organizer: GCAppGlobal.organizer()) : nil))
+                                    muscles: MuscleStatsStore.current(organizer: GCAppGlobal.organizer())))
     }
 
     init(store: StatsStore) {

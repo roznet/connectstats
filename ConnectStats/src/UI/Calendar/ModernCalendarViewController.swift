@@ -35,10 +35,7 @@ final class ModernCalendarViewController: UIViewController {
     private let store: CalendarStore
 
     @objc convenience init() {
-        self.init(store: CalendarStore(organizer: GCAppGlobal.organizer(), health: {
-            // iPhone only for now
-            UIDevice.current.userInterfaceIdiom == .phone ? GarminHealth.shared.days : []
-        }))
+        self.init(store: CalendarStore(organizer: GCAppGlobal.organizer(), health: { GarminHealth.shared.days }))
     }
 
     init(store: CalendarStore) {

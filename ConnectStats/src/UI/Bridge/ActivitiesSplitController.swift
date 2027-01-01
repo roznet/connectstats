@@ -145,9 +145,10 @@ final class ActivitiesSplitController: UISplitViewController, UISplitViewControl
         isExpanding = false
     }
 
-    /// Back to the list in a narrow window.
+    /// Back from the activity in a narrow window, to the list or to a day pushed over it.
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) {
-        if isCollapsed, !isExpanding, navigationController === listNavigation, viewController === listNavigation.viewControllers.first {
+        if isCollapsed, !isExpanding, navigationController === listNavigation,
+           !listNavigation.viewControllers.contains(detailNavigation) {
             isActivityOpen = false
         }
     }

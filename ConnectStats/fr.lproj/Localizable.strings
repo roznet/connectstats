@@ -947,7 +947,7 @@
 "ui.healthswitch.value.on" = "Activé";
 "ui.healthswitch.value.off" = "Désactivé";
 "ui.healthswitch.value.permission" = "Pas encore d'accès";
-"ui.healthswitch.stores" = "Quand c'est activé, Garmin envoie vos données de santé au serveur de ConnectStats, qui les conserve avec votre compte. Selon vos appareils : sommeil, fréquence cardiaque de la journée et au repos, variabilité de la fréquence cardiaque, stress, Body Battery, respiration, oxygène sanguin, température de la peau, pas, VO2 max, poids et composition corporelle, et tension artérielle. Ce téléphone garde une copie de vos journées.";
+"ui.healthswitch.stores" = "Quand c'est activé, Garmin envoie vos données de santé au serveur de ConnectStats, qui les conserve avec votre compte. Selon vos appareils : sommeil, fréquence cardiaque de la journée et au repos, variabilité de la fréquence cardiaque, stress, Body Battery, respiration, oxygène sanguin, température de la peau, pas, VO2 max, poids et composition corporelle, et tension artérielle. Cet appareil garde une copie de vos journées.";
 "ui.healthswitch.use" = "Elles servent à vous montrer vos nuits, vos journées et leur évolution. Vous pouvez désactiver à tout moment, et les supprimer séparément.";
 "ui.healthswitch.assistants" = "Les assistants IA sont un choix à part : un assistant ne peut lire vos données de santé que si vous les partagez en le connectant.";
 "ui.healthswitch.waiting" = "Garmin envoie d'abord environ le dernier mois. Cela peut prendre du temps : actualisez vos activités plus tard.";
@@ -961,7 +961,7 @@
 "ui.healthswitch.delete.title" = "Supprimer vos données de santé ?";
 "ui.healthswitch.deleted" = "Vos données de santé Garmin sont supprimées.";
 "ui.healthswitch.delete.since" = "Vos données de santé commencent le %@.";
-"ui.healthswitch.delete.message" = "Cela supprime vos données de santé Garmin du serveur de ConnectStats et de ce téléphone, et désactive la santé Garmin. C'est définitif. Si vous réactivez, Garmin redonne environ un mois au maximum : les nuits plus anciennes sont perdues.";
+"ui.healthswitch.delete.message" = "Cela supprime vos données de santé Garmin du serveur de ConnectStats et de cet appareil, et désactive la santé Garmin. C'est définitif. Si vous réactivez, Garmin redonne environ un mois au maximum : les nuits plus anciennes sont perdues.";
 "ui.healthswitch.delete.confirm" = "Supprimer";
 "ui.healthswitch.error.unavailable" = "Le serveur n'a pas répondu. Vérifiez votre connexion et réessayez.";
 "ui.healthswitch.error.notallowed" = "La santé Garmin n'est pas disponible pour votre compte.";

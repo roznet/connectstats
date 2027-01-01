@@ -54,12 +54,9 @@ final class ModernActivityListViewController: UIViewController, UICollectionView
                                           nights: ModernActivityListViewController.nights))
     }
 
-    /// iPhone only for now, and unless the user hides them in the settings.
+    /// Unless the user hides them in the settings.
     private static func nights() -> [GarminHealthDay] {
-        guard UIDevice.current.userInterfaceIdiom == .phone, GCModernSettingsBridge.isOn(.nightRows) else {
-            return []
-        }
-        return GarminHealth.shared.days
+        GCModernSettingsBridge.isOn(.nightRows) ? GarminHealth.shared.days : []
     }
 
     init(store: ActivityListStore) {

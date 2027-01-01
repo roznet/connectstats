@@ -37,10 +37,9 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertGreaterThan(elements(app, prefix: "activityCard-").count, 3, "several activities should be listed")
     }
 
-    /// Garmin nights between the activities, on iPhone. Hidden while a chip narrows the list.
+    /// Garmin nights between the activities. Hidden while a chip narrows the list.
     @MainActor
-    func testNightRows() throws {
-        try XCTSkipIf(isPad, "the night rows are on iPhone only for now")
+    func testNightRows() {
         let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
         waitForList(app)
         let night = elements(app, prefix: "nightRow-").firstMatch
@@ -115,6 +114,40 @@ final class SmokeUITests: ConnectStatsUITestCase {
         attachScreenshot(app, "portrait-settings")
         select(app, tab: "activities")
         waitFor(app, "activityDetail", "the activity should still be open")
+    }
+
+    /// The iPad in portrait with Garmin health (#237): a day opens over the list, one of its
+    /// activities beside or over it, and the night of a day opens from the calendar.
+    @MainActor
+    func testIPadPortraitHealth() throws {
+        try XCTSkipUnless(isPad, "iPhone runs every journey in portrait")
+        XCUIDevice.shared.orientation = .portrait
+        let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
+        waitForList(app)
+        elements(app, prefix: "nightRow-").firstMatch.tap()
+        waitFor(app, "healthDayScreen", "a night should open its day")
+        attachScreenshot(app, "portrait-day")
+        let activity = elements(app, prefix: "activityCard-").firstMatch
+        scroll(element(app, "healthDayScreen"), to: activity)
+        activity.tap()
+        waitFor(app, "activityDetail", "an activity of the day should open")
+        attachScreenshot(app, "portrait-day-activity")
+
+        select(app, tab: "calendar")
+        waitFor(app, "calendarScreen", "the calendar should show")
+        let night = elements(app, prefix: "nightRow-").firstMatch
+        scroll(element(app, "calendarScreen"), to: night)
+        attachScreenshot(app, "portrait-calendar-night")
+        night.tap()
+        waitFor(app, "healthDayScreen", "the night of a day should open it")
+        attachScreenshot(app, "portrait-calendar-day")
+
+        select(app, tab: "stats")
+        waitFor(app, "statsType", "the sport menu")
+        element(app, "statsType").tap()
+        element(app, "statsHealth").tap()
+        waitFor(app, "healthStatsSleep", "the sleep of the last weeks")
+        attachScreenshot(app, "portrait-health-stats")
     }
 
     /// A strength activity, layer by layer (#180): exercises, the sets of one, one set.
@@ -231,7 +264,6 @@ final class SmokeUITests: ConnectStatsUITestCase {
     /// read: the card has to say so.
     @MainActor
     func testMuscleStats() throws {
-        try XCTSkipIf(isPad, "muscles are on iPhone only for now")
         // The card is of the calendar year, and the fixture's last strength session is 6 or 7 days ago
         var sydney = Calendar(identifier: .gregorian)
         sydney.timeZone = try XCTUnwrap(TimeZone(identifier: "Australia/Sydney"))
@@ -259,8 +291,7 @@ final class SmokeUITests: ConnectStatsUITestCase {
 
     /// Garmin health beside the sports of the stats.
     @MainActor
-    func testHealthStats() throws {
-        try XCTSkipIf(isPad, "health is on iPhone only for now")
+    func testHealthStats() {
         let app = launchFixtureApp(environment: ["CS_HEALTH": Self.healthFixture.path])
         waitForList(app)
         select(app, tab: "stats")
@@ -274,8 +305,7 @@ final class SmokeUITests: ConnectStatsUITestCase {
 
     /// HRV and resting HR under the Performance graph (#209), and nothing there without health.
     @MainActor
-    func testPerformanceWithHealth() throws {
-        try XCTSkipIf(isPad, "health is on iPhone only for now")
+    func testPerformanceWithHealth() {
         for health in [true, false] {
             let app = launchFixtureApp(environment: health ? ["CS_HEALTH": Self.healthFixture.path] : [:])
             waitForList(app)
