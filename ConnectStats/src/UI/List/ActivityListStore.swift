@@ -38,8 +38,7 @@ import RZUtilsSwift
 ///
 /// **The organizer's filter follows this store.** Stats ("use filter") and the calendar
 /// read `organizer.filteredActivities`, so every published build pushes the same filter
-/// into the organizer, by activity id. The legacy list does not touch the filter while
-/// the modern list is on (`GCActivityListViewController.modernListActive`).
+/// into the organizer, by activity id.
 @MainActor
 @Observable
 final class ActivityListStore {

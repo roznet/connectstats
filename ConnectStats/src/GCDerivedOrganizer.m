@@ -30,6 +30,7 @@
 #import "GCDerivedGroupedSeries.h"
 #import "GCAppProfiles.h"
 #import "GCDerivedQueueElement.h"
+#import "ConnectStats-Swift.h"
 
 //Process Loop
 //   Entry: Array Of Activities

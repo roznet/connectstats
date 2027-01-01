@@ -266,11 +266,9 @@ Health stats and under the graph of the Performance screen, and easy to put else
 ## Search, chips, quick filter (issue #121)
 
 - **The organizer filter is shared state**: stats ("use filter", title = `lastSearchString`)
-  and the calendar read `organizer.filteredActivities`. So the store owns it while the
-  modern list is on: each published build pushes the filter into the organizer **by id**
-  (`filterMatching`), or `filterForQuickFilter` / `clearFilter`. The legacy list used to
-  reset it to its own (empty) search bar on every organizer change; it now skips that and
-  its refresh alerts when `modernListActive`.
+  and the calendar read `organizer.filteredActivities`. So the store owns it: each
+  published build pushes the filter into the organizer **by id** (`filterMatching`), or
+  `filterForQuickFilter` / `clearFilter`.
 - Matching runs off main with `GCActivitySearch`, parsed on main first (its element cache
   is a lazily built global). The ids are applied on main in O(n) set lookups.
   `filterForSearchString`'s debug consistency log (stats drill-down count/sum) is bypassed;
