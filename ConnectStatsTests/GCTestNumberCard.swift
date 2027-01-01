@@ -269,6 +269,14 @@ final class GCTestNumberCard: XCTestCase {
         XCTAssertEqual(try history(ref("MaxPace", "b")).points.compactMap { $0.value?.unit.key }, ["minperkm", "minperkm"])
     }
 
+    func testAValueInAnotherKindOfUnitIsAGap() throws {
+        add("a", day: 1)
+        let request = try XCTUnwrap(NumberCardSource.HistoryRequest(ref(heartRate, "a"), unit: GCUnit.bpm(),
+                                                                    organizer: organizer, health: nil))
+        XCTAssertNil(NumberCardSource.comparable(GCNumberWithUnit(name: "kilometer", andValue: 10), request))
+        XCTAssertEqual(NumberCardSource.comparable(GCNumberWithUnit(name: "bpm", andValue: 150), request)?.value, 150)
+    }
+
     func testNothingEarlierSaysSo() throws {
         add("only", day: 1)
         let card = try XCTUnwrap(NumberCardSource.input(ref(heartRate, "only"), organizer: organizer, health: nil))

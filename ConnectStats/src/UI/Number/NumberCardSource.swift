@@ -185,7 +185,7 @@ enum NumberCardSource {
             !activity.ignore(forStats: mode) && (matches?(activity) ?? true)
         }
         func value(_ activity: GCActivity) -> GCNumberWithUnit? {
-            activity.numberWithUnit(for: field).flatMap { present($0, field: field, unit: request.unit) }
+            activity.numberWithUnit(for: field).flatMap { comparable($0, request) }
         }
         func plausible(_ activity: GCActivity) -> GCNumberWithUnit? {
             value(activity).flatMap { request.filter?.keeps($0) == false ? nil : $0 }
@@ -215,10 +215,17 @@ enum NumberCardSource {
         let all = request.measures.filter { $0.field?.isEqual(to: request.field) == true && $0.date != nil }
         let points = all.filter { $0.date <= date }.sorted { $0.date > $1.date }.prefix(historyCount).map { measure in
             NumberHistoryInput.Point(activityId: nil, date: measure.date,
-                                     value: measure.value.flatMap { present($0, field: request.field, unit: request.unit) },
+                                     value: measure.value.flatMap { comparable($0, request) },
                                      isCurrent: measure.date == date)
         }
         return NumberHistoryInput(typeName: "", isMeasure: true, isTotal: false, points: points.reversed(), statsValues: all.count)
+    }
+
+    /// In the unit of the card's own value (`value(of:primary:in:)`, so a pace for the fastest speed of a run):
+    /// the points share one axis. A value in a unit that can't be converted to it is a gap.
+    static func comparable(_ number: GCNumberWithUnit, _ request: HistoryRequest) -> GCNumberWithUnit? {
+        guard number.unit.canConvert(to: request.unit) else { return nil }
+        return present(number, field: request.field, unit: request.unit)
     }
 
     // MARK: - Values
