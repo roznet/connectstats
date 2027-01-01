@@ -2,7 +2,7 @@
 
 > How the app is driven by XCUITest on an invented dataset, and how the App Store
 > screenshots come out of the same journeys (issue #152). Modelled on flyfun-weather
-> (`designs/references/ios-release.md` §A8 there). Modern UI only.
+> (`designs/references/ios-release.md` §A8 there).
 
 ## Pieces
 
@@ -41,9 +41,7 @@
   Locations are set, so the reverse geocoder never runs. Device meta: "Pacer 9".
 - **Tracks only for the last 42 days** (28 activities): older ones are summary only (no
   map). Keeps the fixture ~3 MB; the screenshots use recent activities.
-- **Settings**: one profile, no service, modern UI
-  (`CONFIG_LEGACY_UI = 0`, the default, written so a fixture never opens the legacy UI),
-  first run done, metric (app level, top of `settings.plist`). Written through `GCAppProfiles`.
+- **Settings**: one profile, no service, first run done, metric (app level, top of `settings.plist`). Written through `GCAppProfiles`.
 - **Leak guard** (`FixtureLeakGuard`): fails if any fixture coordinate is within 50 km of a
   begin location or track point in the real sample dbs (`ConnectStatsTests/samples`,
   `connectstatstestapp/samples`), or if any activity name, place, username or device from

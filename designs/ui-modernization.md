@@ -4,8 +4,8 @@
 > services. The new UI uses a single modern visual design (the "Volt & Cobalt" look
 > prototyped in PR 116, in light and dark). Once each screen is replaced, the legacy UI and the skin system are removed.
 
-**Status:** phase 1 foundation and phase 2 (activity list) implemented behind the switch: skeleton in issue #120, parity in issue #121 (2026-12). Phase 3 started in issue #122: the detail screen and full map (first PR), lap, swim lap and track graph screens (second PR), iPad two-column split (third PR), all behind the switch. Phase 4 started in issue #123: stats dashboard (#137), the analysis cards on the summary (#139, part 2 step 1) and their modern full screens (part 2 step 2, §5.3); the one-field screen is next. Phase 5 (#124): modern calendar and settings on iPhone, then on iPad in the two-column split (calendar and settings in the list column, stats in the detail column; no three-column shell, owner's decision 2026-12-10). No cut-over before phase 6. See `ui-modern-foundation.md` for what exists and the decisions taken.
-**Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (current UI), `swift-modernization.md` (language migration),
+**Status: done (2027-01).** All six phases are built and the legacy UI is deleted (#197). Kept for the decisions and the per-screen inventory; the code it calls legacy, or plans to delete, is no longer there (last in tag 11.2). For what exists, read `ui-modern-foundation.md` and `ui-architecture.md`.
+**Related:** `ui-modern-foundation.md` (what is built), `ui-architecture.md` (app shell), `swift-modernization.md` (language migration),
 `data-model.md`, `service-integrations.md`.
 
 ---
@@ -212,8 +212,7 @@ struct ActivityMapModel {          // built by a builder, unit tested
 - This mirrors the split the legacy code already has (`GCMapViewController` with
   `GCMapAppleViewController` and `GCMapGoogleViewController`), with the logic moved out of the
   view controllers.
-- The GoogleMaps package stays until phase 6, when the legacy map code is deleted. It is then
-  removed from `Package.resolved` unless a Google provider has been written by then.
+- The GoogleMaps package was removed with the legacy map code (#197).
 
 ### 4.7 Calendar
 
@@ -578,11 +577,15 @@ Each phase ends with the app shippable and tests green.
 
 The switch is one for the whole app. Phase 6 started (2026-12-10): the modern UI is the default
 for everyone (`CONFIG_LEGACY_UI`, an opt-out), and the switch in Settings > Advanced, shown to
-everyone in both settings screens, is the way back to the legacy UI for this first release.
+everyone in both settings screens, was the way back to the legacy UI for that first release. It went
+with the legacy code in #197.
 
 ---
 
 ## 7. What gets deleted in phase 6
+
+Done in #197. Different from the list below: `ThemeBridge` was never needed, and what non-UI code calls stays in
+`GCViewConfig`. Kal stays inside the RZExternal package, unused by the app.
 
 - `GCViewConfigSkin.{h,m}` and most of `GCViewConfig` (keep only what non-UI code still calls,
   moved behind `ThemeBridge`). `testSkins` is removed with it.

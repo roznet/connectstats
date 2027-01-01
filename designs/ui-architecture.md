@@ -1,465 +1,77 @@
 # ConnectStats UI Architecture
 
-> ViewControllers, navigation, and adaptive layout
+> The app shell: what holds the screens on iPhone and iPad, how the system opens one, and how a
+> screen gets its data. The screens themselves are in `ui-modern-foundation.md`.
 
-## Navigation Structure
+There is one UI. The classic one, its skins and the "Modern UI" switch were deleted in #197.
 
-### iPhone: Tab Bar Navigation
+## The shell
 
-**File:** `ConnectStats/src/GCTabBarController.{h,m}`
+`GCAppSceneDelegate` (Swift) makes the window and picks the root by device, once:
+
+| | iPhone: `GCTabBarController` | iPad: `GCSplitViewController` |
+|---|---|---|
+| List | tab 0, `GCModernActivityListViewController` | list (primary) column root |
+| Detail | tab 1, `GCModernActivityDetailViewController` | detail (secondary) column root |
+| Stats | tab 2, `GCModernStatsViewController` | pushed in the detail column by a button |
+| Calendar | tab 3, `GCModernCalendarViewController` | pushed in the list column by a button |
+| Settings | tab 4, `GCModernSettingsViewController` | pushed in the list column by a button |
+
+- Both are Obj-C without ARC and only hold and route; each screen is a UIKit host of SwiftUI content
+  under `ConnectStats/src/UI/` (the list is a collection view with SwiftUI cells).
+- On iPad the last three are created on first use and kept, so they keep their state. Which
+  column each goes in, and what happens when the split collapses, is `GCSplitPlacement`
+  (`ui-modern-foundation.md`, "iPad").
+- Each tab and column has its own `UINavigationController`.
+- The bug report form is the one Obj-C screen left (`GCSettingsBugReportViewController`, a web page).
+
+## Opening a screen from outside it
+
+`GCAppActionDelegate` is the protocol both shells implement, and the **only** way the rest of the app
+moves between screens. `[GCAppGlobal focusOn…]` and `GCAppSceneDelegate.actionDelegate` lead to it. A new
+entry point calls it; it never reaches for a controller.
+
+| From | Goes through | Lands on |
+|---|---|---|
+| Tap on an activity (list, calendar, record) | `focusOnActivityId:` | detail |
+| Quick action: refresh / statistics / last activity | `GCAppDelegate handleShortcutItem:` | list, refreshing / stats / detail |
+| Spotlight, Handoff | `handleUserActivity:` → `focusOnActivityId:` | detail |
+| `/app-ios/c/…` links | `GCAppActions` → `focusOn…`, then `statsViewController showConfig:` | detail, list or stats on the link's choices |
+| Period in the stats or calendar | `focusOnListWithFilter:` | list, filtered |
+| First run, incomplete profile | `startWorkflow` in each shell | services screen in the settings |
+| Strava sign in | `currentNavigationController` | presented over the screen in view |
+
+- A quick action or user activity that **launched** the app is kept by the scene delegate and run in
+  `sceneDidBecomeActive`, once the summaries are loaded: run earlier, "last activity" finds none.
+- In `GCAppActions`, the method names are the link format (`RZAction` calls them by name). Renaming one
+  breaks links already sent out, and the compiler doesn't say so.
+- `showCurrentActivity` on the detail re-reads `organizer.currentActivity`, so set it first.
+- A UI test fixture has no service on purpose: `startWorkflow` skips the services screen for it.
+
+## How a screen gets its data
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    GCTabBarController                        │
-├──────────┬──────────┬──────────┬──────────┬────────────────┤
-│Activities│  Detail  │  Stats   │ Calendar │   Settings     │
-│   Tab    │   Tab    │   Tab    │   Tab    │     Tab        │
-└────┬─────┴────┬─────┴────┬─────┴────┬─────┴───────┬────────┘
-     │          │          │          │             │
-     ▼          ▼          ▼          ▼             ▼
-┌─────────┐┌─────────┐┌─────────┐┌─────────┐┌──────────────┐
-│Activity ││Activity ││ Stats   ││   Kal   ││  Settings    │
-│  List   ││ Detail  ││ Multi   ││ View    ││  View        │
-│   VC    ││   VC    ││ Field   ││Controller││ Controller  │
-└─────────┘└─────────┘└─────────┘└─────────┘└──────────────┘
+organizer / web / derived / settings
+   │  attach: (RZChildObject), kNotify… notifications
+   ▼
+ModelObserver ──► store (@Observable, main actor) ──► SwiftUI view
+                     │            ▲
+                     ▼            │ model (plain values)
+              GCAppGlobal.worker: source (reads Obj-C) ► builder (pure)
 ```
 
-Each tab wraps its view controller in a UINavigationController.
-
-### iPad: Split View Navigation
-
-**File:** `ConnectStats/src/GCSplitViewController.{h,m}`
-
-```
-┌────────────────────────────────────────────────────────────┐
-│                   GCSplitViewController                     │
-├─────────────────────┬──────────────────────────────────────┤
-│      Master         │              Detail                   │
-│                     │                                       │
-│  GCActivityList     │     GCActivityDetail                  │
-│  ViewController     │     ViewController                    │
-│                     │                                       │
-│  ┌───────────────┐  │  ┌────────────────────────────────┐  │
-│  │ Activity Row  │──┼──│  Activity Details, Map, Stats   │  │
-│  │ Activity Row  │  │  │                                 │  │
-│  │ Activity Row  │  │  │                                 │  │
-│  └───────────────┘  │  └────────────────────────────────┘  │
-└─────────────────────┴──────────────────────────────────────┘
-```
-
-Uses iOS 14+ display modes:
-- `UISplitViewControllerDisplayModeOneBesideSecondary`
-- `UISplitViewControllerDisplayModeAutomatic`
-
----
-
-## Core View Controllers
-
-### GCActivityListViewController
-
-**File:** `ConnectStats/src/GCActivityListViewController.{h,m}`
-
-**Type:** UITableViewController
-**Protocols:** RZChildObject, UISearchBarDelegate, GCCellGridDelegate
-
-**Purpose:** Scrollable list of activities with search and filtering.
-
-**Key Properties:**
-```objc
-@property GCActivitiesOrganizer *organizer;  // Data source
-@property GCActivityDetailViewController *detailController;
-@property UISearchBar *search;
-@property BOOL extendedDisplay;  // Cell height configuration
-```
-
-**Data Binding:**
-```objc
-// Attach to organizer
-[self.organizer attach:self];
-
-// Receive updates
-- (void)notifyCallBack:(id)theParent info:(RZDependencyInfo*)theInfo {
-    [self.tableView reloadData];
-}
-```
-
-**Cell Configuration:**
-```objc
-- (UITableViewCell *)tableView:(UITableView *)tableView
-         cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    GCActivity *activity = [self activityForIndex:indexPath.row];
-
-    if ([GCViewConfig is2021Style]) {
-        // Swift cell (GCCellActivity)
-        GCCellActivity *cell = [tableView dequeueReusableCellWithIdentifier:@"GCCellActivity"];
-        [cell setupFor:activity];
-        return cell;
-    } else {
-        // Legacy cell (GCCellGrid)
-        GCCellGrid *cell = [GCCellGrid cellGrid:tableView];
-        [cell setupSummaryFromActivity:activity rows:3 width:width status:status];
-        return cell;
-    }
-}
-```
-
-### GCActivityDetailViewController
-
-**File:** `ConnectStats/src/GCActivityDetailViewController.{h,m,swift}`
-
-**Type:** UITableViewController
-**Protocols:** RZChildObject, GCEntryFieldDelegate, GCCellSimpleGraphDelegate
-
-**Purpose:** Detailed view of selected activity with multiple sections.
-
-**Key Properties:**
-```objc
-@property GCActivity *activity;
-@property GCActivitiesOrganizer *organizer;
-@property GCActivityOrganizedFields *organizedFields;  // Lazy-loaded
-@property GCTrackStats *trackStats;
-```
-
-**Section Layout (10 sections):**
-
-| Section | Content | Cell Type |
-|---------|---------|-----------|
-| 0 | Title/Summary | GCCellGrid |
-| 1 | Loading Status | Status indicator |
-| 2 | Map | GCCellMap |
-| 3 | Graph | Graph cell |
-| 4 | Avg/Min/Max | GCCellGrid |
-| 5 | Extra Fields | GCCellGrid |
-| 6 | Weather | GCCellGrid |
-| 7 | Health | GCCellGrid |
-| 8 | Laps Header | Header cell |
-| 9 | Laps Detail | GCCellGrid per lap |
-
-**Data Binding:**
-```objc
-// Attach to both organizer and web service
-[self.organizer attach:self];
-[[GCAppGlobal web] attach:self];
-
-// Lazy load organized fields
-- (GCActivityOrganizedFields*)organizedFields {
-    if (!_cachedOrganizedFields) {
-        _cachedOrganizedFields = [self.activity groupedFields];
-    }
-    return _cachedOrganizedFields;
-}
-```
-
-### GCStatsMultiFieldViewController
-
-**File:** `ConnectStats/src/GCStatsMultiFieldViewController.{h,m}`
-
-**Purpose:** Statistics views with multiple graph types.
-
-### GCSettingsViewController
-
-**File:** `ConnectStats/src/GCSettingsViewController.{h,m}`
-
-**Purpose:** App configuration and service settings.
-
----
-
-## Cell Classes
-
-### Swift Modern Cells
-
-**GCCellActivity** (`GCCellActivity.swift`)
-
-XIB-based cell for activity list:
-
-```swift
-@objc class GCCellActivity: UITableViewCell {
-    @IBOutlet var borderView: GCCellRoundedPatternView!
-    @IBOutlet var iconView: UIImageView!
-    @IBOutlet var leftFieldValues: GCCellFieldValueColumnView!
-    @IBOutlet var rightFieldValues: GCCellFieldValueColumnView!
-    @IBOutlet var todayLabel: UILabel!
-    @IBOutlet var dateLabel: UILabel!
-    @IBOutlet var timeLabel: UILabel!
-    @IBOutlet var bottomLabel: UILabel!
-
-    @objc func setup(for activity: GCActivity) {
-        // Configure all outlets from activity data
-        self.iconView.image = activity.icon()
-        self.leftFieldValues.add(field: durationField, numberWithUnit: duration)
-        // ...
-    }
-}
-```
-
-**GCCellFieldValueView** (`GCCellFieldValueView.swift`)
-
-Renders single field value with number/unit/icon:
-
-```swift
-@objc class GCCellFieldValueView: UIView {
-    var numberWithUnit: GCNumberWithUnit?
-    var geometry: RZNumberWithUnitGeometry
-    var field: GCField?
-
-    // Layout modes
-    enum DisplayIcon { case hide, left, right }
-    enum DisplayField { case hide, left, right }
-    enum DisplayNumber { case left, right }
-}
-```
-
-**GCCellFieldValueColumnView** (`GCCellFieldValueColumnView.swift`)
-
-Vertical stack of field values:
-
-```swift
-@objc class GCCellFieldValueColumnView: UIView {
-    var fields: [GCField] = []
-    var numberWithUnits: [GCNumberWithUnit] = []
-
-    func add(field: GCField, numberWithUnit: GCNumberWithUnit)
-    func clear()
-}
-```
-
-**GCCellRoundedPatternView** (`GCCellRoundedPatternView.swift`)
-
-Custom rounded rectangle border drawing for visual styling.
-
-### Objective-C Legacy Cells
-
-**GCCellGrid** (`GCCellGrid+Templates.{h,m}`)
-
-Flexible grid-based layout with template methods:
-
-```objc
-// Activity list cell
-- (void)setupSummaryFromActivity:(GCActivity*)activity
-                            rows:(NSUInteger)rows
-                           width:(CGFloat)width
-                          status:(gcViewActivityStatus)status;
-
-// Detail header
-- (void)setupDetailHeader:(GCActivity*)activity;
-
-// Single field
-- (void)setupForField:(GCField*)field
-          andActivity:(GCActivity*)activity
-                width:(CGFloat)width;
-
-// Lap info
-- (void)setupForLap:(GCLap*)lap
-        andActivity:(GCActivity*)activity
-              width:(CGFloat)width;
-
-// Weather
-- (void)setupForWeather:(GCWeather*)weather width:(CGFloat)width;
-```
-
-**GCCellMap** (`GCCellMap.{h,m}`)
-
-Embedded map view for activity routes:
-- Contains `GCMapViewController`
-- Supports Apple Maps or Google Maps
-- Shows activity route overlay
-
-**GCCellHealthDayActivity** (`GCCellHealthDayActivity.{h,m}`)
-
-Specialized cell for daily activity summaries when `activity.activityType == GC_TYPE_DAY`.
-
----
-
-## Data Flow Patterns
-
-### Observer Pattern (RZChildObject)
-
-```objc
-// 1. Attach to data source
-[self.organizer attach:self];
-
-// 2. Implement callback
-- (void)notifyCallBack:(id)theParent info:(RZDependencyInfo*)theInfo {
-    // Refresh UI
-    [self.tableView reloadData];
-}
-
-// 3. Detach on cleanup
-- (void)dealloc {
-    [self.organizer detach:self];
-}
-```
-
-### NSNotificationCenter
-
-```objc
-// Register for settings changes
-[[NSNotificationCenter defaultCenter] addObserver:self
-    selector:@selector(notifyCallBack:)
-    name:kNotifySettingsChange
-    object:nil];
-```
-
-### Data Access Pattern
-
-```objc
-// From GCActivitiesOrganizer
-NSInteger count = [self.organizer countOfActivities];
-GCActivity *activity = [self.organizer activityAtIndex:indexPath.row];
-GCActivity *current = [self.organizer currentActivity];
-```
-
----
-
-## Navigation Methods
-
-**GCAppGlobal Navigation:**
-
-```objc
-// Focus on specific activity
-+ (void)focusOnActivityAtIndex:(NSUInteger)idx;
-+ (void)focusOnActivityId:(NSString*)aId;
-
-// Navigate to tabs
-+ (void)focusOnStatsSummary;
-+ (void)focusOnActivityList;
-
-// Apply filter
-+ (void)focusOnListWithFilter:(NSString*)aFilter;
-```
-
-**Implementation flow:**
-
-```objc
-+ (void)focusOnActivityAtIndex:(NSUInteger)idx {
-    [self.organizer setCurrentActivityIndex:idx];
-    // Tab bar controller shows detail tab
-    // Detail VC receives notification and updates
-}
-```
-
----
-
-## View Configuration
-
-### GCViewConfig
-
-**File:** `ConnectStats/src/GCViewConfig.{h,m}`
-
-Centralized styling and configuration:
-
-```objc
-// Apply theme to VC
-+ (void)setupViewController:(UIViewController*)vc;
-
-// Activity-specific colors
-+ (UIColor*)cellBackgroundDarkerForActivity:(GCActivity*)activity;
-+ (UIColor*)textColorForActivity:(GCActivity*)activity;
-
-// Text attributes
-+ (NSDictionary*)attributeForRZAttribute:(rzTextAttribute)attr;
-
-// Feature flags
-+ (BOOL)is2021Style;  // New vs legacy UI
-
-// Layout calculations
-+ (CGFloat)sizeForNumberOfRows:(NSUInteger)rows;
-```
-
-### GCViewIcons
-
-**File:** `ConnectStats/src/GCViewIcons.{h,m}`
-
-Icon management for activity types and UI elements:
-
-```objc
-+ (UIImage*)iconForActivityType:(GCActivityType*)type;
-+ (UIImage*)tabBarIconFor:(gcTabBarItem)item;
-+ (UIImage*)navigationIconFor:(gcNavItem)item;
-```
-
----
-
-## Swift-Objective-C Integration
-
-### Bridging Header
-
-`ConnectStats-Bridging-Header.h` imports Objective-C headers for Swift access.
-
-### Swift Extensions on Obj-C Classes
-
-```swift
-// GCActivityDetailViewController.swift
-extension GCActivityDetailViewController {
-    @objc func tableView(_ tableView: UITableView,
-        fieldCellForRowAtIndexPath indexPath: IndexPath) -> UITableViewCell {
-        // Swift implementation for Obj-C VC
-    }
-}
-```
-
-### @objc Exposure
-
-```swift
-// Make Swift class available to Obj-C
-@objc class GCCellActivity: UITableViewCell {
-    @objc func setup(for activity: GCActivity) {
-        // ...
-    }
-}
-```
-
----
-
-## Layout Geometry
-
-### RZNumberWithUnitGeometry
-
-From RZUtils - calculates dimensions for number/unit display:
-
-```swift
-// Adjust for value
-geometry.adjust(for: numberWithUnit,
-    numberAttribute: valueAttribute,
-    unitAttribute: unitAttribute)
-
-// Get total size
-let size = geometry.totalSize
-
-// Draw at location
-geometry.drawInRect(rect, numberWithUnit: value, ...)
-```
-
-Used consistently across all numeric field rendering.
-
----
-
-## Sequence: Activity Selection
-
-```
-User taps activity in list
-        │
-        ▼
-didSelectRowAtIndexPath
-        │
-        ▼
-[GCAppGlobal focusOnActivityAtIndex:idx]
-        │
-        ▼
-[organizer setCurrentActivityIndex:idx]
-        │
-        ▼
-Organizer notifies attached observers
-        │
-        ▼
-Detail VC receives notifyCallBack
-        │
-        ▼
-Detail VC updates self.activity
-        │
-        ▼
-[tableView reloadData]
-        │
-        ▼
-Tab bar shows detail tab
-```
+- Views show a model and call the store. They don't aggregate, convert units or build strings.
+- Sources read the Obj-C model, the statistics through `GCModern*Bridge`. **The numbers are computed there,
+  not in the UI** (`PerformanceLoad`, in Swift, is the exception): fix a wrong one at its source.
+- Builders are pure, and are what the unit tests cover.
+
+Details, file list and the reasons: `ui-modern-foundation.md`.
+
+## Shared helpers
+
+- `GCViewConfig`: choices and orders shared by settings, stats and services (unit systems, week start,
+  next graph field, the list filter of a period). No colours or fonts: those are `Theme`.
+- `GCViewIcons`: tab bar icons only. Sport icons are SF Symbols in `Theme`.
+- `MetricFormatter` is the only way from a `GCNumberWithUnit` to text.
+- Swift sees Obj-C through `ConnectStats/ConnectStats-Bridging-Header.h`. A header that only came in
+  through another one is easy to lose: import what Swift uses directly.

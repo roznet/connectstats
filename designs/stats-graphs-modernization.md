@@ -96,8 +96,8 @@ needs to know more about what is in it.
 source (series, units, ranges, gradient serie or function) and a display config (type, colours,
 fill, line width). `GCSimpleGraphGeometry` computes axes and ticks from `GCUnit` (base 60 for
 time and pace). RZUtils-touch adds pinch and pan, a tap ruler, legends and a gradient legend.
-`GCSimpleGraphCachedDataSource+Templates.m` in ConnectStats (998 lines) is where every graph of
-the app is assembled.
+`GCSimpleGraphCachedDataSource+Templates.m` in ConnectStats (998 lines) was where every graph of
+the app was assembled (deleted with the classic UI in #197, as was `GCTrackStats` from the app).
 
 ### 2.4 How ConnectStats uses it
 

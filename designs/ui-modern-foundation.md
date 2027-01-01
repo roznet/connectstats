@@ -3,29 +3,27 @@
 > What exists of the new UI layer (`ui-modernization.md` §4) and why it is built the way it
 > is. Notes for the next agent; the plan and the screen specs stay in `ui-modernization.md`.
 
-**Status (2026-12):** foundation + activity list skeleton (issue #120), then list parity
-(issue #121: search, chips, quick filter, actions, refresh, "this week" card), then the
-activity detail and full map (issue #122, first PR), then the track graph, lap and swim lap
-screens on `ChartSpec` (issue #122, second PR), behind one switch for the whole app.
-Since 2026-12-10 the modern UI is the default for everyone, with a switch back to legacy.
+**Status (2027-01):** the only UI of the app. Built in issues #120 to #124, default since
+2026-12-10; the classic UI, its switch and Google Maps were deleted in #197. "Legacy" below means
+that deleted UI (last in tag 11.2, when you need to read it), or, as "legacy engine", the Obj-C
+statistics code that is still in use. What was deleted and what replaced it: "The classic UI is
+gone" below.
 
 ## Files
 
-All new code is Swift under `ConnectStats/src/UI/`, in the ConnectStats **and** HealthStats
-targets (HealthStats compiles the shared tab bar and settings code that reference it).
+The code is Swift under `ConnectStats/src/UI/`, in the ConnectStats target (the abandoned
+HealthStats target still lists the files; ignore it).
 Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI.swift`,
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
 `GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
 `GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`,
-`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift` (with the Obj-C
-`GCTestOneFieldLegacy`, which records the legacy one-field screen).
+`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift`.
 
 | File | Role |
 |---|---|
 | `Theme/Theme.swift` | `Theme` tokens: colours, radii, spacing, fonts, sport colour + SF Symbol per type, contrast table |
 | `Theme/MetricFormatter.swift` | The only `GCNumberWithUnit` → text path (`FormattedMetric`) |
 | `Bridge/ModelObserver.swift` | `RZChildObject` + notifications → coalesced `AsyncStream<ModelChange>` |
-| `Bridge/ModernUI.swift` | `CONFIG_MODERN_UI` switch for the whole app (`@objc GCModernUI`) |
 | `Bridge/SplitPlacement.swift` | iPad: which split column each modern calendar, stats, settings screen goes in, and moving a controller between columns (`@objc GCSplitPlacement`) |
 | `ViewModels/ActivityRowModel.swift` | Row view model |
 | `ViewModels/ActivityRowBuilder.swift` | `ActivityRowInput` (read from `GCActivity`), `ActivityRowBuilder`, `L10n` |
@@ -58,7 +56,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Detail/TrackGraphStore.swift` | `@MainActor @Observable` store for the track graph / lap screen, builds on the worker |
 | `Detail/TrackGraphScreen.swift` | SwiftUI track graph, lap and swim lap screen (one screen), `TrackGraphStyle` |
 | `Detail/ModernActivityDetailViewController.swift` | Detail tab host, pushes the full map and the track graph / lap screen |
-| `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift (its legacy lap / graph builders are unused since PR 2) |
+| `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift (the detail's value groups) |
 | `ViewModels/StatsControls.swift` | `StatsControls`: every slicing control of the stats screen as one value, to and from `GCStatsMultiFieldConfig` |
 | `ViewModels/StatsSource.swift` | Reads the stats inputs through the legacy engine: buckets, current and previous period, trend, records, Fields |
 | `ViewModels/StatsDashboard.swift` | Dashboard inputs, `StatsDashboardModel`, `StatsDashboardBuilder` (tiles, bars, trend, records) |
@@ -72,8 +70,8 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `ViewModels/OneFieldStats.swift` | `OneFieldConfig`, one-field inputs, `OneFieldModel`, `OneFieldBuilder` (scatter, history, histogram, performance specs, period rows) |
 | `ViewModels/OneFieldSource.swift` | Reads the one-field inputs through `GCModernOneFieldBridge`, in the legacy history's units |
 | `Stats/OneFieldStore.swift`, `Stats/OneFieldScreen.swift` | One-field store and screen, `ModernOneFieldViewController` host (pushed from Fields) |
-| `../GCModernOneFieldBridge.{h,m}` | Obj-C: the calls of `GCStatsOneFieldViewController` as data (history, scatter + regression, history graph, histogram, performance, periods) |
-| `../GCModernStatsBridge.{h,m}` | Obj-C: legacy drill-down controllers, best rolling curves without creating one, the summary analyses as data (`GCModernStatsAnalysis`), list filter of a period |
+| `../GCModernOneFieldBridge.{h,m}` | Obj-C: the calls of the classic one-field screen as data (history, scatter + regression, history graph, histogram, performance, periods) |
+| `../GCModernStatsBridge.{h,m}` | Obj-C: best rolling curves without creating one, the summary analyses as data (`GCModernStatsAnalysis`), list filter of a period |
 | `ViewModels/StatsAnalysisScreens.swift` | Options of the four analysis screens, their inputs, `StatsAnalysisScreenModel`, `StatsAnalysisScreenBuilder` (charts through `StatsAnalysesBuilder`, best rolling points) |
 | `ViewModels/StatsAnalysisScreensSource.swift` | Reads the analysis screens through `GCModernStatsAnalysesBridge`, with their options |
 | `Stats/StatsAnalysisStore.swift`, `Stats/StatsAnalysisScreen.swift` | Store and SwiftUI screen of one analysis: chart, legend, options sheet, best rolling points and rebuild |
@@ -83,7 +81,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Calendar/CalendarStore.swift` | `@MainActor @Observable` calendar store: month, day, sport, segment, comparison; builds on the worker |
 | `Calendar/MonthCalendarView.swift` | `UICalendarView` wrapped for SwiftUI, reloads only the days whose dots changed |
 | `Calendar/CalendarScreen.swift`, `Calendar/ModernCalendarViewController.swift` | Calendar tab screen and host |
-| `Settings/SettingsModel.swift` | Sections and rows of the settings form (full, reduced, debug), `DebugTapCounter` |
+| `Settings/SettingsModel.swift` | Sections and rows of the settings form (normal, debug), `DebugTapCounter` |
 | `Settings/SettingsStore.swift`, `Settings/SettingsScreen.swift` | Settings form and its store |
 | `Settings/ServicesModel.swift`, `ServicesStore.swift`, `ServicesScreen.swift` | Services and accounts form, HealthKit source picker |
 | `Settings/HealthSwitchStore.swift`, `HealthSwitchScreen.swift` | Garmin health switch: consent, new login, and deletion as a separate button |
@@ -194,24 +192,9 @@ Colours: `ConnectStats/Media.xcassets/Theme/Theme*.colorset`, one per `Theme.Col
   main); a content-only change reconfigures visible items.
 - Header = the section's supplementary header (not pinned), a SwiftUI view that reads
   `store.header` through observation, so chips and card update without a list reload.
-- Tap → `GCAppGlobal.focusOnActivityId`, i.e. the legacy detail tab.
-- `GCModernUI` is one switch for the whole app, stored in the app config (not the profile)
-  as an opt-out: `CONFIG_LEGACY_UI` = 1 means legacy, absent or 0 means modern, for every
-  build including the App Store (default flipped 2026-12-10, first release with the modern
-  UI). The beta key `CONFIG_MODERN_UI` (tester builds only, where testers who turned the beta
-  off stored 0) is no longer read, so nobody is left on legacy by an old beta choice. The
-  switch row ("Modern UI") is in Settings > Advanced of both settings screens, for everyone,
-  full ConnectStats version only; it is the way back for this release and goes with the
-  legacy code in the next. Both keys are in the bug-report settings dump
-  (`GCSettingsBugReport.m`) on purpose, to see who switched back. `isTesterBuild` now only
-  decides whether the legacy settings show the debug mode switch.
-- `GCTabBarController` picks the root in `loadView` and swaps the list tab on
-  `kNotifySettingsChange` with a **new** navigation controller, so bar appearances don't
-  leak between the two screens (the legacy skin sets `UINavigationBar.appearance()`; the
-  modern screen sets its own instance appearance). The legacy list controller is always
-  created: `GCAppActionDelegate` callers use it directly. `beginRefreshing`, `login`,
-  `logout` and `focusOnListWithFilter` reach the modern list too (`modernActivityList`).
-- iPad: `GCSplitViewController` does the same for its two columns (see "iPad" below).
+- Tap → `GCAppGlobal.focusOnActivityId`, i.e. the detail tab (iPhone) or column (iPad).
+- The roots are built in `GCTabBarController.loadView` (iPhone) and `GCSplitViewController` (iPad,
+  see "iPad" below); `ui-architecture.md` has the shell.
 
 ## Night rows (issue #188)
 
@@ -301,7 +284,7 @@ Health stats and under the graph of the Performance screen, and easy to put else
   does it: `GCActivitySearch` alone reads `running` as text and also finds a walk named "Running errands".
   Typed by hand the word lights the chip, so it is the chip. It stays text in quotes, and for a type the
   history doesn't have. The legacy list (`filterForSearchString`) still matches text.
-- Quick filter = `CONFIG_QUICK_FILTER` (shared with the legacy list), applied with the
+- Quick filter = `CONFIG_QUICK_FILTER` (same key as the legacy list had), applied with the
   search, same rule as the organizer (`ignoreForStats(activityFocus)`: no days, no
   multisport parents, **no ignored activities**). Button only when
   `isQuickFilterApplicable`.
@@ -309,16 +292,15 @@ Health stats and under the graph of the Performance screen, and easy to put else
   left in `lastSearchString` is picked up on start. `focusOnListWithFilter` sets the
   search. `kNotifyLocationRequestComplete` re-runs the search (`near me`).
 - Debug mode is no longer toggled by typing the token in search: tap the version in the
-  modern settings 5 times, on or off (works in App Store builds; no row does it). The legacy
-  list still takes the token.
+  modern settings 5 times, on or off (works in App Store builds; no row does it).
 
 ## Actions, refresh, errors (issue #121)
 
 - Swipe right: compare (mark/clear, `selectedCompareActivityIndex`, an **index** into the
   organizer's array as before). Swipe left: ignore/use (`skipAlways`, saved to the db).
   Not on day rows, as in the legacy list. The same actions are in the context menu, with
-  Open; the preview is still the legacy `GCActivityPreviewingViewController`, to become
-  SwiftUI with the map provider in the detail issue.
+  Open. The long press preview is the detail screen itself (`ActivityDetailScreen`) on a store
+  pinned to that row (`ActivityDetailStore(activityId:)`), so it needs no current activity.
 - Compare is list state (`store.compareId`, read from `organizer.compareActivity()`, which
   drops the marker on the current activity), passed to the card at configure time; only
   the old and new rows are reconfigured. Ignored is row data (`ActivityRowModel.isSkipped`);
@@ -379,16 +361,8 @@ an -Onone test run asserts 10x and prints the time.
 
 ## Activity detail (issue #122, first PR)
 
-- **Split agreed with Brice (2026-12-01):** PR 1 = detail + map provider + full map, behind
-  the modern UI switch (tester builds). PR 2 =
-  modern lap / swim lap / track graph screens, cut-over to default, legacy deletion (later
-  changed: PR 2 = the screens, PR 3 = iPad, and no cut-over before #124, see below). The
-  new graph screens are to be **designed with Brice first**; do not build them blind.
-- The detail is still a tab (index 1). `GCTabBarController` picks its root like the list
-  (`activityDetailRootViewController`, swap on settings change through `swapTabAtIndex:`)
-  and `focusOn*` go through `showDetailForCurrentActivityReloadFirst:`, which works for both
-  details and keeps each legacy call's reload / pop order.
-  The legacy detail controller is always created (legacy list, iPad split view).
+- The detail is a tab (index 1) on iPhone, the secondary column on iPad. `focusOn*` go through
+  `showDetailForCurrentActivity`.
 - Store: the summary (`ActivityDetailInput` → `ActivityDetailBuilder`) is read and built on
   main, as the legacy detail; the map and chart need trackpoints (db read or download), so
   they are built on `GCAppGlobal.worker()` and published if still the current generation.
@@ -441,7 +415,7 @@ an -Onone test run asserts 10x and prints the time.
   thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.
   Thinning can drop short peaks, so the card is not for reading extremes (max HR, power).
 - Pushed screens (PR 1): legacy lap / swim lap and track graph through `GCModernDetailBridge` (a
-  fresh `GCTrackStats`, not the inline graph's configuration). Replaced in PR 2 by `TrackGraphScreen`.
+  fresh track graph, not the inline graph's configuration). Replaced in PR 2 by `TrackGraphScreen`.
 - **Full map: tap a point, fastest km/mile (issue #169):** `MapReader` turns a tap into a
   coordinate, and the provider also converts a point 44 pt away so the tolerance is a
   fingertip at any zoom. `MapPointIndex.nearest` scans every valid trackpoint (equirectangular
@@ -470,8 +444,7 @@ The card under the map with the library photos taken during the activity.
   default. iOS asks for access only then. The key is new (`ActivityPhotoLibrary.configKey`): the legacy
   `CONFIG_SHOW_PHOTOS` may hold an old value, which is no opt-in.
 - **Dynamic**: looked up on the worker each time the activity shows. No photo, thumbnail or identifier
-  is stored or sent. The legacy `GCActivity+Assets` and `GCWebImagesRequests` store identifiers and are
-  never called: don't build on them.
+  is stored or sent. (The legacy photo code stored identifiers; it was never called and is deleted.)
 - **Matching** (`ActivityPhotoMatcher`): 10 minutes either side, then only what is more than 2 km from the
   route is dropped. PhotoKit can't filter on location, and Apple's picker can't be limited to a date range,
   hence the library access. The end is the last trackpoint, as `endTime` can leave out pauses.
@@ -764,7 +737,7 @@ must agree. The classic UI and the watch thumbnail keep the simple averages of
 
 Replaces `GCStatsOneFieldViewController` (and its popover `GCStatsOneFieldConfigViewController`
 and the full screen scatter `GCStatsMultiFieldGraphViewController`), pushed from a row of
-the Fields view. The legacy controllers stay, unused by the modern UI.
+the Fields view. Those were deleted in #197.
 
 - **Layers.** `GCModernOneFieldBridge` (Obj-C, worker) repeats the legacy controller's calls
   line for line → `OneFieldSource` → `OneFieldInput` → pure `OneFieldBuilder` →
@@ -781,8 +754,9 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
   scatter card header; second chart segments and bars/cumulative menu in its card; period
   type and comparison in the options sheet. Charts are interactive (zoom, ruler) in place,
   so the legacy full screen scatter has no equivalent screen.
-- **Parity, kept on purpose** (recorded in `golden/stats_one_field.txt` from the legacy code,
-  `testGoldenOneFieldLegacy`, and matched by the modern source, `testGoldenOneFieldModern`):
+- **Parity, kept on purpose** (recorded in `golden/stats_one_field.txt` from the legacy code before it was
+  deleted, and matched by `testGoldenOneFieldModern`; it can't be recorded again, so a mismatch is a
+  bug or a deliberate change to explain, never a file to refresh):
   regression on the values as loaded (a pace regression is on min/km, not on speed); bars
   are the sum per period, or the plain mean of the activities' values for a field that
   does not sum (so a pace bar is the mean of paces, while the period row's average is
@@ -801,29 +775,24 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
 
 ## iPad (issue #122, third PR)
 
-- **Two-column interim, decided with Brice (2026-12-03).** `GCSplitViewController` builds
-  its two columns from the switch (`columnsModern:`): modern list in the primary column,
-  modern detail in the secondary, else the legacy pair. It swaps both columns on
-  `kNotifySettingsChange` like the tab bar (new navigation controllers, old stacks emptied
-  first), deferred to the next run loop, and pushes Settings back if it was showing: the
-  switch lives in Settings, which sits in the list column on iPad.
+- **Two columns, decided with Brice (2026-12-03).** `GCSplitViewController`: list in the primary
+  column, detail in the secondary.
 - **Modern calendar, stats and settings (issue #124, iPad PR).** SF Symbol buttons on the
   modern list's left bar open `GCModernCalendarViewController`, `GCModernStatsViewController`
   and `GCModernSettingsViewController`, created on first use and kept (state survives between
-  visits), dropped when the switch goes off. `focusOnStatsSummary` (stats button, "this
-  week" card) opens the modern stats; it stays a no-op on the legacy iPad.
+  visits). `focusOnStatsSummary` (stats button, "this week" card, app links) opens the stats.
 - **Where each goes (`GCSplitPlacement`, decided unattended, owner asked for no three-column
   shell):** calendar and settings in the **list column**, stats in the **detail column**,
   the same places as the legacy iPad buttons. Calendar and settings are phone-width screens
   (month grid, form) and fit the list column; the calendar then sits beside the detail, so
-  a tapped activity opens next to it. The stats dashboard and its legacy drill-downs need
+  a tapped activity opens next to it. The stats dashboard and its drill-downs need
   the width. Not full screen: a modal stats would hide the detail a record tap opens.
 - **Collapsed** (slide over, narrow split screen; checked with a compact trait override):
   only the list column is on screen and the detail column's navigation controller sits in
-  its stack, so every screen goes in the list column, `showModernDetail` brings the detail
+  its stack, so every screen goes in the list column, `showDetailForCurrentActivity` brings the detail
   back on top (or shows it with `showDetailViewController:` if it was popped), and
   `currentNavigationController` is the list column (requests present Strava's OAuth page
-  from it). The legacy branches are unchanged. `GCSplitPlacement.show` moves a controller
+  from it). `GCSplitPlacement.show` moves a controller
   out of the other column's stack first (stats opened collapsed, then expanded); a stats
   pushed in the list column while collapsed stays there until the button is pressed again.
 - **Orientation:** the app is landscape only on iPad (`UISupportedInterfaceOrientations~ipad`),
@@ -834,11 +803,8 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
   column to the detail, so stats close; the stats button brings them back as they were.
   "Show the activities" (calendar card) and stats periods go through `focusOnListWithFilter`:
   the list column pops back to the filtered list.
-- Switch turned off or on in Settings (legacy or modern): `swapColumns` pushes the settings
-  of the new mode back in the list column.
 - `focusOn*`, `beginRefreshing`, `login`, `logout` and the first-run services screen
-  (`showSettingsServices`, modern or legacy settings) reach the modern screens; the legacy
-  branches are unchanged. The detail's and stats' left button is the split view's
+  (`showSettingsServices`) all land on these screens. The detail's and stats' left button is the split view's
   `displayModeButtonItem`. The two columns' navigation controllers are kept in properties:
   a collapsed split lists only the primary in `viewControllers`.
 - **Hiding the list (#229, measured on the iPadOS 27.2 simulator, both UIs).** iPadOS adds its
@@ -852,26 +818,23 @@ the Fields view. The legacy controllers stay, unused by the modern UI.
 - The three-column shell (`ui-modernization.md` §4.5) is not built: two columns kept on the
   owner's decision (2026-12-10).
 
-## No cut-over yet (decided with Brice, 2026-12-03)
+## The classic UI is gone (#197)
 
-The modern screens stayed behind `GCModernUI` (tester builds) until #123 and #124 were done;
-the default flipped on 2026-12-10.
-The first release with them makes them the default **with a way back** to the legacy UI;
-the switch and the legacy code (§7 of `ui-modernization.md`) go in a later release. So no
-PR before #124 deletes a legacy screen or makes a modern one the default.
-
-## Not here yet
-
-SwiftUI list preview (with the map provider), `ThemeBridge` for legacy graphs, the
-three-column iPad shell (not planned for now, see "iPad"), the modern one-field stats
-screen.
+- **No switch.** `CONFIG_LEGACY_UI` and `CONFIG_MODERN_UI` are not read: someone who had switched
+  back gets this UI, without a migration. Don't reuse either stored key for something else.
+- **Obj-C that stays, and why.** `GCViewConfig` (choices shared by settings, stats, services),
+  `GCStatsMultiFieldConfig`, `GCStatsDerivedHistory` and the `GCModern*Bridge` files: the statistics are
+  still computed there. They hold no drawing code any more.
+- **`GCTrackStats`, `GCTrackFieldChoices`, `GCTrackFieldChoiceHolder` live in `ConnectStatsTests/`.**
+  No app code uses them, but recorded reference objects are checked through them. Don't bring them
+  back in the app: the track graph is `TrackGraphSource`.
+- **Google Maps**: package and key removed. Another map would be one more provider (`ActivityMapProvider`).
 
 ## Calendar and settings (issue #124)
 
 - iPhone tab bar and iPad split view (list column, see "iPad").
-- `GCTabBarController` swaps the calendar (index 3) and settings (index 4) roots on the
-  switch like the list. First-run flows open the services screen through
-  `showSettingsServices`, which works with either root.
+- First run and an incomplete profile open the services screen: `showServices` on the settings
+  controller (iPhone), `showSettingsServices` (iPad).
 - The calendar reads `organizer.activities` directly (not the list filter), keeps its own
   sport choice, and opens an activity with `focusOnActivityId`.
 - Settings stores have no write path of their own: every value goes through the two Obj-C
@@ -882,8 +845,6 @@ screen.
   calendar periods (stats has its own picker), to-date up to the last activity, laps in actual
   time, bad values and bad accelerations filtered, no lap average adjustment, best curves
   computed, duplicates checked on import and on load. Data cleaning keeps its three limits.
-  The legacy settings screens still show rows for these that do nothing, until they are deleted
-  (#197); inline graphs, lap overlay and map points still work there, for the legacy screens only.
 - **Saved best curves are not recomputed** for a user who had changed the data cleaning switches:
   `GCDerivedOrganizer` skips what it has processed, so "Compute best for older activities" doesn't
   either. "Rebuild" in the best curves screen does, a month at a time. Changing a limit has the same effect.
