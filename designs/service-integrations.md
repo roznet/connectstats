@@ -396,7 +396,10 @@ server's docs keep the first name, *Connect Claude*; no text the user sees does.
   with. When it differs, the cursor and `completedFull` are cleared, and the highest server id on the phone is kept as
   `earlierActivityId`: the delete check skips activities up to it, or those the new account doesn't have would go. The same
   activities with new ids are duplicates by time. This also holds for the user's other devices, and for another person's login in
-  the same profile.
+  the same profile. Accepted gap: who signed out on a version from before this, and deleted the account on another device, has no
+  known earlier user here, so the delete check can remove what the new account doesn't have.
+- **Known limits**: a 401 after a lost answer is taken as accepted, though the login may have ended for another reason. If the app is
+  killed while it removes the phone's activities, the rest stays, with no second try.
 - 409 at sign-in: the server is still deleting the earlier account, and the app says so.
 - **Other devices** get a 401 at their next sync and are signed out, as for any login that ended; the sync after offers Garmin's
   sign-in page. The server's 401 doesn't say why. Their activities stay.

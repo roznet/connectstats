@@ -81,7 +81,10 @@ struct AccountDeletionClient {
     }
 
     func deleteAccount() async throws -> AccountDeletionGarmin {
-        guard let request = request() else { throw AccountDeletionError.notAccepted }
+        guard let request = request() else {
+            RZSLog.error("delete_account couldn't be signed, nothing was sent")
+            throw AccountDeletionError.notAccepted
+        }
         let data: Data
         let response: URLResponse
         do {
@@ -296,9 +299,10 @@ struct AccountDeletionClient {
             rows.close()
         }
         RZSLog.info("Removing \(ids.count) ConnectStats activities from the phone, \(hidden.count) of other services were hidden by them")
-        guard !ids.isEmpty else { return }
-        organizer.activitiesTrash = Array(ids)
-        organizer.deleteActivitiesInTrash()
+        if !ids.isEmpty {
+            organizer.activitiesTrash = Array(ids)
+            organizer.deleteActivitiesInTrash()
+        }
         for id in ids {
             if let serverId = GCService(forActivityId: id)?.serviceId(fromActivityId: id) {
                 RZFileOrganizer.removeEditableFile("track_cs_\(serverId).fit")
