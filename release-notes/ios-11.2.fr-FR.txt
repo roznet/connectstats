@@ -1,5 +1,8 @@
-- Musculation : retrouvez vos exercices, séries, répétitions et charges pour les activités enregistrées avec une montre Garmin, par exercice ou dans l'ordre
-- Touchez une série pour la voir sur le graphique, avec votre fréquence cardiaque pendant cette série
-- Météo : il manquait à certaines activités une météo pourtant disponible. Elle se charge désormais à leur ouverture
-- Météo : l'humidité s'affiche à nouveau pour les activités déjà enregistrées, et la source de la météo est maintenant indiquée
-- Correction d'un plantage à l'affichage des intervalles par zone
+- Musculation : retrouvez vos exercices, séries, répétitions et charges des montres Garmin, et les muscles ciblés, pour une séance ou sur une semaine, un mois ou une année
+- Photos : affichez les photos prises pendant une activité, sur sa page et sur la carte. Désactivé par défaut, à activer dans Services. Vos photos restent sur votre téléphone, sauf si vous les partagez
+- Les courbes des meilleures puissances, fréquences cardiaques et allures sont désormais exactes. Elles couvrent les 12 derniers mois et sont recalculées après la mise à jour. La puissance à vélo peut baisser pour les sorties avec des arrêts ou des passages en roue libre, désormais pris en compte, et les zones de puissance automatiques suivent
+- Forme et fatigue : des courbes plus régulières, qui continuent pendant les pauses et gardent la même échelle quelle que soit la période affichée. Leurs valeurs changent
+- Réglages simplifiés, et vos activités s'actualisent à l'ouverture de l'application
+- Les statistiques retiennent la période choisie
+- Météo : elle se charge pour les activités où elle manquait, et l'humidité s'affiche à nouveau
+- Corrections : un plantage des intervalles par zone, des fichiers endommagés qui pouvaient bloquer l'application, et des tracés qui chargeaient sans fin quand aucun n'était disponible

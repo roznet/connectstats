@@ -1,5 +1,8 @@
-- Strength training: see your exercises, sets, reps and weight for activities recorded with a Garmin watch, by exercise or in order
-- Tap a set to see it on the graph, with your heart rate during that set
-- Weather: some activities were missing weather that was available. It now loads when you open them
-- Weather: humidity shows again on activities you saved earlier, and the source of the weather is now credited
-- Fixed a crash when viewing an activity's laps by zone
+- Strength training: see your exercises, sets, reps and weight from Garmin watches, and the muscles they targeted, for one session or over a week, month or year
+- Photos: show the pictures you took during an activity, on its page and on the map. Off by default, turn it on in Services. Photos stay on your phone unless you share them
+- Best power, heart rate and pace curves are now exact. They cover the last 12 months and are calculated again after the update. Cycling power can go down on rides with coasting and stops, which now count, and automatic power zones follow
+- Fitness and Fatigue are smoother, continue through breaks, and keep the same scale whatever period you look at. Their values change
+- Simpler settings, and your activities refresh when you open the app
+- Stats remember the period you chose
+- Weather: loads for activities where it was missing, and humidity shows again
+- Fixes: a crash in laps by zone, damaged files that could freeze the app, and tracks that kept loading when none was available
