@@ -108,6 +108,13 @@ class GCTestModernUI: XCTestCase {
     }
 
     @MainActor
+    func testListFloatsInAMiniInPortrait() {
+        XCTAssertEqual(ActivitiesSplitController.displayMode(beside: true, isActivityOpen: true), .oneBesideSecondary)
+        XCTAssertEqual(ActivitiesSplitController.displayMode(beside: false, isActivityOpen: false), .oneOverSecondary)
+        XCTAssertEqual(ActivitiesSplitController.displayMode(beside: false, isActivityOpen: true), .secondaryOnly)
+    }
+
+    @MainActor
     func testNarrowWindowKeepsTheActivityInView() {
         XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: false, pushedScreens: 0), .primary)
         XCTAssertEqual(ActivitiesSplitController.topColumn(isActivityOpen: true, pushedScreens: 0), .secondary)

@@ -787,7 +787,8 @@ Step 1 of #235. The layout of each screen follows in later steps; here the scree
 - **Plain tab bar** (`UITabBarControllerModeTabBar`): with the tab sidebar there would be two sidebar
   buttons side by side, one for the tabs, one for the list.
 - **The list beside the activity** from 800 pt (`minimumWidthBeside`), so every iPad in portrait but the
-  mini. Below, the system's choice: the list floats over the activity. The preference is only set when
+  mini. Below, the list floats over the activity, and is hidden if one is already open (`displayMode`). Set
+  explicitly: left to the system, a mini in portrait squeezes both side by side. The preference is only set when
   the width crosses the limit, so a list the user has hidden isn't brought back by a layout.
 - **Narrow window (collapsed split):** the list, and the activity pushed over it. `topColumn` keeps an
   activity the user opened, or a screen pushed over it, in view when the window shrinks; otherwise the
