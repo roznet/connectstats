@@ -33,12 +33,15 @@ Pick a simulator that exists (`xcrun simctl list devices available`).
 xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStats \
   -destination 'generic/platform=iOS Simulator' build
 xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStats \
-  -destination 'platform=iOS Simulator,name=iPhone 17' test     # ~345 tests
+  -destination 'platform=iOS Simulator,name=iPhone 17' test     # unit tests
 xcodebuild -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
   -destination 'platform=iOS Simulator,name=iPhone 17' test     # UI journeys, minutes
 xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   -destination 'platform=macOS' test
 ```
+
+On the owner's Mac direct `xcodebuild` builds and tests are refused: run `jobq xcode` with the same arguments, without
+the word `xcodebuild`, then `jobq wait <job>`. Elsewhere run them as written.
 
 - UI tests and App Store screenshots run on an invented fixture, never real data
   (`designs/ui-testing.md`). Screenshots: `python3 scripts/ios_screenshots.py`.
