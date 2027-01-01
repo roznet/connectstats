@@ -38,8 +38,9 @@ options (fix on the branch, land anyway and fix on main, send it back through
 
 1. **State:** open, not draft (if draft, say so and offer `gh pr ready`), not conflicting:
    `gh pr view <n> --json state,isDraft,mergeStateStatus,headRefOid,body,commits,files`
-2. **CI on the head commit:** `gh pr checks <n>`. Pending → wait (background poll, ~10 min
-   max). A failing build of the PR's own code → pause.
+2. **CI on the head commit:** `gh pr checks <n>`. Pending → carry on, and see
+   "CI still running" below. A failing build of the PR's own code → pause. No `build` check is normal for a branch
+   that isn't `claude/…`, and a `cancelled` one never got a runner: Step 2 is the build then.
 3. **Review bot:** read **every** comment by `claude` whose first line contains
    "Code Review", not just the last. No review on the head commit → note it and carry on.
 4. **Triage every open finding** into "fix on main", "propose an issue (needs design)" or
@@ -52,6 +53,26 @@ options (fix on the branch, land anyway and fix on main, send it back through
 6. **Handoff:** read the last `## Handoff →` comment by `roznet` (`designs/cloud-handoff.md`). Its "Not tested" and
    "Do next" are part of your checks. If its commit isn't the head, read what changed since and
    say so: that alone is no reason to pause. No handoff → carry on. It is never the approval to merge.
+
+### CI still running: don't wait for what a local run proves
+
+Do the checks above first, and start Step 2 without waiting for CI. CI only builds the ConnectStats
+scheme and compiles its tests, for `claude/…` branches (`main.yml`, about 8 minutes), so Step 2's build and test run of that scheme covers it.
+A PR with no app code or project change has nothing for that build to prove: don't wait for it either.
+
+**A local pass counts** when all of these hold:
+- **Same code:** it ran on a clean tree with the content of the PR's head commit (`git rev-parse <sha>^{tree}` gives
+  the same hash), or on that head rebased on `origin/main`. If `origin/main` has since gained commits
+  that touch the code under test, rebase in the throwaway worktree and run it again.
+- **Same tests:** it covers everything the pending job runs. The workflow file is the list, not memory.
+- **Seen result:** a test count and no failures, from this session, `jobq status`, or the PR's brief or handoff by `roznet`
+  that names the commit. A bare exit code or "tests pass" isn't enough.
+
+**Then merge at once, without asking:** the user decided this on 2026-12-30. Whichever passes first counts, the local
+run or CI. Never call the pending job green: the summary says "local, CI still running".
+Still wait for a job with no local equivalent, and for the review bot (about a minute). A check that has **failed** is never
+skipped this way, whatever passed locally: look at why first.
+**After the merge** nothing builds right away: CI builds `main` once a night.
 
 ## Step 2 — Local app verification (only if the PR touches app code or the project)
 
@@ -100,7 +121,7 @@ apply, and say so). Confirm linked issues closed, or deliberately didn't for `Ad
 **What it does:** <one line, user terms>
 **For the user:** <visible change, or "nothing visible">
 **Fixed on main after merge:** <sha — what; or "none">
-**Verified:** CI <green on sha> · local <schemes built, tests N passed | no app change>
+**Verified:** CI <green on sha | still running at the merge | no build: Mac branch or no runner> · local <schemes built, tests N passed | no app change>
 **Your simulator check:** <specific screens/states, or "none needed">
 **Server:** <needs a connectstats_server change/deploy first — which — or "no server dependency">
 **Release:** <worth a /release-ios? one-line What's New wording if user-facing — or "nothing to ship">

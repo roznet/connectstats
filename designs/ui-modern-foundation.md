@@ -391,6 +391,9 @@ an -Onone test run asserts 10x and prints the time.
   activity's cached calculated serie, which converting in place would change for everyone.
   Coming back to the same activity keeps the map and chart; every queued track build bumps
   `generation`, so only the last one queued is published.
+- **No track on the server (#176):** `isTrackUnavailable` replaces `isLoadingTrack` while the download is on hold
+  (`service-integrations.md`). Detail, full map and track graph then show `TrackUnavailableText`. The full map
+  takes this from the detail's store, and builds again when the track arrives while it is open.
 - **Known risk, same as legacy:** main (summary, auto-lap choice, `forceReloadTrackPoints`)
   and the worker (map, chart) read the same `GCActivity`, whose lazy caches are mostly not
   locked. The legacy detail shares it the same way; not made safe here.

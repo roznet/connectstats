@@ -127,4 +127,6 @@ struct ActivityDetailModel {
     var strength: StrengthModel?
     /// Muscles its sets targeted.
     var muscles: MuscleModel?
+    /// The server had no track file when last asked: say so instead of loading.
+    var isTrackUnavailable = false
 }

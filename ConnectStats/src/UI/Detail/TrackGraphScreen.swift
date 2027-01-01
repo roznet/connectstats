@@ -104,6 +104,8 @@ struct TrackGraphScreen: View {
                         .foregroundStyle(Theme.Color.textSecondary)
                         .frame(maxWidth: .infinity, minHeight: 120)
                 }
+            } else if store.isTrackUnavailable {
+                TrackUnavailableText()
             } else if store.isEmpty {
                 Text(L10n.string("ui.graph.empty"))
                     .font(Theme.Font.secondary)

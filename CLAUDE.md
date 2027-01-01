@@ -22,7 +22,8 @@ Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, 
 Resolved versions are committed in
 `ConnectStats.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`. Keep
 it committed: a fresh resolve can pick up a breaking package release (ZIPFoundation 0.9.21
-did, 2026-11).
+did, 2026-11). There is no separate `.xcworkspace`: everything, Xcode Cloud included, builds the
+project, so this is the only lock file.
 
 ## Build and test
 
@@ -52,7 +53,9 @@ xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer \
   Without it, as on CI, the build uses the short `exercise_muscles.sample.json` and warns.
 - CI (`.github/workflows/main.yml`) builds the ConnectStats scheme and compiles its tests
   (`build-for-testing`) without running them, then builds FitFileExplorer and runs its tests, on
-  every push to any branch. Cloud agents (no Xcode) use it as their compile check, tests included.
+  pushes to `claude/` branches and every night on `main`. Cloud agents (no Xcode) use it as their
+  compile check, tests included. A branch written on the Mac has no CI build: it is built and
+  tested there.
   The review bot (`claude-code-review.yml`) runs on Ubuntu and only reads code.
 
 ## Objective-C memory management

@@ -82,6 +82,7 @@
     }
     self.downloadMethod = [res intForColumn:@"downloadMethod"];
     self.serviceStatus = [res longForColumn:@"serviceStatus"];
+    self.trackEmptyDate = [res dateForColumn:@"trackEmptyDate"];
 
     self.beginCoordinate = CLLocationCoordinate2DMake([res doubleForColumn:@"BeginLatitude"], [res doubleForColumn:@"BeginLongitude"]);
 }
@@ -146,11 +147,12 @@
                         @(self.garminSwimAlgorithm),
                         @(self.downloadMethod),
                         @(self.trackFlags),
-                        @(self.serviceStatus)
+                        @(self.serviceStatus),
+                        self.trackEmptyDate ?: (id)[NSNull null]
                         ];
 
     [db setShouldCacheStatements:YES];
-    NSString * sql = @"INSERT INTO gc_activities (activityId,activityType,activityTypeDetail,BeginTimestamp,SumDistance,SumDuration,WeightedMeanHeartRate,activityName, BeginLongitude,BeginLatitude,WeightedMeanSpeed,Location,Flags,garminSwimAlgorithm,downloadMethod,trackFlags,serviceStatus) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+    NSString * sql = @"INSERT INTO gc_activities (activityId,activityType,activityTypeDetail,BeginTimestamp,SumDistance,SumDuration,WeightedMeanHeartRate,activityName, BeginLongitude,BeginLatitude,WeightedMeanSpeed,Location,Flags,garminSwimAlgorithm,downloadMethod,trackFlags,serviceStatus,trackEmptyDate) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
     [db executeUpdate:sql withArgumentsInArray:dbrow];
     if ([db hadError]) {
         RZLog(RZLogError, @"db update %@", [db lastErrorMessage]);
@@ -381,6 +383,16 @@
         RZEXECUTEUPDATE(db, @"INSERT OR IGNORE INTO gc_activities_recompute_min (activityId) SELECT activityId FROM gc_activities");
         RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(14)");
         [db commit];
+    }
+    if( max_version < 15){
+        // #176: when the server last had no track file for the activity
+        if (![db columnExists:@"trackEmptyDate" inTableWithName:@"gc_activities"]) {
+            RZEXECUTEUPDATE(db, @"ALTER TABLE gc_activities ADD COLUMN trackEmptyDate REAL");
+        }
+        // Saving an activity needs the column: if it couldn't be added, try again at the next launch
+        if ([db columnExists:@"trackEmptyDate" inTableWithName:@"gc_activities"]) {
+            RZEXECUTEUPDATE(db, @"INSERT INTO gc_version (version) VALUES(15)");
+        }
     }
 }
 

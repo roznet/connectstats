@@ -158,7 +158,7 @@ NSUInteger kDownloadTrackPointCount = 5;
                     skipped += 1;
                 }
                 if( self.loadTracks > 0 && ! knownDuplicate){
-                    if( activity.trackPointsRequireDownload ){
+                    if( activity.trackPointsShouldDownload ){
                         [activity trackpoints];
                         trackpoints+=1;
                         self.loadTracks--;

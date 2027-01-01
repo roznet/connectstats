@@ -89,6 +89,8 @@ struct ActivityDetailInput {
     let lapChoiceSelected: Int
     /// `nil` while the track loads, and for an activity without sets.
     var strength: StrengthSession? = nil
+    /// Not ready, and not asked again for now as the server had no file (`trackDownloadOnHold`).
+    var isTrackUnavailable = false
 }
 
 extension ActivityDetailModel.HealthItem {
@@ -138,6 +140,7 @@ extension ActivityDetailInput {
             field(flag).flatMap { activity.numberWithUnit(for: $0) }
         }
         let trackReady = activity.trackpointsReadyNoLoad()
+        let trackUnavailable = !trackReady && activity.trackDownloadOnHold()
 
         // Metric groups, as the legacy detail (`displayOrganizedFields`).
         var groups: [Group] = []
@@ -224,7 +227,7 @@ extension ActivityDetailInput {
             isPacePreferred: type.isPacePreferred(),
             isSki: activity.isSki(),
             isSwim: activity.garminSwimAlgorithm,
-            isLoadingTrack: !trackReady,
+            isLoadingTrack: !trackReady && !trackUnavailable,
             hasMap: activity.validCoordinate(),
             distance: value(.sumDistance),
             duration: value(.sumDuration),
@@ -242,7 +245,8 @@ extension ActivityDetailInput {
             lapChoiceName: lapChoiceName,
             lapChoices: lapChoices,
             lapChoiceSelected: lapSelected,
-            strength: trackReady ? StrengthSession(activity: activity) : nil
+            strength: trackReady ? StrengthSession(activity: activity) : nil,
+            isTrackUnavailable: trackUnavailable
         )
     }
 }
@@ -369,7 +373,8 @@ struct ActivityDetailBuilder {
             health: health,
             laps: laps,
             strength: strength,
-            muscles: input.strength.flatMap { strengthBuilder.muscles(for: [$0]) }
+            muscles: input.strength.flatMap { strengthBuilder.muscles(for: [$0]) },
+            isTrackUnavailable: input.isTrackUnavailable
         )
     }
 

@@ -209,6 +209,27 @@ typedef NS_ENUM(NSUInteger, gcDownloadMethod) {
 -(BOOL)trackPointsRequireDownload;
 
 /**
+ When the server last answered that it has no track file for this activity (#176), nil if it never did or
+ a file came since. Saved in gc_activities. Change it with markTrackEmptyAt:, which also saves it.
+ */
+@property (atomic,retain,nullable) NSDate * trackEmptyDate;
+
+/// Record that the server had no track file at that date, nil to forget it.
+-(void)markTrackEmptyAt:(nullable NSDate*)date NS_SWIFT_NAME(markTrackEmpty(at:));
+
+/**
+ @return True while the server isn't asked again for a track it didn't have: 5 minutes if the activity was
+         recent then, as its file is probably on its way, else 24 hours.
+ */
+-(BOOL)trackDownloadOnHold;
+
+/**
+ @brief Like trackPointsRequireDownload, but false when asking now would not queue any download. To choose what to
+        download. trackPointsRequireDownload stays the one that says if the track is there.
+ */
+-(BOOL)trackPointsShouldDownload;
+
+/**
  check if trackpoints are ready. Will load from trackdb if exists or start download
  */
 -(BOOL)trackpointsReadyOrLoad;

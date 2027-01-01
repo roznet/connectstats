@@ -182,6 +182,29 @@
     }
 }
 
+-(void)process:(NSString*)theString encoding:(NSStringEncoding)encoding andDelegate:(id<GCWebRequestDelegate>)delegate{
+    // Without a file the server answers an empty body as text/html, PHP's default, so it arrives here and not as data
+    if( theString != nil && [self isNoFileReplyOfLength:theString.length from:delegate] ){
+        self.delegate = delegate;
+        [self processEmptyReply];
+    }else{
+        [super process:theString encoding:encoding andDelegate:delegate];
+    }
+}
+
+-(BOOL)isNoFileReplyOfLength:(NSUInteger)length from:(id<GCWebRequestDelegate>)delegate{
+    return length == 0 && delegate.lastStatusCode == 200 && !self.tryAlternativeService;
+}
+
+/// Nothing is written: a file of an earlier download stays.
+-(void)processEmptyReply{
+    self.stage = gcRequestStageParsing;
+    dispatch_async([GCAppGlobal worker],^(){
+        [self processParseData:[NSData data] filePath:[self fitFileName]];
+        [self processDone];
+    });
+}
+
 -(void)process:(NSData *)theData andDelegate:(id<GCWebRequestDelegate>)delegate{
     self.delegate = delegate;
     
@@ -191,6 +214,8 @@
             [self signIn];
         });
         
+    }else if( [self isNoFileReplyOfLength:theData.length from:delegate] ){
+        [self processEmptyReply];
     }else{
         NSString * fname = [self fitFileName];
         
@@ -266,6 +291,7 @@
             [self.activity updateTrackpointsFromActivity:fitAct];
             [self.activity updateStrengthSetsFromActivity:fitAct];
             [self.activity saveTrackpoints:fitAct.trackpoints andLaps:fitAct.laps];
+            [self.activity markTrackEmptyAt:nil];
             // don't go further if successful
             self.shouldCheckForAlternativeWhenEmpty = false;
         }
@@ -275,8 +301,21 @@
         RZLog(RZLogWarning, @"%@: FIT data could not be parsed (%lu bytes), skipping track", self.activity, (unsigned long)data.length);
         [self.activity saveTrackpointsAndLapsToDb:self.activity.trackdb];
         [self.activity markCompleted:gcServicePhaseTrack for:gcServiceConnectStats];
+        [self.activity markTrackEmptyAt:nil];
         self.shouldCheckForAlternativeWhenEmpty = false;
+    }else if( data.length == 0 && self.activity != nil && [self replyWithoutError] &&
+             !( self.shouldCheckForAlternativeWhenEmpty && [self validAlternativeService] ) ){
+        // The server has no file. Not final, it can come later: remember when it was asked (#176)
+        RZLog(RZLogInfo, @"%@: no track file on the server", self.activity);
+        [self.activity markTrackEmptyAt:[NSDate date]];
+        [[GCAppGlobal organizer] notifyOnMainThread:self.activity.activityId];
     }
+}
+
+/// An error with an empty body says nothing on the track. No delegate when parsing without a request.
+-(BOOL)replyWithoutError{
+    id<GCWebRequestDelegate> delegate = self.delegate;
+    return self.status == GCWebStatusOK && ( delegate == nil || delegate.lastStatusCode == 200 );
 }
 
 

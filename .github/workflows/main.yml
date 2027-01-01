@@ -1,7 +1,20 @@
 
 name: CI
 
-on: [push]
+# A compile check for cloud agents, which have no Xcode: they push to claude/ branches. Branches
+# written on a Mac are built and tested there, so they don't use up the scarce macOS runners; build
+# one by hand with workflow_dispatch if needed. The nightly run builds main with this Xcode.
+on:
+  push:
+    branches: ['claude/**']
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+# A new push replaces the build of the previous one, queued or running
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -17,10 +30,10 @@ jobs:
         pwd
         ls
     - name: Build
-      run: xcodebuild -sdk iphonesimulator -workspace ConnectStats.xcworkspace -scheme ConnectStats -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_REQUIRED=NO
+      run: xcodebuild -sdk iphonesimulator -project ConnectStats.xcodeproj -scheme ConnectStats -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_REQUIRED=NO
     - name: Build tests
       # Compiles the unit tests too (they run on a Mac: CI has no signing for the keychain tests)
-      run: xcodebuild -sdk iphonesimulator -workspace ConnectStats.xcworkspace -scheme ConnectStats -destination 'generic/platform=iOS Simulator' build-for-testing CODE_SIGNING_REQUIRED=NO
+      run: xcodebuild -sdk iphonesimulator -project ConnectStats.xcodeproj -scheme ConnectStats -destination 'generic/platform=iOS Simulator' build-for-testing CODE_SIGNING_REQUIRED=NO
     - name: Build and test FitFileExplorer
       # Signed to run locally only: no certificate here, so no keychain group and no iCloud or maps entitlement
-      run: xcodebuild -workspace ConnectStats.xcworkspace -scheme FitFileExplorer -destination 'platform=macOS' test CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= PROVISIONING_PROFILE_SPECIFIER=
+      run: xcodebuild -project ConnectStats.xcodeproj -scheme FitFileExplorer -destination 'platform=macOS' test CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= PROVISIONING_PROFILE_SPECIFIER=

@@ -159,7 +159,8 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
   which one.
 - **No Xcode (cloud): get CI to compile it before opening the PR.** CI
   (`.github/workflows/main.yml`) builds the ConnectStats scheme, and builds and tests
-  FitFileExplorer, on every push to any branch, in about 10 minutes once a runner is free. The review bot only runs on PRs, so pushing the
+  FitFileExplorer, on every push to a `claude/` branch, in about 10 minutes once a runner is
+  free (another branch name gets no build). The review bot only runs on PRs, so pushing the
   branch first costs no review round.
   1. Re-read every file you touched for type, optional and retain/release mistakes, and
      run `scripts/check_pbxproj.py`.
@@ -178,7 +179,9 @@ Run what's relevant, once each, and record the real outcome (counts, not "looks 
      check isn't registered yet); only if it lasts to the end of the loop does it mean no
      check run exists (wrong sha, or the push didn't land). Anything else at the end is a
      timeout.
-     Both go to the Mac checklist as "not compiled", never as a pass.
+     `completed cancelled` means GitHub had no macOS runner for about 15 minutes, or a newer push
+     replaced the build: look at the newest commit, and don't wait for another runner.
+     All of these go to the Mac checklist as "not compiled", never as a pass.
   3. On failure, the check run id is the Actions job id:
      `gh api repos/roznet/connectstats/actions/jobs/<id>/logs | grep -E 'error:|BUILD FAILED'`.
      Fix, push, wait again. Stop after 3 failing rounds and hand the remaining errors to
@@ -241,7 +244,7 @@ Before writing it, re-read your diff for the gaps an honest agent still misses:
 - <concrete failure> → you'd notice it as <symptom / wrong number / log line>
 
 **How we know it works**
-- Verified: <what ran, with counts — e.g. "ConnectStatsXCTests: 112 passed">
+- Verified: <what ran, on which commit, with counts — e.g. "on abc1234: ConnectStatsXCTests: 112 passed">
 - Not verified: <what didn't, and why>
 
 **Worth making sure you understand**   (2–4 questions specific to this diff)
