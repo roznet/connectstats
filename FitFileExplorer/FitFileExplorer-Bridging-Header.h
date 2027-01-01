@@ -16,12 +16,9 @@
 #import "GCMapAnnotation.h"
 #import "GCActivityTypes.h"
 #import "GCActivityType.h"
-#import "GCGarminActivityInterpret.h"
-#import "GCWebRequestStandard.h"
-
-#import "GCWebConnect.h"
+#import "GCFields.h"
+#import "GCConnectStatsServerFields.h"
 
 //#import "FitFile-Bridging-Header.h"
 #import "GCUnit+FIT.h"
 #import "FITFitEnumMap.h"
-#import "GCWebUrl.h"

@@ -57,6 +57,7 @@
 #import "GCGarminLoginSSORequest.h"
 #import "GCConnectStatsRequest.h"
 #import "GCConnectStatsSearchJsonParser.h"
+#import "GCConnectStatsServerFields.h"
 #import "GCConnectStatsRequestFitFile.h"
 #import "GCWebConnect+Requests.h"
 

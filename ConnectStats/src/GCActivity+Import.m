@@ -35,6 +35,7 @@
 #import "GCActivityType.h"
 #import "GCActivityTypes.h"
 #import "GCField+Convert.h"
+#import "GCConnectStatsServerFields.h"
 
 #ifdef GC_USE_HEALTHKIT
 #import <HealthKit/HealthKit.h>
@@ -371,35 +372,7 @@
     return [NSMutableDictionary dictionaryWithObjects:fields forKeys:fields];
 }
 -(void)parseConnectStatsJson:(NSDictionary*)data{
-    NSDictionary * defs = @{
-                            //@"moving_time":         @[ @"SumMovingDuration",    @"",                                    @"second"],
-                            //@"average_watts":       @[ @"WeightedMeanPower",    @(gcFieldFlagPower),                    @"watt"],
-                            //@"kilojoules":          @[ @"SumTotalWork",         @"",                                    @"kilojoule"],
-                            //@"average_temp":        @[ @"WeightedMeanAirTemperature",@"",                               @"celcius"],
-                            
-                            //@"start_date":          @[ @"BeginTimeStamp",       @"",                                    @"time"],
-                            //@"start_latlng":        @[ @[@"BeginLatitude",@"BeginLongitude"],@"vector", @"dd"],
-                            //@"end_latlng":          @[ @[@"EndLatitude",  @"EndLongitude"],  @"vector", @"dd"],
-                            
-                            
-                            @"durationInSeconds":        @[ @"SumDuration",          @(gcFieldFlagSumDuration),              @"second"],
-                            @"averageHeartRateInBeatsPerMinute":   @[ @"WeightedMeanHeartRate",@(gcFieldFlagWeightedMeanHeartRate),    @"bpm"],
-                            @"averageSpeedInMetersPerSecond":       @[ @"WeightedMeanSpeed",    @(gcFieldFlagWeightedMeanSpeed),        @"mps"],
-                            @"activeKilocalories":            @[ @"SumEnergy",            @"",                                    @"kilocalorie"],
-                            @"distanceInMeters":            @[ @"SumDistance",          @(gcFieldFlagSumDistance),              @"meter"],
-                            @"maxHeartRateInBeatsPerMinute":       @[ @"MaxHeartRate",         @"",                                    @"bpm"],
-                            @"maxSpeedInMetersPerSecond":           @[ @"MaxSpeed",             @"",                                    @"mps"],
-                            @"totalElevationGainInMeters":@[ @"GainElevation",        @"",                                    @"meter"],
-                            @"totalElevationLossInMeters":@[ @"LossElevation",        @"",                                    @"meter"],
-
-                            @"averageBikeCadenceInRoundsPerMinute": @[  @"WeightedMeanBikeCadence", @(gcFieldFlagCadence), @"rpm" ],
-                            @"averageRunCadenceInStepsPerMinute": @[ @"WeightedMeanRunCadence", @(gcFieldFlagCadence), @"doubleStepsPerMinute" ],
-
-                            @"maxBikeCadenceInRoundsPerMinute": @[  @"MaxBikeCadence", @(gcFieldFlagCadence), @"rpm" ],
-                            @"maxRunCadenceInStepsPerMinute": @[ @"MaxRunCadence", @(gcFieldFlagCadence), @"doubleStepsPerMinute" ],
-
-                            
-                            };
+    NSDictionary * defs = [GCConnectStatsServerFields summaryDefinitions];
     
     GCService * service = [GCService service:gcServiceConnectStats];
     

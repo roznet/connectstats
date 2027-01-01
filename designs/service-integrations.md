@@ -228,7 +228,7 @@ Garmin retires OAuth 1.0 on 31 Dec 2026. Full plan: `designs/oauth2-migration.md
 
 **The setting only picks the flow for a new login.** `GET /api/status/api` returning `"garmin_login": "oauth2"` selects PKCE. Absent or any other value means OAuth 1.0. `GCGarminLoginSetting` saves it in `CONFIG_CONNECTSTATS_GARMIN_LOGIN`.
 
-**Flow** (`GCGarminOAuth2Login.swift`):
+**Flow** (`GCGarminOAuth2Login.swift`, also compiled in [FitFileExplorer](fitfileexplorer.md), so it can't use the app's globals: those are in `GCGarminLoginSetting.swift`):
 
 1. Create the PKCE verifier, challenge and `state`
 2. Open `oauth2Confirm` in an `ASWebAuthenticationSession`, redirect URI `connectstats-oauth://oauth-callback/garmin` (`oauth_callback` in `credentials.json`: the one registered in Garmin's Developer Portal, which only accepts an exact match. It's also the OAuth 1.0 callback, so the portal doesn't change)
@@ -249,7 +249,7 @@ data on Garmin's consent page. Server contract (connectstats_server#32): a top-l
 `"backfill": "needs_permission"` in the `user_register_oauth2` answer and in every `search`
 answer. Absent or any other value means nothing to say; older servers never send it.
 
-- One reader for both answers: `GCConnectStatsSearchJsonParser historyPermissionNeededInAnswer:`.
+- One reader for both answers: `GCConnectStatsServerFields historyPermissionNeededInAnswer:`.
 - **Flag**: `GCAppProfiles serviceNeedsHistoryPermission:`, per profile. Set by the login,
   then set or cleared by each successful foreground or background search answer
   (`recordHistoryPermissionNeeded:`, which ignores an answer to another login), cleared by

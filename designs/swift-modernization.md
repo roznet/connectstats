@@ -147,8 +147,8 @@ Removing Garmin *network* code is not the same as removing Garmin from the app:
 - Parsers only used by those requests: `GCGarminSearchModernJsonParser`,
   `GCGarminActivitySummaryParser`, `GCGarminActivityDetailJsonParser`,
   `GCGarminActivityLapsParser`, `GCGarminHeartRateZoneParser`. Already unreferenced:
-  `GCGarminActivityInterpret`, `GCGarminUserJsonParser`. Check tests and the FitFileExplorer and
-  test-app targets before deleting each one.
+  `GCGarminActivityInterpret`, `GCGarminUserJsonParser`. Check tests and the test-app
+  target before deleting each one. FitFileExplorer no longer compiles any Garmin Connect file (#165).
 - Call sites:
   - `GCWebConnect+Requests.m`: the Garmin branches of search, login, track download and summary
     reload.

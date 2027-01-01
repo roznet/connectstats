@@ -26,7 +26,6 @@
 
 
 import Cocoa
-import GenericJSON
 import FitFileParser
 import RZUtilsSwift
 import KeychainAccess
@@ -34,106 +33,31 @@ import KeychainAccess
 
 class FITAppGlobal {
     
-    enum ConfigParameters : String {
-        case loginName = "net.ro-z.FitFileExplorer.loginName"
-        case password = "net.ro-z.FitFileExplorer.loginPassword"
-    }
-    
     static let shared = FITAppGlobal()
     
-    var settings : JSON
-    let web : GCWebConnect
+    let settings : FITSettings
     let worker : DispatchQueue
-    let activityTypes : GCActivityTypes
-    let downloadManager : FITGarminDownloadManager
+    let downloadManager : FITDownloadManager
     let organizer : ActivitiesOrganizer
     let keychain : Keychain
     var parsingTypes : [URL:FitFile.ParsingType] = [:]
     
     private init() {
-        settings = [:]
-        if let fp = RZFileOrganizer.writeableFilePathIfExists("settings.json"),
-            let data = try? Data(contentsOf: URL(fileURLWithPath: fp)){
-            let decoder = JSONDecoder()
-            if let read = try? decoder.decode(JSON.self, from: data) {
-                settings = read
-            }
-        }
+        settings = FITSettings(path: RZFileOrganizer.writeableFilePath("settings.json"))
         //keychain = KeychainWrapper(serviceName: "net.ro-z.FitFileExplorer", accessGroup: "net.ro-z.FitFileExplorer.accessGroup")
         keychain = Keychain(accessGroup:"net.ro-z.FitFileExplorer.KeychainGroup").accessibility(.afterFirstUnlock)
-        web = GCWebConnect()
         worker = DispatchQueue.init(label: "net.ro-z.worker")
-        activityTypes = GCActivityType.activityTypes()
-        downloadManager = FITGarminDownloadManager()
-        
         organizer = ActivitiesOrganizer()
+        // ephemeral: no copy of the answers in a cache
+        downloadManager = FITDownloadManager(organizer: organizer, worker: worker, settings: settings, secrets: keychain,
+                                             server: ConnectStatsServer.current(), session: URLSession(configuration: .ephemeral))
+        
         let cache = GCFieldCache(db: nil, andLanguage: nil)
         GCField.setFieldCache(cache)
         GCFields.setFieldCache(cache)
     }
     
-    static func configSet(_ key : String, stringVal: String){
-        if let update = try? JSON( [key:stringVal]) {
-            self.shared.updateSettings(json: update)
-        }
-    }
-    
-    
-    static func currentLoginName() -> String {
-        if let name = try? self.shared.keychain.get(ConfigParameters.loginName.rawValue){
-            return name
-        }
-        return "default"
-    }
-    static func currentPassword() -> String {
-        if let pwd = try? self.shared.keychain.get(ConfigParameters.password.rawValue){
-            return pwd
-        }
-        return ""
-    }
-    static func setCurrentLoginName(_ name : String){
-        do{
-            try self.shared.keychain.set(name, key: ConfigParameters.loginName.rawValue)
-        }catch{
-            RZSLog.error( "failed to save username \(error)" )
-        }
-    }
-    
-    static func setCurrentPassword(_ name : String){
-        do {
-            try self.shared.keychain.set(name, key: ConfigParameters.password.rawValue)
-        }catch{
-            RZSLog.error("failed to save password \(error)")
-        }
-    }
-    
-    static func web() -> GCWebConnect {
-        return self.shared.web
-    }
-    
-    static func downloadManager() -> FITGarminDownloadManager {
+    static func downloadManager() -> FITDownloadManager {
         return self.shared.downloadManager
-    }
-    
-    static func worker() -> DispatchQueue {
-        return self.shared.worker
-    }
-    
-    static func settings() -> JSON {
-        return self.shared.settings
-    }
-    
-    func updateSettings( json : JSON ){
-        self.settings = self.settings.merging(with: json)
-    }
-    
-    func save() {
-        if let data = try? JSONEncoder().encode(self.settings) {
-            do {
-                try data.write(to: URL(fileURLWithPath: RZFileOrganizer.writeableFilePath("settings.json") ), options: Data.WritingOptions.atomic)
-            }catch{
-                
-            }
-        }
     }
 }

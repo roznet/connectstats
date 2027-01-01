@@ -71,6 +71,11 @@ How HR, power and pace zones are built (source order, automatic HR zones, power 
 Key exports (existing, to be reworked): `GCHealthZoneCalculator`, `GCHealthOrganizer`, `HealthZonesScreen`, `ZoneEditorScreen`
 → Full doc: training-zones.md
 
+### fitfileexplorer
+The macOS app: FIT file viewer, and the download window that gets the user's activities and FIT files from the ConnectStats server. Sign-in, what it stores, what it shares with ConnectStats, testing against a local server.
+Key exports: `FITDownloadManager`, `ConnectStatsClient`, `ConnectStatsSummaryInterpreter`, `ServerLoginStore`, `GCConnectStatsServerFields`
+→ Full doc: fitfileexplorer.md
+
 ### cloud-handoff
 How cloud agents and Mac agents pass work to each other on issues and PRs: who does what, the `## Handoff →`, `## Landed` comments and their exact format, approval in chat only, how to see what is live.
 → Full doc: cloud-handoff.md

@@ -28,6 +28,7 @@
 #import "GCConnectStatsSearchJsonParser.h"
 #import "GCActivity+Import.h"
 #import "GCService.h"
+#import "GCConnectStatsServerFields.h"
 
 @implementation GCConnectStatsSearchJsonParser
 
@@ -66,7 +67,7 @@
                 self.success = true;
             }
             self.activities = found;
-            self.historyPermissionNeeded = [GCConnectStatsSearchJsonParser historyPermissionNeededInAnswer:json];
+            self.historyPermissionNeeded = [GCConnectStatsServerFields historyPermissionNeededInAnswer:json];
             id health = json[@"health"];
             self.healthStatus = [health isKindOfClass:[NSString class]] ? health : nil;
             id healthHistory = json[@"health_history"];
@@ -87,11 +88,6 @@
         }
     }
     return self;
-}
-
-+(BOOL)historyPermissionNeededInAnswer:(NSDictionary*)json{
-    id backfill = json[@"backfill"];
-    return [backfill isKindOfClass:[NSString class]] && [backfill isEqualToString:@"needs_permission"];
 }
 
 -(NSString*)description{

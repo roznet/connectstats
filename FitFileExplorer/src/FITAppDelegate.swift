@@ -23,7 +23,7 @@ class FITAppDelegate : NSObject, NSApplicationDelegate {
         }
         #endif
         // Force init of the shared global state
-        _ = FITAppGlobal.shared
+        FITAppGlobal.shared.downloadManager.start()
         FITAppDelegate.reviewPrompt.recordUse()
     }
     
