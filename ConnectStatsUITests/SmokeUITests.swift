@@ -336,9 +336,8 @@ final class SmokeUITests: ConnectStatsUITestCase {
         XCTAssertNotEqual(old, "117")
         boundary.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         boundary.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + "117")
-        element(app, "zoneSave").tap()
-
-        waitFor(app, "zoneRow-manual-\(running)", "saving should add the manual zones")
+        // A tap while the iPad's keyboard is still changing can be lost
+        tap(app, element(app, "zoneSave"), until: "zoneRow-manual-\(running)", "saving should add the manual zones")
         for source in ["manual", "auto"] {
             let row = element(app, "zoneRow-\(source)-\(running)")
             scroll(app.collectionViews.firstMatch, to: row)
