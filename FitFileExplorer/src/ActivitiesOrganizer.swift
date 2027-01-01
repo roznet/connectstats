@@ -46,9 +46,11 @@ class ActivitiesOrganizer {
             var rv = false
             
             if let existing = activityMap[activity.activityId] {
-                rv = existing.update(with: activity)
+                rv = existing.differs(from: activity)
                 // only delete if existing is different, as it will then be reinserted later
                 if( rv ){
+                    // reorder() puts it in the list
+                    self.activityMap[activity.activityId] = activity
                     if let db = db {
                         activity.remove(from: db)
                     }
@@ -60,7 +62,7 @@ class ActivitiesOrganizer {
             }
             
             if rv {
-                sample.merge(with: activity)
+                sample = sample.merged(with: activity)
                 // update unit that don't exist
                 for (key,val) in sample.numbers {
                     if self.units[key] == nil {
@@ -93,9 +95,10 @@ class ActivitiesOrganizer {
 
         }
         
+        /// Newest first, with the activities that replaced another
         mutating func reorder() {
-            activityList.sort {
-                $1.time < $0.time
+            activityList = activityMap.values.sorted {
+                ($1.time, $1.activityId) < ($0.time, $0.activityId)
             }
         }
 
@@ -112,15 +115,20 @@ class ActivitiesOrganizer {
             }
             self.units = units
         }
-        
     }
     
     // MARK: -
     
     typealias ParseResult = (total:Int, updated:Int)
     
-    private var repr : Repr
-    
+    /// Replaced as a whole by the worker, read by the main thread
+    private var repr : Repr {
+        get { return self.lock.withLock { self.lockedRepr } }
+        set { self.lock.withLock { self.lockedRepr = newValue } }
+    }
+    private let lock = NSLock()
+    private var lockedRepr = Repr()
+
     var activityList : [Activity] {
         return repr.activityList
     }
@@ -130,12 +138,9 @@ class ActivitiesOrganizer {
     var worker : DispatchQueue? = nil
     
     init() {
-        self.repr = Repr()
     }
     
     init?(json:JSON){
-        self.repr = Repr()
-
         let result = self.load(json: json)
         if( result.total == 0 ){
             return nil
@@ -185,6 +190,7 @@ class ActivitiesOrganizer {
                     }
                     
                     if (total > 100) && (counter == 100) {
+                        newRep.reorder()
                         self.repr = newRep
                         NotificationCenter.default.post(name: Notifications.listChange, object:self)
                     }
@@ -225,8 +231,8 @@ class ActivitiesOrganizer {
             }
             self.db?.commit()
             if( rv.updated > 0 ){
+                newRepr.reorder()
                 self.repr = newRepr
-                self.repr.reorder()
                 NotificationCenter.default.post(name: Notifications.listChange, object:self)
             }
         }

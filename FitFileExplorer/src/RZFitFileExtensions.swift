@@ -87,7 +87,8 @@ extension FitFile {
         
         var rv : [FitFieldKey] = []
         for type in typeOrder {
-            rv.append(contentsOf: type)
+            // By name: a dictionary has another order at each launch
+            rv.append(contentsOf: type.sorted())
         }
         
         return rv
@@ -129,7 +130,7 @@ extension FitFile {
                 for col in cols {
                     if col == "filename" {
                         let filename = fitFile.sourceURL?.pathComponents.last ?? ""
-                        line.append(filename)
+                        line.append(FitFieldValue.csvText(filename))
                     }else{
                         if let val = vals[col] {
                             line.append( contentsOf: val.csvValues(ref: sample[col]?.one))

@@ -53,6 +53,8 @@ class FITDataListDataSource: NSObject,NSTableViewDelegate,NSTableViewDataSource 
     var statsMessageType:FitMessageType?
     var statsFields:[FitFieldKey:[FitFieldKey]]?
     var statistics:[FitFieldKey:FITFitValueStatistics]?
+    /// What the statistics are for
+    private var computed : (using:FitMessageType, interval:DateInterval?)?
     
     var fitFile : FitFile {
         return self.selectionContext.fitFile
@@ -124,7 +126,12 @@ class FITDataListDataSource: NSObject,NSTableViewDelegate,NSTableViewDataSource 
                     interval = (from:start,to:end);
                 }
             }
-            self.statistics = interp.statsForMessage(messageType: statsUsing, interval: interval)
+            // Another message of the same lap or session has the same statistics
+            let dates = interval.map { DateInterval(start: $0.from, end: max($0.from, $0.to)) }
+            if self.statistics == nil || self.computed?.using != statsUsing || self.computed?.interval != dates {
+                self.statistics = interp.statsForMessage(messageType: statsUsing, interval: interval)
+                self.computed = (using: statsUsing, interval: dates)
+            }
             if let stats = self.statistics {
                 let possibleFields = Array(stats.keys)
                 self.statsFields = interp.mapFields(from: self.displayFields, to: possibleFields)

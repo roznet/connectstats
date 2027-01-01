@@ -54,8 +54,7 @@ class FITDownloadListDataSource: NSObject,NSTableViewDelegate,NSTableViewDataSou
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         let cellView =  tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier("DownloadCellView"), owner: self)
         if let cellView = cellView as? NSTableCellView, let column = tableColumn?.identifier.rawValue {
-            if row < self.list().count {
-                let to_display = self.list()[row]
+            if let to_display = FITAppGlobal.shared.organizer.activity(at: row) {
                 cellView.textField?.stringValue = ""
                 if column == "activityId" {
                     cellView.textField?.stringValue = to_display.activityId

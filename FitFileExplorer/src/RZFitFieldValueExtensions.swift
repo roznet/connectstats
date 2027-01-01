@@ -81,46 +81,50 @@ extension FitFieldValue {
         }
     }
     
+    /// Quoted, for a name typed by someone: it can hold quotes, commas and new lines
+    private static func csvQuoted(_ string : String) -> String {
+        return "\"" + string.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
+    /// Quoted only when needed, for what is usually a plain key
+    static func csvText(_ string : String) -> String {
+        return string.contains(where: { $0 == "," || $0 == "\"" || $0.isNewline }) ? self.csvQuoted(string) : string
+    }
+
     func csvColumns( col : FitFieldKey ) -> [FitFieldKey] {
         // size needs to be consistent with number of cols in csvValues
-        var line : [FitFieldKey] = []
-        
         if let nu = numberWithUnit {
-            line.append("\(col)_\(nu.unit.key)")
+            return [ Self.csvText("\(col)_\(nu.unit.key)") ]
         }else if coordinate != nil {
-            line.append("\(col)_lat")
-            line.append("\(col)_lon")
+            return [ Self.csvText("\(col)_lat"), Self.csvText("\(col)_lon") ]
         }else{
-            line.append(col)
+            return [ Self.csvText(col) ]
         }
-
-        return line
     }
-    
+
+    /// - Parameter ref: the value the columns were made from: gives the unit, and how many values to return
     func csvValues( ref : FitFieldValue? = nil) -> [String] {
-        // size needs to be consistent with number of cols in csvColumns
-        var rv : [String] = []
-        
+        let rv = self.csvValues(unit: ref?.numberWithUnit?.unit)
+        let size = (ref ?? self).coordinate != nil ? 2 : 1
+        // Another kind of value than in the column: better none than the next ones in the wrong column
+        return rv.count == size ? rv : Array(repeating: "", count: size)
+    }
+
+    private func csvValues( unit : GCUnit? ) -> [String] {
         if let co = coordinate {
-            rv.append("\(co.latitude)")
-            rv.append("\(co.longitude)")
+            return [ "\(co.latitude)", "\(co.longitude)" ]
         }else if let nu = self.numberWithUnit {
-            if let refnu = ref?.numberWithUnit {
-                let conv = nu.convert(to: refnu.unit)
-                rv.append( "\(conv.value)" )
-            }
+            return [ "\((unit.map { nu.convert(to: $0) } ?? nu).value)" ]
         }else if let name = name {
-            rv.append( "\"\(name)\"" )
+            return [ Self.csvQuoted(name) ]
         }else if let time = time {
             // Unix TimeStamp, so can be imported in pandas w pd.to_datetime(df.index, unit='s')
-            rv.append( "\(time.timeIntervalSince1970)" )
+            return [ "\(time.timeIntervalSince1970)" ]
         }else if let value = value {
-            rv.append( "\(value)" )
+            return [ "\(value)" ]
         }else{
-            // null string in csv
-            rv.append("")
+            return [ "" ]
         }
-        return rv
     }
-    
+
 }

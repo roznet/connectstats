@@ -53,7 +53,7 @@ class FITDownloadViewController: NSViewController {
         let rows = self.activityTable.selectedRowIndexes
         let acts = dataSource.list()
         var rv : [Activity] = []
-        for index in rows {
+        for index in rows where index < acts.count {
             rv.append(acts[index])
         }
         return rv

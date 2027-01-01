@@ -48,11 +48,19 @@ All in the app's own folder (sandbox container):
 - **The old list survives until the first sign-in.** Upgrading from 3.5 deletes Garmin's username and password
   at the first launch, but shows the old list until then, and never deletes its database or the FIT files:
   the server may hold only the user's last 3 months.
+- **Statistics of the Data tab** (`FITFitFileInterpret.statsForMessage`, also behind the totals of a multisport
+  file on the iPhone): a `total_` field is summed, an `avg_` one is weighted by timer time, so that the laps give
+  the session back. For records, distance is the sum of the differences. A lap belongs to the session it starts in.
 - **Same reading of values as ConnectStats**: zero means missing unless the field allows it. Pace is always
   min/km, because a column has one unit.
 
 ## Gotchas
 
+- **`FitFile` and its messages aren't thread safe**: they cache what they interpret. Use them on the main thread.
+  `Activity` never changes, and `ActivitiesOrganizer` swaps its whole list under a lock: the worker builds it
+  while the window reads it.
+- **Sort keys that come from a dictionary** (columns, CSV, menus): its order is another one at each launch.
+- **Units and field language are global**, so each window follows `kNotificationToolBarSettingsChanged`.
 - **`file` answers 200 with an empty body** when the server has no file. The client also checks for `.FIT` in
   the header, so that an error page is never saved as a FIT file.
 - **A short page isn't the last one**: `search` counts activities without a summary in the page, then leaves

@@ -40,7 +40,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
+        return rv.sorted()
     }
     
     func fieldKeysWithNumberWithUnit() -> [FitFieldKey] {
@@ -51,7 +51,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
+        return rv.sorted()
     }
 
     func fieldKeysWithTime() -> [FitFieldKey] {
@@ -62,7 +62,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
+        return rv.sorted()
     }
 
     func fieldKeysWithName() -> [FitFieldKey] {
@@ -73,7 +73,7 @@ extension FitMessage {
                 rv.append(key)
             }
         }
-        return rv
+        return rv.sorted()
     }
 
     func numberWithUnit(field: FitFieldKey) -> GCNumberWithUnit? {
