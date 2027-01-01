@@ -25,10 +25,6 @@
 
 #import "GCModernDetailBridge.h"
 #import "GCActivity.h"
-#import "GCActivityLapViewController.h"
-#import "GCActivitySwimLapViewController.h"
-#import "GCActivityTrackGraphViewController.h"
-#import "GCTrackStats.h"
 #import "GCActivity+Fields.h"
 @import RZUtils;
 @import RZUtilsTouch;
@@ -37,44 +33,6 @@
 
 +(NSArray<NSArray<GCField*>*>*)groupedPrimaryFieldsForActivity:(GCActivity*)activity{
     return [activity groupedFields].groupedPrimaryFields ?: @[];
-}
-
-+(UIViewController*)lapViewControllerForActivity:(GCActivity*)activity lapIndex:(NSUInteger)lapIndex{
-    // Same as GCActivityDetailViewController didSelectRowAtIndexPath, laps section.
-    GCActivityLapViewController * lapView = nil;
-    if (activity.garminSwimAlgorithm) {
-        lapView = RZReturnAutorelease([[GCActivitySwimLapViewController alloc] initWithStyle:UITableViewStylePlain]);
-    }else{
-        lapView = RZReturnAutorelease([[GCActivityLapViewController alloc] initWithStyle:UITableViewStylePlain]);
-    }
-    lapView.activity = activity;
-    lapView.lapIndex = lapIndex;
-    if ([UIViewController useIOS7Layout]) {
-        [UIViewController setupEdgeExtendedLayout:lapView];
-    }
-    return lapView;
-}
-
-+(UIViewController*)trackGraphViewControllerForActivity:(GCActivity*)activity field:(GCField*)afield{
-    // Same as GCActivityDetailViewController showTrackGraph:, without the inline graph's
-    // track stats to copy the configuration from: a fresh GCTrackStats.
-    GCField * field = afield;
-    if (field.fieldFlag == gcFieldFlagSumDistance) {
-        field = [GCField fieldForFlag:gcFieldFlagAltitudeMeters andActivityType:activity.activityType];
-    }
-    if (field == nil || ![activity hasTrackForField:field]) {
-        return nil;
-    }
-    GCTrackStats * ts = RZReturnAutorelease([[GCTrackStats alloc] init]);
-    ts.activity = activity;
-    [ts setupForField:field xField:nil andLField:nil];
-
-    GCActivityTrackGraphViewController * graphViewController = RZReturnAutorelease([[GCActivityTrackGraphViewController alloc] initWithNibName:nil bundle:nil]);
-    graphViewController.trackStats = ts;
-    graphViewController.activity = activity;
-    graphViewController.field = field;
-    [UIViewController setupEdgeExtendedLayout:graphViewController];
-    return graphViewController;
 }
 
 @end

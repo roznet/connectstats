@@ -32,7 +32,7 @@ import RZUtils
 /// overlay, wind, tap a point for its values, the fastest km/mile (issue #169) and the photos
 /// (issue #206).
 ///
-/// Not yet carried over from the legacy map (`GCMapViewController`): the lap panel.
+/// Not carried over from the classic map, deleted in #197: the lap panel.
 struct ActivityFullMapView: View {
     let activity: GCActivity
     let compare: GCActivity?

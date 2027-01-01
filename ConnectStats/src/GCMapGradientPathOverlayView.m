@@ -24,7 +24,7 @@
 //  
 
 #import "GCMapGradientPathOverlayView.h"
-#import "GCMapRouteLogic.h"
+#import "GCMapRouteLogicPointHolder.h"
 #import "GCMapGradientPathOverlay.h"
 
 @implementation GCMapGradientPathOverlayView

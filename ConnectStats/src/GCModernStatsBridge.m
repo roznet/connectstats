@@ -32,13 +32,7 @@
 #import "GCDerivedOrganizer.h"
 #import "GCDerivedDataSerie.h"
 #import "GCDerivedGroupedSeries.h"
-#import "GCHistoryFieldDataSerie.h"
-#import "GCHistoryFieldDataSerieConfig.h"
 #import "GCStatsMultiFieldConfig.h"
-#import "GCStatsMultiFieldViewController.h"
-#import "GCStatsOneFieldConfig.h"
-#import "GCStatsOneFieldViewController.h"
-#import "GCStatsOneFieldGraphViewController.h"
 #import "GCStatsCalendarAggregationConfig.h"
 #import "GCStatsDerivedHistory.h"
 #import "GCStatsDerivedHistoryConfig.h"
@@ -187,39 +181,6 @@
     // The legacy defaults: max over two weeks, six months.
     GCModernDerivedHistoryOptions * options = RZReturnAutorelease([[GCModernDerivedHistoryOptions alloc] init]);
     return [GCModernStatsAnalysesBridge derivedHistoryForField:field options:options].analysis;
-}
-
-+(GCHistoryFieldDataSerie*)historyFieldDataSerieForConfig:(GCStatsMultiFieldConfig*)config field:(GCField*)field{
-    GCHistoryFieldDataSerieConfig * serieConfig = [GCHistoryFieldDataSerieConfig configWithFilter:config.useFilter field:field];
-    return [GCHistoryFieldDataSerie historyFieldDataSerieLoadedFromConfig:serieConfig andOrganizer:[GCAppGlobal organizer]];
-}
-
-+(UIViewController*)fieldStatisticsControllerForConfig:(GCStatsMultiFieldConfig*)config field:(GCField*)field allFields:(NSArray<GCField*>*)allFields{
-    // As the legacy fields view: x is the next graphable field.
-    GCField * xfield = [GCViewConfig nextFieldForGraph:nil fieldOrder:[GCViewConfig validChoicesForGraphIn:allFields] differentFrom:field];
-    GCStatsOneFieldViewController * controller = RZReturnAutorelease([[GCStatsOneFieldViewController alloc] initWithStyle:UITableViewStylePlain]);
-    controller.fieldOrder = [GCFields categorizeAndOrderFields:allFields];
-    [controller setupForFieldListConfig:[GCStatsOneFieldConfig configFromMultiFieldConfig:config forY:field andX:xfield]];
-    [UIViewController setupEdgeExtendedLayout:controller];
-    return controller;
-}
-
-+(UIViewController*)historyGraphControllerForSerie:(GCHistoryFieldDataSerie*)serie config:(GCStatsMultiFieldConfig*)config graphChoice:(gcGraphChoice)graphChoice{
-    GCStatsOneFieldGraphViewController * graph = RZReturnAutorelease([[GCStatsOneFieldGraphViewController alloc] initWithNibName:nil bundle:nil]);
-    [graph setupForHistoryField:serie
-                    graphChoice:graphChoice
-                      andConfig:[GCStatsOneFieldConfig configFromMultiFieldConfig:config forY:serie.activityField andX:nil]];
-    [graph setCanSum:true];
-    [UIViewController setupEdgeExtendedLayout:graph];
-    return graph;
-}
-
-+(UIViewController*)analysesControllerForConfig:(GCStatsMultiFieldConfig*)config{
-    GCStatsMultiFieldViewController * controller = RZReturnAutorelease([[GCStatsMultiFieldViewController alloc] initWithStyle:UITableViewStylePlain]);
-    GCStatsMultiFieldConfig * summary = [GCStatsMultiFieldConfig fieldListConfigFrom:config];
-    summary.viewChoice = gcViewChoiceSummary;
-    [controller startPushedWithConfig:summary];
-    return controller;
 }
 
 +(NSString*)listFilterForConfig:(GCStatsMultiFieldConfig*)config date:(NSDate*)date{

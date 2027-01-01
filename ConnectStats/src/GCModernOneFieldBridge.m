@@ -43,7 +43,7 @@
 #pragma mark - Fields
 
 +(nullable GCField*)defaultXFieldFor:(GCField*)field allFields:(NSArray<GCField*>*)allFields{
-    // As GCModernStatsBridge fieldStatisticsControllerForConfig: (the legacy fields view).
+    // x is the next graphable field.
     return [GCViewConfig nextFieldForGraph:nil fieldOrder:[GCViewConfig validChoicesForGraphIn:allFields] differentFrom:field];
 }
 

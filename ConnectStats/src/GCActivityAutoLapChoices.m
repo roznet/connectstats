@@ -24,7 +24,6 @@
 //  
 
 #import "GCActivityAutoLapChoices.h"
-#import "GCViewConfig.h"
 #import "GCHealthZoneCalculator.h"
 #import "GCActivity+CalculatedTracks.h"
 #import "GCAppGlobal.h"
@@ -203,20 +202,6 @@
     return NSLocalizedString(@"As Recorded", @"Autolap Choice");
 }
 
-+(NSAttributedString*)defaultDescription{
-    return [[[NSAttributedString alloc] initWithString:[GCActivityAutoLapChoices defaultDescriptionText] attributes:[GCViewConfig attribute14Gray]] autorelease];
-}
-
--(NSAttributedString*)currentDetailledDescription{
-    return [[[NSAttributedString alloc] initWithString:[self currentHolder].lapDescription attributes:[GCViewConfig attribute14Gray]] autorelease];
-}
-
-+(NSAttributedString*)currentDescription:(GCActivity*)activity{
-    NSString * lapName = [activity isSkiActivity] ? @"Run" : @"Lap";
-    int count = (int)[activity lapCount];
-    return [[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%d %@%@", count, lapName, count > 1 ? @"s" : @""]
-                                            attributes:[GCViewConfig attributeBold16]] autorelease];
-}
 -(GCActivityAutoLapChoiceHolder*)currentHolder{
     if (self.selected < (self.choices).count) {
         return (self.choices)[self.selected];

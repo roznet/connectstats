@@ -42,8 +42,5 @@
 
 -(GCActivityAutoLapChoiceHolder*)objectAtIndexedSubscript:(NSUInteger)idx;
 
-+(NSAttributedString*)defaultDescription;
-+(NSAttributedString*)currentDescription:(GCActivity*)activity;
-
 
 @end

@@ -574,7 +574,6 @@
 "ui.date.yesterday" = "Yesterday";
 "ui.list.empty" = "No Activities";
 "ui.list.empty.detail" = "Activities appear here once they are downloaded.";
-"ui.settings.modernui" = "Modern UI";
 "ui.chip.all" = "All";
 "ui.summary.thisweek" = "This week";
 "ui.summary.empty" = "No activities yet this week";
@@ -868,7 +867,6 @@
 "ui.settings.section.accounts" = "Accounts";
 "ui.settings.section.preferences" = "Preferences";
 "ui.settings.section.other" = "Help and feedback";
-"ui.settings.section.advanced" = "Advanced";
 "ui.settings.row.services" = "Services and accounts";
 "ui.settings.row.profiles" = "Profile";
 "ui.settings.row.health" = "Health and zones";
@@ -881,7 +879,6 @@
 "ui.settings.row.licences" = "Licences";
 "ui.settings.row.bugReport" = "Send bug report or feedback";
 "ui.settings.row.language" = "Field names";
-"ui.settings.row.modernUI" = "Modern UI (beta)";
 "ui.settings.row.log" = "Log";
 "ui.settings.row.debugActions" = "Debug actions";
 "ui.settings.row.nightRows" = "Nights in the list";

@@ -1,6 +1,6 @@
 //  MIT Licence
 //
-//  Created on 14/08/2015.
+//  Created on 10/05/2015.
 //
 //  Copyright (c) 2015 Brice Rosenzweig.
 //
@@ -23,32 +23,14 @@
 //  SOFTWARE.
 //  
 
-#import "GCApplicationContext.h"
+#import <Foundation/Foundation.h>
 
-NSString * kAppContextFromWatchMessage = @"watchmessage";
-NSString * kAppContextFromPhoneMessage = @"phonemessage";
-NSString * kAppContextFileType = @"filetype";
-NSString * kAppContextFileName = @"filename";
-NSString * kAppContextScreenWidth = @"screenwidth";
+/// Developer actions of the debug screen (`DebugActionsScreen`): every `action...` method is one.
+@interface GCDebugActions : NSObject
 
-NSString * kAppContextMessageLogFile = @"logfile";
-NSString * kAppContextMessageRequestUpdate = @"update";
-
-NSString * kAppContextImageSummary = @"imagesummary";
-NSString * kAppContextImagePerformance = @"imageperformance";
-
-@interface GCApplicationContext ()
-
-@end
-
-@implementation GCApplicationContext
-
--(NSDictionary*)savedDict{
-    return nil;
-}
-+(GCApplicationContext*)applicationContextFromDict:(NSDictionary*)dict{
-    return nil;
-}
-
+/// The `action...` methods, without the prefix.
+-(NSArray<NSString*>*)listActions;
+/// Runs `action<name>` on the next run loop.
+-(void)runAction:(NSString*)name;
 
 @end

@@ -28,10 +28,6 @@
 #import "GCViewConfig.h"
 #import "GCStatsCalendarAggregationConfig.h"
 
-@class GCSimpleGraphCachedDataSource;
-@class GCHistoryFieldDataSerie;
-@class GCDerivedDataSerie;
-@class GCDerivedGroupedSeries;
 @class GCActivityTypeSelection;
 
 typedef NS_ENUM(NSUInteger, gcComparisonMetric) {
@@ -50,12 +46,12 @@ typedef NS_ENUM(NSUInteger, gcComparisonMetric) {
  *  ViewChoice, decide what you display: all, monthly, weekly, yearly, summary
  */
 @property (nonatomic,assign) gcViewChoice viewChoice;
-@property (nonatomic,assign) NSString * viewChoiceKey;
+@property (nonatomic,readonly) NSString * viewChoiceKey;
 /**
  *  ViewConfig, is how far back to look in summary pages, 3m, 6m, 1y, can also be toDate/All
  */
 @property (nonatomic,assign) gcStatsViewConfig viewConfig;
-@property (nonatomic,assign) NSString * viewConfigKey;
+@property (nonatomic,readonly) NSString * viewConfigKey;
 
 @property (nonatomic,assign) BOOL useFilter;
 
@@ -63,54 +59,20 @@ typedef NS_ENUM(NSUInteger, gcComparisonMetric) {
  * graph choice cumulative, bar, distribuction
  */
 @property (nonatomic,assign) gcGraphChoice graphChoice;
-@property (nonatomic,retain) NSString * graphChoiceKey;
+@property (nonatomic,readonly) NSString * graphChoiceKey;
 
 @property (nonatomic,assign) gcComparisonMetric comparisonMetric;
-@property (nonatomic,retain) NSString * comparisonMetricKey;
+@property (nonatomic,readonly) NSString * comparisonMetricKey;
 
 /**
  *  HistoryStats displayed can be current month, week, year or all -> quick filter on thumbnail graphs
  */
 @property (nonatomic,readonly) gcHistoryStats historyStats;
-@property (nonatomic,readonly) GCField * currentCumulativeSummaryField;
 @property (nonatomic,readonly) GCStatsCalendarAggregationConfig * calendarConfig;
 
-@property (nonatomic,readonly) NSString * viewDescription;
-
-
 +(GCStatsMultiFieldConfig*)fieldListConfigFrom:(GCStatsMultiFieldConfig*)other;
--(GCStatsMultiFieldConfig*)sameFieldListConfig;
 
 -(BOOL)isEqualToConfig:(GCStatsMultiFieldConfig*)other;
--(BOOL)requiresAggregateRebuild:(GCStatsMultiFieldConfig*)other;
 
--(NSString*)diffDescription:(GCStatsMultiFieldConfig*)other;
-
--(GCSimpleGraphCachedDataSource*)dataSourceForFieldDataSerie:(GCHistoryFieldDataSerie*)fieldDataSerie;
-
--(UIBarButtonItem*)viewChoiceButtonForTarget:(id)target action:(SEL)sel longPress:(SEL)longPressSel;
--(UIBarButtonItem*)viewConfigButtonForTarget:(id)target action:(SEL)sel longPress:(SEL)longPressSel;
-
--(UIBarButtonItem*)standardButtonSetupWithImage:(UIImage*)image orTitle:(NSString*)title
-                                         target:(id)target action:(SEL)sel longPress:(SEL)longPressSel;
-
-/// Iterate through the different configuration for the current view
-/// depending on the view will iterate though historyStats filter or calChoice.
-/// Full logic iteration
--(BOOL)nextViewConfig;
-/**
- * Will iterate through calendar And Configs
- */
--(BOOL)nextViewConfigCalendar;
-/**
- * simple next view config from last 1y, last 3m, all, not other logic
- */
--(BOOL)nextViewConfigOnly;
-
-/// Iterate through the different view, summary, all, calendar(weekly,monthly,annual)
-/// return true if cycle complete and back to first view
--(BOOL)nextView;
-
--(void)nextSummaryCumulativeField;
 -(NSDate*)selectAfterDateFrom:(NSDate*)lastDate;
 @end

@@ -50,7 +50,6 @@ extern NSString * kPreservedSettingsName;
 +(GCDerivedOrganizer*)derived;
 
 +(void)saveSettings;
-+(BOOL)connectStatsVersion;
 
 +(NSDictionary*)debugState;
 +(void)debugStateRecord:(NSDictionary*)dict;
@@ -58,8 +57,6 @@ extern NSString * kPreservedSettingsName;
 +(NSCalendar*)calculationCalendar;
 +(NSInteger)currentYear;
 +(UINavigationController*)currentNavigationController;
-
-+(BOOL)healthStatsVersion;
 
 +(void)setApplicationDelegate:(GCAppDelegate*)del;
 +(NSString*)simulatorUrl;

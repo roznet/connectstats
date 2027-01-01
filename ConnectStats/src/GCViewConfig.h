@@ -28,7 +28,6 @@
 #import <QuartzCore/QuartzCore.h>
 #import "GCFields.h"
 #import "GCAppConstants.h"
-#import "GCViewConfigSkin.h"
 @import RZUtilsUniversal;
 @import RZUtilsTouch;
 
@@ -36,12 +35,6 @@ typedef NS_ENUM(NSUInteger, gcViewChoice) {
     gcViewChoiceFields,
     gcViewChoiceCalendar,
     gcViewChoiceSummary
-};
-
-typedef NS_ENUM(NSUInteger, gcViewActivityStatus) {
-    gcViewActivityStatusNone,
-    gcViewActivityStatusCurrent,
-    gcViewActivityStatusCompare
 };
 
 typedef NS_ENUM(NSUInteger, gcGraphChoice){
@@ -61,84 +54,16 @@ typedef NS_ENUM(NSUInteger, gcStatsViewConfig)  {
     gcStatsViewConfigUnused
 };
 
-typedef NS_ENUM(NSUInteger, gcMapType) {
-    gcMapBoth,
-    gcMapApple,
-    gcMapGoogle
-};
-
-@class GCCellGrid;
 @class GCStatsCalendarAggregationConfig;
 
-@interface GCViewConfig : RZViewConfig
+/// Choices and orders shared by the settings, the stats and the services.
+@interface GCViewConfig : NSObject
 
-// SKINS and CONFIGS
-
-+(void)setSkin:(GCViewConfigSkin*)skin;
-
-
-// COLORS
-
-+(UIColor*)cellBackgroundDarkerForActivity:(id)aAct;
-+(UIColor*)cellBackgroundLighterForActivity:(id)aAct;
-+(UIColor*)calendarColorForActivity:(id)aAct;
-+(UIColor*)cellIconColorForActivity:(id)aAct;
-
-+(UIColor*)colorForSwimStrokeType:(gcSwimStrokeType)strokeType;
-
-// In calendar
-+(UIColor*)textColorForActivity:(id)aAct;
-
-+(UIColor*)backgroundForCategory:(NSString*)category;
-
-+(NSArray<UIColor*>*)arrayOfColorsForMultiplots;
-
-// General Theme
-+(UIColor*)defaultColor:(gcSkinDefaultColor)which;
-
-+(UIColor*)fillColorForField:(GCField*)field;
-+(NSArray*)colorsForField:(GCField*)field;
-
-+(UIColor*)colorForGoalPercent:(double)pct;
-+(UIColor*)textColorForGoalPercent:(double)pct;
-
-+(UIColor*)colorForCalendarElement:(gcSkinCalendarElement)elem;
-+(UIColor*)colorForGraphElement:(gcSkinGraphColor)which;
-
-+(UIColor*)colorForRoundedBorder;
-
-+(void)setupViewController:(UIViewController*)viewController;
-+(GCCellEntryListViewController*)standardEntryListViewController:(NSArray*)theChoices selected:(NSUInteger)achoice;
-+(void)setupGradient:(GCCellGrid*)aG ForActivity:(id)aAct;
-+(void)setupGradientForDetails:(GCCellGrid*)aG;
-+(void)setupGradientForCellsEven:(GCCellGrid*)aG;
-+(void)setupGradientForCellsOdd:(GCCellGrid*)aG;
-+(void)setupGradient:(GCCellGrid*)aG forSwimStroke:(gcSwimStrokeType)tp;
-+(void)setupGradient:(GCCellGrid*)aG ForThreshold:(double)pct;
-
-+(BOOL)roundedActivityIcons;
-+(BOOL)is2021Style;
-
-// FIELDS
-
-+(NSArray*)mapTypes;
 +(NSArray*)languageSettingChoices;
-
-+(NSArray*)displayMainFieldsOrdered;
-+(NSArray*)displayDayMainFieldsOrdered;
-
-+(BOOL)trackFieldValidForPlotXAxis:(gcFieldFlag)aTrackField;
-+(BOOL)trackFieldValidForPlotYAxis:(gcFieldFlag)aTrackField;
 
 +(GCField*)nextFieldForGraph:(GCField*)currField fieldOrder:(NSArray<GCField*>*)order differentFrom:(GCField*)avoid;
 +(NSArray<GCField*>*)validChoicesForGraphIn:(NSArray<GCField*>*)choices;
 
-+(gcFieldFlag)nextTrackFieldForGraph:(gcFieldFlag)curr differentFrom:(gcFieldFlag)avoid valid:(gcFieldFlag)valid;
-
-+(gcViewChoice)nextViewChoice:(gcViewChoice)current DEPRECATED_MSG_ATTRIBUTE("do local");
-+(NSString*)viewChoiceDesc:(gcViewChoice)choice calendarConfig:(GCStatsCalendarAggregationConfig*)calendarConfig;
-
-+(gcGraphChoice)graphChoiceForField:(GCField*)field andUnit:(NSCalendarUnit)aUnit;
 +(NSString*)filterFor:(GCStatsCalendarAggregationConfig*)calendarConfig date:(NSDate*)date andActivityType:(NSString*)activityType;
 
 
@@ -148,17 +73,7 @@ typedef NS_ENUM(NSUInteger, gcMapType) {
 +(NSUInteger)weekDayValue:(NSUInteger)idx;
 +(NSUInteger)weekDayIndex:(NSUInteger)idx;
 
-+(NSArray*)periodDescriptions;
-+(NSString*)periodDescriptionFromType:(gcPeriodType)tp;
-+(gcPeriodType)periodFromIndex:(NSUInteger)idx;
-
-+(UIImage*)mergeImage:(UIImage*)first withImage:(UIImage*)second;
-
-+(NSArray<NSString*>*)validChoicesForGarminSource;
-+(gcGarminDownloadSource)garminDownloadSource;
 +(void)setGarminDownloadSource:(gcGarminDownloadSource)source;
-+(NSString*)describeGarminSource:(gcGarminDownloadSource)source;
-+(NSArray<NSString*>*)validChoicesForConnectStatsServiceUse;
 +(NSArray<NSString*>*)validChoicesForConnectStatsConfig;
 +(NSArray<NSString*>*)validChoicesForConnectStatsNotificationType;
 @end

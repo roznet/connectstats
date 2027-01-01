@@ -17,9 +17,9 @@
 #import "GCActivitiesCacheManagement.h"
 #import "GCAppGlobal.h"
 #import "GCHistoryFieldDataSerie.h"
+#import "GCViewConfig.h"
 #import "GCViewIcons.h"
 #import "GCTrackFieldChoices.h"
-#import "GCSimpleGraphCachedDataSource+Templates.h"
 #import "GCWebConnect.h"
 #import "GCTestsSamples.h"
 #import "GCHistoryFieldSummaryStats.h"
@@ -1037,16 +1037,6 @@
 
 
 -(void)testIconsExits{
-    for (NSUInteger i=0; i<gcIconNavEnd; i++) {
-        gcIconNav idx = (gcIconNav)i;
-        UIImage * img =[GCViewIcons navigationIconFor:idx];
-        XCTAssertNotNil(img, @"Image for i=%d exists", (int)i);
-    }
-    for (NSUInteger i=0; i<gcIconCellEnd; i++) {
-        gcIconCell idx = (gcIconCell)i;
-        UIImage * img =[GCViewIcons cellIconFor:idx];
-        XCTAssertNotNil(img, @"Image for i=%d exists", (int)i);
-    }
     for (NSUInteger i=0; i<gcIconTabEnd; i++) {
         gcIconTab idx = (gcIconTab)i;
         UIImage * img =[GCViewIcons tabBarIconFor:idx];

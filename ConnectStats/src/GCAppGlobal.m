@@ -26,7 +26,6 @@
 #import "GCAppGlobal.h"
 #import "GCAppDelegate.h"
 #import "GCAppDelegate+Swift.h"
-#import "GCHealthViewController.h"
 #import "GCWebConnect+Requests.h"
 
 #ifdef GC_USE_HEALTHKIT
@@ -69,13 +68,6 @@ NS_INLINE GCAppDelegate * _sharedApplicationDelegate(void){
 
 +(void)setApplicationDelegate:(GCAppDelegate*)del{
     _cacheApplicationDelegate = del;
-}
-
-+(BOOL)connectStatsVersion{
-    return [GCAppDelegate connectStatsVersion];
-}
-+(BOOL)healthStatsVersion{
-    return [GCAppDelegate healthStatsVersion];
 }
 
 #pragma mark - Singletons access

@@ -574,7 +574,6 @@
 "ui.date.yesterday" = "Hier";
 "ui.list.empty" = "Aucune activité";
 "ui.list.empty.detail" = "Les activités apparaissent ici une fois téléchargées.";
-"ui.settings.modernui" = "Nouvelle interface";
 "ui.chip.all" = "Tout";
 "ui.summary.thisweek" = "Cette semaine";
 "ui.summary.empty" = "Aucune activité cette semaine";
@@ -868,7 +867,6 @@
 "ui.settings.section.accounts" = "Comptes";
 "ui.settings.section.preferences" = "Préférences";
 "ui.settings.section.other" = "Aide et commentaires";
-"ui.settings.section.advanced" = "Avancé";
 "ui.settings.row.services" = "Services et comptes";
 "ui.settings.row.profiles" = "Profil";
 "ui.settings.row.health" = "Santé et zones";
@@ -881,7 +879,6 @@
 "ui.settings.row.licences" = "Licences";
 "ui.settings.row.bugReport" = "Signaler un bug ou un commentaire";
 "ui.settings.row.language" = "Noms des champs";
-"ui.settings.row.modernUI" = "Nouvelle interface (bêta)";
 "ui.settings.row.log" = "Journal";
 "ui.settings.row.debugActions" = "Actions de debug";
 "ui.settings.row.nightRows" = "Nuits dans la liste";

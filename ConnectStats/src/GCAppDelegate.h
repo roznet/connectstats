@@ -25,14 +25,11 @@
 
 #import <UIKit/UIKit.h>
 #import <CoreLocation/CoreLocation.h>
-#import "GCTabBarController.h"
 #import "GCActivitiesOrganizer.h"
 #import "GCWebConnect.h"
 #import "GCAppProfiles.h"
-#import "GCSplitViewController.h"
 #import "GCHealthOrganizer.h"
 #import "GCDerivedOrganizer.h"
-#import "GCWatchSessionManager.h"
 #import "GCAppActionDelegate.h"
 #import "GCActivityTypes.h"
 
@@ -51,7 +48,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, retain) GCAppProfiles * profiles;
 @property (nonatomic, retain) GCHealthOrganizer * health;
 @property (nonatomic, retain) GCDerivedOrganizer * derived;
-@property (nonatomic, retain) GCWatchSessionManager * watch;
 @property (nullable, nonatomic, retain) NSURL * urlToOpen;
 @property (nonatomic, retain) GCConnectStatsStatus * remoteStatus;
 // Will be either the currnet location from the phone or the location of the current activity
@@ -59,8 +55,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 -(void)saveSettings;
 -(void)addOrSelectProfile:(NSString*)pName;
-+(BOOL)connectStatsVersion;
-+(BOOL)healthStatsVersion;
 
 -(void)startupRefreshIfNeeded;
 -(void)searchRecentActivities;

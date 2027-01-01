@@ -23,15 +23,10 @@
 //  SOFTWARE.
 //  
 
-#import <Foundation/Foundation.h>
-#import "GCActivityListViewController.h"
-#import "GCActivityDetailViewController.h"
-#import "GCStatsMultiFieldViewController.h"
-#import "GCSettingsViewController.h"
-#import "GCCalendarDataSource.h"
+#import <UIKit/UIKit.h>
 #import "GCAppActionDelegate.h"
 
-@interface GCTabBarController : UITabBarController<UINavigationControllerDelegate,UITabBarControllerDelegate,GCAppActionDelegate>
-
+/// The app on iPhone: a tab each for the list, the activity, the stats, the calendar and the settings.
+@interface GCTabBarController : UITabBarController<UITabBarControllerDelegate,GCAppActionDelegate>
 
 @end

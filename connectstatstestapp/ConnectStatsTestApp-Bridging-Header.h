@@ -15,12 +15,8 @@
 
 #import "GCUnit+FIT.h"
 #import "GCTrackPoint+Swim.h"
-#import "GCStatsMultiFieldViewController.h"
-#import "GCActivityDetailViewController.h"
-#import "GCStatsOneFieldViewController.h"
 
 #import "GCViewIcons.h"
-#import "GCActivity+UI.h"
 #import "GCSettingsBugReport.h"
 #import "GCActivitiesCacheManagement.h"
 
@@ -34,7 +30,6 @@
 #import "GCService.h"
 #import "GCGarminActivityTrack13Request.h"
 
-#import "GCTestUISamples.h"
 
 #import "GCHistoryFieldSummaryDataHolder.h"
 #import "GCHistoryFieldSummaryStats.h"

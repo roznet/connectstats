@@ -134,7 +134,6 @@ class GCTestShowcaseFixture: XCTestCase {
         XCTAssertTrue(session.done.allSatisfy { $0.maxHeartRate != nil }, "set dates moved with the track")
 
         let settings = try XCTUnwrap(NSDictionary(contentsOf: folder.appendingPathComponent("settings.plist")))
-        XCTAssertEqual(settings[CONFIG_LEGACY_UI] as? Int, 0)
         XCTAssertEqual(settings[CONFIG_LAST_USED_VERSION] as? Int, 1)
         try? FileManager.default.removeItem(at: folder)
     }

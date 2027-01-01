@@ -109,19 +109,8 @@
     return @"";
 }
 
-+(BOOL)defaultFor:(gcModernServicesToggle)toggle{
-    switch (toggle) {
-        case gcModernServicesToggleHealthKitEnable:
-        case gcModernServicesToggleHealthKitDaily:
-        case gcModernServicesToggleHealthKitWorkout:
-            return [GCAppGlobal healthStatsVersion];
-        default:
-            return false;
-    }
-}
-
 +(BOOL)isOn:(gcModernServicesToggle)toggle{
-    return [[GCAppGlobal profile] configGetBool:[self configKeyFor:toggle] defaultValue:[self defaultFor:toggle]];
+    return [[GCAppGlobal profile] configGetBool:[self configKeyFor:toggle] defaultValue:NO];
 }
 
 +(void)set:(gcModernServicesToggle)toggle on:(BOOL)on{

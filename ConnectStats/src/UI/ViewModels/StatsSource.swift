@@ -311,3 +311,29 @@ enum StatsSource {
         return (sections, Array(all))
     }
 }
+
+/// Which statistics of a field the Fields view shows: the total and the average for a field that sums,
+/// the weighted average, or the average and the maximum.
+extension GCHistoryFieldSummaryDataHolder {
+    func relevantNumbers(histStats which: gcHistoryStats) -> (main: GCNumberWithUnit?, extra : GCNumberWithUnit?, extraLabel: String?) {
+        var rv : (main: GCNumberWithUnit?, extra : GCNumberWithUnit?, extraLabel: String?)
+        if field.canSum {
+            rv.main = self.sum(withUnit: which)
+            rv.extra  = self.average(withUnit: which)
+            rv.extraLabel = NSLocalizedString("Avg", comment: "Summary Field Stats")
+        }else if field.isWeightedAverage {
+            rv.main = self.weightedAverage(withUnit: which)
+        }else {
+            rv.main = self.average(withUnit: which)
+            
+            if field.isMax {
+                rv.extra = self.max(withUnit: which)
+                rv.extraLabel = NSLocalizedString("Max", comment: "Summary Field Stats")
+            }else{
+                rv.extra = self.average(withUnit: which)
+                rv.extraLabel = NSLocalizedString("Avg", comment: "Summary Field Stats")
+            }
+        }
+        return rv
+    }
+}

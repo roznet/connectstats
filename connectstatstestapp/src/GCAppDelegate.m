@@ -50,8 +50,6 @@
 {
     [_findValid release];
     [_useSimulatorUrl release];
-    [_testUIGraphViewController release];
-    [_testUICellViewController release];
     [_testViewController release];
     [_window release];
     [_settings release];
@@ -98,29 +96,21 @@
     
     _testViewController = [[GCTestViewController alloc] init];
     _testViewController.runTestOnStartup = false;
-    _testUIGraphViewController = [[GCTestUIGraphViewController alloc] initWithStyle:UITableViewStylePlain];
-    _testUICellViewController = [[GCTestUICellsViewController alloc] initWithStyle:UITableViewStyleGrouped];
     _testServicesViewController = [[GCTestServicesViewController alloc] init];
     _testServicesViewController.runTestOnStartup = false;
 
     UITabBarController * tabbar = [[[UITabBarController alloc] initWithNibName:nil bundle:nil] autorelease];
     self.tabBarController = tabbar;
     UITabBarItem * testItem	= [[[UITabBarItem alloc] initWithTitle:NSLocalizedString(@"Test",nil)	image:[UIImage imageNamed:@"784-target"] tag:0] autorelease];
-    UITabBarItem * graphItem	= [[[UITabBarItem alloc] initWithTitle:NSLocalizedString(@"Graphs",nil)     image:[UIImage imageNamed:@"858-line-chart"] tag:0] autorelease];
-    UITabBarItem * cellItem	= [[[UITabBarItem alloc] initWithTitle:NSLocalizedString(@"Cells",nil)     image:[UIImage imageNamed:@"729-top-list"] tag:0] autorelease];
     UITabBarItem * servicesItem = [[[UITabBarItem alloc] initWithTitle:NSLocalizedString(@"Services",nil) image:[UIImage imageNamed:@"715-globe"] tag:0] autorelease];
 
-    UINavigationController *graphNav= [[[UINavigationController alloc] initWithRootViewController:_testUIGraphViewController] autorelease];
-    UINavigationController *cellNav	= [[[UINavigationController alloc] initWithRootViewController:_testUICellViewController] autorelease];
     UINavigationController *testNav	= [[[UINavigationController alloc] initWithRootViewController:_testViewController] autorelease];
     UINavigationController *servicesNav = [[[UINavigationController alloc] initWithRootViewController:_testServicesViewController] autorelease];
 
-    cellNav.tabBarItem = cellItem;
-    graphNav.tabBarItem = graphItem;
     testNav.tabBarItem = testItem;
     servicesNav.tabBarItem = servicesItem;
 
-    [tabbar setViewControllers:[NSArray arrayWithObjects:testNav,graphNav,cellNav,servicesNav, nil]];
+    [tabbar setViewControllers:[NSArray arrayWithObjects:testNav,servicesNav, nil]];
 
     [self.window setRootViewController:tabbar];
     [self.window makeKeyAndVisible];

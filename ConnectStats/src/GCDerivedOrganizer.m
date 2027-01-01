@@ -1065,7 +1065,7 @@ static BOOL kDerivedEnabled = true;
 }
 
 -(BOOL)processesAutomatically{
-    return [GCAppGlobal connectStatsVersion] && !self.skipAutomaticProcessing;
+    return !self.skipAutomaticProcessing;
 }
 
 -(void)processSome{

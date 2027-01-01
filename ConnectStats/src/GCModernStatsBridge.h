@@ -30,7 +30,6 @@
 @class GCActivity;
 @class GCField;
 @class GCStatsMultiFieldConfig;
-@class GCHistoryFieldDataSerie;
 @class GCStatsDataSerieWithUnit;
 @class GCStatsDataSerie;
 @class GCActivitiesOrganizer;
@@ -65,7 +64,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 /// Obj-C side of the modern stats screen (`designs/ui-modern-foundation.md`, stats): the
-/// legacy drill-down screens it pushes, and the derived best rolling curves it reads.
+/// derived best rolling curves it reads, and the list searches it opens.
 @interface GCModernStatsBridge : NSObject
 
 /// The all-time best rolling curve of a field for an activity type, if one was computed.
@@ -110,29 +109,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// Reads the derived curves of the activities: worker only.
 +(GCModernStatsAnalysis*)derivedHistoryForField:(GCField*)field
     NS_SWIFT_NAME(derivedHistory(field:));
-
-/// One field over history, loaded from the organizer as the legacy stats screen does. Worker.
-+(GCHistoryFieldDataSerie*)historyFieldDataSerieForConfig:(GCStatsMultiFieldConfig*)config
-                                                    field:(GCField*)field
-    NS_SWIFT_NAME(historyFieldDataSerie(config:field:));
-
-/// The legacy one-field screen (history, histogram, performance, per-period rows).
-+(UIViewController*)fieldStatisticsControllerForConfig:(GCStatsMultiFieldConfig*)config
-                                                 field:(GCField*)field
-                                             allFields:(NSArray<GCField*>*)allFields
-    NS_SWIFT_NAME(fieldStatisticsController(config:field:allFields:));
-
-/// The legacy full screen graph of one field over history (cumulative or bars).
-+(UIViewController*)historyGraphControllerForSerie:(GCHistoryFieldDataSerie*)serie
-                                            config:(GCStatsMultiFieldConfig*)config
-                                       graphChoice:(gcGraphChoice)graphChoice
-    NS_SWIFT_NAME(historyGraphController(serie:config:graphChoice:));
-
-/// The legacy stats screen on its summary page: cumulative, performance analysis, best
-/// rolling and derived history graphs, with their long-press screens (derived analysis,
-/// derived history). Pushed, so it keeps a back button.
-+(UIViewController*)analysesControllerForConfig:(GCStatsMultiFieldConfig*)config
-    NS_SWIFT_NAME(analysesController(config:));
 
 /// The activity list search that selects one period (what the legacy calendar rows use).
 +(NSString*)listFilterForConfig:(GCStatsMultiFieldConfig*)config date:(NSDate*)date

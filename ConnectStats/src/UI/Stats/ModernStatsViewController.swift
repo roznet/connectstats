@@ -65,6 +65,19 @@ final class ModernStatsViewController: UIViewController {
         store.refreshIfDayChanged()
     }
 
+    // MARK: - Links (GCAppActions)
+
+    @objc var config: GCStatsMultiFieldConfig {
+        store.config
+    }
+
+    /// The stats on these choices, back from a pushed screen.
+    @objc(showConfig:)
+    func show(config: GCStatsMultiFieldConfig) {
+        navigationController?.popToViewController(self, animated: true)
+        store.update { $0 = StatsControls(config: config) }
+    }
+
     // MARK: - Pushed screens
 
     /// The modern full screen of an analysis card, on the card's sport and field.

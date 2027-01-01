@@ -27,8 +27,6 @@
 #import "GCTestViewController.h"
 #import "GCWebConnect.h"
 #import "GCActivitiesOrganizer.h"
-#import "GCTestUIGraphViewController.h"
-#import "GCTestUICellsViewController.h"
 #import "GCAppProfiles.h"
 #import "GCHealthOrganizer.h"
 #import "GCDerivedOrganizer.h"
@@ -38,8 +36,6 @@
 @interface GCAppDelegate : UIResponder <UIApplicationDelegate>
 
 @property (retain, nonatomic) GCTestViewController * testViewController;
-@property (retain, nonatomic) GCTestUIGraphViewController * testUIGraphViewController;
-@property (retain, nonatomic) GCTestUICellsViewController * testUICellViewController;
 @property (nonatomic, retain) GCTestServicesViewController * testServicesViewController;
 @property (strong, nonatomic) UIWindow *window;
 @property (nonatomic, retain) GCActivitiesOrganizer * organizer;

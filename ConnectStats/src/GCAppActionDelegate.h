@@ -25,12 +25,7 @@
 
 #import <Foundation/Foundation.h>
 
-@class GCActivityListViewController;
-@class GCActivityDetailViewController;
-@class KalViewController;
-@class GCStatsMultiFieldViewController;
-@class GCSettingsViewController;
-@class GCCalendarDataSource;
+@class GCModernStatsViewController;
 
 @protocol GCAppActionDelegate <NSObject>
 
@@ -47,13 +42,7 @@
 
 -(UINavigationController*)currentNavigationController;
 
-/*Access for contigurations*/
-
--(GCActivityListViewController *)activityListViewController;
--(GCActivityDetailViewController *)activityDetailViewController;
--(KalViewController *)calendarViewController;
--(GCStatsMultiFieldViewController *)fieldListViewController;
--(GCSettingsViewController *)settingsViewController;
--(GCCalendarDataSource *)calendarDataSource;
+/// The stats screen, for links that open it on given choices (`GCAppActions`).
+-(GCModernStatsViewController*)statsViewController;
 
 @end

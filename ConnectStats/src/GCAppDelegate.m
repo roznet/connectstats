@@ -28,8 +28,6 @@
 #import "GCWebConnect.h"
 #import "GCActivitiesCacheManagement.h"
 #include <execinfo.h>
-@import RZExternal;
-#include "GCMapGoogleViewController.h"
 #import "GCWebConnect+Requests.h"
 #import "GCAppActions.h"
 #import "GCActivityType.h"
@@ -40,33 +38,13 @@
 #import "GCActivity+CalculatedTracks.h"
 #import "GCConnectStatsStatus.h"
 #import "GCService.h"
+#import "GCViewConfig.h"
 #import "ConnectStats-Swift.h"
 
-
-static BOOL connectStatsVersion = false;
-static BOOL checkedVersion = false;
-static BOOL healthStatsVersion = false;
 
 NSString * kShortCutItemTypeSummaryStats = @"net.ro-z.connectstats.shortcut.summarystats";
 NSString * kShortCutItemTypeLastActivity = @"net.ro-z.connectstats.shortcut.lastactivity";
 NSString * kShortCutItemTypeRefreshList  = @"net.ro-z.connectstats.shortcut.refreshlist";
-NSString * kShortCutItemTypeCalendarList  = @"net.ro-z.connectstats.shortcut.calendar";
-
-void checkVersion(void){
-
-    NSString * path = [RZFileOrganizer bundleFilePath:@"version.plist"];
-    NSDictionary * dict = [NSDictionary dictionaryWithContentsOfFile:path];
-    if (dict) {
-        NSString * version = dict[@"version"];
-        if (version && [version isEqualToString:@"connectstats"]) {
-            connectStatsVersion = true;
-        }
-        if (version && [version isEqualToString:@"healthstats"]) {
-            healthStatsVersion = true;
-        }
-    }
-    checkedVersion = true;
-}
 
 @interface GCAppDelegate ()
 @property (nonatomic,assign) BOOL needsStartupRefresh;
@@ -80,19 +58,6 @@ void checkVersion(void){
 @end
 
 @implementation GCAppDelegate
-
-+(BOOL)healthStatsVersion{
-    if (!checkedVersion) {
-        checkVersion();
-    }
-    return healthStatsVersion;
-}
-+(BOOL)connectStatsVersion{
-    if (!checkedVersion) {
-        checkVersion();
-    }
-    return connectStatsVersion;
-}
 
 -(void)dealloc{
     [_web release];
@@ -109,7 +74,6 @@ void checkVersion(void){
     [_locationManager release];
     [_lastReceivedLocation release];
 
-    [_watch release];
     [_window release];
     [_worker release];
     
@@ -140,7 +104,6 @@ void checkVersion(void){
         [self handleAppRating];
     }
     [self removeSharedPhotos];
-    [GCMapGoogleViewController provideAPIKey:[self credentialsForService:@"googlemaps" andKey:@"api_key"]];
 
     [GCAppGlobal setApplicationDelegate:self];
 
@@ -169,7 +132,6 @@ void checkVersion(void){
     [GCUnit setGlobalSystem:[_settings[CONFIG_UNIT_SYSTEM] intValue]];
     [GCUnit setStrideStyle:[_settings[CONFIG_STRIDE_STYLE] intValue]];
     [GCUnit setCalendar:[GCAppGlobal calculationCalendar]];
-    [NSDate cc_setCalculationCalendar:[GCAppGlobal calculationCalendar]];
     
     [self settingsUpdateCheck];
 
@@ -188,8 +150,6 @@ void checkVersion(void){
     }
     
     self.derived = [[[GCDerivedOrganizer alloc] initWithDb:nil andThread:self.worker] autorelease];
-
-    [RZViewConfig setFontStyle:[GCAppGlobal configGetInt:CONFIG_FONT_STYLE defaultValue:gcFontStyleDynamicType]];
 
     [self updateShortCutKeys];
 
@@ -301,7 +261,6 @@ void checkVersion(void){
         [self.actionDelegate beginRefreshing];
     }else if ([shortcutItem.type isEqualToString:kShortCutItemTypeLastActivity]){
         [self.actionDelegate focusOnActivityAtIndex:0];
-    }else if ([shortcutItem.type isEqualToString:kShortCutItemTypeCalendarList]){
     }
 }
 
@@ -312,44 +271,23 @@ void checkVersion(void){
 
     //iOS9 Check
     if ([app respondsToSelector:@selector(shortcutItems)]) {
-        if ([GCAppGlobal connectStatsVersion]) {
-            app.shortcutItems = @[
-                                  [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeRefreshList
-                                                                    localizedTitle:NSLocalizedString(@"Refresh", @"ShortCut Key")
-                                                                 localizedSubtitle:nil
-                                                                              icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"731-cloud-download"]
-                                                                          userInfo:@{}] autorelease],
-                                  [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeSummaryStats
-                                                                    localizedTitle:NSLocalizedString(@"Summary Statistics", @"ShortCut Key")
-                                                                 localizedSubtitle:nil
-                                                                              icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"858-line-chart"]
-                                                                          userInfo:@{}] autorelease],
-                                  [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeLastActivity
-                                                                    localizedTitle:NSLocalizedString(@"Last Activity", @"ShortCut Key")
-                                                                 localizedSubtitle:nil
-                                                                              icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"852-map"]
-                                                                          userInfo:@{}] autorelease]
-                                  ];
-        }else{
-            app.shortcutItems = @[
-                                  [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeSummaryStats
-                                                                    localizedTitle:NSLocalizedString(@"Summary Statistics", @"ShortCut Key")
-                                                                 localizedSubtitle:nil
-                                                                              icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"858-line-chart"]
-                                                                          userInfo:@{}] autorelease],
-                                  [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeCalendarList
-                                                                    localizedTitle:NSLocalizedString(@"Calendar", @"ShortCut Key")
-                                                                 localizedSubtitle:nil
-                                                                              icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"851-calendar"]
-                                                                          userInfo:@{}] autorelease],
-                                  [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeLastActivity
-                                                                    localizedTitle:NSLocalizedString(@"Last Day", @"ShortCut Key")
-                                                                 localizedSubtitle:nil
-                                                                              icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"852-map"]
-                                                                          userInfo:@{}] autorelease]
-                                  ];
-
-        }
+        app.shortcutItems = @[
+                              [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeRefreshList
+                                                                localizedTitle:NSLocalizedString(@"Refresh", @"ShortCut Key")
+                                                             localizedSubtitle:nil
+                                                                          icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"731-cloud-download"]
+                                                                      userInfo:@{}] autorelease],
+                              [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeSummaryStats
+                                                                localizedTitle:NSLocalizedString(@"Summary Statistics", @"ShortCut Key")
+                                                             localizedSubtitle:nil
+                                                                          icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"858-line-chart"]
+                                                                      userInfo:@{}] autorelease],
+                              [[[UIApplicationShortcutItem alloc] initWithType:kShortCutItemTypeLastActivity
+                                                                localizedTitle:NSLocalizedString(@"Last Activity", @"ShortCut Key")
+                                                             localizedSubtitle:nil
+                                                                          icon:[UIApplicationShortcutIcon iconWithTemplateImageName:@"852-map"]
+                                                                      userInfo:@{}] autorelease]
+                              ];
     }
 }
 
@@ -518,11 +456,6 @@ void checkVersion(void){
 
 -(void)settingsUpdateCheck{
     BOOL needToSaveSettings = false;
-    if( [[GCAppGlobal profile] configGetBool:@"CONFIG_FIRST_TIME_IOS13" defaultValue:true] ){
-        [[GCAppGlobal profile] configSet:CONFIG_SKIN_NAME stringVal:kGCSkinName2021];
-        [[GCAppGlobal profile] configSet:@"CONFIG_FIRST_TIME_IOS13" boolVal:false];
-        needToSaveSettings = true;
-    }
     
     NSString * currentVersion = [[NSBundle mainBundle] infoDictionary][@"CFBundleVersion"];
     BOOL firstTimeForCurrentVersion = false;
@@ -661,7 +594,6 @@ void checkVersion(void){
         [_derived updateForNewProfile];
         [_health updateForNewProfile];
         [self saveSettings];
-        [[NSNotificationCenter defaultCenter] postNotificationName:KalDataSourceChangedNotification object:self];
         [_web servicesResetLogin];
     }
 }
