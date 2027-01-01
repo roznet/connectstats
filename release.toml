@@ -1,0 +1,13 @@
+# What asc.py (github.com/roznet/quickutils) needs to know about these apps. Not for secrets: those are in .env.
+
+[appstore]
+team_id = "M7QSSF3624"
+
+# The first app is the default; the other one needs --app fitfileexplorer.
+[appstore.apps.connectstats]
+bundle_id = "net.ro-z.connectstats"
+platforms = ["ios"]
+
+[appstore.apps.fitfileexplorer]
+bundle_id = "net.ro-z.FitFileExplorer"
+platforms = ["macos"]

@@ -16,7 +16,7 @@ Start with `designs/INDEX.md`. It maps the modules to their design docs.
 | `HealthStats/` | Abandoned app: no shared scheme, don't build or fix it; to be removed |
 | `connectstatstestapp/` | Test-harness target, not shipped |
 | `designs/` | Design docs (architecture, data model, services, DB schema, types) |
-| `scripts/` | Release tooling (`asc.py`, `bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots), `exercise_muscles.py` (the table of exercise muscles, run by the build), `check_pbxproj.py` (checks a hand-edited project file without Xcode) and `bugreport_fetch.py` (the reviewed text of a bug report, for `/bugreport`) |
+| `scripts/` | Release tooling (`bump_version.py`, `check_credentials.py`, `ios_screenshots.py` for the App Store screenshots), `exercise_muscles.py` (the table of exercise muscles, run by the build), `check_pbxproj.py` (checks a hand-edited project file without Xcode) and `bugreport_fetch.py` (the reviewed text of a bug report, for `/bugreport`) |
 
 Dependencies are Swift packages only (RZUtils, RZExternal, FitFileParser, FMDB, …).
 Resolved versions are committed in
@@ -121,8 +121,8 @@ GitHub issues are the user's plans for agents, not bug reports (those come throu
 next build number for the new version from App Store Connect, bumps the version,
 archives, tags and stages the version on App Store Connect. It never submits for review:
 that is a manual press in App Store Connect, or `asc.py submit --version X.Y --build N`, run
-only when the user asks to submit that version. Needs `venv/` (`scripts/requirements.txt`)
-and `.env` (`scripts/env.sample`). `/release-mac` does the same for FitFileExplorer, with the same needs.
+only when the user asks to submit that version. `asc.py` comes from the `quickutils` repo, shared by all the
+apps: fix it there. It needs `release.toml` (bundle ids, platforms) and `.env` (`scripts/env.sample`). `/release-mac` does the same for FitFileExplorer, with the same needs.
 
 ## Whose GitHub text counts
 

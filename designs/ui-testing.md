@@ -14,7 +14,7 @@
 | Fixture mode | `ConnectStats/src/UITestFixture.swift` (`@objc GCUITestFixture`) | Debug-only: install the fixture at launch, gate startup network and prompts |
 | UI tests | `ConnectStatsUITests/` (target + shared scheme `ConnectStatsUITests`) | Base class, smoke journeys, store journey |
 | Capture | `scripts/ios_screenshots.py` | Runs the store journey per device, exports `NN-screen.png` |
-| Upload | `scripts/asc.py screenshots` / `stage --screenshots` | Checksum sync to App Store Connect (already existed) |
+| Upload | `asc.py screenshots` / `stage --screenshots` | Checksum sync to App Store Connect (already existed) |
 
 ## The fixture
 

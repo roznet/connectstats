@@ -10,11 +10,11 @@ The Mac version of `/release-ios`: same steps, same rules. Read `.claude/skills/
 reasons; this file has only what differs. Scheme `FitFileExplorer`, bundle id `net.ro-z.FitFileExplorer`, App Store
 name "FIT File Explorer".
 
-Both scripts take the app, and `asc.py` takes it **before** the subcommand:
+Both scripts take the app. `asc.py` is on the `PATH`, from `quickutils` (release-ios, "One-time setup"):
 
 ```bash
 python3 scripts/bump_version.py --app fitfileexplorer
-python3 scripts/asc.py --app fitfileexplorer status      # needs venv/ and .env, as for iOS
+asc.py --app fitfileexplorer status      # needs .env, as for iOS
 ```
 
 Without `--app` they act on ConnectStats, the iPhone app. `ASC_APP_ID` and `ASC_BUNDLE_ID` in `.env` are for
@@ -65,8 +65,8 @@ Then, on `$A/Products/Applications/FitFileExplorer.app`:
 ## 4. Upload, and try it in TestFlight
 
 ```bash
-python3 scripts/asc.py --app fitfileexplorer upload --archive "$(cat "$CLAUDE_JOB_DIR/tmp/archive_path")"
-python3 scripts/asc.py --app fitfileexplorer wait-build --version X.Y --build N    # in the background
+asc.py --app fitfileexplorer upload --archive "$(cat "$CLAUDE_JOB_DIR/tmp/archive_path")"
+asc.py --app fitfileexplorer wait-build --version X.Y --build N    # in the background
 ```
 
 An uploaded build reaches nobody but the testers. The user tries it in TestFlight for Mac **before** the version is
@@ -82,7 +82,7 @@ update over the installed version, sign in, quit and reopen (still signed in), d
 - Stage without `--archive`, as the build is already there, and without `--screenshots` (iOS only, refused):
 
 ```bash
-python3 scripts/asc.py --app fitfileexplorer stage --version X.Y --build N --notes-file release-notes/mac-X.Y.txt
+asc.py --app fitfileexplorer stage --version X.Y --build N --notes-file release-notes/mac-X.Y.txt
 ```
 
 Apple adds age rating questions over time, and refuses a submission while one has no answer (nine for 3.6). The

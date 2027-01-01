@@ -9,7 +9,7 @@ captures as PNGs named by screen:
 
     build/appstore-screenshots/<device>/<light|dark>/NN-screen.png
 
-That is the layout `scripts/asc.py screenshots` and `asc.py stage --screenshots`
+That is the layout `asc.py screenshots` and `asc.py stage --screenshots`
 read. The default devices are the sizes App Store Connect requires: iPhone 17
 (6.3", 1206x2622), iPhone 18 Pro Max (6.9", 1320x2868) and iPad Pro 13"
 (2064x2752). The store scales the other sizes down from those.

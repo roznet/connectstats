@@ -11,7 +11,8 @@ Archive the **ConnectStats** iOS app (scheme `ConnectStats`, bundle id
 flyfun-weather's `/release-ios`; the ConnectStats-specific traps are called out
 inline.
 
-Helper scripts (all in `scripts/`):
+Helper scripts, in `scripts/` except `asc.py`, which is on the `PATH` (`~/.local/bin`, from the
+`quickutils` repo) and reads this repo's `release.toml`:
 
 | Script | Does |
 |---|---|
@@ -218,66 +219,52 @@ git diff {last_tag}..HEAD -- ConnectStats/src | grep -E '^\+.*(print\(|NSLog\(|T
 ### 2g — Unit tests (blocking)
 
 The `ConnectStats` scheme's test action runs `ConnectStatsXCTests` (the UI tests are
-a separate scheme, 2g-bis): 345 tests, ~1 min on the MacBook with warm DerivedData
-(2026-12-19); a cold build takes several minutes, so run it with
+a separate scheme, 2g-bis): 345 tests, ~1 min on the MacBook with a warm build
+(2026-12-19); a cold build takes several minutes. Direct `xcodebuild` tests are refused on
+this Mac, so they go through the queue, which returns a job number at once:
+
+```bash
+jobq xcode -project ConnectStats.xcodeproj -scheme ConnectStats \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+Queue the UI tests (2g-bis) right after it, then wait for the three jobs together, with
 `run_in_background: true`:
 
 ```bash
-R="$CLAUDE_JOB_DIR/tmp/release-tests.xcresult"; rm -rf "$R"
-xcodebuild test -project ConnectStats.xcodeproj -scheme ConnectStats \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  -resultBundlePath "$R" \
-  > "$CLAUDE_JOB_DIR/tmp/release-tests.log" 2>&1; echo rc=$?
-grep -E 'error:|failed \(' "$CLAUDE_JOB_DIR/tmp/release-tests.log" | tail -25
-xcrun xcresulttool get test-results summary --path "$R"
+jobq wait {unit} {iphone} {ipad} --timeout 0   # exit 0 only when all passed
 ```
 
-Read `totalTestCount` / `failedTests` from the summary rather than trusting
-`** TEST SUCCEEDED **`: a run that executes zero tests also "succeeds". Expect
-at least 345. Run the tests **signed**, without `CODE_SIGNING_ALLOWED=NO`: the
-profile tests use the keychain and fail with `OSStatus -34018` in an unsigned
-build.
+It prints the test counts and the failures of each job. Read the counts, not only "passed":
+a run that executes zero tests also passes. Expect at least 345. Don't change the checkout
+until the jobs end (the notes of Step 6 are drafted in the chat, not saved). Run the tests
+**signed**, without `CODE_SIGNING_ALLOWED=NO`: the profile tests use the keychain and fail
+with `OSStatus -34018` in an unsigned build.
 
-(Pick another device from `xcrun simctl list devices available` if that name is
-gone; use a job/scratch dir if `$CLAUDE_JOB_DIR` is unset.) On failure, stop and
-show the failing tests. Retry once on a simulator-boot flake before calling it real.
-
-**Finish this run before building the UI test scheme.** Both schemes build the same
-`ConnectStats.app`, and building `ConnectStatsUITests` removes the unit test bundle from
-it. Building both first and then running the unit tests with `test-without-building` fails
-with "Failed to create a bundle instance … ConnectStatsXCTests.xctest" (one "test", one
-failure, 2026-12-19). That error is the build order, not the code: run the command above again.
+On failure, stop and show the failing tests (`jobq status N`, `jobq log N --errors`). Rerun
+only the failed tests (`-only-testing:ConnectStatsXCTests/Class/test`) until they pass, then
+the full suite once.
 
 ### 2g-bis — UI smoke tests (blocking)
 
 The `ConnectStatsUITests` scheme runs the modern UI journeys on the invented showcase
 fixture (`designs/ui-testing.md`): list, detail, map, track graph, laps, stats, calendar
-and settings. Run it on one iPhone and the iPad (the iPad has the list beside the activity, and a portrait journey of its own).
-Start it once 2g has finished: one build, then both simulators at the same time (about
-2.5 min, `run_in_background: true`):
+and settings. Run it on one iPhone and the iPad (the iPad has the list beside the activity, and a portrait journey of its own):
 
 ```bash
-LOG="$CLAUDE_JOB_DIR/tmp/release-ui-build.log"
-ui() {  # device, name for its files
-  R="$CLAUDE_JOB_DIR/tmp/release-ui-$2.xcresult"; rm -rf "$R"
-  xcodebuild test-without-building -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
-    -destination "platform=iOS Simulator,name=$1" -resultBundlePath "$R" \
-    > "$R.log" 2>&1; echo "$1 rc=$?"
-  xcrun xcresulttool get test-results summary --path "$R"
-}
-S="$CLAUDE_JOB_DIR/tmp/release-ui"
-if xcodebuild build-for-testing -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
-    -destination 'platform=iOS Simulator,name=iPhone 17' > "$LOG" 2>&1; then
-  (ui 'iPhone 17' iphone) > "$S-iphone.txt" 2>&1 &
-  (ui 'iPad Pro 13-inch (M5)' ipad) > "$S-ipad.txt" 2>&1 &
-  wait; cat "$S-iphone.txt" "$S-ipad.txt"
-else
-  echo "UI test build failed"; grep 'error:' "$LOG" | sort -u | head -20
-fi
+for d in 'iPhone 17' 'iPad Pro 13-inch (M5)'; do
+  jobq xcode --label "release UI $d" -project ConnectStats.xcodeproj -scheme ConnectStatsUITests \
+    -destination "platform=iOS Simulator,name=$d" test
+done
 ```
 
-Expect 8 tests on each: 7 passed, 1 skipped. The block's own exit code says nothing about
-the tests (`wait` drops it): both `rc=` lines must be 0.
+The jobs share the build folder with 2g, so the queue runs them one after the other, in the
+order they were queued. Queue 2g first. Keep the `test` action for all three: building the UI
+scheme removes the unit test bundle from the shared `ConnectStats.app`, so a
+`test-without-building` of the unit tests after it fails with "Failed to create a bundle
+instance … ConnectStatsXCTests.xctest" (2026-12-19).
+
+Expect 8 tests on each: 7 passed, 1 skipped.
 
 The store journey (`ScreenshotUITests`) is skipped here; it runs only from
 `scripts/ios_screenshots.py`. On failure, read the failing step's message and the
@@ -286,7 +273,7 @@ screenshot in the result bundle before blaming a slow simulator.
 ### 2h — App Store Connect state (if `asc.py` is set up)
 
 ```bash
-source venv/bin/activate && python3 scripts/asc.py status
+asc.py status
 ```
 
 Warn now if a version is already `WAITING_FOR_REVIEW` / `IN_REVIEW`: Step 8
@@ -301,14 +288,14 @@ each version (9.0 shipped as build 1; 8.0.2 as 1–3). Ask App Store Connect for
 the next free one for the new version:
 
 ```bash
-source venv/bin/activate && python3 scripts/asc.py latest-build --version {X.Y}
+asc.py latest-build --version {X.Y}
 ```
 
 - **New marketing version** (patch/minor/major): normally `NEXT_BUILD=1`.
 - **Build-only bump**: the version's highest uploaded build + 1. If the project's
   build is already higher (archived but never uploaded), use project + 1.
 
-If `asc.py` is unavailable (no venv or no `.env`, see "One-time setup"): use 1
+If `asc.py` is unavailable (not installed or no `.env`, see "One-time setup"): use 1
 for a new version; for a build-only bump ask the user for the last build of that
 version shown in App Store Connect → TestFlight. A duplicate is rejected at
 upload, so the fix is to re-run with a higher number.
@@ -342,7 +329,7 @@ build number" above `{N}`.
 
 ## Step 4 — Clean and archive
 
-Don't run this while a test run is still building: both use the same
+Don't run this before the jobs of Step 2 have ended: both use the same
 DerivedData and fight over its build database.
 
 ```bash
@@ -469,9 +456,8 @@ upload a short set. Then add `--screenshots build/appstore-screenshots` to Step 
 Skip to the manual route in Step 9 if `asc.py` isn't set up.
 
 ```bash
-source venv/bin/activate
-python3 scripts/asc.py status
-python3 scripts/asc.py stage \
+asc.py status
+asc.py stage \
   --version {X.Y} --build {N} \
   --archive "$(cat "$CLAUDE_JOB_DIR/tmp/archive_path")" \
   --notes-file release-notes/ios-{X.Y}.txt
@@ -493,7 +479,7 @@ the text it would write. That's expected, not a failure. Behaviour (all normal):
 - **Re-runnable.** Reuses / renames the editable version, overwrites What's New.
 - **Auto-release on approval** (`AFTER_APPROVAL`); pass `--release-type MANUAL` only if asked.
 - **Processing wait** 5–30 min after upload; if it times out run
-  `python3 scripts/asc.py wait-build --version X.Y --build N` — do not re-upload.
+  `asc.py wait-build --version X.Y --build N` — do not re-upload.
 - **Refuses** a version already `WAITING_FOR_REVIEW` / `IN_REVIEW`; cancelling is the user's call.
 
 Leave App Review notes alone unless the user asks (`--review-notes "…"`): the
@@ -518,14 +504,17 @@ that `isGarminSimulatorAccount` accepts.
 
 ## One-time setup (asc.py)
 
-Only needed for Steps 3 and 8. Per the owner's rule, **ask before creating a venv**.
+Only needed for Steps 3 and 8. `asc.py` needs `uv`, and is installed from `quickutils`:
+`cd ~/Developer/public/quickutils && syncfiles.py install --execute`. Then, here:
 
 ```bash
-python3 -m venv venv && source venv/bin/activate && pip install -r scripts/requirements.txt
 cp scripts/env.sample .env   # then fill in ASC_KEY_ID / ASC_ISSUER_ID
 ```
+
+A fix to `asc.py` goes in `quickutils`, for every app. What is specific to these apps (bundle
+ids, platforms, team) is in `release.toml`.
 
 The App Store Connect API key is team-wide; the values in flyfun-weather's `.env`
 work here unchanged, and the `.p8` is read from
 `~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8`. The key needs the App
-Manager role. `.env`, `venv/` and `*.p8` are gitignored.
+Manager role. `.env` and `*.p8` are gitignored.
