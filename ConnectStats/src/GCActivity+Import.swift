@@ -74,15 +74,7 @@ extension GCActivity {
         // Multi sport and no startTime do total stats on all
         // the sessions
         if( messages.count > 1 && startTime == nil){
-            let type = GCActivityType.multisport()
-            self.changeActivityType(type)
-            //self.activityType = type.key
-            //self.activityTypeDetail = type
-            
-            let stats = interp.summaryValueFromStatsForMessage(messageType: FitMessageType.session, interval: nil)
-            
-            self.mergeSummaryData(stats)
-            
+            self.readMultisportTotals(interp)
         }else if messageIndex < messages.count {
             interp.update(sessionIndex: messageIndex)
             

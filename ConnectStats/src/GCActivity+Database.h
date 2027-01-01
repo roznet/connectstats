@@ -56,6 +56,16 @@
 -(BOOL)minFieldsRecomputePending;
 -(void)markMinFieldsRecomputed;
 
+/**
+ Totals of multisport activities saved before #244 were wrong. Migration 16 queues those of
+ ConnectStats in gc_activities_recompute_multisport, an activity leaves the queue when its
+ FIT file was read again (GCActivity+MultisportTotals.swift, GCConnectStatsRequestFitFile).
+ On the thread that owns the db (the worker).
+ */
++(NSArray<NSString*>*)activityIdsWithMultisportTotalsPendingIn:(FMDatabase*)db NS_SWIFT_NAME(activityIds(withMultisportTotalsPendingIn:));
++(void)removeMultisportTotalsPendingForId:(NSString*)activityId in:(FMDatabase*)db NS_SWIFT_NAME(removeMultisportTotalsPending(forId:in:));
+-(void)markMultisportTotalsRecomputed;
+
 
 /**
  Convenience Function to set summary data from dictionary of keys instead of fields

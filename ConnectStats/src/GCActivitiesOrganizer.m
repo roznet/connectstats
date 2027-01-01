@@ -33,6 +33,8 @@
 #import "GCActivity+Import.h"
 #import "GCActivity+Database.h"
 #import "GCService.h"
+#import "GCWebConnect+Requests.h"
+#import "ConnectStats-Swift.h"
 #import "GCActivity+Database.h"
 
 
@@ -503,6 +505,11 @@ NSString * kNotifyOrganizerReset = @"kNotifyOrganizerReset";
         dispatch_async(dispatch_get_main_queue(), ^(){
             [[NSNotificationCenter defaultCenter] postNotificationName:kNotifyOrganizerLoadComplete object:nil];
         });
+        if( self.db ){
+            [self recomputeMultisportTotalsOnWorker:[GCAppGlobal worker] download:^(GCActivity * act){
+                [[GCAppGlobal web] connectStatsDownloadActivityTrackpoints:act];
+            }];
+        }
     }
 }
 

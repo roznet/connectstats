@@ -540,12 +540,15 @@
 		426F42461DB247FB00937DD8 /* GCTestsHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 426F42451DB247FB00937DD8 /* GCTestsHelper.m */; };
 		427208621DE7A35300924C90 /* GCActivity+Import.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427208611DE7A35300924C90 /* GCActivity+Import.swift */; };
 		D54931BBFEA67A3745DE7B84 /* GCActivity+StrengthSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */; };
+		A24400000000000000000002 /* GCActivity+MultisportTotals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24400000000000000000001 /* GCActivity+MultisportTotals.swift */; };
 		BE1860000000000000000008 /* GCActivity+BestEfforts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1860000000000000000007 /* GCActivity+BestEfforts.swift */; };
 		427208631DE7A35300924C90 /* GCActivity+Import.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427208611DE7A35300924C90 /* GCActivity+Import.swift */; };
 		8EDD8356E9B58F504DAFD957 /* GCActivity+StrengthSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */; };
+		A24400000000000000000003 /* GCActivity+MultisportTotals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24400000000000000000001 /* GCActivity+MultisportTotals.swift */; };
 		BE1860000000000000000009 /* GCActivity+BestEfforts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1860000000000000000007 /* GCActivity+BestEfforts.swift */; };
 		427208641DE7A35300924C90 /* GCActivity+Import.swift in Sources */ = {isa = PBXBuildFile; fileRef = 427208611DE7A35300924C90 /* GCActivity+Import.swift */; };
 		17F460245B584E6EC95E0A18 /* GCActivity+StrengthSets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */; };
+		A24400000000000000000004 /* GCActivity+MultisportTotals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A24400000000000000000001 /* GCActivity+MultisportTotals.swift */; };
 		BE186000000000000000000A /* GCActivity+BestEfforts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE1860000000000000000007 /* GCActivity+BestEfforts.swift */; };
 		427208651DE7A4A800924C90 /* FITFitFileInterpret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42769BC71DD2A81D000390F1 /* FITFitFileInterpret.swift */; };
 		42734B6916941D46003E2177 /* GCGarminActivityDetailJsonParser.m in Sources */ = {isa = PBXBuildFile; fileRef = 42734B6816941D45003E2177 /* GCGarminActivityDetailJsonParser.m */; };
@@ -1691,6 +1694,7 @@
 		426F42451DB247FB00937DD8 /* GCTestsHelper.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GCTestsHelper.m; sourceTree = "<group>"; };
 		427208611DE7A35300924C90 /* GCActivity+Import.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = "GCActivity+Import.swift"; path = "src/GCActivity+Import.swift"; sourceTree = "<group>"; };
 		8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GCActivity+StrengthSets.swift"; path = "src/GCActivity+StrengthSets.swift"; sourceTree = "<group>"; };
+		A24400000000000000000001 /* GCActivity+MultisportTotals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GCActivity+MultisportTotals.swift"; path = "src/GCActivity+MultisportTotals.swift"; sourceTree = "<group>"; };
 		BE1860000000000000000007 /* GCActivity+BestEfforts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GCActivity+BestEfforts.swift"; path = "src/GCActivity+BestEfforts.swift"; sourceTree = "<group>"; };
 		42734B6716941D45003E2177 /* GCGarminActivityDetailJsonParser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = GCGarminActivityDetailJsonParser.h; path = src/GCGarminActivityDetailJsonParser.h; sourceTree = "<group>"; };
 		42734B6816941D45003E2177 /* GCGarminActivityDetailJsonParser.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = GCGarminActivityDetailJsonParser.m; path = src/GCGarminActivityDetailJsonParser.m; sourceTree = "<group>"; };
@@ -3138,6 +3142,7 @@
 				42959CD718D5F5F100C0B841 /* GCActivity+Database.m */,
 				427208611DE7A35300924C90 /* GCActivity+Import.swift */,
 				8DC5241F1D009B80903DF381 /* GCActivity+StrengthSets.swift */,
+				A24400000000000000000001 /* GCActivity+MultisportTotals.swift */,
 				BE1860000000000000000007 /* GCActivity+BestEfforts.swift */,
 				426A135C1C5CCEFA00D61098 /* GCActivitySettings.h */,
 				426A135D1C5CCEFA00D61098 /* GCActivitySettings.m */,
@@ -5286,6 +5291,7 @@
 				4281AF5E22F732B000BFE408 /* GCConnectStatsRequestSearch.m in Sources */,
 				427208641DE7A35300924C90 /* GCActivity+Import.swift in Sources */,
 				17F460245B584E6EC95E0A18 /* GCActivity+StrengthSets.swift in Sources */,
+				A24400000000000000000004 /* GCActivity+MultisportTotals.swift in Sources */,
 				BE186000000000000000000A /* GCActivity+BestEfforts.swift in Sources */,
 				422FAF8019A1DD6000D09773 /* GCActivity+CalculatedLaps.m in Sources */,
 				4269E9E52598D3BA00DF469D /* GCStravaRequestStreams.swift in Sources */,
@@ -5516,6 +5522,7 @@
 				420063FA18C238530031395F /* GCWebConnect+Requests.m in Sources */,
 				427208621DE7A35300924C90 /* GCActivity+Import.swift in Sources */,
 				D54931BBFEA67A3745DE7B84 /* GCActivity+StrengthSets.swift in Sources */,
+				A24400000000000000000002 /* GCActivity+MultisportTotals.swift in Sources */,
 				BE1860000000000000000008 /* GCActivity+BestEfforts.swift in Sources */,
 				42EAA3AB1EDBA6150081B130 /* GCAppProfiles+Swift.m in Sources */,
 				428FF78E15FB40D0007A88FA /* main.m in Sources */,
@@ -5842,6 +5849,7 @@
 				42B5E2A81BA5B216000FAE4E /* GCWebUrl.m in Sources */,
 				427208631DE7A35300924C90 /* GCActivity+Import.swift in Sources */,
 				8EDD8356E9B58F504DAFD957 /* GCActivity+StrengthSets.swift in Sources */,
+				A24400000000000000000003 /* GCActivity+MultisportTotals.swift in Sources */,
 				BE1860000000000000000009 /* GCActivity+BestEfforts.swift in Sources */,
 				42B5E2A91BA5B216000FAE4E /* GCService.m in Sources */,
 				42B5E2AA1BA5B216000FAE4E /* GCWeather.m in Sources */,
