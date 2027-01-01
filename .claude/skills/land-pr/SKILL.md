@@ -1,6 +1,6 @@
 ---
 name: land-pr
-description: Land a PR the user has judged ready — check CI and every review-bot round, build and test the app locally (CI only builds ConnectStats), merge with rebase, finish remaining findings directly on main, tidy up, and end with a short landing summary. Runs on the Mac; in the cloud it only lands docs/skills-only PRs. Invoke with the PR number. Never releases.
+description: Land a PR the user has judged ready — check CI and every review-bot round, build and test the app locally (CI runs no ConnectStats test), merge with rebase, finish remaining findings directly on main, tidy up, and end with a short landing summary. Runs on the Mac; in the cloud it only lands docs/skills-only PRs. Invoke with the PR number. Never releases.
 disable-model-invocation: true
 ---
 
@@ -56,8 +56,9 @@ options (fix on the branch, land anyway and fix on main, send it back through
 
 ### CI still running: don't wait for what a local run proves
 
-Do the checks above first, and start Step 2 without waiting for CI. CI only builds the ConnectStats
-scheme and compiles its tests, for `claude/…` branches (`main.yml`, about 8 minutes), so Step 2's build and test run of that scheme covers it.
+Do the checks above first, and start Step 2 without waiting for CI. CI builds the ConnectStats
+scheme and compiles its tests, and builds and tests FitFileExplorer, for `claude/…` branches (`main.yml`, about 10 minutes),
+so Step 2's build and test runs of those two schemes cover it.
 A PR with no app code or project change has nothing for that build to prove: don't wait for it either.
 
 **A local pass counts** when all of these hold:

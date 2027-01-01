@@ -270,13 +270,18 @@ final class FITDownloadManager {
             }
             let client = ConnectStatsClient(server: self.server, login: login, session: self.session)
             var missing = 0
+            var notRefreshed = 0
+            var failed = false
             self.report(progress: nil, notice: nil)
             while !Task.isCancelled, let activity = self.pendingFiles.first {
                 self.report(progress: "Downloading FIT file \(activity.activityId)...", notice: nil)
+                guard let serverActivityId = activity.serverActivityId else {
+                    // listed by a version before 3.6, which didn't know the server's id
+                    notRefreshed += 1
+                    self.pendingFiles.removeAll { $0.activityId == activity.activityId }
+                    continue
+                }
                 do {
-                    guard let serverActivityId = activity.serverActivityId else {
-                        throw ConnectStatsClientError.noFile
-                    }
                     let data = try await client.fitFile(serverActivityId: serverActivityId)
                     guard !Task.isCancelled else {
                         return
@@ -290,6 +295,7 @@ final class FITDownloadManager {
                         return
                     }
                     self.pendingFiles = []
+                    failed = true
                     self.failed(error, login: login)
                 }
                 self.pendingFiles.removeAll { $0.activityId == activity.activityId }
@@ -298,8 +304,17 @@ final class FITDownloadManager {
                 return
             }
             self.filesTask = nil
-            let notice = missing == 0 ? self.notice : "The server has no FIT file for \(missing) of the activities"
-            self.report(progress: nil, notice: notice)
+            // A failure stopped the others: that is what to tell
+            if !failed {
+                var notices : [String] = []
+                if missing > 0 {
+                    notices.append("The server has no FIT file for \(missing) of the activities")
+                }
+                if notRefreshed > 0 {
+                    notices.append("Refresh the list first to download \(notRefreshed) of the activities")
+                }
+                self.report(progress: nil, notice: notices.isEmpty ? self.notice : notices.joined(separator: ". "))
+            }
             NotificationCenter.default.post(name: Notifications.filesEnd, object: self)
         }
     }

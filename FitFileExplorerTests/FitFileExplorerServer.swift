@@ -24,6 +24,7 @@
 //
 
 import XCTest
+import GenericJSON
 import RZUtils
 
 @testable import FitFileExplorer
@@ -360,6 +361,39 @@ class FitFileExplorerServer: XCTestCase {
         await fulfillment(of: [ finished ], timeout: 10.0)
         XCTAssertTrue(organizer.activityList[0].downloaded)
         XCTAssertEqual(manager.statusDescription, "Ready")
+    }
+
+    /// What the user is told when files don't arrive
+    @MainActor func testFileNotices() async throws {
+        try ServerLoginStore(settings: FITSettings(path: self.settingsPath), secrets: self.secrets, server: self.server).save(self.login)
+        let organizer = ActivitiesOrganizer()
+        let manager = self.manager(organizer: organizer, handler: { request in
+            if request.url!.lastPathComponent == "search" {
+                return (200, ServerFixture.page([ ServerFixture.activity(1), ServerFixture.activity(2) ], total: 2))
+            }
+            return ServerMock.value("activity_id", request) == "1001" ? (200, Data()) : (503, Data())
+        })
+        manager.start()
+        let listed = expectation(forNotification: FITDownloadManager.Notifications.listEnd, object: manager)
+        manager.refresh()
+        await fulfillment(of: [ listed ], timeout: 10.0)
+
+        // One has no file, then the server fails: the failure is told
+        let failed = expectation(forNotification: FITDownloadManager.Notifications.filesEnd, object: manager)
+        manager.downloadFitFiles(activities: organizer.activityList.sorted { $0.activityId < $1.activityId })
+        await fulfillment(of: [ failed ], timeout: 10.0)
+        XCTAssertTrue(manager.statusDescription.contains("503"), manager.statusDescription)
+
+        // From the list of a version before 3.6: no server id, so nothing is asked
+        let json = try JSONDecoder().decode(JSON.self, from: ServerFixture.page([ ServerFixture.activity(3, without: [ "cs_activity_id" ]) ]))
+        let old = try XCTUnwrap(Activity(json: try XCTUnwrap(json["activityList"]?.arrayValue?.first?.objectValue)))
+        XCTAssertNil(old.serverActivityId)
+        let asked = ServerMock.requests.count
+        let ended = expectation(forNotification: FITDownloadManager.Notifications.filesEnd, object: manager)
+        manager.downloadFitFiles(activities: [ old ])
+        await fulfillment(of: [ ended ], timeout: 10.0)
+        XCTAssertEqual(ServerMock.requests.count, asked)
+        XCTAssertTrue(manager.statusDescription.contains("Refresh the list first"), manager.statusDescription)
     }
 
     @MainActor func testServerErrorKeepsTheLogin() async throws {
