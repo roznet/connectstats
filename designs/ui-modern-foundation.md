@@ -378,6 +378,9 @@ an -Onone test run asserts 10x and prints the time.
 - **No track on the server (#176):** `isTrackUnavailable` replaces `isLoadingTrack` while the download is on hold
   (`service-integrations.md`). Detail, full map and track graph then show `TrackUnavailableText`. The full map
   takes this from the detail's store, and builds again when the track arrives while it is open.
+- **No track will come (#234):** `hasNoTrack`, when the source can't send one (`trackCanBeDownloaded`). The detail then shows
+  neither spinner nor text, only no map, chart or laps: `TrackUnavailableText` speaks of our server and of pulling to ask
+  again, which is wrong here. `isLoadingTrack` is only for a track on the phone not read yet, or one that can be asked.
 - **Known risk, same as legacy:** main (summary, auto-lap choice, `forceReloadTrackPoints`)
   and the worker (map, chart) read the same `GCActivity`, whose lazy caches are mostly not
   locked. The legacy detail shares it the same way; not made safe here.

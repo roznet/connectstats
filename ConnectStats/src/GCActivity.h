@@ -225,6 +225,13 @@ typedef NS_ENUM(NSUInteger, gcDownloadMethod) {
 -(BOOL)trackDownloadOnHold;
 
 /**
+ @return True if the source of this activity can send its track, so that loadTrackPoints would ask for it. False when no
+         track will come (#234): imported from a file, or from a service that has no tracks or is switched off now.
+         Says nothing of a track already on the phone: see hasTrackDb.
+ */
+-(BOOL)trackCanBeDownloaded;
+
+/**
  @brief Like trackPointsRequireDownload, but false when asking now would not queue any download. To choose what to
         download. trackPointsRequireDownload stays the one that says if the track is there.
  */

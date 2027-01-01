@@ -239,6 +239,21 @@ final class SmokeUITests: ConnectStatsUITestCase {
         attachScreenshot(app, "portrait-health-stats")
     }
 
+    /// A pool swim without a track, from a source that has none to send (#234): nothing to wait for.
+    @MainActor
+    func testActivityWithoutTrackDoesNotWait() {
+        let app = launchFixtureApp()
+        waitForList(app)
+        let card = element(app, "activityCard-__connectstats__9000500")
+        scroll(app.collectionViews.firstMatch, to: card)
+        card.tap()
+        waitFor(app, "activityDetail", "the swim should open")
+        XCTAssertFalse(element(app, "trackLoading").exists, "no track will come")
+        XCTAssertFalse(element(app, "trackUnavailable").exists, "the server has nothing to do with it")
+        XCTAssertFalse(element(app, "detailMap").exists)
+        XCTAssertFalse(element(app, "detailChartOpen").exists)
+    }
+
     /// A strength activity, layer by layer (#180): exercises, the sets of one, one set.
     @MainActor
     func testStrengthSets() {

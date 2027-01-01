@@ -29,7 +29,8 @@ import CoreLocation
 import RZUtils
 
 /// The server has no track file for an activity (issue #176): the empty answer is remembered, not
-/// asked again at each opening, and a file that comes later still loads. Activities are invented.
+/// asked again at each opening, and a file that comes later still loads. And an activity whose source
+/// can't send a track waits for none (issue #234). Activities are invented.
 @MainActor
 class GCTestTrackUnavailable: XCTestCase {
 
@@ -45,6 +46,21 @@ class GCTestTrackUnavailable: XCTestCase {
         func lastStatusCode() -> Int { statusCode }
     }
 
+    /// Can download, without a real request.
+    final class DownloadableActivity: GCActivity {
+        override func trackCanBeDownloaded() -> Bool { true }
+    }
+
+    private static let switches: [(String, Bool)] = [
+        (CONFIG_CONNECTSTATS_ENABLE, false), (CONFIG_GARMIN_ENABLE, false), (CONFIG_STRAVA_ENABLE, false),
+        (CONFIG_GARMIN_KILL_SWITCH, true),
+    ]
+    private static let services: [gcService] = [.connectStats, .garmin, .strava]
+    private var savedSwitches: [String: Bool] = [:]
+    private var savedSuccess: [Bool] = []
+
+    private var profile: GCAppProfiles { GCAppGlobal.profile() }
+
     var db: FMDatabase!
     let activityId = "__connectstats__176176"
 
@@ -55,9 +71,19 @@ class GCTestTrackUnavailable: XCTestCase {
         db = FMDatabase(path: RZFileOrganizer.writeableFilePath("test_track_unavailable.db"))
         db.open()
         GCActivitiesOrganizer.ensureDbStructure(db)
+        for (key, value) in Self.switches {
+            savedSwitches[key] = profile.configGetBool(key, defaultValue: value)
+        }
+        savedSuccess = Self.services.map { profile.serviceSuccess($0) }
+        // Every service off and signed out, but for the one the activities come from
+        for (key, value) in Self.switches { profile.configSet(key, boolVal: value) }
+        for service in Self.services { profile.serviceSuccess(service, set: false) }
+        profile.configSet(CONFIG_CONNECTSTATS_ENABLE, boolVal: true)
     }
 
     override func tearDown() async throws {
+        for (key, value) in savedSwitches { profile.configSet(key, boolVal: value) }
+        for (service, success) in zip(Self.services, savedSuccess) { profile.serviceSuccess(service, set: success) }
         db.close()
         db = nil
         RZFileOrganizer.removeEditableFile("track_\(activityId).db")
@@ -65,8 +91,7 @@ class GCTestTrackUnavailable: XCTestCase {
     }
 
     /// No `settings`, so no worker: changes are saved on the calling thread.
-    func activity(age: TimeInterval = 30 * 86_400) -> GCActivity {
-        let act = GCActivity()
+    func activity(_ act: GCActivity = GCActivity(), age: TimeInterval = 30 * 86_400) -> GCActivity {
         act.activityId = activityId
         act.activityName = "Invented"
         act.location = ""
@@ -184,7 +209,7 @@ class GCTestTrackUnavailable: XCTestCase {
 
     /// Opening the activity is what asks again: there is no timer.
     func testOpeningAfterTheWaitAsksAgain() {
-        let act = activity()
+        let act = activity(DownloadableActivity())
         act.downloadMethod = .methodSportTracks // the same path, without a real request
         act.markTrackEmpty(at: Date().addingTimeInterval(-3_600))
         XCTAssertFalse(act.trackpointsReadyOrLoad())
@@ -222,7 +247,96 @@ class GCTestTrackUnavailable: XCTestCase {
         XCTAssertNil(act.trackEmptyDate)
     }
 
+    // MARK: - Sources without a track to download (#234)
+
+    func testSourcesThatNeverSendATrack() {
+        let act = activity()
+        for method in [gcDownloadMethod.methodFitFile, .methodTennis, .methodWithings, .methodSportTracks] {
+            act.downloadMethod = method
+            XCTAssertFalse(act.trackCanBeDownloaded(), "\(method.rawValue)")
+            XCTAssertFalse(act.trackPointsShouldDownload(), "\(method.rawValue)")
+            XCTAssertFalse(act.trackpointsReadyOrLoad(), "\(method.rawValue)")
+            XCTAssertFalse(act.pendingUpdate, "\(method.rawValue)")
+        }
+    }
+
+    func testHealthKitSendsOnlyDays() {
+        let act = activity()
+        act.downloadMethod = .methodHealthKit
+        XCTAssertFalse(act.trackCanBeDownloaded(), "a workout is saved with its track")
+        act.changeActivityType(GCActivityType.day())
+#if targetEnvironment(simulator)
+        XCTAssertFalse(act.trackCanBeDownloaded(), "nothing is asked on the simulator")
+#else
+        XCTAssertTrue(act.trackCanBeDownloaded())
+#endif
+    }
+
+    func testConnectStatsSendsWhenOnOrSignedIn() {
+        let act = activity()
+        XCTAssertTrue(act.trackCanBeDownloaded())
+        profile.configSet(CONFIG_CONNECTSTATS_ENABLE, boolVal: false)
+        XCTAssertFalse(act.trackCanBeDownloaded())
+        profile.serviceSuccess(.connectStats, set: true)
+        XCTAssertTrue(act.trackCanBeDownloaded(), "switched off, still signed in")
+    }
+
+    func testStravaSendsWhenOn() {
+        let act = activity()
+        act.downloadMethod = .methodStrava
+        XCTAssertFalse(act.trackCanBeDownloaded())
+        profile.serviceSuccess(.strava, set: true)
+        XCTAssertFalse(act.trackCanBeDownloaded(), "switched off: nothing is asked, even signed in")
+        profile.configSet(CONFIG_STRAVA_ENABLE, boolVal: true)
+        XCTAssertTrue(act.trackCanBeDownloaded())
+    }
+
+    func testGarminSendsWhenOnAndNotStopped() {
+        let act = activity()
+        for method in [gcDownloadMethod.methodDefault, .methodDetails, .methodSwim, .methodModern, .method13] {
+            act.downloadMethod = method
+            profile.configSet(CONFIG_GARMIN_KILL_SWITCH, boolVal: true)
+            profile.configSet(CONFIG_GARMIN_ENABLE, boolVal: true)
+            XCTAssertFalse(act.trackCanBeDownloaded(), "\(method.rawValue): stopped for everyone")
+            profile.configSet(CONFIG_GARMIN_KILL_SWITCH, boolVal: false)
+            XCTAssertTrue(act.trackCanBeDownloaded(), "\(method.rawValue)")
+            profile.configSet(CONFIG_GARMIN_ENABLE, boolVal: false)
+            XCTAssertFalse(act.trackCanBeDownloaded(), "\(method.rawValue): switched off")
+            profile.serviceSuccess(.garmin, set: true)
+            XCTAssertTrue(act.trackCanBeDownloaded(), "\(method.rawValue): switched off, still signed in")
+            profile.serviceSuccess(.garmin, set: false)
+        }
+    }
+
+    /// Opened while its service was off, it isn't marked as asked: switching the service on is enough.
+    func testServiceSwitchedOnLaterIsAsked() {
+        let act = activity()
+        act.downloadMethod = .methodStrava
+        XCTAssertFalse(act.trackpointsReadyOrLoad())
+        XCTAssertFalse(act.pendingUpdate)
+        XCTAssertFalse(act.trackPointsShouldDownload())
+        profile.configSet(CONFIG_STRAVA_ENABLE, boolVal: true)
+        XCTAssertTrue(act.trackPointsShouldDownload())
+    }
+
     // MARK: - Screens
+
+    func testDetailWaitsForNoTrackWhenNoneWillCome() {
+        let act = activity()
+        func input() -> ActivityDetailInput { ActivityDetailInput(activity: act, autoLapChoices: nil) }
+        XCTAssertFalse(input().hasNoTrack, "its service can send it")
+
+        act.downloadMethod = .methodFitFile
+        let model = ActivityDetailStore.builder().model(for: input())
+        XCTAssertTrue(model.hasNoTrack)
+        XCTAssertFalse(model.isLoadingTrack)
+        XCTAssertFalse(model.isTrackUnavailable, "that text is about the server")
+        XCTAssertNil(model.laps)
+
+        act.trackdb = db
+        XCTAssertTrue(input().isLoadingTrack, "on the phone, not read yet")
+        XCTAssertFalse(input().hasNoTrack)
+    }
 
     func testDetailSaysUnavailableInsteadOfLoading() {
         let act = activity()

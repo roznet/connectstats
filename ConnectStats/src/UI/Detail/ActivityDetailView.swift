@@ -103,6 +103,8 @@ struct ActivityDetailContent: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Theme.Spacing.s)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("trackLoading")
                 }
                 if model.isTrackUnavailable {
                     DetailCard { TrackUnavailableText() }

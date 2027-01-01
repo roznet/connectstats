@@ -122,7 +122,7 @@ struct ActivityDetailModel {
 
     let activityId: String
     let header: Header
-    /// Trackpoints are not loaded yet (on device or downloading).
+    /// Trackpoints are not loaded yet (on device or downloading). False when none will come.
     let isLoadingTrack: Bool
     /// The activity has a valid start coordinate, so a map card is worth showing.
     let hasMap: Bool
@@ -140,4 +140,6 @@ struct ActivityDetailModel {
     var isTrackUnavailable = false
     /// The activity type of its fields, a primary type.
     var fieldTypeKey = ""
+    /// There is no track and none will come (#234): the screen just has no map, chart or laps.
+    var hasNoTrack = false
 }

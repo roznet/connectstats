@@ -197,18 +197,25 @@
 
 #pragma mark - download track details
 
++(BOOL)canDownloadTracksFromService:(gcService)service{
+    GCAppProfiles * profile = [GCAppGlobal profile];
+    switch (service) {
+        case gcServiceGarmin:
+            // If the service for garmin was successfull, download anyway.
+            // it's possible it's the detail of an old activities, downloaded before the service was turned off.
+            return ![GCGarminReqBase killSwitchTriggered] &&
+                ([profile serviceSuccess:gcServiceGarmin] || [profile configGetBool:CONFIG_GARMIN_ENABLE defaultValue:NO]);
+        case gcServiceConnectStats:
+            return [profile serviceSuccess:gcServiceConnectStats] || [profile configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:NO];
+        case gcServiceStrava:
+            return [profile configGetBool:CONFIG_STRAVA_ENABLE defaultValue:NO];
+        default:
+            return false;
+    }
+}
+
 -(void)garminDownloadActivityTrackPoints13:(GCActivity*)act{
-    // If the service for garmin was successfull, download anyway.
-    // it's possible it's the detail of an old activities, downloaded before the service was turned off.
-    if( [[GCAppGlobal profile] serviceSuccess:gcServiceGarmin] || [[GCAppGlobal profile] configGetBool:CONFIG_GARMIN_ENABLE defaultValue:NO] ){
-        if( [GCGarminReqBase killSwitchTriggered] ){
-            static BOOL reported = false;
-            if( ! reported){
-                RZLog(RZLogWarning, @"Garmin is turned off by killswitch");
-                reported = true;
-            }
-            return;
-        }
+    if( [GCWebConnect canDownloadTracksFromService:gcServiceGarmin] ){
         [self addRequest:[GCGarminActivityTrack13Request requestWithActivity:act]];
     }
 }
@@ -317,7 +324,7 @@
 #pragma mark - connectstats
 
 -(void)connectStatsDownloadActivityTrackpoints:(GCActivity*)act{
-    if( [[GCAppGlobal profile] serviceSuccess:gcServiceConnectStats] || [[GCAppGlobal profile] configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:NO] ){
+    if( [GCWebConnect canDownloadTracksFromService:gcServiceConnectStats] ){
         dispatch_async(dispatch_get_main_queue(), ^(){
             if( [GCAppGlobal currentNavigationController] ){
                 [self addRequest:[GCConnectStatsRequestFitFile requestWithActivity:act andNavigationController:[GCAppGlobal currentNavigationController]]];
@@ -342,7 +349,7 @@
 
 -(void)stravaDownloadActivityTrackPoints:(GCActivity*)act{
     dispatch_async(dispatch_get_main_queue(), ^(){
-        if ([GCAppGlobal currentNavigationController] && [[GCAppGlobal profile] configGetBool:CONFIG_STRAVA_ENABLE defaultValue:NO]) {
+        if ([GCAppGlobal currentNavigationController] && [GCWebConnect canDownloadTracksFromService:gcServiceStrava]) {
             GCStravaRequestStreams * req = RZReturnAutorelease([[GCStravaRequestStreams alloc] initWithNavigationController:[GCAppGlobal currentNavigationController] activity:act]);
             [self addRequest:req];
         }
