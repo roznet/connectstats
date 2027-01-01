@@ -44,6 +44,10 @@ class FITGraphViewController: NSViewController {
                                                    selector: #selector(selectionContextChanged(notification:)),
                                                    name: FITSelectionContext.kFITNotificationDisplayConfigChanged,
                                                    object: selectionContext)
+            NotificationCenter.default.addObserver(self,
+                                                   selector: #selector(selectionContextChanged(notification:)),
+                                                   name: FITSelectionContext.kFITNotificationMessageSelectionChanged,
+                                                   object: selectionContext)
         }
     }
     

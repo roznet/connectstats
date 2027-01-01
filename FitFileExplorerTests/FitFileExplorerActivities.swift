@@ -222,6 +222,8 @@ class FitFileExplorerActivities: XCTestCase {
         // A value that changes on the server is updated, without a second row
         let changed = try ServerFixture.json(ServerFixture.page([ ServerFixture.activity(1, [ "distanceInMeters": 9000.0 ]) ]))
         XCTAssertEqual(organizer.load(json: changed).updated, 1)
+        XCTAssertEqual(organizer.activityList.first { $0.activityId == "900001" }?.numbers["SumDistance"]?.value, 9000.0, "in the list on screen too")
+        XCTAssertEqual(organizer.count, 4)
         let again = ActivitiesOrganizer(db: db)
         XCTAssertEqual(again.count, 4)
         XCTAssertEqual(again.activity(activityId: "900001")?.numbers["SumDistance"]?.value, 9000.0)

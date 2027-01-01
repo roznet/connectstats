@@ -57,20 +57,34 @@ class FITWindowController: NSWindowController, NSToolbarDelegate {
         self.toolbar.autosavesConfiguration = true
         
         self.toolbar.displayMode = .iconOnly
-        GCUnit.setGlobalSystem(gcUnitSystem.metric)
         self.unitSystemChoicePopup.removeAllItems()
         self.unitSystemChoicePopup.addItems(withTitles: self.unitChoices)
-        self.unitSystemChoicePopup.selectItem(withTitle: self.unitSystem )
         var choices = GCFieldCache.availableLanguagesNames()
         choices?.append("FIT Fields")
         self.fieldDisplayChoice.removeAllItems()
         if let choices = choices {
             self.fieldDisplayChoice.addItems(withTitles: choices)
         }
-        self.fieldDisplayChoice.selectItem(withTitle: "FIT Fields")
+        self.showChoices()
+        NotificationCenter.default.addObserver(self, selector: #selector(toolBarSettingsChanged(notification:)),
+                                               name: FITWindowController.kNotificationToolBarSettingsChanged, object: nil)
     }
     
     // MARK: - Tool bar button actions
+
+    /// Language of the field names, the same for all windows. Each one chooses whether to use it
+    private static var fieldLanguage : String? = nil
+
+    /// The units and the language are global: another window can have changed them
+    private func showChoices() {
+        self.unitSystemChoicePopup.selectItem(withTitle: self.unitSystem)
+        let pretty = (self.contentViewController as? FITSplitViewController)?.selectionContext?.prettyField ?? false
+        self.fieldDisplayChoice.selectItem(withTitle: pretty ? Self.fieldLanguage ?? "FIT Fields" : "FIT Fields")
+    }
+
+    @objc func toolBarSettingsChanged(notification : Notification) {
+        self.showChoices()
+    }
     
     @IBAction func changeUnitSystem(_ sender: NSPopUpButton) {
         if let selected = sender.selectedItem?.title {
@@ -89,6 +103,7 @@ class FITWindowController: NSWindowController, NSToolbarDelegate {
                     let cache = GCFieldCache(db: nil, andLanguage: language)
                     GCField.setFieldCache(cache)
                     GCFields.setFieldCache(cache)
+                    Self.fieldLanguage = selectedTitle
                 }
             }
             NotificationCenter.default.post(name: FITWindowController.kNotificationToolBarSettingsChanged, object: self)

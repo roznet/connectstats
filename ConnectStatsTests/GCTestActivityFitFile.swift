@@ -80,6 +80,27 @@ class GCTestActivityFitFile: XCTestCase {
         print("finished")
     }
     
+    /// The whole of a multisport file is the sum of its sessions. Its first session was missing from the
+    /// duration, and the distance was the one of the last session less the one of the first
+    func testMultiSportTotals() throws {
+        for name in ["ExampleSummaryFirst.fit", "track_cs_1451.fit"] {
+            let fitFile = try XCTUnwrap(FitFile(file: URL(fileURLWithPath: RZFileOrganizer.bundleFilePath(name, for: type(of: self)))))
+            let sessions = fitFile.messages(forMessageType: FitMessageType.session)
+            XCTAssertGreaterThan(sessions.count, 1, name)
+            let activity = try XCTUnwrap(GCActivity(withId: "multi", fitFile: fitFile, startTime: nil))
+
+            func total(_ field: String) -> Double {
+                return sessions.compactMap { $0.interpretedField(key: field)?.numberWithUnit?.value }.reduce(0.0, +)
+            }
+            func summary(_ key: String, _ unit: GCUnit) throws -> Double {
+                let field = try XCTUnwrap(GCField(forKey: key, andActivityType: activity.activityType))
+                return try XCTUnwrap(activity.numberWithUnit(for: field), "\(name) \(key)").convert(to: unit).value
+            }
+            XCTAssertEqual(try summary("SumDistance", GCUnit.meter()), total("total_distance"), accuracy: 1.0, name)
+            XCTAssertEqual(try summary("SumDuration", GCUnit.second()), total("total_elapsed_time"), accuracy: 1.0, name)
+        }
+    }
+
     func testParseFitSwimAndMultiSport() {
         
         RZFileOrganizer.removeEditableFile("multisport.db")

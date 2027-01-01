@@ -16,6 +16,11 @@ class FITAppDelegate : NSObject, NSApplicationDelegate {
     // DocumentController will become the default. create it as variable in app delegate
     let documentController = FITDocumentController()
     
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Before the first window. Once: it is the same for all of them
+        GCUnit.setGlobalSystem(.metric)
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if DEBUG
         if RZSystemInfo.isDebuggerAttached() {
