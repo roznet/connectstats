@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive App Store Connect for an iOS release, up to and including the submit.
+"""Drive App Store Connect for a release, up to and including the submit.
 
 This automates the clicking that sits between `xcodebuild archive` and the
 "Submit for Review" button: creating the App Store version, writing the
@@ -66,6 +66,9 @@ designs/ui-testing.md).
     # Highest build number already on App Store Connect (Xcode Cloud or local):
     python3 scripts/asc.py latest-build
 
+    # The Mac app instead of ConnectStats: --app before the subcommand
+    python3 scripts/asc.py --app fitfileexplorer status
+
     # Or step by step:
     python3 scripts/asc.py ensure-version --version 1.5
     python3 scripts/asc.py set-notes --notes-file release-notes/ios-1.21.txt
@@ -111,12 +114,17 @@ except ImportError:  # pragma: no cover - dotenv is a dev dependency
     load_dotenv = None
 
 API_ROOT = "https://api.appstoreconnect.apple.com/v1"
-PLATFORM = "IOS"
+
+# What `--app` selects: bundle id and App Store platform. A version, a review
+# submission and a bundle id all belong to one of them.
+APPS = {
+    "connectstats": ("net.ro-z.connectstats", "IOS"),
+    "fitfileexplorer": ("net.ro-z.FitFileExplorer", "MAC_OS"),
+}
+DEFAULT_APP = "connectstats"
 
 # Apple rejects a token whose lifetime exceeds 20 minutes. Stay inside it.
 _TOKEN_TTL_SECONDS = 15 * 60
-
-DEFAULT_BUNDLE_ID = "net.ro-z.connectstats"
 
 # A version in one of these states still accepts metadata and build changes.
 # `REJECTED`/`DEVELOPER_REJECTED`/`METADATA_REJECTED`/`INVALID_BINARY` are the
@@ -183,9 +191,11 @@ class AscConfig:
     key_path: Path
     app_id: str | None
     bundle_id: str
+    platform: str = "IOS"
 
     @classmethod
-    def from_env(cls) -> "AscConfig":
+    def from_env(cls, app: str = DEFAULT_APP) -> "AscConfig":
+        bundle_id, platform = APPS[app]
         key_id = os.environ.get("ASC_KEY_ID")
         issuer_id = os.environ.get("ASC_ISSUER_ID")
         if not key_id or not issuer_id:
@@ -218,8 +228,10 @@ class AscConfig:
             key_id=key_id,
             issuer_id=issuer_id,
             key_path=key_path,
-            app_id=os.environ.get("ASC_APP_ID") or None,
-            bundle_id=os.environ.get("ASC_BUNDLE_ID") or DEFAULT_BUNDLE_ID,
+            # The two overrides name the default app, so they never apply to another.
+            app_id=(os.environ.get("ASC_APP_ID") or None) if app == DEFAULT_APP else None,
+            bundle_id=(os.environ.get("ASC_BUNDLE_ID") if app == DEFAULT_APP else None) or bundle_id,
+            platform=platform,
         )
 
 
@@ -336,7 +348,7 @@ class Asc:
     def versions(self, limit: int = 20) -> list[dict[str, Any]]:
         data = self.get(
             f"/apps/{self.app_id()}/appStoreVersions",
-            **{"filter[platform]": PLATFORM, "limit": limit},
+            **{"filter[platform]": self.config.platform, "limit": limit},
         )
         return data.get("data", [])
 
@@ -428,7 +440,7 @@ class Asc:
                 "data": {
                     "type": "appStoreVersions",
                     "attributes": {
-                        "platform": PLATFORM,
+                        "platform": self.config.platform,
                         "versionString": version_string,
                         "releaseType": release_type,
                     },
@@ -653,7 +665,7 @@ class Asc:
             "/reviewSubmissions",
             **{
                 "filter[app]": self.app_id(),
-                "filter[platform]": PLATFORM,
+                "filter[platform]": self.config.platform,
                 "filter[state]": state,
             },
         )
@@ -681,7 +693,7 @@ class Asc:
                 body={
                     "data": {
                         "type": "reviewSubmissions",
-                        "attributes": {"platform": PLATFORM},
+                        "attributes": {"platform": self.config.platform},
                         "relationships": {
                             "app": {"data": {"type": "apps", "id": self.app_id()}}
                         },
@@ -1209,6 +1221,8 @@ def build_parser() -> argparse.ArgumentParser:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    parser.add_argument("--app", choices=sorted(APPS), default=DEFAULT_APP,
+                        help="which app, given before the subcommand (default: %(default)s)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add_common(p: argparse.ArgumentParser) -> None:
@@ -1303,12 +1317,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
-    args = build_parser().parse_args()
+    parser = build_parser()
+    args = parser.parse_args()
+    if APPS[args.app][1] != "IOS" and (args.command == "screenshots" or getattr(args, "screenshots", None)):
+        parser.error("screenshots are handled for the iOS app only; change the Mac ones in App Store Connect")
 
     if load_dotenv is not None:
         load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-    config = AscConfig.from_env()
+    config = AscConfig.from_env(args.app)
     asc = Asc(config, dry_run=getattr(args, "dry_run", False))
 
     if args.command == "status":
