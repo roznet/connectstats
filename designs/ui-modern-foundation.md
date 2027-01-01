@@ -17,7 +17,7 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
 `GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
 `GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`,
-`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift`.
+`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift`, `GCTestNumberCard.swift`.
 
 | File | Role |
 |---|---|
@@ -58,6 +58,10 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Detail/TrackGraphScreen.swift` | SwiftUI track graph, lap and swim lap screen (one screen), `TrackGraphStyle` |
 | `Detail/ModernActivityDetailViewController.swift` | Detail tab host, pushes the full map and the track graph / lap screen |
 | `../GCModernDetailBridge.{h,m}` | Obj-C: `groupedFields` for Swift (the detail's value groups) |
+| `Number/NumberCardModel.swift` | `NumberRef` (a number that can be tapped), `NumberWay` (the ways it has), card and lap list models, `NumberCardBuilder` |
+| `Number/NumberCardSource.swift` | Reads a number, its laps and the activities before it |
+| `Number/NumberCardStore.swift`, `Number/NumberCardView.swift` | The open card of a screen; the card, `numberCard(_:actions:)` (beside or sheet), the lap by lap screen |
+| `Number/NumberNavigator.swift` | Pushes what a number leads to, over the screen it was tapped on |
 | `ViewModels/StatsControls.swift` | `StatsControls`: every slicing control of the stats screen as one value, to and from `GCStatsMultiFieldConfig` |
 | `ViewModels/StatsSource.swift` | Reads the stats inputs through the legacy engine: buckets, current and previous period, trend, records, Fields |
 | `ViewModels/StatsDashboard.swift` | Dashboard inputs, `StatsDashboardModel`, `StatsDashboardBuilder` (tiles, bars, trend, records) |
@@ -410,7 +414,7 @@ an -Onone test run asserts 10x and prints the time.
   still took the touch, so the full map never opened. A clear `contentShape` overlay on top
   takes it (found by the UI tests, #152). Keep it if the card is reshaped.
 - **Chart card is provisional:** one track field over elapsed minutes, field menu, compare
-  behind, y reversed when lower is better, tap opens the track graph screen. The series is
+  behind, y reversed when lower is better, tap opens the track graph screen (a group's graph button too). The series is
   thinned (every n-th point), never averaged: an averaged pace series is a wrong pace.
   Thinning can drop short peaks, so the card is not for reading extremes (max HR, power).
 - Pushed screens (PR 1): legacy lap / swim lap and track graph through `GCModernDetailBridge` (a
@@ -434,6 +438,34 @@ an -Onone test run asserts 10x and prints the time.
 - Not carried over yet: map lap panel, scrubbing along the track (needs a selection binding
   on rzutils `ChartView`), single-lap map on the lap screen, inline graph style cycling and swipe; the list's long-press preview is still the
   legacy one; detail snapshot tests.
+
+## Number card (issue #238)
+
+Tap a number, see it another way. **A number opens its card. A graph, a lap or a row of a list opens its screen directly**, so
+the card never adds a tap. Today: the tiles at the top of an activity, its groups, the weight, the values of a lap. The taps in
+Stats come next, with the same pieces.
+
+- **To make a number tappable:** describe it with a `NumberRef` (field, primary type, place), open it on the screen's
+  `NumberCardStore`, put `numberCard(_:actions:)` on the screen and take the actions from a `NumberNavigator`. Add
+  `NumberTapMark`: what leads somewhere says so, and only that.
+- **`NumberWay.available` alone decides the ways:** a graph when the activity has the track, laps and over time when at least two have the
+  value.
+- **Same sport = what the field's stats use:** the primary type, trail running with running, without ignored activities nor the values
+  `standardFilterForField:` leaves out. So the card and the screen it opens agree
+  (`testCardsAgreeWithTheActivityAndTheStats`). This activity's own value always shows.
+- **The 12 end with this activity**, they aren't the 12 latest: an old activity is in its own card.
+- **A gap is not a zero.** A stored 0 counts only where 0 is a value (elevation gain, temperature). Totals are bars from 0;
+  the rest are dots between the lowest and the highest, a faster pace higher.
+- **Same unit as where it was tapped**, the whole history included: the fastest speed of a run is a pace, as in its group. The stats screen
+  of a maximum keeps the unit of the field.
+- **Totals of calculated laps are not offered** (`lapsHave`): `accumulateFieldsFrom:` adds up the value of every point, which for
+  the elevation gain is the altitude. The lap screen still shows that wrong number, without a card.
+- **Beside or sheet by the width of the screen** (`NumberCardLayout`, 675 pt), not by the device, nor `.inspector`: that follows the size class,
+  which is regular in the 500 pt beside the list on an 11-inch iPad. Beside, the card stays when a screen is pushed and follows the activity or the
+  lap; a sheet closes first.
+- **Everything is pushed over the screen**, the stats and another activity too (`ModernActivityDetailViewController(activityId:)`,
+  which doesn't change the organizer's current activity). Switching tab or activity would lose the way back.
+- The weather's temperature is plain: it isn't a field, so it has no stats.
 
 ## Photos
 
@@ -753,6 +785,8 @@ the Fields view. Those were deleted in #197.
   scatter card header; second chart segments and bars/cumulative menu in its card; period
   type and comparison in the options sheet. Charts are interactive (zoom, ruler) in place,
   so the legacy full screen scatter has no equivalent screen.
+- **From anywhere:** `OneFieldStore(field:organizer:)` opens it for a field and its sport, on the period last chosen in the
+  stats. It reads the fields for the x picker itself, on the worker.
 - **Parity, kept on purpose** (recorded in `golden/stats_one_field.txt` from the legacy code before it was
   deleted, and matched by `testGoldenOneFieldModern`; it can't be recorded again, so a mismatch is a
   bug or a deliberate change to explain, never a file to refresh):

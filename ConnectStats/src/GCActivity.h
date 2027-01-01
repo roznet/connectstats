@@ -112,7 +112,8 @@ typedef NS_ENUM(NSUInteger, gcDownloadMethod) {
 @property (nonatomic,assign) BOOL garminSwimAlgorithm;
 @property (nonatomic,assign) gcDownloadMethod downloadMethod;
 
-@property (nonatomic,retain) NSString * calculatedLapName;
+/// nil for recorded laps never chosen: `useLaps:` sets it.
+@property (nonatomic,retain,nullable) NSString * calculatedLapName;
 @property (nullable,nonatomic,retain) GCWeather * weather;
 
 @property (nonatomic,retain,nullable) FMDatabase * db;

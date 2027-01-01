@@ -21,7 +21,8 @@ final class OneFieldStore {
     private(set) var isBuilding = false
 
     @ObservationIgnored let field: GCField
-    @ObservationIgnored private let allFields: [GCField]
+    /// For the x picker. `nil` until read, when the screen wasn't opened from the Fields view.
+    @ObservationIgnored private(set) var allFields: [GCField]?
     @ObservationIgnored private let organizer: GCActivitiesOrganizer
     /// The legacy config the stats screen had, for what the controls do not hold.
     @ObservationIgnored private var base: GCStatsMultiFieldConfig?
@@ -40,6 +41,18 @@ final class OneFieldStore {
         self.base = base
         let x = GCModernOneFieldBridge.defaultXField(for: field, allFields: allFields)
         self.config = OneFieldConfig(fields: controls, fieldKey: field.key, xFieldKey: x?.key)
+    }
+
+    /// The stats of a field for its sport, from anywhere: on the period last chosen in the stats,
+    /// over a year. The fields for the x picker are read first, on the worker.
+    init(field: GCField, organizer: GCActivitiesOrganizer, defaults: UserDefaults = .standard) {
+        self.field = field
+        self.organizer = organizer
+        var controls = StatsControls()
+        controls.typeKey = field.activityType
+        controls.view = .fields
+        controls.period = StatsControls.storedPeriod(in: defaults) ?? controls.period
+        self.config = OneFieldConfig(fields: controls, fieldKey: field.key, xFieldKey: nil)
     }
 
     deinit {
@@ -84,7 +97,7 @@ final class OneFieldStore {
 
     func xField(forKey key: String?) -> GCField? {
         guard let key else { return nil }
-        return allFields.first { $0.key == key }
+        return allFields?.first { $0.key == key }
     }
 
     // MARK: - Build
@@ -92,6 +105,10 @@ final class OneFieldStore {
     func rebuild() {
         generation += 1
         let gen = generation
+        guard let allFields else {
+            loadFields(generation: gen)
+            return
+        }
         let legacy = legacyConfig
         let request = OneFieldSource.Request(config: config, legacy: legacy, field: field,
                                              xField: xField(forKey: config.xFieldKey), allFields: allFields,
@@ -109,6 +126,27 @@ final class OneFieldStore {
             let model = builder.model(OneFieldSource.input(request), config: config, now: Date())
             Task { @MainActor [weak self] in
                 self?.publish(model, generation: gen)
+            }
+        }
+    }
+
+    /// The fields the Fields view would have for the sport, then the build.
+    private func loadFields(generation gen: Int) {
+        var controls = config.controls
+        controls.view = .fields
+        controls.period = .all
+        let request = StatsSource.Request(controls: controls, activities: organizer.activities, now: Date(),
+                                          calendar: GCAppGlobal.calculationCalendar(), referenceDate: nil, cutOff: nil)
+        let field = self.field
+        isBuilding = true
+        GCAppGlobal.worker().async { [weak self] in
+            let fields = StatsSource.fields(request).allFields
+            let x = GCModernOneFieldBridge.defaultXField(for: field, allFields: fields)
+            Task { @MainActor [weak self] in
+                guard let self, self.generation == gen else { return }
+                self.allFields = fields
+                self.config.xFieldKey = x?.key
+                self.rebuild()
             }
         }
     }

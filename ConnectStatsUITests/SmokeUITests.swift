@@ -82,6 +82,81 @@ final class SmokeUITests: ConnectStatsUITestCase {
         waitFor(app, "trackGraph", "a lap should open the lap screen")
     }
 
+    /// The number card (#238): heart rate in an activity, its stats, another activity, its laps.
+    /// Every screen it leads to comes back to where the number was tapped.
+    @MainActor
+    func testNumberCard() {
+        let app = launchFixtureApp()
+        openNewestActivity(app)
+        let detail = element(app, "activityDetail")
+        let number = element(app, "kpi-WeightedMeanHeartRate")
+        XCTAssertTrue(number.waitForExistence(timeout: Self.uiTimeout), "the heart rate at the top")
+        let value = number.label
+
+        func openCard() {
+            if !element(app, "numberValue").exists { number.tap() }
+            waitFor(app, "numberValue", "a number should open its card")
+            waitFor(app, "numberHistory-11", "with the last 12 activities")
+        }
+        /// In a wide window the card is still there, beside the activity.
+        func back(_ from: String) {
+            goBack(app)
+            XCTAssertTrue(number.waitForExistence(timeout: Self.uiTimeout), "back from \(from) to the activity")
+            XCTAssertEqual(number.label, value, "the same activity")
+        }
+
+        openCard()
+        attachScreenshot(app, "number-card")
+        func openWay(_ way: String) {
+            openCard()
+            let button = element(app, "numberWay-\(way)")
+            scroll(element(app, "numberCard"), to: button)
+            button.tap()
+        }
+        openWay("overTime")
+        waitFor(app, "oneFieldScreen", "over time should open the stats of the field")
+        attachScreenshot(app, "number-over-time")
+        back("the stats")
+
+        openWay("laps")
+        waitFor(app, "numberLap-1", "lap by lap should list the laps")
+        attachScreenshot(app, "number-laps")
+        element(app, "numberLap-1").tap()
+        waitFor(app, "trackGraph", "a lap should open")
+        let lapValue = element(app, "lapValue-WeightedMeanHeartRate")
+        scroll(element(app, "trackGraph"), to: lapValue)
+        lapValue.tap()
+        waitFor(app, "numberValue", "a value of a lap should open its card")
+        attachScreenshot(app, "number-lap-card")
+        element(app, "numberClose").tap()
+        XCTAssertTrue(element(app, "numberValue").waitForNonExistence(timeout: Self.uiTimeout), "the card should close")
+        goBack(app)
+        waitFor(app, "numberLaps", "back to the laps")
+        back("the laps")
+
+        openWay("graph")
+        waitFor(app, "trackGraph", "through this activity should open the graph")
+        back("the graph")
+
+        openCard()
+        let other = element(app, "numberHistory-9")
+        scroll(element(app, "numberCard"), to: other)
+        other.tap()
+        let otherNumber = element(app, "kpi-WeightedMeanHeartRate")
+        expectation(for: NSPredicate(format: "label != %@", value), evaluatedWith: otherNumber)
+        waitForExpectations(timeout: Self.uiTimeout)
+        attachScreenshot(app, "number-other-activity")
+        back("the other activity")
+        if element(app, "numberClose").exists { element(app, "numberClose").tap() }
+
+        // The graph of a group is still one tap away
+        let graph = element(app, "metricGraph-WeightedMeanHeartRate")
+        scroll(detail, to: graph)
+        attachScreenshot(app, "number-groups")
+        graph.tap()
+        waitFor(app, "trackGraph", "the graph button should open the graph")
+    }
+
     /// The iPad in portrait (#236): every tab, then a rotation that keeps the screen in view.
     @MainActor
     func testIPadPortraitAndRotation() throws {
@@ -91,6 +166,20 @@ final class SmokeUITests: ConnectStatsUITestCase {
         openNewestActivity(app)
         XCTAssertGreaterThan(app.frame.height, app.frame.width, "the app should follow the iPad to portrait")
         attachScreenshot(app, "portrait-activity")
+
+        // The number card (#238): a sheet in portrait, beside the activity once turned, and back
+        element(app, "kpi-WeightedMeanHeartRate").tap()
+        waitFor(app, "numberHistory-11", "a number should open its card")
+        attachScreenshot(app, "portrait-number-card")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        for _ in 0..<20 where app.frame.width < app.frame.height { usleep(500_000) }
+        waitFor(app, "numberValue", "turning the iPad should keep the card open")
+        attachScreenshot(app, "turned-number-card")
+        XCUIDevice.shared.orientation = .portrait
+        for _ in 0..<20 where app.frame.width > app.frame.height { usleep(500_000) }
+        waitFor(app, "numberValue", "turning it back too")
+        element(app, "numberClose").tap()
+        XCTAssertTrue(element(app, "numberValue").waitForNonExistence(timeout: Self.uiTimeout), "the card should close")
 
         element(app, "detailChartOpen").tap()
         waitFor(app, "trackGraph", "the chart card should open the track graph")
