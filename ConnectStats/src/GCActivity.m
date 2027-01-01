@@ -1488,6 +1488,7 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
             return [GCWebConnect canDownloadTracksFromService:gcServiceConnectStats];
         case gcDownloadMethodHealthKit:
 #if TARGET_OS_SIMULATOR
+            // As loadTrackPoints, which doesn't ask HealthKit on the simulator
             return false;
 #else
             // Only the days: a workout is saved with its track

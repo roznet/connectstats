@@ -203,8 +203,18 @@
         case gcServiceGarmin:
             // If the service for garmin was successfull, download anyway.
             // it's possible it's the detail of an old activities, downloaded before the service was turned off.
-            return ![GCGarminReqBase killSwitchTriggered] &&
-                ([profile serviceSuccess:gcServiceGarmin] || [profile configGetBool:CONFIG_GARMIN_ENABLE defaultValue:NO]);
+            if( ! [profile serviceSuccess:gcServiceGarmin] && ! [profile configGetBool:CONFIG_GARMIN_ENABLE defaultValue:NO] ){
+                return false;
+            }
+            if( [GCGarminReqBase killSwitchTriggered] ){
+                // Once: screens ask this for every activity they show, from several threads
+                static dispatch_once_t reported;
+                dispatch_once(&reported, ^(){
+                    RZLog(RZLogWarning, @"Garmin is turned off by killswitch, its tracks are not downloaded");
+                });
+                return false;
+            }
+            return true;
         case gcServiceConnectStats:
             return [profile serviceSuccess:gcServiceConnectStats] || [profile configGetBool:CONFIG_CONNECTSTATS_ENABLE defaultValue:NO];
         case gcServiceStrava:

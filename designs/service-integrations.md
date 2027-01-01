@@ -517,6 +517,10 @@ The server has no FIT file for some activities (never got it from Garmin, or not
   too: ConnectStats and Garmin need on **or** signed in, Strava needs on, Garmin also its kill switch off.
 - `loadTrackPoints` doesn't mark such an activity as requested, so switching its service on is enough to have it asked.
 - Signed out of ConnectStats but still on counts as "can": the request opens the login.
+- A FIT file opened in the app has the **default** download method, not `FitFile`, so it follows the rule of Garmin Connect.
+  It waits for nothing only because of the kill switch: lift that and, signed in to Garmin, it would load for ever again.
+- Not covered, the spinner stays until a pull to refresh: a download that fails, a request dropped because there is no
+  navigation controller, and an obsolete track on the phone whose source can't send it again.
 
 ---
 
