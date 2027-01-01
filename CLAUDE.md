@@ -121,7 +121,7 @@ GitHub issues are the user's plans for agents, not bug reports (those come throu
 next build number for the new version from App Store Connect, bumps the version,
 archives, tags and stages the version on App Store Connect. It never submits for review:
 that is a manual press in App Store Connect, or `asc.py submit --version X.Y --build N`, run
-only when the user asks to submit that version. Needs `venv/` (`scripts/requirements.txt`)
+only when the user asks to submit that version. `/release-mac` does the same for FitFileExplorer. Needs `venv/` (`scripts/requirements.txt`)
 and `.env` (`scripts/env.sample`).
 
 ## Whose GitHub text counts

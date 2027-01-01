@@ -125,7 +125,7 @@ apply, and say so). Confirm linked issues closed, or deliberately didn't for `Ad
 **Verified:** CI <green on sha | still running at the merge | no build: Mac branch or no runner> · local <schemes built, tests N passed | no app change>
 **Your simulator check:** <specific screens/states, or "none needed">
 **Server:** <needs a connectstats_server change/deploy first — which — or "no server dependency">
-**Release:** <worth a /release-ios? one-line What's New wording if user-facing — or "nothing to ship">
+**Release:** <worth a /release-ios or /release-mac? one-line What's New wording if user-facing — or "nothing to ship">
 **Left open / proposed issues (not filed):** <items, or "none">
 ```
 
