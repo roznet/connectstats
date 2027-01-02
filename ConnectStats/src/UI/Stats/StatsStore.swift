@@ -55,6 +55,11 @@ final class StatsStore {
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private(set) var generation = 0
     @ObservationIgnored private var builtDay: Date?
+    /// How the periods on screen were cut, and those of the build under way.
+    @ObservationIgnored private var slicing: StatsPeriod.Slicing?
+    @ObservationIgnored private var nextSlicing: StatsPeriod.Slicing?
+    /// The start of the current period, of the tiles on screen.
+    @ObservationIgnored private var currentStart: Date?
     @ObservationIgnored private(set) var analysesGeneration = 0
     /// What the cards on screen were built for: other sports or searches clear them.
     @ObservationIgnored private var analysesScope: String?
@@ -157,6 +162,7 @@ final class StatsStore {
             calendar: GCAppGlobal.calculationCalendar(),
             referenceDate: calendarConfig?.referenceDate,
             cutOff: calendarConfig?.cutOff)
+        nextSlicing = StatsPeriod.Slicing(controls: controls, referenceDate: request.referenceDate, cutOff: request.cutOff)
         filterText = controls.useFilter ? organizer.lastSearchString : nil
         let locale = Locale.autoupdatingCurrent
         let system = GCUnit.getGlobalSystem()
@@ -224,6 +230,7 @@ final class StatsStore {
     /// What one build produced: only the view on screen is filled.
     struct Built {
         var dashboard: StatsDashboardModel?
+        var currentStart: Date?
         var fieldSections: [StatsFieldSection] = []
         var allFields: [GCField] = []
         var calendarRows: [StatsCalendarRow] = []
@@ -238,6 +245,7 @@ final class StatsStore {
         switch request.controls.view {
         case .dashboard:
             let input = StatsSource.dashboard(request)
+            built.currentStart = input.currentStart
             built.dashboard = StatsDashboardBuilder(system: system, locale: locale, calendar: calendar).model(input)
         case .fields:
             let fields = StatsSource.fields(request)
@@ -264,6 +272,8 @@ final class StatsStore {
     func publish(_ built: Built, generation gen: Int) {
         guard gen == generation else { return }
         isBuilding = false
+        slicing = nextSlicing
+        currentStart = built.currentStart
         dashboard = built.dashboard
         fieldSections = built.fieldSections
         allFields = built.allFields
@@ -272,6 +282,30 @@ final class StatsStore {
         if !built.typeChoices.isEmpty {
             typeChoices = built.typeChoices
         }
+    }
+
+    // MARK: - Numbers
+
+    /// The period of a bar or of a row.
+    func period(starting start: Date) -> StatsPeriod? {
+        slicing?.starting(start)
+    }
+
+    /// A tile of the dashboard: always the calendar period, whatever the bars show.
+    func tileNumber(_ tile: StatsTile) -> NumberRef? {
+        guard let currentStart, let slicing, let metric = StatsMetric(rawValue: tile.id) else { return nil }
+        return StatsPeriod.Slicing(controls: slicing.controls, periodType: .calendar, referenceDate: nil, cutOff: nil)
+            .starting(currentStart).number(metric)
+    }
+
+    /// The field of the trend card, and the choices that show its periods laid over each other.
+    func trendStats() -> (field: GCField, controls: StatsControls)? {
+        guard let slicing, let metric = dashboard?.trendMetric else { return nil }
+        var shown = slicing.controls
+        guard let field = GCField(for: metric.flag, andActivityType: StatsSource.fieldTypeKey(shown)) else { return nil }
+        shown.graph = .cumulative
+        shown.periodType = .calendar
+        return (field, shown)
     }
 
     // MARK: - Records

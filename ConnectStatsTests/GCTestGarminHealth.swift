@@ -786,6 +786,27 @@ class GCTestGarminHealth: XCTestCase {
         XCTAssertEqual(Set(hrv.line.map(\.piece)).count, 1, "there are enough nights around each gap")
     }
 
+    /// A tap on a chart leads to the day that is drawn there (#238).
+    func testTheDaysOfTheChartsCanBeOpened() throws {
+        let days = history(40) { back, day in
+            if back == 5 { day = GarminHealthDay(date: day.date); day.night = .noData }
+        }
+        let model = stats(days)
+        let nights = try XCTUnwrap(model.sleep).points
+        XCTAssertEqual(nights.count, 27)
+        XCTAssertEqual(nights.first?.id, "2026-11-21")
+        XCTAssertEqual(nights.last?.id, "2026-12-18")
+        XCTAssertEqual(nights.last?.value, "7h 00m")
+        XCTAssertFalse(nights.contains { $0.id == "2026-12-13" }, "nothing drawn, nothing to open")
+        XCTAssertEqual(nights.map(\.x), try XCTUnwrap(model.sleep).bars.map { Double($0.id) }, "where its bar is")
+        let hrv = try XCTUnwrap(model.trends.first)
+        XCTAssertEqual(hrv.points.map(\.id), nights.map(\.id))
+        XCTAssertEqual(hrv.points.map(\.x), hrv.dots.map { Double($0.id) })
+        let year = stats(days, .year)
+        XCTAssertEqual(year.sleep?.points, [], "a bar is a week, not a day")
+        XCTAssertEqual(year.trends.first?.points.last?.id, "2026-12-18", "its dots are still days")
+    }
+
     func testStatsWithLittleHistory() throws {
         let model = stats(history(10), .year)
         XCTAssertEqual(model.axis.days, 14)

@@ -29,6 +29,8 @@ import SwiftUI
 struct NumberCardActions {
     var openWay: (NumberWay, NumberRef) -> Void = { _, _ in }
     var openActivity: (String) -> Void = { _ in }
+    /// A period, and the field it was reached from.
+    var openPeriod: (StatsPeriod, String?) -> Void = { _, _ in }
 }
 
 // MARK: - Where the card is
@@ -87,7 +89,8 @@ private struct NumberCardHost: ViewModifier {
     private func card(_ model: NumberCardModel, store: NumberCardStore) -> some View {
         NumberCardView(model: model, onRelated: { store.open($0) }, onClose: { store.close() },
                        onWay: { way in leave(store) { actions.openWay(way, model.ref) } },
-                       onActivity: { id in leave(store) { actions.openActivity(id) } })
+                       onActivity: { id in leave(store) { actions.openActivity(id) } },
+                       onPeriod: { period in leave(store) { actions.openPeriod(period, model.ref.fieldKey) } })
     }
 
     /// The sheet goes before the next screen comes; the card beside the screen stays.
@@ -105,6 +108,7 @@ struct NumberCardView: View {
     var onClose: () -> Void = {}
     var onWay: (NumberWay) -> Void = { _ in }
     var onActivity: (String) -> Void = { _ in }
+    var onPeriod: (StatsPeriod) -> Void = { _ in }
 
     var body: some View {
         ScrollView {
@@ -114,7 +118,7 @@ struct NumberCardView: View {
                     related
                 }
                 if let history = model.history {
-                    NumberHistoryView(history: history, onActivity: onActivity)
+                    NumberHistoryView(history: history, onActivity: onActivity, onPeriod: onPeriod)
                 } else if model.isLoadingHistory {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                 } else if let note = model.note {
@@ -172,23 +176,32 @@ struct NumberCardView: View {
     private var related: some View {
         DetailCard {
             ForEach(model.related) { item in
-                Button { onRelated(item.ref) } label: {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(item.label)
-                            .foregroundStyle(Theme.Color.textSecondary)
-                        Spacer(minLength: 4)
-                        Text(item.value.text)
-                            .foregroundStyle(Theme.Color.textPrimary)
-                        NumberTapMark()
-                    }
-                    .font(.subheadline.monospacedDigit())
-                    .frame(minHeight: 32)
-                    .contentShape(Rectangle())
+                if let ref = item.ref {
+                    Button { onRelated(ref) } label: { relatedRow(item) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("numberRelated-\(ref.fieldKey)")
+                } else {
+                    relatedRow(item)
+                        .accessibilityElement(children: .combine)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("numberRelated-\(item.ref.fieldKey)")
             }
         }
+    }
+
+    private func relatedRow(_ item: NumberCardModel.Related) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(item.label)
+                .foregroundStyle(Theme.Color.textSecondary)
+            Spacer(minLength: 4)
+            Text(item.value.text)
+                .foregroundStyle(Theme.Color.textPrimary)
+            if item.ref != nil {
+                NumberTapMark()
+            }
+        }
+        .font(.subheadline.monospacedDigit())
+        .frame(minHeight: 32)
+        .contentShape(Rectangle())
     }
 
     private var ways: some View {
@@ -215,6 +228,7 @@ struct NumberCardView: View {
         switch way {
         case .graph: return "chart.xyaxis.line"
         case .laps: return "flag.checkered"
+        case .activities: return "list.bullet"
         case .overTime: return "calendar"
         }
     }
@@ -234,6 +248,7 @@ struct NumberTapMark: View {
 private struct NumberHistoryView: View {
     let history: NumberCardModel.History
     let onActivity: (String) -> Void
+    let onPeriod: (StatsPeriod) -> Void
 
     private static let height: CGFloat = 96
     private static let dot: CGFloat = 9
@@ -246,8 +261,8 @@ private struct NumberHistoryView: View {
                 .foregroundStyle(Theme.Color.textSecondary)
             HStack(spacing: 2) {
                 ForEach(history.points) { point in
-                    if let id = point.activityId, !point.isCurrent {
-                        Button { onActivity(id) } label: { column(point) }
+                    if let open = action(point) {
+                        Button(action: open) { column(point) }
                             .buttonStyle(.plain)
                             .accessibilityLabel(point.accessibilityLabel)
                             .accessibilityIdentifier("numberHistory-\(point.id)")
@@ -274,6 +289,12 @@ private struct NumberHistoryView: View {
             .foregroundStyle(Theme.Color.textSecondary)
             .accessibilityHidden(true)
         }
+    }
+
+    private func action(_ point: NumberCardModel.Point) -> (() -> Void)? {
+        guard !point.isCurrent else { return nil }
+        if let id = point.activityId { return { onActivity(id) } }
+        return point.period.map { period in { onPeriod(period) } }
     }
 
     private func column(_ point: NumberCardModel.Point) -> some View {

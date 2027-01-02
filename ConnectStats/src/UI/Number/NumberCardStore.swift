@@ -50,9 +50,13 @@ final class NumberCardStore {
     /// Kept while the same number is read again, so that the card doesn't blink.
     @ObservationIgnored private var history: (ref: NumberRef, input: NumberHistoryInput)?
 
-    init(organizer: GCActivitiesOrganizer, health: GCHealthOrganizer?) {
+    /// The period whose activities the screen already lists: its numbers don't offer them again.
+    @ObservationIgnored private let listedPeriod: StatsPeriod?
+
+    init(organizer: GCActivitiesOrganizer, health: GCHealthOrganizer?, listedPeriod: StatsPeriod? = nil) {
         self.organizer = organizer
         self.health = health
+        self.listedPeriod = listedPeriod
     }
 
     deinit {
@@ -113,16 +117,19 @@ final class NumberCardStore {
     }
 
     private func build(_ ref: NumberRef) {
-        guard let input = NumberCardSource.input(ref, organizer: organizer, health: health),
+        guard var input = NumberCardSource.input(ref, organizer: organizer, health: health),
               let request = NumberCardSource.HistoryRequest(ref, unit: input.value.unit, organizer: organizer, health: health) else {
             close()
             return
+        }
+        if let listedPeriod, ref.period == listedPeriod {
+            input.periodActivities = 0
         }
         generation += 1
         let gen = generation
         let known = history.flatMap { $0.ref == ref ? $0.input : nil }
         model = NumberCardStore.builder().model(input, history: known)
-        GCAppGlobal.worker().async { [weak self] in
+        GCAppGlobal.worker().async { [weak self, input] in
             let history = NumberCardSource.history(request)
             Task { @MainActor [weak self] in
                 self?.publish(history, for: input, generation: gen)

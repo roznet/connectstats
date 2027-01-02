@@ -80,7 +80,23 @@ enum OneFieldSource {
             regression = (rx, ry)
         }
         return OneFieldScatterInput(xKey: xField.key, xName: xField.displayName() ?? xField.key, xUnit: xUnit,
-                                    unit: unit, x: xs, y: ys, regression: regression)
+                                    unit: unit, x: xs, y: ys, regression: regression,
+                                    activities: scatterActivities(request, xy, count: xs.count))
+    }
+
+    /// The activity of each point. The points are made from `gradientSerie` in its order, which has
+    /// their dates: those of the activities.
+    private static func scatterActivities(_ request: Request, _ xy: GCHistoryFieldDataSerie, count: Int) -> [OneFieldScatterInput.Activity?] {
+        guard let dated = xy.gradientSerie?.serie, Int(dated.count()) == count else { return [] }
+        let selection = StatsSource.selection(request.config.controls)
+        let mode = StatsSource.ignoreMode(request.config.controls.typeKey)
+        var byDate: [Double: GCActivity] = [:]
+        for activity in selection.selected(activities: request.organizer.activities) where !activity.ignore(forStats: mode) {
+            byDate[activity.date.timeIntervalSinceReferenceDate] = activity
+        }
+        return (0..<count).map { index in
+            dated[UInt(index)].flatMap { byDate[$0.x_data] }.map { .init(id: $0.activityId, name: $0.displayName ?? "", date: $0.date) }
+        }
     }
 
     static func historyGraph(_ request: Request, history: GCHistoryFieldDataSerie) -> OneFieldHistoryInput? {

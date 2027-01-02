@@ -1282,3 +1282,17 @@
 "ui.number.way.graph" = "Pendant cette activité";
 "ui.number.way.laps" = "Tour par tour";
 "ui.number.way.overTime" = "Au fil du temps";
+"ui.number.way.activities" = "Ses activités";
+"ui.number.history.week" = "%1$@ : %2$ld semaines jusqu’à celle-ci";
+"ui.number.history.month" = "%1$@ : %2$ld mois jusqu’à celui-ci";
+"ui.number.history.year" = "%1$@ : %2$ld années jusqu’à celle-ci";
+"ui.number.history.none.periods" = "Aucune période précédente n’a cette valeur.";
+"ui.number.this.week" = "celle-ci";
+"ui.number.this.month" = "celui-ci";
+"ui.number.this.year" = "celle-ci";
+"ui.number.period.most" = "Maximum en une activité";
+"ui.number.period.highest" = "Activité la plus haute";
+"ui.number.period.lowest" = "Activité la plus basse";
+"ui.number.period.fastest" = "Activité la plus rapide";
+"ui.number.period.slowest" = "Activité la plus lente";
+"ui.stats.period.list" = "Afficher dans la liste des activités";

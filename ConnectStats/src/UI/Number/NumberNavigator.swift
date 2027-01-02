@@ -44,7 +44,8 @@ final class NumberNavigator {
         // Strong on purpose: the screen's actions are what keeps the navigator
         NumberCardActions(
             openWay: { way, ref in self.open(way, of: ref, laps: { [weak store] in store?.laps(ref) }) },
-            openActivity: { self.openActivity($0) })
+            openActivity: { self.openActivity($0) },
+            openPeriod: { self.openPeriod($0, fieldKey: $1) })
     }
 
     private func open(_ way: NumberWay, of ref: NumberRef, laps: @escaping () -> NumberLapsModel?) {
@@ -68,16 +69,39 @@ final class NumberNavigator {
                 self.pushGraph(activity: activity, config: config)
             }
             push(UIHostingController(rootView: screen))
+        case .activities:
+            guard let period = ref.period else { return }
+            openPeriod(period, fieldKey: ref.fieldKey)
         case .overTime:
             guard let field = ref.field else { return }
-            push(ModernOneFieldViewController(store: OneFieldStore(field: field, organizer: organizer)))
+            if let period = ref.period {
+                openStats(field, controls: period.slicing.controls)
+            } else {
+                push(ModernOneFieldViewController(store: OneFieldStore(field: field, organizer: organizer)))
+            }
         }
     }
 
     /// Another activity over this one, and not in its place: back is where the number was tapped.
-    private func openActivity(_ id: String) {
+    func openActivity(_ id: String) {
         guard organizer.activity(forId: id) != nil else { return }
         push(ModernActivityDetailViewController(activityId: id))
+    }
+
+    /// A week, a month or a year and its activities.
+    /// - Parameter fieldKey: the field shown for each of them.
+    func openPeriod(_ period: StatsPeriod, fieldKey: String?) {
+        push(StatsPeriodViewController(period: period, fieldKey: fieldKey, organizer: organizer))
+    }
+
+    /// A field over time, cut as `controls`.
+    func openStats(_ field: GCField, controls: StatsControls) {
+        push(ModernOneFieldViewController(store: OneFieldStore(field: field, controls: controls, organizer: organizer)))
+    }
+
+    /// A day of Garmin health. Its activities open over it too.
+    func openDay(_ date: String) {
+        push(HealthDayViewController(date: date) { [weak self] in self?.openActivity($0) })
     }
 
     /// The track graph, lap and set screens, whose numbers have a card too.

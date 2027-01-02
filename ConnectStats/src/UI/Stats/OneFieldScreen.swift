@@ -17,6 +17,7 @@ import RZCharts
 final class ModernOneFieldViewController: UIViewController {
 
     private let store: OneFieldStore
+    private let navigator = NumberNavigator(organizer: GCAppGlobal.organizer())
 
     init(store: OneFieldStore) {
         self.store = store
@@ -31,7 +32,9 @@ final class ModernOneFieldViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.uiColor(.background)
-        let host = UIHostingController(rootView: OneFieldScreen(store: store))
+        navigator.host = self
+        let host = UIHostingController(rootView: OneFieldScreen(store: store, openActivity: { [navigator] in navigator.openActivity($0) },
+                                                                openPeriod: { [navigator] in navigator.openPeriod($0, fieldKey: $1) }))
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -55,7 +58,12 @@ final class ModernOneFieldViewController: UIViewController {
 /// screen is on screen or in the options sheet.
 struct OneFieldScreen: View {
     @Bindable var store: OneFieldStore
+    var openActivity: (String) -> Void = { _ in }
+    /// With the field to show for its activities.
+    var openPeriod: (StatsPeriod, String) -> Void = { _, _ in }
     @State private var showOptions = false
+    /// The dot chosen in the scatter, an activity id.
+    @State private var dot: String?
 
     var body: some View {
         ScrollView {
@@ -163,6 +171,10 @@ struct OneFieldScreen: View {
                 }
             }
             chart(model.scatter, empty: model.empty, id: "scatter-\(store.config.xFieldKey ?? "")-\(store.config.controls.lookback)")
+            if let points = model.scatter?.points, !points.isEmpty {
+                ChartPointRow(points: points, selected: $dot, open: openActivity)
+                    .accessibilityIdentifier("oneFieldDot")
+            }
         }
     }
 
@@ -203,6 +215,7 @@ struct OneFieldScreen: View {
     private func chart(_ chart: OneFieldChart?, empty: String, id: String) -> some View {
         if let chart {
             ChartView(spec: chart.spec, style: StatsStyle.style, calendar: GCAppGlobal.calculationCalendar())
+                .choosesChartPoint(chart.points, selected: $dot, byX: false)
                 // ChartView keeps its zoom in @State: a new configuration starts afresh.
                 .id(id)
                 .frame(height: 260)
@@ -228,7 +241,13 @@ struct OneFieldScreen: View {
                 LazyVStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     ForEach(Array(model.periods.enumerated()), id: \.element.id) { index, row in
                         if index > 0 { Divider() }
-                        OneFieldPeriodView(row: row)
+                        Button {
+                            if let period = store.period(row) { openPeriod(period, store.field.key) }
+                        } label: {
+                            OneFieldPeriodView(row: row)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("oneFieldPeriod-\(index)")
                     }
                 }
             }
@@ -241,9 +260,13 @@ private struct OneFieldPeriodView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(row.title)
-                .font(Theme.Font.cardTitle)
-                .foregroundStyle(Theme.Color.textPrimary)
+            HStack {
+                Text(row.title)
+                    .font(Theme.Font.cardTitle)
+                    .foregroundStyle(Theme.Color.textPrimary)
+                Spacer(minLength: 4)
+                NumberTapMark()
+            }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), alignment: .topLeading)],
                       alignment: .leading, spacing: Theme.Spacing.s) {
                 ForEach(row.values) { value in
@@ -264,10 +287,11 @@ private struct OneFieldPeriodView: View {
                                                  ? Theme.Color.accentInk : Theme.Color.textSecondary)
                         }
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

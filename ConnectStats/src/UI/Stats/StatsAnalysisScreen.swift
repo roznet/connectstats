@@ -16,6 +16,8 @@ import RZCharts
 /// (tap one for the activity that set it) and "Rebuild analysis".
 struct StatsAnalysisScreen: View {
     @Bindable var store: StatsAnalysisStore
+    /// A day of Garmin health.
+    var openDay: (String) -> Void = { _ in }
     @State private var showOptions = false
     @State private var confirmRebuild = false
 
@@ -24,7 +26,7 @@ struct StatsAnalysisScreen: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 chartCard
                 if let health = store.model?.health {
-                    HealthTrendCards(model: health)
+                    HealthTrendCards(model: health, openDay: openDay)
                 }
                 if store.kind == .bestRolling, let model = store.model {
                     if !model.points.isEmpty {

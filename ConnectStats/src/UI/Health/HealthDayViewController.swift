@@ -31,8 +31,11 @@ import RZUtils
 final class HealthDayViewController: UIViewController {
 
     private let store: HealthDayStore
+    private let openActivity: (String) -> Void
 
-    init(date: String) {
+    /// - Parameter openActivity: the Activities tab by default.
+    init(date: String, openActivity: @escaping (String) -> Void = { GCAppGlobal.focus(onActivityId: $0) }) {
+        self.openActivity = openActivity
         store = HealthDayStore(date: date, organizer: GCAppGlobal.organizer())
         super.init(nibName: nil, bundle: nil)
         title = L10n.string("ui.day.title")
@@ -45,9 +48,7 @@ final class HealthDayViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = Theme.uiColor(.background)
-        let host = UIHostingController(rootView: HealthDayScreen(store: store, onOpenActivity: { id in
-            GCAppGlobal.focus(onActivityId: id)
-        }))
+        let host = UIHostingController(rootView: HealthDayScreen(store: store, onOpenActivity: openActivity))
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]

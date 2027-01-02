@@ -17,7 +17,8 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 `GCTestModernUIPerformance.swift`, `GCTestModernListParity.swift`, `GCTestModernSnapshots.swift`,
 `GCTestActivityDetailBuilder.swift`, `GCTestActivityDetailStore.swift`,
 `GCTestTrackChartSpecBuilder.swift`, `GCTestTrackGraph.swift`, `GCTestModernStats.swift`,
-`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift`, `GCTestNumberCard.swift`.
+`GCTestModernStatsAnalysisScreens.swift`, `GCTestModernOneField.swift`, `GCTestNumberCard.swift`,
+`GCTestStatsPeriod.swift`.
 
 | File | Role |
 |---|---|
@@ -25,6 +26,8 @@ Tests are in `ConnectStatsTests/GCTestActivityRowBuilder.swift`, `GCTestModernUI
 | `Theme/MetricFormatter.swift` | The only `GCNumberWithUnit` → text path (`FormattedMetric`) |
 | `Bridge/ModelObserver.swift` | `RZChildObject` + notifications → coalesced `AsyncStream<ModelChange>` |
 | `Bridge/ActivitiesSplitController.swift` | iPad: the Activities tab, the list beside the activity or under it in a narrow window |
+| `Components/ChartPointChooser.swift` | A tap on a chart: the nearest dot and its row (`ChartPointRow`), or a button per bar (`chartColumns`) |
+| `ViewModels/StatsPeriod.swift`, `Stats/StatsPeriodScreen.swift` | One week, month or year: what is in it, and its screen |
 | `Components/ReadableWidth.swift` | Keeps phone-width screens to 800 pt in a wide window |
 | `ViewModels/ActivityRowModel.swift` | Row view model |
 | `ViewModels/ActivityRowBuilder.swift` | `ActivityRowInput` (read from `GCActivity`), `ActivityRowBuilder`, `L10n` |
@@ -445,8 +448,8 @@ an -Onone test run asserts 10x and prints the time.
 ## Number card (issue #238)
 
 Tap a number, see it another way. **A number opens its card. A graph, a lap or a row of a list opens its screen directly**, so
-the card never adds a tap. Today: the tiles at the top of an activity, its groups, the weight, the values of a lap. The taps in
-Stats come next, with the same pieces.
+the card never adds a tap. In an activity: the tiles at the top, the groups, the weight, the values of a lap. In Stats: the tiles, the
+values of the Periods view and of a period's screen, the weight ("Numbers in Stats" below).
 
 - **To make a number tappable:** describe it with a `NumberRef` (field, primary type, place), open it on the screen's
   `NumberCardStore`, put `numberCard(_:actions:)` on the screen and take the actions from a `NumberNavigator`. Add
@@ -469,6 +472,31 @@ Stats come next, with the same pieces.
 - **Everything is pushed over the screen**, the stats and another activity too (`ModernActivityDetailViewController(activityId:)`,
   which doesn't change the organizer's current activity). Switching tab or activity would lose the way back.
 - The weather's temperature is plain: it isn't a field, so it has no stats.
+
+### Numbers in Stats
+
+- **A period is a `StatsPeriod`** (`ViewModels/StatsPeriod.swift`): its start and how the stats were cut (`Slicing`: sport, exact or primary,
+  unit, calendar / rolling / to date, search). `StatsStore` and `OneFieldStore` keep the slicing **of what is on screen**, not of the
+  controls, which can be ahead of it while a build runs. Reading it again gives the row's own numbers (`testEveryPeriodReadsAsItsRow`).
+- **Rolling periods carry their reference date.** `GCStatsCalendarAggregationConfig.referenceDate` is "now" at each call: read twice, it
+  gives two sets of periods, and a start that is in none of them.
+- **Its value is read on main** from its own activities only (`StatsSource.bucket(of:)`), the 12 periods on the worker with the aggregation of
+  the Periods view. Known limit: with rolling months from the 29th to the 31st, the very first period can miss up to 3 days.
+- **An empty period is a real 0 for a total and a gap for an average**, and can't be opened.
+- The highest and lowest of a period are text: the aggregation doesn't say which activity they are.
+- **`StatsPeriodScreen`** is where a bar, a row of a field's screen and *Its activities* lead: the period's numbers, then its activities with the
+  field it was reached from. Pushed, so the way back stays; the Activities tab searched on the period is one tap further, for calendar
+  periods only (the list can't search the others).
+- **The bars of the summary** are buttons over the chart (`chartColumns`), so VoiceOver has them too. Beside them, and on the title, a tap
+  still shows the Periods view. The trend opens its field, cumulative: the same lines, for more periods.
+- **Dots and nights are too small to be buttons:** `ChartPointChooser` takes the nearest to a tap, circles it, and `ChartPointRow` under the
+  chart names it and opens it. It starts on the latest, so it works without the chart. It reads the plot with `.chartOverlay` from outside
+  `ChartView`, which needs no change in rzutils.
+- **A dot of the scatter is the activity that gave its y.** The dates come from `gradientSerie`, in the order of the points. Health
+  measures have no activity, so no row.
+- **Health:** a night or a dot opens its day. Not the sleep bars over a year: each is a week. `HealthDayViewController` opened from Stats
+  pushes its activities; from the list and the calendar they go to the Activities tab as before.
+- **Identifiers:** one on a card replaces those of everything inside it. Put it on the card's header (`HealthStatsCard.id`).
 
 ## Photos
 
@@ -660,7 +688,7 @@ tab index 2); on iPad, a tab too (see "iPad").
   `derivedDataSerie:` creates and saves a serie. The activity of a best effort is found on
   tap only (it loads the tracks of one month).
 - **Drill-downs.** The analysis cards open the modern analysis screens and the Fields
-  rows the modern one-field screen (both below, part 2 step 2). The legacy summary page
+  rows the modern one-field screen (both below, part 2 step 2). Tiles, bars and the trend: "Numbers in Stats". The legacy summary page
   (`analysesController`) and cumulative graph stay in the bridge, unused by the modern tab.
 - **Analysis cards (part 2 step 1).** Under the dashboard, in the legacy summary's order:
   cumulative, performance, best rolling, derived history. Each is a still `ChartView` with a

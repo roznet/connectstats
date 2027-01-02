@@ -36,6 +36,8 @@ final class HealthStatsStore {
     struct Weight: Equatable {
         let value: String
         let date: String
+        /// Its card. `nil` in tests without a measure
+        var number: NumberRef?
     }
 
     /// There are Garmin days to show: only then is Health offered
@@ -75,7 +77,8 @@ final class HealthStatsStore {
             guard health.hasHealthData(), let measure = health.measure(for: Date(), field: GCHealthMeasure.weight()),
                   let value = measure.value, let date = measure.date,
                   let text = MetricFormatter(system: GCUnit.getGlobalSystem(), locale: .autoupdatingCurrent).format(value) else { return nil }
-            return Weight(value: text.text, date: date.formatted(date: .abbreviated, time: .omitted))
+            return Weight(value: text.text, date: date.formatted(date: .abbreviated, time: .omitted),
+                          number: measure.field.map { NumberRef(fieldKey: $0.key, typeKey: $0.activityType, place: .measure(date: date)) })
         })
     }
 
