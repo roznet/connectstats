@@ -339,7 +339,7 @@ class GCTestTrackUnavailable: XCTestCase {
         var points: [GCTrackPoint] = []
         for i in 0..<50 {
             let coordinate = CLLocationCoordinate2D(latitude: 51.5 + Double(i) * 1e-5, longitude: -0.1)
-            let value = GCActivitySummaryValue(for: heartRate, value: GCNumberWithUnit(unit: .bpm(), andValue: 130))
+            let value = GCActivitySummaryValue(for: heartRate, value: GCNumberWithUnit(unit: .bpm(), andValue: 130))!
             if let point = GCTrackPoint(coordinate2D: coordinate, at: act.date.addingTimeInterval(Double(i)),
                                         for: [heartRate: value], in: act) {
                 points.append(point)
