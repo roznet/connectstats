@@ -59,10 +59,6 @@
     NSInteger last_version = [GCAppGlobal configGetInt:CONFIG_LAST_USED_VERSION defaultValue:0];
     if (last_version == 0) {
         RZLog(RZLogInfo,@"First run, presenting service page");
-        NSString * msg = NSLocalizedString(@"Setup your service, enter your user name and password to start downloading your activities", @"Initial");
-
-        [self presentSimpleAlertWithTitle:NSLocalizedString(@"Welcome", @"Initial") message:msg];
-
         [GCAppGlobal configSet:CONFIG_LAST_USED_VERSION intVal:1];
         [GCAppGlobal saveSettings];
         [self showSettingsServices];

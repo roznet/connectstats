@@ -73,6 +73,7 @@ struct ServicesScreen: View {
                 }
             }
         }
+        .accessibilityIdentifier("servicesScreen")
         .scrollContentBackground(.hidden)
         .background(Theme.Color.background)
         .tint(Theme.Color.accentInk)
