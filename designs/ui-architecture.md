@@ -46,7 +46,10 @@ entry point calls it; it never reaches for a controller.
 - In `GCAppActions`, the method names are the link format (`RZAction` calls them by name). Renaming one
   breaks links already sent out, and the compiler doesn't say so.
 - `showCurrentActivity` on the detail re-reads `organizer.currentActivity`, so set it first.
-- A UI test fixture has no service on purpose: `startWorkflow` skips the services screen for it.
+- A UI test fixture has no service on purpose: `startWorkflow` skips the services screen
+  for an incomplete profile there, but not on first run (`testFirstRunOpensServices`).
+- First run shows the services screen and no alert over it (#233). Don't present one from
+  `startWorkflow`: it runs in `viewWillAppear`, before the view is on screen, and the old one never showed.
 
 ## How a screen gets its data
 

@@ -240,13 +240,6 @@
 "Only use weight information" = "Only use weight information";
 "Use full daily details" = "Use full daily details";
 
-/* Initial
-   Welcome */
-"Welcome" = "Welcome";
-
-/* Initial */
-"Setup your service, enter your user name and password to start downloading your activities" = "Setup your service, enter your user name and password to start downloading your activities";
-
 /* Language Choice */
 "As Downloaded" = "As Downloaded";
 "System" = "System";

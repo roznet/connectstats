@@ -576,6 +576,30 @@ final class SmokeUITests: ConnectStatsUITestCase {
         waitFor(app, "settingsScreen", "the modern settings should show")
     }
 
+    /// First run (#233): the services screen, with no alert over it.
+    @MainActor
+    func testFirstRunOpensServices() throws {
+        let app = launchFixtureApp(environment: ["CS_FIXTURE": try firstRunFixture().path])
+        waitFor(app, "servicesScreen", "first run should open the services screen")
+        XCTAssertFalse(app.alerts.firstMatch.exists, "nothing should cover it")
+        attachScreenshot(app, "first-run")
+        goBack(app)
+        waitFor(app, "settingsScreen", "the services screen is in the settings tab")
+    }
+
+    /// A copy of the showcase fixture where the app has never run. Deleted after the test.
+    private func firstRunFixture() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("firstrun-\(UUID().uuidString)")
+        try FileManager.default.copyItem(at: Self.fixture, to: folder)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("settings.plist")
+        let settings = try XCTUnwrap(NSMutableDictionary(contentsOf: file))
+        XCTAssertNotNil(settings["config_last_used_version"], "the key the app reads")
+        settings["config_last_used_version"] = 0
+        try settings.write(to: file)
+        return folder
+    }
+
     /// Type a boundary and tap Save with the keypad still up: the value typed is the one
     /// saved, and opening the zones again, from any source, shows it (PR 172).
     @MainActor
