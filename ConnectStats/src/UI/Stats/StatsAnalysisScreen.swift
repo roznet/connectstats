@@ -98,8 +98,9 @@ struct StatsAnalysisScreen: View {
                 if let spec = model.spec {
                     ChartView(spec: spec, style: StatsStyle.style, rulerTolerance: model.rulerTolerance,
                               minimumSpan: model.minimumSpan, calendar: GCAppGlobal.calculationCalendar())
-                        // ChartView keeps its zoom in @State: new options start unzoomed.
-                        .id(chartIdentity)
+                        // ChartView keeps its zoom in @State: new options start unzoomed. So does new
+                        // data, which comes after the options that asked for it (#252).
+                        .id("\(chartIdentity)|\(ChartLayout.xExtent(spec))")
                         .frame(height: 320)
                         .accessibilityLabel(model.title)
                     StatsLegendView(items: model.legend)

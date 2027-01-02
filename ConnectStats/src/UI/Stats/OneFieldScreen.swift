@@ -216,8 +216,9 @@ struct OneFieldScreen: View {
         if let chart {
             ChartView(spec: chart.spec, style: StatsStyle.style, calendar: GCAppGlobal.calculationCalendar())
                 .choosesChartPoint(chart.points, selected: $dot, byX: false)
-                // ChartView keeps its zoom in @State: a new configuration starts afresh.
-                .id(id)
+                // ChartView keeps its zoom in @State: a new configuration starts afresh. So does new
+                // data, which comes after the configuration that asked for it (#252).
+                .id("\(id)|\(ChartLayout.xExtent(chart.spec))")
                 .frame(height: 260)
             if !chart.legend.isEmpty {
                 OneFieldLegend(items: chart.legend)

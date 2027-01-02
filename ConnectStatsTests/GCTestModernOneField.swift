@@ -6,9 +6,12 @@
 //
 
 import XCTest
+import SwiftUI
 @testable import ConnectStats
 import RZUtils
 import RZChartSpec
+import RZColumns
+import RZUnits
 
 /// The modern one-field screen (#123 part 2): the legacy screen's numbers recorded as a
 /// golden file before it was deleted (#197), the modern source checked
@@ -465,5 +468,58 @@ final class GCTestModernOneField: XCTestCase {
                                   second: nil, empty: "", periods: [], xChoices: [])
         store.publish(model, generation: stale)
         XCTAssertNotEqual(store.model?.title, "stale")
+    }
+
+    /// The model comes a moment after the choice that asked for it. History to distribution, a
+    /// chart that took its scroll from the dates still shown, then got values, stopped the app (#252).
+    @MainActor
+    func testTheChartsFollowTheirDataNotTheChoice() throws {
+        RZFileOrganizer.removeEditableFile("test_modern_onefield.db")
+        let db = FMDatabase(path: RZFileOrganizer.writeableFilePath("test_modern_onefield.db"))
+        db.open()
+        defer { db.close() }
+        GCActivitiesOrganizer.ensureDbStructure(db)
+        let field = try XCTUnwrap(GCField(for: .sumDistance, andActivityType: GC_TYPE_RUNNING))
+        let store = OneFieldStore(field: field, allFields: [field], controls: StatsControls(), base: nil,
+                                  organizer: GCActivitiesOrganizer(testModeWithDb: db))
+
+        func chart(from first: Double, step: Double) throws -> OneFieldChart {
+            let x = (0..<10).map { Optional(first + Double($0) * step) }
+            let unit = UnitKey(rawValue: "dimensionless")
+            let axis = AxisSpec(label: "", unit: unit, unitLabel: "")
+            let bars = SeriesSpec(id: "bars", name: "bars", mark: .bar, x: NumericColumn(spec: FieldSpec(key: "x", unit: unit), values: x),
+                                  y: NumericColumn(spec: FieldSpec(key: "y", unit: unit), values: x.indices.map { Optional(Double($0 + 1)) }),
+                                  barWidth: step)
+            return OneFieldChart(spec: ChartSpec(title: "", x: axis, y: [axis], series: [bars]), legend: [], note: nil)
+        }
+        let history = try chart(from: date(2026, 1, 1).timeIntervalSince1970, step: 7 * 86_400)
+        let distribution = try chart(from: 0, step: 5)
+        func model(_ second: OneFieldChart) -> OneFieldModel {
+            OneFieldModel(title: "", subtitle: "", scatterTitle: "", scatter: nil, secondTitle: "",
+                          second: second, empty: "", periods: [], xChoices: [])
+        }
+
+        let host = UIHostingController(rootView: OneFieldScreen(store: store))
+        let window = try UIWindow.forTest(size: CGSize(width: 390, height: 844))
+        window.rootViewController = host
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        func draw() {
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+            CATransaction.flush()
+        }
+        store.publish(model(history), generation: store.generation)
+        draw()
+        for (graph, second) in [(OneFieldSecondGraph.histogram, distribution), (.history, history)] {
+            store.update { $0.secondGraph = graph }
+            draw()
+            store.publish(model(second), generation: store.generation)
+            draw()
+        }
+        XCTAssertEqual(store.config.secondGraph, .history, "still running")
     }
 }

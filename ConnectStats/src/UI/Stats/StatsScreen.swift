@@ -130,6 +130,8 @@ struct StatsScreen: View {
                         .accessibilityIdentifier("statsBars")
                         ChartView(spec: bars, style: StatsStyle.style, interactive: false,
                                   calendar: GCAppGlobal.calculationCalendar())
+                            // ChartView keeps what it shows in @State: other data starts afresh (#252).
+                            .id(ChartLayout.xExtent(bars))
                             .accessibilityHidden(true)
                             .chartColumns(model.columns) { actions.openPeriod($0.start) }
                             .frame(height: 180)
@@ -152,6 +154,7 @@ struct StatsScreen: View {
                                 NumberTapMark()
                             }
                             ChartView(spec: trend, style: StatsStyle.style, interactive: false)
+                                .id(ChartLayout.xExtent(trend))
                                 .frame(height: 160)
                                 .allowsHitTesting(false)
                             StatsTrendLegend(period: store.controls.period)
@@ -290,6 +293,7 @@ struct StatsScreen: View {
             DetailCard {
                 ChartView(spec: chart, style: StatsStyle.style, interactive: false,
                           calendar: GCAppGlobal.calculationCalendar())
+                    .id(ChartLayout.xExtent(chart))
                     .frame(height: 180)
             }
         }
@@ -633,6 +637,7 @@ private struct StatsAnalysisCardView<Accessory: View>: View {
             if let spec = card.spec {
                 ChartView(spec: spec, style: StatsStyle.style, interactive: false,
                           calendar: GCAppGlobal.calculationCalendar())
+                    .id(ChartLayout.xExtent(spec))
                     .frame(height: 180)
                     .accessibilityLabel(card.title)
                 StatsLegendView(items: card.legend)
