@@ -712,6 +712,10 @@ tab index 2); on iPad, a tab too (see "iPad").
 - **Charts.** rzutils `ChartView` with `interactive: false` (no zoom or ruler on a dashboard
   card) and the calculation calendar for the date ticks. Bars use `SeriesSpec.barWidth`, the
   y axis `AxisSpec.includesZero`, the x axis `.date(unit:)` (rzutils PR 4).
+- **Every chart of the stats has an `.id()` with the extent of its data** (`ChartLayout.xExtent`).
+  `ChartView` keeps its scroll in `@State`, and the data comes a moment after the choice that asked
+  for it. An id from the choice alone restarts on the old data, then gets the new: going from history
+  (dates) to distribution (values) stopped the app in 11.0 to 11.2 (#252).
 - **Power.** Averaged across activities by time over the activities that have power, in the
   legacy engine itself (see `stats-graphs-modernization.md` §8). Tests in
   `GCTestModernStats.swift`, with golden aggregates of `test_activities_stats.db` in
