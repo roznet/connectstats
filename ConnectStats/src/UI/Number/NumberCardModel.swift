@@ -168,6 +168,7 @@ struct NumberHistoryInput {
 /// The card, ready to render. Every string is final.
 struct NumberCardModel {
     struct Related: Identifiable {
+        /// The labels of one card must differ.
         var id: String { label }
         let ref: NumberRef?
         let label: String

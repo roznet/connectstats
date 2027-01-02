@@ -29,9 +29,8 @@ final class OneFieldStore {
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private(set) var generation = 0
-    /// How the periods on screen were cut, and those of the build under way. The one on screen can be older than `config`.
+    /// How the periods on screen were cut: can be older than `config`.
     @ObservationIgnored private var slicing: StatsPeriod.Slicing?
-    @ObservationIgnored private var nextSlicing: StatsPeriod.Slicing?
 
     /// - Parameters:
     ///   - controls: the stats screen's controls (the Fields view).
@@ -126,7 +125,7 @@ final class OneFieldStore {
         // The periods have every activity, not the list search (`periodsForField:`)
         var controls = config.controls
         controls.useFilter = false
-        nextSlicing = StatsPeriod.Slicing(controls: controls, referenceDate: legacy.calendarConfig.referenceDate, cutOff: cutOff)
+        let slicing = StatsPeriod.Slicing(controls: controls, referenceDate: legacy.calendarConfig.referenceDate, cutOff: cutOff)
         let request = OneFieldSource.Request(config: config, legacy: legacy, field: field,
                                              xField: xField(forKey: config.xFieldKey), allFields: allFields,
                                              organizer: organizer,
@@ -142,7 +141,7 @@ final class OneFieldStore {
         GCAppGlobal.worker().async { [weak self] in
             let model = builder.model(OneFieldSource.input(request), config: config, now: Date())
             Task { @MainActor [weak self] in
-                self?.publish(model, generation: gen)
+                self?.publish(model, slicing: slicing, generation: gen)
             }
         }
     }
@@ -169,11 +168,11 @@ final class OneFieldStore {
     }
 
     /// Not private for tests, which replay a build that finishes late.
-    func publish(_ model: OneFieldModel, generation gen: Int) {
+    func publish(_ model: OneFieldModel, slicing: StatsPeriod.Slicing? = nil, generation gen: Int) {
         guard gen == generation else { return }
         isBuilding = false
         self.model = model
-        slicing = nextSlicing
+        self.slicing = slicing
     }
 
     /// The period of a row.

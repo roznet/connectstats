@@ -55,9 +55,8 @@ final class StatsStore {
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private(set) var generation = 0
     @ObservationIgnored private var builtDay: Date?
-    /// How the periods on screen were cut, and those of the build under way.
+    /// How the periods on screen were cut.
     @ObservationIgnored private var slicing: StatsPeriod.Slicing?
-    @ObservationIgnored private var nextSlicing: StatsPeriod.Slicing?
     /// The start of the current period, of the tiles on screen.
     @ObservationIgnored private var currentStart: Date?
     @ObservationIgnored private(set) var analysesGeneration = 0
@@ -162,7 +161,6 @@ final class StatsStore {
             calendar: GCAppGlobal.calculationCalendar(),
             referenceDate: calendarConfig?.referenceDate,
             cutOff: calendarConfig?.cutOff)
-        nextSlicing = StatsPeriod.Slicing(controls: controls, referenceDate: request.referenceDate, cutOff: request.cutOff)
         filterText = controls.useFilter ? organizer.lastSearchString : nil
         let locale = Locale.autoupdatingCurrent
         let system = GCUnit.getGlobalSystem()
@@ -231,6 +229,7 @@ final class StatsStore {
     struct Built {
         var dashboard: StatsDashboardModel?
         var currentStart: Date?
+        var slicing: StatsPeriod.Slicing?
         var fieldSections: [StatsFieldSection] = []
         var allFields: [GCField] = []
         var calendarRows: [StatsCalendarRow] = []
@@ -241,6 +240,7 @@ final class StatsStore {
     /// Worker. `nonisolated static` so the performance test can time it.
     nonisolated static func build(_ request: StatsSource.Request, system: gcUnitSystem, locale: Locale) -> Built {
         var built = Built()
+        built.slicing = StatsPeriod.Slicing(controls: request.controls, referenceDate: request.referenceDate, cutOff: request.cutOff)
         let calendar = request.calendar
         switch request.controls.view {
         case .dashboard:
@@ -272,7 +272,7 @@ final class StatsStore {
     func publish(_ built: Built, generation gen: Int) {
         guard gen == generation else { return }
         isBuilding = false
-        slicing = nextSlicing
+        slicing = built.slicing
         currentStart = built.currentStart
         dashboard = built.dashboard
         fieldSections = built.fieldSections
