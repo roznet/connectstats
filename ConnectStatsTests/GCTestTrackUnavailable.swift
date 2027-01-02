@@ -319,6 +319,85 @@ class GCTestTrackUnavailable: XCTestCase {
         XCTAssertTrue(act.trackPointsShouldDownload())
     }
 
+    func testOpenedFitFileIsNotAskedFromGarmin() {
+        let act = activity()
+        act.downloadMethod = .methodDefault // what opening a file gives
+        profile.configSet(CONFIG_GARMIN_KILL_SWITCH, boolVal: false)
+        profile.configSet(CONFIG_GARMIN_ENABLE, boolVal: true)
+        XCTAssertTrue(act.trackCanBeDownloaded(), "an old Garmin activity")
+        for name in ["Morning Run.fit", "1234567890.FIT"] {
+            act.activityId = name
+            XCTAssertFalse(act.trackCanBeDownloaded(), name)
+        }
+    }
+
+    // MARK: - Pull to refresh (#222)
+
+    /// Saves an invented track of 50 points in the track file of the activity.
+    func saveTrack(_ act: GCActivity) {
+        let heartRate = GCField(for: .weightedMeanHeartRate, andActivityType: act.activityType)!
+        var points: [GCTrackPoint] = []
+        for i in 0..<50 {
+            let coordinate = CLLocationCoordinate2D(latitude: 51.5 + Double(i) * 1e-5, longitude: -0.1)
+            let value = GCActivitySummaryValue(for: heartRate, value: GCNumberWithUnit(unit: .bpm(), andValue: 130))
+            if let point = GCTrackPoint(coordinate2D: coordinate, at: act.date.addingTimeInterval(Double(i)),
+                                        for: [heartRate: value], in: act) {
+                points.append(point)
+            }
+        }
+        act.saveTrackpoints(points, andLaps: [])
+        XCTAssertEqual(act.trackpoints?.count, 50)
+    }
+
+    var trackFileExists: Bool {
+        FileManager.default.fileExists(atPath: RZFileOrganizer.writeableFilePath("track_\(activityId).db"))
+    }
+
+    func testRefreshKeepsATrackThatCannotComeBack() {
+        let act = activity()
+        for method in [gcDownloadMethod.methodFitFile, .methodTennis, .methodHealthKit, .methodStrava, .methodDefault] {
+            act.downloadMethod = method // Strava and Garmin (default) are off here
+            act.weather = GCWeather()
+            saveTrack(act)
+            act.forceReloadTrackPoints()
+            XCTAssertEqual(act.trackpoints?.count, 50, "\(method.rawValue)")
+            XCTAssertNotNil(act.weather, "\(method.rawValue)")
+            XCTAssertTrue(trackFileExists, "\(method.rawValue)")
+
+            // As another launch reads the file
+            let again = GCActivity()
+            again.activityId = activityId
+            again.changeActivityType(GCActivityType.running())
+            again.downloadMethod = method
+            XCTAssertTrue(again.trackpointsReadyOrLoad(), "\(method.rawValue)")
+            XCTAssertEqual(again.trackpoints?.count, 50, "\(method.rawValue)")
+            again.clearTrackdb()
+            act.clearTrackdb()
+            XCTAssertFalse(trackFileExists)
+        }
+    }
+
+    func testRefreshStillClearsATrackThatCanBeAskedAgain() {
+        let act = activity(DownloadableActivity())
+        act.downloadMethod = .methodSportTracks // no real request
+        saveTrack(act)
+        act.forceReloadTrackPoints()
+        XCTAssertFalse(act.trackpointsReadyNoLoad())
+        XCTAssertFalse(trackFileExists)
+        XCTAssertFalse(act.pendingUpdate, "the next load asks for it")
+    }
+
+    /// Refreshed while its service is off, the earlier "no file" answer is forgotten all the same.
+    func testRefreshWithServiceOffForgetsTheEmptyAnswer() {
+        let act = activity()
+        act.markTrackEmpty(at: Date())
+        profile.configSet(CONFIG_CONNECTSTATS_ENABLE, boolVal: false)
+        act.forceReloadTrackPoints()
+        XCTAssertNil(act.trackEmptyDate)
+        profile.configSet(CONFIG_CONNECTSTATS_ENABLE, boolVal: true)
+        XCTAssertTrue(act.trackPointsShouldDownload())
+    }
+
     // MARK: - Screens
 
     func testDetailWaitsForNoTrackWhenNoneWillCome() {
