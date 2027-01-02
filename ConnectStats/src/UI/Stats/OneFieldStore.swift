@@ -29,6 +29,9 @@ final class OneFieldStore {
     @ObservationIgnored private var observer: ModelObserver?
     @ObservationIgnored private var changesTask: Task<Void, Never>?
     @ObservationIgnored private(set) var generation = 0
+    /// How the periods on screen were cut, and those of the build under way. The one on screen can be older than `config`.
+    @ObservationIgnored private var slicing: StatsPeriod.Slicing?
+    @ObservationIgnored private var nextSlicing: StatsPeriod.Slicing?
 
     /// - Parameters:
     ///   - controls: the stats screen's controls (the Fields view).
@@ -45,13 +48,18 @@ final class OneFieldStore {
 
     /// The stats of a field for its sport, from anywhere: on the period last chosen in the stats,
     /// over a year. The fields for the x picker are read first, on the worker.
-    init(field: GCField, organizer: GCActivitiesOrganizer, defaults: UserDefaults = .standard) {
-        self.field = field
-        self.organizer = organizer
+    convenience init(field: GCField, organizer: GCActivitiesOrganizer, defaults: UserDefaults = .standard) {
         var controls = StatsControls()
         controls.typeKey = field.activityType
         controls.view = .fields
         controls.period = StatsControls.storedPeriod(in: defaults) ?? controls.period
+        self.init(field: field, controls: controls, organizer: organizer)
+    }
+
+    /// The same, cut as `controls`.
+    init(field: GCField, controls: StatsControls, organizer: GCActivitiesOrganizer) {
+        self.field = field
+        self.organizer = organizer
         self.config = OneFieldConfig(fields: controls, fieldKey: field.key, xFieldKey: nil)
     }
 
@@ -110,11 +118,20 @@ final class OneFieldStore {
             return
         }
         let legacy = legacyConfig
+        if config.controls.periodType == .rolling {
+            // Else "now" is read again at each use, and each time gives other periods
+            legacy.calendarConfig.referenceDate = Date()
+        }
+        let cutOff = legacy.calendarConfig.cutOff
+        // The periods have every activity, not the list search (`periodsForField:`)
+        var controls = config.controls
+        controls.useFilter = false
+        nextSlicing = StatsPeriod.Slicing(controls: controls, referenceDate: legacy.calendarConfig.referenceDate, cutOff: cutOff)
         let request = OneFieldSource.Request(config: config, legacy: legacy, field: field,
                                              xField: xField(forKey: config.xFieldKey), allFields: allFields,
                                              organizer: organizer,
                                              // Reads the app's organizer and profile: on main.
-                                             cutOff: legacy.calendarConfig.cutOff,
+                                             cutOff: cutOff,
                                              // Every iPhone the app runs on is wider than 320 points.
                                              histogramBuckets: 24, now: Date(),
                                              calendar: GCAppGlobal.calculationCalendar())
@@ -156,5 +173,11 @@ final class OneFieldStore {
         guard gen == generation else { return }
         isBuilding = false
         self.model = model
+        slicing = nextSlicing
+    }
+
+    /// The period of a row.
+    func period(_ row: OneFieldPeriodRow) -> StatsPeriod? {
+        slicing?.starting(row.start)
     }
 }

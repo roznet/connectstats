@@ -32,17 +32,22 @@ import SwiftUI
 /// good or bad colour on HRV or resting HR.
 struct HealthStatsView: View {
     let store: HealthStatsStore
+    var openDay: (String) -> Void = { _ in }
+    var openNumber: (NumberRef) -> Void = { _ in }
+    @State private var night: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             if let model = store.model {
                 if let sleep = model.sleep {
-                    HealthStatsCard(title: L10n.string("ui.healthstats.sleep"), caption: sleep.caption, headline: sleep.headline) {
-                        SleepBars(sleep: sleep, axis: model.axis)
+                    HealthStatsCard(id: "healthStatsSleep", title: L10n.string("ui.healthstats.sleep"), caption: sleep.caption, headline: sleep.headline) {
+                        SleepBars(sleep: sleep, axis: model.axis, night: $night)
+                    } footer: {
+                        ChartPointRow(points: sleep.points, selected: $night, open: openDay)
+                            .accessibilityIdentifier("healthStatsSleepDay")
                     }
-                    .accessibilityIdentifier("healthStatsSleep")
                 }
-                HealthTrendCards(model: model)
+                HealthTrendCards(model: model, openDay: openDay)
                 if model.isEmpty {
                     DetailCard {
                         Text(L10n.string("ui.healthstats.empty"))
@@ -52,12 +57,21 @@ struct HealthStatsView: View {
                 }
             }
             if let weight = store.weight {
-                HealthStatsCard(title: L10n.string("ui.detail.health.weight"),
-                                caption: String(format: L10n.string("ui.healthstats.weight.caption"), weight.date),
-                                headline: weight.value) { EmptyView() }
-                    .accessibilityIdentifier("healthStatsWeight")
+                if let number = weight.number {
+                    Button { openNumber(number) } label: { weightCard(weight) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(L10n.string("ui.number.hint"))
+                } else {
+                    weightCard(weight)
+                }
             }
         }
+    }
+
+    private func weightCard(_ weight: HealthStatsStore.Weight) -> some View {
+        HealthStatsCard(id: "healthStatsWeight", title: L10n.string("ui.detail.health.weight"),
+                        caption: String(format: L10n.string("ui.healthstats.weight.caption"), weight.date),
+                        headline: weight.value, isNumber: weight.number != nil) { EmptyView() } footer: { EmptyView() }
     }
 }
 
@@ -65,23 +79,34 @@ struct HealthStatsView: View {
 /// in Stats and the Performance screen both use it.
 struct HealthTrendCards: View {
     let model: HealthStatsModel
+    var openDay: (String) -> Void = { _ in }
+    /// The day chosen, the same on each card that has it
+    @State private var day: String?
 
     var body: some View {
         ForEach(model.trends) { trend in
-            HealthStatsCard(title: trend.title, caption: trend.caption, headline: trend.headline, note: trend.usual) {
-                TrendChart(trend: trend, axis: model.axis)
+            HealthStatsCard(id: "healthStats-\(trend.kind.rawValue)", title: trend.title, caption: trend.caption, headline: trend.headline, note: trend.usual) {
+                TrendChart(trend: trend, axis: model.axis, day: $day)
+            } footer: {
+                ChartPointRow(points: trend.points, selected: $day, open: openDay)
+                    .accessibilityIdentifier("healthStatsDay-\(trend.kind.rawValue)")
             }
-            .accessibilityIdentifier("healthStats-\(trend.kind.rawValue)")
         }
     }
 }
 
-private struct HealthStatsCard<Content: View>: View {
+private struct HealthStatsCard<Content: View, Footer: View>: View {
+    /// Identifier of its text. On the whole card it would replace those inside
+    let id: String
     let title: String
     let caption: String
     let headline: String?
     var note: String?
+    /// The headline opens a card
+    var isNumber = false
     @ViewBuilder let content: () -> Content
+    /// Under the chart, and not hidden from VoiceOver
+    @ViewBuilder let footer: () -> Footer
 
     var body: some View {
         DetailCard {
@@ -98,18 +123,25 @@ private struct HealthStatsCard<Content: View>: View {
                 if let headline {
                     Text(headline).font(.title3.weight(.bold).monospacedDigit()).foregroundStyle(Theme.Color.textPrimary)
                 }
+                if isNumber {
+                    NumberTapMark()
+                }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(id)
             content()
                 // The title, the average and its nights are read above
                 .accessibilityHidden(true)
+            footer()
         }
+        .contentShape(Rectangle())
     }
 }
 
 private struct SleepBars: View {
     let sleep: HealthStatsModel.Sleep
     let axis: HealthStatsModel.Axis
+    @Binding var night: String?
 
     var body: some View {
         Chart {
@@ -133,6 +165,7 @@ private struct SleepBars: View {
             }
         }
         .healthDays(axis)
+        .choosesChartPoint(sleep.points, selected: $night, byX: true)
         .frame(height: 130)
     }
 }
@@ -140,6 +173,7 @@ private struct SleepBars: View {
 private struct TrendChart: View {
     let trend: HealthStatsModel.Trend
     let axis: HealthStatsModel.Axis
+    @Binding var day: String?
 
     private var color: SwiftUI.Color { Theme.color(trend.kind == .hrv ? .chart2 : .chart3) }
 
@@ -164,6 +198,7 @@ private struct TrendChart: View {
         }
         .chartYScale(domain: trend.low...trend.high)
         .healthDays(axis)
+        .choosesChartPoint(trend.points, selected: $day, byX: true)
         .frame(height: 130)
     }
 }

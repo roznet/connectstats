@@ -35,6 +35,8 @@ struct NumberRef: Hashable, Sendable {
         case lap(activityId: String, index: Int)
         /// A health value (weight), measured at `date`.
         case measure(date: Date)
+        /// The total or the average of a week, a month or a year.
+        case period(StatsPeriod)
     }
 
     let fieldKey: String
@@ -49,8 +51,13 @@ struct NumberRef: Hashable, Sendable {
         switch place {
         case .activity(let id): return id
         case .lap(let id, _): return id
-        case .measure: return nil
+        case .measure, .period: return nil
         }
+    }
+
+    var period: StatsPeriod? {
+        if case .period(let period) = place { return period }
+        return nil
     }
 
     /// Another field at the same place.
@@ -68,6 +75,8 @@ enum NumberWay: Hashable, Sendable {
     /// The track graph of this field (not always the number's own: distance has the elevation).
     case graph(fieldKey: String)
     case laps
+    /// The activities of its period.
+    case activities
     /// The field's stats screen.
     case overTime
 
@@ -75,6 +84,7 @@ enum NumberWay: Hashable, Sendable {
         switch self {
         case .graph: return "graph"
         case .laps: return "laps"
+        case .activities: return "activities"
         case .overTime: return "overTime"
         }
     }
@@ -84,7 +94,8 @@ enum NumberWay: Hashable, Sendable {
     ///   - graphFieldKey: the track field that draws it, when the activity has that track.
     ///   - lapValues: laps with this value.
     ///   - statsValues: activities (or measures) with this value that the stats count.
-    static func available(graphFieldKey: String?, lapValues: Int, statsValues: Int) -> [NumberWay] {
+    ///   - periodActivities: activities of the number's period, unless the screen already lists them.
+    static func available(graphFieldKey: String?, lapValues: Int, statsValues: Int, periodActivities: Int = 0) -> [NumberWay] {
         var rv: [NumberWay] = []
         if let graphFieldKey {
             rv.append(.graph(fieldKey: graphFieldKey))
@@ -92,6 +103,9 @@ enum NumberWay: Hashable, Sendable {
         // One lap, or one activity, is the number itself
         if lapValues > 1 {
             rv.append(.laps)
+        }
+        if periodActivities > 0 {
+            rv.append(.activities)
         }
         if statsValues > 1 {
             rv.append(.overTime)
@@ -105,23 +119,26 @@ enum NumberWay: Hashable, Sendable {
 /// What the card needs, read by `NumberCardSource`.
 struct NumberCardInput {
     struct Related {
-        let ref: NumberRef
+        /// `nil` when it has no card of its own.
+        let ref: NumberRef?
         let label: String
         let value: GCNumberWithUnit
     }
 
     let ref: NumberRef
     let title: String
-    /// "Lap 3", on a lap.
+    /// "Lap 3", on a lap. The card of a period is named by the builder.
     let place: String?
     /// In the unit the screen shows it in.
     let value: GCNumberWithUnit
     let related: [Related]
     let graphFieldKey: String?
     let lapValues: Int
+    /// See `NumberWay.available`.
+    var periodActivities = 0
 }
 
-/// The same field in the activities up to this one, oldest first.
+/// The same field in the activities (or the periods) up to this one, oldest first.
 struct NumberHistoryInput {
     struct Point {
         /// `nil` for a health measure, which has no screen of its own.
@@ -130,6 +147,8 @@ struct NumberHistoryInput {
         /// `nil` when the activity doesn't have it.
         let value: GCNumberWithUnit?
         let isCurrent: Bool
+        /// The period to open. `nil` on an activity, and for a period with nothing in it.
+        var period: StatsPeriod?
     }
 
     /// Of the sport, for the title. Empty for health measures.
@@ -140,6 +159,8 @@ struct NumberHistoryInput {
     let points: [Point]
     /// See `NumberWay.available`.
     let statsValues: Int
+    /// The points are weeks, months or years.
+    var periods: StatsControls.Period?
 }
 
 // MARK: - Model
@@ -147,8 +168,8 @@ struct NumberHistoryInput {
 /// The card, ready to render. Every string is final.
 struct NumberCardModel {
     struct Related: Identifiable {
-        var id: String { ref.fieldKey + "\(ref.place)" }
-        let ref: NumberRef
+        var id: String { label }
+        let ref: NumberRef?
         let label: String
         let value: FormattedMetric
     }
@@ -160,6 +181,7 @@ struct NumberCardModel {
         let position: Double?
         let isCurrent: Bool
         let accessibilityLabel: String
+        var period: StatsPeriod?
     }
 
     struct History {
@@ -216,22 +238,32 @@ struct NumberCardBuilder {
 
     /// - Parameter history: `nil` while it is being read.
     /// - Returns: `nil` when the value can't be shown.
-    func model(_ input: NumberCardInput, history: NumberHistoryInput?) -> NumberCardModel? {
+    func model(_ input: NumberCardInput, history: NumberHistoryInput?, now: Date = Date()) -> NumberCardModel? {
         let formatter = MetricFormatter(system: system, locale: locale)
         guard let value = formatter.format(input.value) else { return nil }
         let drawn = history.flatMap { self.history($0, formatter: formatter) }
         var note: String?
         if let history, drawn == nil {
-            note = string(history.isMeasure ? "ui.number.history.none.measures" : "ui.number.history.none")
+            note = string(history.isMeasure ? "ui.number.history.none.measures"
+                : history.periods != nil ? "ui.number.history.none.periods" : "ui.number.history.none")
         }
         return NumberCardModel(
-            ref: input.ref, title: input.title, place: input.place, value: value,
+            ref: input.ref, title: input.title, place: input.ref.period.map { title(of: $0, now: now) } ?? input.place, value: value,
             related: input.related.compactMap { related in
                 formatter.format(related.value).map { .init(ref: related.ref, label: related.label, value: $0) }
             },
             ways: NumberWay.available(graphFieldKey: input.graphFieldKey, lapValues: input.lapValues,
-                                      statsValues: history?.statsValues ?? 0),
+                                      statsValues: history?.statsValues ?? 0, periodActivities: input.periodActivities),
             history: drawn, note: note, isLoadingHistory: history == nil)
+    }
+
+    /// "This month", "Nov 2026": a period that isn't over says so.
+    private func title(of period: StatsPeriod, now: Date) -> String {
+        let kind = period.slicing.period
+        if period.slicing.periodType == .calendar, period.start <= now, now < period.end(calendar) {
+            return string("ui.stats.this.\(kind.rawValue)")
+        }
+        return StatsDashboardBuilder(system: system, locale: locale, calendar: calendar).bucketLabel(period.start, period: kind)
     }
 
     /// `nil` with fewer than two values: nothing to compare.
@@ -256,22 +288,27 @@ struct NumberCardBuilder {
         }
 
         let days = dateFormatter("dMMMy")
+        let periods = StatsDashboardBuilder(system: system, locale: locale, calendar: calendar)
+        func day(_ date: Date) -> String {
+            input.periods.map { periods.bucketLabel(date, period: $0) } ?? days.string(from: date)
+        }
         let missing = string("ui.number.missing")
-        let current = string("ui.number.this")
+        let current = string(input.periods.map { "ui.number.this.\($0.rawValue)" } ?? "ui.number.this")
         let points = input.points.enumerated().map { index, point in
             let value = shown[index]
-            let label = [days.string(from: point.date), value.flatMap { formatter.format($0)?.text } ?? missing,
+            let label = [day(point.date), value.flatMap { formatter.format($0)?.text } ?? missing,
                          point.isCurrent ? current : nil].compactMap { $0 }.joined(separator: ", ")
             return NumberCardModel.Point(id: index, activityId: point.activityId, position: value.map { position($0.value) },
-                                         isCurrent: point.isCurrent, accessibilityLabel: label)
+                                         isCurrent: point.isCurrent, accessibilityLabel: label, period: point.period)
         }
         let title = input.isMeasure
             ? String(format: string("ui.number.history.measures"), input.points.count)
-            : String(format: string("ui.number.history"), input.typeName, input.points.count)
+            : input.periods.map { String(format: string("ui.number.history.\($0.rawValue)"), input.typeName, input.points.count) }
+            ?? String(format: string("ui.number.history"), input.typeName, input.points.count)
         return NumberCardModel.History(title: title, isTotal: input.isTotal, points: points,
                                        top: text(reversed ? lowest : highest),
                                        bottom: input.isTotal ? nil : text(reversed ? highest : lowest),
-                                       firstDate: days.string(from: firstDate), lastDate: days.string(from: lastDate))
+                                       firstDate: day(firstDate), lastDate: day(lastDate))
     }
 
     func laps(_ input: NumberLapsInput) -> NumberLapsModel {

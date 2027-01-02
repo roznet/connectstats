@@ -16,8 +16,13 @@ struct StatsActions {
     var openAnalysis: (StatsAnalysisKind) -> Void = { _ in }
     /// The legacy one-field screen.
     var openField: (String) -> Void = { _ in }
-    /// The activity list, searched on one period.
-    var filterList: (Date) -> Void = { _ in }
+    /// A week, a month or a year, by its start.
+    var openPeriod: (Date) -> Void = { _ in }
+    /// The field of the trend card, over time.
+    var openTrend: () -> Void = {}
+    /// A day of Garmin health.
+    var openDay: (String) -> Void = { _ in }
+    var openNumber: (NumberRef) -> Void = { _ in }
 }
 
 /// Colours of the stats charts, in `StatsDashboardBuilder.Palette` order (same tokens as
@@ -31,13 +36,27 @@ enum StatsStyle {
 struct StatsScreen: View {
     @Bindable var store: StatsStore
     let actions: StatsActions
+    var numbers: NumberCardStore?
+    var numberActions = NumberCardActions()
     @State private var showOptions = false
 
     var body: some View {
+        content
+            .numberCard(numbers, actions: numberActions)
+            // Another sport or period: the number isn't on screen any more
+            .onChange(of: store.controls) { numbers?.close() }
+            .onChange(of: store.health?.isShown) { numbers?.close() }
+            .sheet(isPresented: $showOptions) {
+                StatsOptionsSheet(store: store)
+                    .presentationDetents([.medium, .large])
+            }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 if let health = store.health, health.isShown {
-                    HealthStatsView(store: health)
+                    HealthStatsView(store: health, openDay: actions.openDay, openNumber: actions.openNumber)
                 } else {
                     if let filter = store.filterText, !filter.isEmpty {
                         filterBanner(filter)
@@ -63,10 +82,6 @@ struct StatsScreen: View {
                 ProgressView().padding(.top, 120)
             }
         }
-        .sheet(isPresented: $showOptions) {
-            StatsOptionsSheet(store: store)
-                .presentationDetents([.medium, .large])
-        }
     }
 
     private func filterBanner(_ filter: String) -> some View {
@@ -87,7 +102,9 @@ struct StatsScreen: View {
 
     @ViewBuilder private var dashboard: some View {
         if let model = store.dashboard {
-            StatsHeaderCard(model: model)
+            StatsHeaderCard(model: model) { tile in
+                if let number = store.tileNumber(tile) { actions.openNumber(number) }
+            }
             if let muscles = store.muscles, muscles.reading.total > 0 {
                 MuscleStatsCard(store: muscles)
             }
@@ -100,11 +117,22 @@ struct StatsScreen: View {
             } else {
                 if let bars = model.bars {
                     DetailCard {
-                        CardTitle(text: model.barsTitle, symbol: "chart.bar")
+                        Button { store.update { $0.view = .calendar } } label: {
+                            HStack {
+                                CardTitle(text: model.barsTitle, symbol: "chart.bar")
+                                Spacer(minLength: 4)
+                                NumberTapMark()
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(L10n.string("ui.stats.bars.hint"))
+                        .accessibilityIdentifier("statsBars")
                         ChartView(spec: bars, style: StatsStyle.style, interactive: false,
                                   calendar: GCAppGlobal.calculationCalendar())
+                            .accessibilityHidden(true)
+                            .chartColumns(model.columns) { actions.openPeriod($0.start) }
                             .frame(height: 180)
-                            .accessibilityLabel(model.barsTitle)
                         if let peak = model.peak {
                             Text(peak)
                                 .font(Theme.Font.secondary)
@@ -112,18 +140,27 @@ struct StatsScreen: View {
                         }
                     }
                     .contentShape(Rectangle())
+                    // Beside the bars, as before they could be tapped
                     .onTapGesture { store.update { $0.view = .calendar } }
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityHint(L10n.string("ui.stats.bars.hint"))
                 }
                 if let trend = model.trend {
-                    DetailCard {
-                        CardTitle(text: model.trendTitle, symbol: "chart.line.uptrend.xyaxis")
-                        ChartView(spec: trend, style: StatsStyle.style, interactive: false)
-                            .frame(height: 160)
-                            .accessibilityLabel(model.trendTitle)
-                        StatsTrendLegend(period: store.controls.period)
+                    Button(action: actions.openTrend) {
+                        DetailCard {
+                            HStack {
+                                CardTitle(text: model.trendTitle, symbol: "chart.line.uptrend.xyaxis")
+                                Spacer(minLength: 4)
+                                NumberTapMark()
+                            }
+                            ChartView(spec: trend, style: StatsStyle.style, interactive: false)
+                                .frame(height: 160)
+                                .allowsHitTesting(false)
+                            StatsTrendLegend(period: store.controls.period)
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(model.trendTitle)
+                    .accessibilityIdentifier("statsTrend")
                 }
                 if !model.records.isEmpty {
                     StatsRecordsCard(records: model.records, finding: store.findingRecord) { record in
@@ -267,7 +304,9 @@ struct StatsScreen: View {
                 }
             }
         } else {
-            StatsCalendarList(rows: store.calendarRows, filterList: actions.filterList)
+            StatsCalendarList(rows: store.calendarRows, openPeriod: actions.openPeriod) { start, metric in
+                if let number = store.period(starting: start)?.number(metric) { actions.openNumber(number) }
+            }
         }
     }
 }
@@ -452,6 +491,7 @@ private struct StatsOptionsSheet: View {
 
 private struct StatsHeaderCard: View {
     let model: StatsDashboardModel
+    let open: (StatsTile) -> Void
 
     var body: some View {
         DetailCard {
@@ -464,8 +504,14 @@ private struct StatsHeaderCard: View {
             if !model.tiles.isEmpty {
                 HStack(alignment: .top, spacing: Theme.Spacing.m) {
                     ForEach(model.tiles) { tile in
-                        StatsTileView(tile: tile)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Button { open(tile) } label: {
+                            StatsTileView(tile: tile)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(L10n.string("ui.number.hint"))
+                        .accessibilityIdentifier("statsTile-\(tile.id)")
                     }
                 }
                 .padding(.top, Theme.Spacing.s)
@@ -479,10 +525,13 @@ private struct StatsTileView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(tile.caption)
-                .font(Theme.Font.metricCaption)
-                .textCase(.uppercase)
-                .foregroundStyle(Theme.Color.textSecondary)
+            HStack(spacing: 3) {
+                Text(tile.caption)
+                    .font(Theme.Font.metricCaption)
+                    .textCase(.uppercase)
+                    .foregroundStyle(Theme.Color.textSecondary)
+                NumberTapMark()
+            }
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(tile.value.value)
                     .font(Theme.Font.metricValue)
@@ -678,10 +727,12 @@ private struct StatsFieldRowView: View {
     }
 }
 
-/// Newest period first. A tap shows max and min; "Activities" opens the list on the period.
+/// Newest period first. A tap on its name shows every value with max and min, and the way to its activities; a
+/// value opens its card.
 private struct StatsCalendarList: View {
     let rows: [StatsCalendarRow]
-    let filterList: (Date) -> Void
+    let openPeriod: (Date) -> Void
+    let openNumber: (Date, StatsMetric) -> Void
     @State private var expanded: Set<Date> = []
 
     var body: some View {
@@ -699,13 +750,16 @@ private struct StatsCalendarList: View {
                         header(row)
                     }
                     .buttonStyle(.plain)
-                    values(row, expanded: expanded.contains(row.start))
+                    .accessibilityIdentifier("statsPeriodRow-\(index)")
+                    StatsValuesGrid(values: expanded.contains(row.start) ? row.values : Array(row.values.prefix(3)),
+                                    expanded: expanded.contains(row.start)) { openNumber(row.start, $0) }
                     if expanded.contains(row.start) {
-                        Button { filterList(row.start) } label: {
+                        Button { openPeriod(row.start) } label: {
                             Label(L10n.string("ui.stats.calendar.activities"), systemImage: "list.bullet")
                                 .font(Theme.Font.chip)
                         }
                         .tint(Theme.Color.accentInk)
+                        .accessibilityIdentifier("statsPeriodOpen-\(index)")
                     }
                 }
             }
@@ -726,36 +780,5 @@ private struct StatsCalendarList: View {
                 .foregroundStyle(Theme.Color.textSecondary)
         }
         .contentShape(Rectangle())
-    }
-
-    private func values(_ row: StatsCalendarRow, expanded: Bool) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), alignment: .topLeading)],
-                  alignment: .leading, spacing: Theme.Spacing.s) {
-            ForEach(expanded ? row.values : Array(row.values.prefix(3))) { value in
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(value.caption)
-                        .font(Theme.Font.metricCaption)
-                        .textCase(.uppercase)
-                        .foregroundStyle(Theme.Color.textSecondary)
-                    Text(value.value)
-                        .font(Theme.Font.metricValue)
-                        .foregroundStyle(Theme.Color.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    if let comparison = value.comparison {
-                        Text(comparison)
-                            .font(Theme.Font.secondary)
-                            .foregroundStyle(value.comparisonIsBetter == true
-                                             ? Theme.Color.accentInk : Theme.Color.textSecondary)
-                    }
-                    if expanded, let range = value.range {
-                        Text(range)
-                            .font(Theme.Font.secondary)
-                            .foregroundStyle(Theme.Color.textSecondary)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
     }
 }

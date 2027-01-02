@@ -59,6 +59,14 @@ struct OneFieldScatterInput {
     var y: [Double]
     /// The legacy least-squares line, at the points, sorted by x.
     var regression: (x: [Double], y: [Double])?
+    /// The activity of each point. `nil` for a health measure, which has none. Empty when not known.
+    var activities: [Activity?] = []
+
+    struct Activity: Equatable {
+        let id: String
+        let name: String
+        let date: Date
+    }
 }
 
 /// The history chart: bars (one line, x the start of each period in seconds since 1970) or
@@ -113,6 +121,8 @@ struct OneFieldChart {
     let legend: [StatsLegendItem]
     /// Under the chart: Fitness still building up.
     var note: String?
+    /// The dots that open an activity, oldest first.
+    var points: [ChartPoint] = []
 }
 
 struct OneFieldPeriodRow: Identifiable {
@@ -209,13 +219,10 @@ struct OneFieldBuilder {
     func scatterChart(_ input: OneFieldScatterInput, name: String) -> OneFieldChart? {
         let xSpec = FieldSpec(key: input.xKey, unit: input.xUnit.unitKey, zeroIsMissing: input.xUnit.betterIsMin())
         let ySpec = FieldSpec(key: "y", unit: input.unit.unitKey, zeroIsMissing: input.unit.betterIsMin())
-        var points = zip(input.x, input.y).filter { $0.0.isFinite && $0.1.isFinite }
-        if input.xUnit.betterIsMin() {
-            points = points.filter { $0.0 > 0 }
+        func isDrawn(_ x: Double, _ y: Double) -> Bool {
+            x.isFinite && y.isFinite && (x > 0 || !input.xUnit.betterIsMin()) && (y > 0 || !input.unit.betterIsMin())
         }
-        if input.unit.betterIsMin() {
-            points = points.filter { $0.1 > 0 }
-        }
+        var points = zip(input.x, input.y).filter { isDrawn($0.0, $0.1) }
         guard !points.isEmpty else { return nil }
         points.sort { $0.0 < $1.0 }
         var series = [SeriesSpec(id: "points", name: name, mark: .point,
@@ -236,7 +243,26 @@ struct OneFieldBuilder {
         xAxis.reversed = false
         let spec = ChartSpec(title: "\(name) x \(input.xName)", x: xAxis,
                              y: [TrackChartSpecBuilder.axis(input.unit, label: name)], series: series)
-        return OneFieldChart(spec: spec, legend: legend)
+        return OneFieldChart(spec: spec, legend: legend, points: scatterPoints(input, isDrawn: isDrawn))
+    }
+
+    private func scatterPoints(_ input: OneFieldScatterInput, isDrawn: (Double, Double) -> Bool) -> [ChartPoint] {
+        guard input.activities.count == input.x.count else { return [] }
+        let formatter = MetricFormatter(system: system, locale: locale)
+        let days = DateFormatter()
+        days.locale = locale
+        days.calendar = calendar
+        days.timeZone = calendar.timeZone
+        days.setLocalizedDateFormatFromTemplate("dMMMy")
+        func text(_ value: Double, _ unit: GCUnit) -> String? {
+            formatter.format(GCNumberWithUnit(unit: unit, andValue: value))?.text
+        }
+        return input.activities.indices.compactMap { index -> (Date, ChartPoint)? in
+            guard let activity = input.activities[index], isDrawn(input.x[index], input.y[index]) else { return nil }
+            let title = [days.string(from: activity.date), activity.name].filter { !$0.isEmpty }.joined(separator: " · ")
+            let value = [text(input.y[index], input.unit), text(input.x[index], input.xUnit)].compactMap { $0 }.joined(separator: " · ")
+            return (activity.date, ChartPoint(id: activity.id, x: input.x[index], y: input.y[index], title: title, value: value))
+        }.sorted { $0.0 < $1.0 }.map(\.1)
     }
 
     // MARK: History

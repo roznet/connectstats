@@ -85,6 +85,8 @@ struct HealthStatsModel {
         let caption: String
         let averageHours: Double
         let bars: [Bar]
+        /// The nights that can be opened, by date. None when a bar is a week.
+        let points: [ChartPoint]
     }
 
     struct Trend: Identifiable {
@@ -102,6 +104,8 @@ struct HealthStatsModel {
         let band: [BandPoint]
         let low: Double
         let high: Double
+        /// The days that can be opened, by date
+        let points: [ChartPoint]
         var id: Kind { kind }
     }
 
@@ -171,6 +175,10 @@ struct HealthStatsBuilder {
         let missing = (first..<nights.count).filter { nights[$0] == nil && shown[$0]?.night != .notSynced }.count
         let average = known.reduce(0, +) / Double(known.count)
 
+        let day = dayFormatter()
+        let points = range.nightsPerBar > 1 ? [] : nights.indices.compactMap { index in
+            nights[index].map { ChartPoint(id: dates[index], x: Double(index), y: $0 / 3_600, title: title(dates[index], day), value: strings.duration($0)) }
+        }
         var bars: [HealthStatsModel.Bar] = []
         // From today back, so that the last bar is a whole week
         var end = nights.count
@@ -190,7 +198,7 @@ struct HealthStatsBuilder {
             caption += ". " + strings.text("ui.healthstats.sleep.weekly")
         }
         return HealthStatsModel.Sleep(headline: strings.duration(average), caption: caption, averageHours: average / 3_600,
-                                      bars: bars.reversed())
+                                      bars: bars.reversed(), points: points)
     }
 
     // MARK: - HRV and resting HR
@@ -203,6 +211,12 @@ struct HealthStatsBuilder {
             return .init(id: count - 1 - back, value: value)
         }.sorted { $0.id < $1.id }
         guard !dots.isEmpty else { return nil }
+        let day = dayFormatter()
+        let points = dots.compactMap { dot in
+            GarminHealthDate.adding(dot.id - count + 1, to: today).map {
+                ChartPoint(id: $0, x: Double(dot.id), y: dot.value, title: title($0, day), value: "\(Int(dot.value.rounded())) \(unit)")
+            }
+        }
 
         let usual = GarminHealthUsual(path, of: days, count: count, endingWith: today, scale: kind == .hrv ? .logarithmic : .linear)
         func average(_ index: Int) -> GarminHealthUsual.Average? {
@@ -241,10 +255,23 @@ struct HealthStatsBuilder {
         // Room around the dots; a flat series still gets a scale
         let margin = max(2, (high - low) * 0.15)
         return HealthStatsModel.Trend(kind: kind, title: strings.text("ui.healthstats.\(name)"), headline: headline, caption: caption,
-                                      usual: usualText, dots: dots, line: line, band: band, low: low - margin, high: high + margin)
+                                      usual: usualText, dots: dots, line: line, band: band, low: low - margin, high: high + margin, points: points)
     }
 
     // MARK: - Dates
+
+    /// Made once for all the days of a chart
+    private func dayFormatter() -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.setLocalizedDateFormatFromTemplate("EEEdMMM")
+        return formatter
+    }
+
+    private func title(_ date: String, _ formatter: DateFormatter) -> String {
+        GarminHealthDate.noon(date).map { formatter.string(from: $0) } ?? date
+    }
 
     private func tick(_ date: String, year: Bool) -> String {
         guard let noon = GarminHealthDate.noon(date) else { return date }

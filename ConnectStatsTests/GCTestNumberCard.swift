@@ -162,8 +162,8 @@ final class GCTestNumberCard: XCTestCase {
         XCTAssertNil(try input("SumDuration").graphFieldKey)
         XCTAssertEqual(try input(heartRate).lapValues, 2)
         XCTAssertEqual(try input(gain).lapValues, 2, "a flat lap has a gain of 0, which is a value")
-        XCTAssertEqual(try input(heartRate).related.map(\.ref.fieldKey), ["MaxHeartRate", "MinHeartRate"])
-        XCTAssertEqual(try input("MaxHeartRate").related.map(\.ref.fieldKey), [heartRate, "MinHeartRate"], "and back")
+        XCTAssertEqual(try input(heartRate).related.map(\.ref?.fieldKey), ["MaxHeartRate", "MinHeartRate"])
+        XCTAssertEqual(try input("MaxHeartRate").related.map(\.ref?.fieldKey), [heartRate, "MinHeartRate"], "and back")
     }
 
     func testNoTrackNoGraphNorLaps() throws {

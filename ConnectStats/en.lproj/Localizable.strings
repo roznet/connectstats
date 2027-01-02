@@ -1282,3 +1282,17 @@
 "ui.number.way.graph" = "Through this activity";
 "ui.number.way.laps" = "Lap by lap";
 "ui.number.way.overTime" = "Over time";
+"ui.number.way.activities" = "Its activities";
+"ui.number.history.week" = "%1$@: %2$ld weeks up to this one";
+"ui.number.history.month" = "%1$@: %2$ld months up to this one";
+"ui.number.history.year" = "%1$@: %2$ld years up to this one";
+"ui.number.history.none.periods" = "No earlier period has this value.";
+"ui.number.this.week" = "this one";
+"ui.number.this.month" = "this one";
+"ui.number.this.year" = "this one";
+"ui.number.period.most" = "Most in one activity";
+"ui.number.period.highest" = "Highest activity";
+"ui.number.period.lowest" = "Lowest activity";
+"ui.number.period.fastest" = "Fastest activity";
+"ui.number.period.slowest" = "Slowest activity";
+"ui.stats.period.list" = "Show in the activity list";

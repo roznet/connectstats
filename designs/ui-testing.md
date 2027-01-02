@@ -104,7 +104,7 @@ migration matters to a screen; the app migrates the fixture on open like any use
   The stats period is pinned to week by a launch argument: it is remembered in `UserDefaults`,
   which installing the fixture does not reset.
 - `SmokeUITests`: list, detail + track graph + lap screen, strength exercises + sets + set screen, an activity without a track, full map, stats, calendar,
-  settings, photos (page, zoom, share sheet, full map), the number card and every way back from it (`testNumberCard`). Through the tabs on both. `testIPadPortraitAndRotation` goes
+  settings, photos (page, zoom, share sheet, full map), the number card and every way back from it (`testNumberCard`, `testNumberToItsHistoryAndBack`), the numbers of the stats (`testStatsNumbers`). Through the tabs on both. `testIPadPortraitAndRotation` goes
   through the iPad's tabs in portrait and turns it with a graph open, `testIPadPortraitHealth` through Garmin health there.
   `testMuscleStats` skips itself from 1 to 7 January: the fixture has no strength session yet that year.
 - `ScreenshotUITests.testCaptureStoreScreenshots`: skipped unless `CS_SCREENSHOTS=1`.

@@ -139,8 +139,12 @@ struct StatsDashboardModel {
     /// Distance, or duration for a sport with no distance: what the cumulative graph shows.
     let barsMetric: StatsMetric
     let bars: ChartSpec?
+    /// The bars with an activity, which open their period.
+    let columns: [ChartColumn]
     let peak: String?
     let trendTitle: String
+    /// What the trend adds up, over time on its field's screen.
+    let trendMetric: StatsMetric?
     let trend: ChartSpec?
     let records: [StatsRecord]
     let isEmpty: Bool
@@ -198,8 +202,10 @@ struct StatsDashboardBuilder {
             barsTitle: s("ui.stats.bars.\(barMetric.rawValue).\(periodKey)"),
             barsMetric: barMetric,
             bars: bars?.spec,
+            columns: bars == nil ? [] : columns(buckets, metric: barMetric, period: input.period, formatter: formatter),
             peak: bars?.peak.map { peakText($0, period: input.period, formatter: formatter) },
             trendTitle: s("ui.stats.trend.\(input.trend?.metric.rawValue ?? StatsMetric.distance.rawValue).\(periodKey)"),
+            trendMetric: input.trend?.metric,
             trend: trend,
             records: records(input.records, formatter: formatter),
             isEmpty: buckets.allSatisfy { $0.count == 0 } && input.current.count == 0)
@@ -332,6 +338,19 @@ struct StatsDashboardBuilder {
                                          format: .date(unit: dateUnit(period))),
                              y: [axis], series: series)
         return (spec, peak)
+    }
+
+    /// Where `barsSpec` draws the bar of each bucket with an activity.
+    private func columns(_ buckets: [StatsBucket], metric: StatsMetric, period: StatsControls.Period,
+                         formatter: MetricFormatter) -> [ChartColumn] {
+        let width = StatsDashboardBuilder.bucketSeconds(period)
+        return buckets.enumerated().compactMap { index, bucket in
+            guard bucket.count > 0 else { return nil }
+            let from = bucket.start.timeIntervalSince1970
+            let value = bucket.main(metric).flatMap { formatter.format($0)?.text }
+            return ChartColumn(id: index, from: from, to: from + width, start: bucket.start,
+                               label: [bucketLabel(bucket.start, period: period), value].compactMap { $0 }.joined(separator: ", "))
+        }
     }
 
     /// The bars of the Calendar view: the same chart as the dashboard, over the lookback.

@@ -364,6 +364,120 @@ final class SmokeUITests: ConnectStatsUITestCase {
         waitFor(app, "statsScreen", "the modern stats should show")
     }
 
+    /// The numbers of the stats (#238): a tile, a bar, the trend and a value of the Periods view each lead
+    /// somewhere, and back is always the stats.
+    @MainActor
+    func testStatsNumbers() {
+        let app = launchFixtureApp()
+        waitForList(app)
+        select(app, tab: "stats")
+        let stats = element(app, "statsScreen")
+        let tile = element(app, "statsTile-distance")
+        XCTAssertTrue(tile.waitForExistence(timeout: Self.uiTimeout), "the distance of this week")
+        tile.tap()
+        waitFor(app, "numberValue", "a tile should open its card")
+        waitFor(app, "numberHistory-11", "with the last 12 weeks")
+        attachScreenshot(app, "stats-tile-card")
+        let way = element(app, "numberWay-activities")
+        scroll(element(app, "numberCard"), to: way)
+        way.tap()
+        waitFor(app, "statsPeriodActivity-0", "its activities")
+        attachScreenshot(app, "stats-period")
+        element(app, "statsValue-duration").tap()
+        waitFor(app, "numberValue", "a number of the period should open its card")
+        XCTAssertFalse(element(app, "numberWay-activities").exists, "they are already on screen")
+        element(app, "numberClose").tap()
+        XCTAssertTrue(element(app, "numberValue").waitForNonExistence(timeout: Self.uiTimeout), "the card should close")
+        element(app, "statsPeriodActivity-0").tap()
+        waitFor(app, "activityDetail", "an activity of the period should open")
+        goBack(app)
+        waitFor(app, "statsPeriodActivity-0", "back to the period")
+        goBack(app)
+        waitFor(app, "statsTile-distance", "back to the stats")
+        if element(app, "numberClose").exists { element(app, "numberClose").tap() }
+
+        let bar = elements(app, prefix: "chartColumn-").firstMatch
+        scroll(stats, to: bar)
+        let week = bar.label
+        attachScreenshot(app, "stats-bars")
+        bar.tap()
+        waitFor(app, "statsPeriodTitle", "a bar should open its week")
+        XCTAssertTrue(week.hasPrefix(element(app, "statsPeriodTitle").label), "the week of the bar: \(week)")
+        goBack(app)
+
+        let trend = element(app, "statsTrend")
+        scroll(stats, to: trend)
+        trend.tap()
+        waitFor(app, "oneFieldScreen", "the trend should open its field over time")
+        attachScreenshot(app, "stats-trend")
+        goBack(app)
+
+        let bars = element(app, "statsBars")
+        XCTAssertTrue(bars.waitForExistence(timeout: Self.uiTimeout), "back to the stats")
+        if !bars.isHittable { stats.swipeDown() }
+        bars.tap()
+        let value = element(app, "statsValue-distance")
+        XCTAssertTrue(value.waitForExistence(timeout: Self.uiTimeout), "the Periods view")
+        scroll(stats, to: value)
+        attachScreenshot(app, "stats-periods")
+        value.tap()
+        waitFor(app, "numberValue", "a value of a period should open its card")
+        element(app, "numberClose").tap()
+        element(app, "statsPeriodRow-0").tap()
+        let open = element(app, "statsPeriodOpen-0")
+        scroll(stats, to: open)
+        open.tap()
+        waitFor(app, "statsPeriodTitle", "the activities of the row")
+    }
+
+    /// The path closes (#238): a number, its history, a period, another activity, and all the way back.
+    @MainActor
+    func testNumberToItsHistoryAndBack() {
+        let app = launchFixtureApp()
+        openNewestActivity(app)
+        let number = element(app, "kpi-WeightedMeanHeartRate")
+        XCTAssertTrue(number.waitForExistence(timeout: Self.uiTimeout), "the heart rate at the top")
+        let value = number.label
+        number.tap()
+        let way = element(app, "numberWay-overTime")
+        XCTAssertTrue(way.waitForExistence(timeout: Self.uiTimeout), "over time")
+        scroll(element(app, "numberCard"), to: way)
+        way.tap()
+
+        let screen = element(app, "oneFieldScreen")
+        let dot = element(app, "oneFieldDot")
+        XCTAssertTrue(dot.waitForExistence(timeout: Self.uiTimeout), "the latest dot is named")
+        let latest = dot.label
+        // Across the cloud of dots until one is chosen
+        let chart = screen.coordinate(withNormalizedOffset: .zero)
+        let row = dot.frame
+        for step in stride(from: 0.35, through: 0.8, by: 0.05) where dot.label == latest {
+            chart.withOffset(CGVector(dx: row.minX + row.width * step - screen.frame.minX, dy: row.minY - 130 - screen.frame.minY)).tap()
+        }
+        XCTAssertNotEqual(dot.label, latest, "a tap on the chart should choose another dot")
+        attachScreenshot(app, "field-dot")
+        dot.tap()
+        waitFor(app, "activityDetail", "a dot should open its activity")
+        goBack(app)
+        XCTAssertTrue(dot.waitForExistence(timeout: Self.uiTimeout), "back to the field")
+
+        let period = element(app, "oneFieldPeriod-1")
+        scroll(screen, to: period)
+        attachScreenshot(app, "field-periods")
+        period.tap()
+        waitFor(app, "statsPeriodActivity-0", "a period should open its activities")
+        attachScreenshot(app, "field-period")
+        element(app, "statsPeriodActivity-0").tap()
+        waitFor(app, "activityDetail", "then one of them")
+        goBack(app)
+        waitFor(app, "statsPeriodActivity-0", "back to the period")
+        goBack(app)
+        waitFor(app, "oneFieldScreen", "back to the field")
+        goBack(app)
+        XCTAssertTrue(number.waitForExistence(timeout: Self.uiTimeout), "back to the activity")
+        XCTAssertEqual(number.label, value, "the same activity")
+    }
+
     /// Muscles over a period (#194). One session of the fixture has sets on the phone, the others can't be
     /// read: the card has to say so.
     @MainActor
@@ -405,6 +519,20 @@ final class SmokeUITests: ConnectStatsUITestCase {
         element(app, "statsHealth").tap()
         waitFor(app, "healthStatsSleep", "the sleep of the last weeks")
         attachScreenshot(app, "health-stats")
+
+        let day = element(app, "healthStatsSleepDay")
+        XCTAssertTrue(day.waitForExistence(timeout: Self.uiTimeout), "the last night is named")
+        let latest = day.label
+        let card = day.frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: card.midX, dy: card.minY - 70)).tap()
+        expectation(for: NSPredicate(format: "label != %@", latest), evaluatedWith: day)
+        waitForExpectations(timeout: Self.uiTimeout)
+        attachScreenshot(app, "health-stats-night")
+        day.tap()
+        XCTAssertTrue(element(app, "healthStatsSleep").waitForNonExistence(timeout: Self.uiTimeout), "the day should open")
+        attachScreenshot(app, "health-stats-day")
+        goBack(app)
+        waitFor(app, "healthStatsSleep", "back to health")
     }
 
     /// HRV and resting HR under the Performance graph (#209), and nothing there without health.
