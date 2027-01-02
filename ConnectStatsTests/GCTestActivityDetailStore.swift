@@ -131,6 +131,18 @@ class GCTestActivityDetailStore: XCTestCase {
         XCTAssertEqual(store.chart?.points.isEmpty, false)
     }
 
+    /// Pull to refresh on an imported activity: its track can't be downloaded again (#222).
+    func testRefreshKeepsTheTrackOfAnImportedActivity() async {
+        organizer.currentActivity()?.downloadMethod = .methodFitFile
+        store.showCurrentActivity()
+        await settle()
+        await store.refresh()
+        XCTAssertFalse(store.isRefreshing)
+        XCTAssertEqual(store.chart?.points.isEmpty, false)
+        XCTAssertNotNil(store.map)
+        XCTAssertEqual(store.model?.hasNoTrack, false)
+    }
+
     func testComingBackKeepsTheTrack() async {
         store.showCurrentActivity()
         await settle()

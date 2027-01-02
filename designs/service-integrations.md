@@ -517,10 +517,14 @@ The server has no FIT file for some activities (never got it from Garmin, or not
   too: ConnectStats and Garmin need on **or** signed in, Strava needs on, Garmin also its kill switch off.
 - `loadTrackPoints` doesn't mark such an activity as requested, so switching its service on is enough to have it asked.
 - Signed out of ConnectStats but still on counts as "can": the request opens the login.
-- A FIT file opened in the app has the **default** download method, not `FitFile`, so it follows the rule of Garmin Connect.
-  It waits for nothing only because of the kill switch: lift that and, signed in to Garmin, it would load for ever again.
-- Not covered, the spinner stays until a pull to refresh: a download that fails, a request dropped because there is no
-  navigation controller, and an obsolete track on the phone whose source can't send it again.
+- A FIT file opened in the app has the **default** download method, not `FitFile`, like old Garmin activities. Its id, the
+  name of the file, tells them apart (`isOpenedFromFitFile`), so it is never asked from Garmin.
+- **Pull to refresh keeps what can't come back (#222):** `forceReloadTrackPoints` deletes the track and the weather only when
+  `trackCanBeDownloaded`. Else it changes nothing on the phone and only forgets the earlier requests. Still open: when the
+  source can send it but the download then fails, or the server no longer has the file, the old track is already gone.
+- Not covered, the spinner stays until a pull to refresh: a download that fails, and a request dropped because there is no
+  navigation controller. It stays for good for an obsolete track on the phone whose source can't send it again, as the
+  refresh keeps it.
 
 ---
 

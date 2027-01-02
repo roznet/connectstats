@@ -275,7 +275,8 @@ typedef NS_ENUM(NSUInteger, gcDownloadMethod) {
  */
 -(NSArray<GCField*>*)availableTrackFields;
 /**
- Will clear trackpoints, trackpoints database files and retrigger reload from the web service
+ Will clear trackpoints, trackpoints database files and retrigger reload from the web service.
+ Keeps them when the source can't send the track again (trackCanBeDownloaded).
  */
 -(void)forceReloadTrackPoints;
 

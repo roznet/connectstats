@@ -1381,6 +1381,13 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
 }
 
 -(void)forceReloadTrackPoints{
+    if( ![self trackCanBeDownloaded] ){
+        // Nothing would bring the track back (#222): keep it, and the weather. Only forget the earlier requests, so that
+        // the track is asked once its service is switched on.
+        _downloadRequested = false;
+        [self markTrackEmptyAt:nil];
+        return;
+    }
     [self clearTrackdb];
     self.weather = nil;
     switch (_downloadMethod) {
@@ -1473,10 +1480,17 @@ static const NSTimeInterval kTrackRetryOlder = 24. * 3600.;
     return [self trackPointsRequireDownload] && ![self trackDownloadOnHold] && [self trackCanBeDownloaded];
 }
 
+/// A FIT file opened in the app has the default download method, like old Garmin activities. Only its id tells: the name of
+/// the file (handleFitFile:), where Garmin's ids are numbers.
+-(BOOL)isOpenedFromFitFile{
+    return [self.activityId.pathExtension.lowercaseString isEqualToString:@"fit"];
+}
+
 /// Keep in step with the requests of loadTrackPoints, which asks nothing when this is false.
 -(BOOL)trackCanBeDownloaded{
     switch (_downloadMethod) {
         case gcDownloadMethodDefault:
+            return ![self isOpenedFromFitFile] && [GCWebConnect canDownloadTracksFromService:gcServiceGarmin];
         case gcDownloadMethodDetails:
         case gcDownloadMethodSwim:
         case gcDownloadMethodModern:
